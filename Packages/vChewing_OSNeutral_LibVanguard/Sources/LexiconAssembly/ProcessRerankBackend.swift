@@ -100,7 +100,7 @@
               context: job.request.context,
               readingChain: job.request.readingChain,
               candidates: job.request.candidates.map {
-                WireCandidate(text: $0.text, score: $0.score)
+                WireCandidate(text: $0.text, score: $0.score, readingKeys: $0.readingKeys)
               }
             )
           )
@@ -117,9 +117,15 @@
               actual: generation
             )
           }
-          _ = try job.request.validatedOrder(order)
+          let decision = try job.request.validatedDecision(
+            Homa.RerankDecision(order: order, confidence: response.confidence)
+          )
           consecutiveFailureCount = 0
-          return RerankResult(generation: generation, order: order)
+          return RerankResult(
+            generation: generation,
+            order: decision.order,
+            confidence: decision.confidence
+          )
         } catch {
           recordFailure()
           throw error
@@ -134,7 +140,9 @@
             actual: result.generation
           )
         }
-        return try job.request.validatedOrder(result.order)
+        return try job.request.validatedDecision(
+          Homa.RerankDecision(order: result.order, confidence: result.confidence)
+        ).order
       }
 
       public func cancel() async {
@@ -159,11 +167,14 @@
       private struct WireCandidate: Codable {
         let text: String
         let score: Double
+        /// 逐 gram 的讀音鍵；保留音節邊界，避免模型只看到攤平後的鏈。
+        let readingKeys: [[String]]
       }
 
       private struct WireResponse: Codable {
         let generation: Int?
         let order: [Int]?
+        let confidence: [Double]?
       }
 
       private struct PingRequest: Codable {
