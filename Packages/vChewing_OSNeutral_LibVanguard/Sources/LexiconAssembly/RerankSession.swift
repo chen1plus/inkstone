@@ -3,6 +3,7 @@
 // This code is released under the SPDX-License-Identifier: `LGPL-3.0-or-later`.
 
 import Homa
+import Shared
 
 extension LXAssembly {
   /// 把「取候選 → 模型排序 → apply」串成一條；`isEnabled` 預設 false，
@@ -11,14 +12,23 @@ extension LXAssembly {
   public final class RerankSession {
     // MARK: Lifecycle
 
-    public init(backend: RerankBackend) {
+    public init(
+      backend: RerankBackend,
+      prefs: any PrefMgrProtocol = PrefMgr.sharedSansDidSetOps
+    ) {
       self.backend = backend
+      self.prefs = prefs
     }
 
     // MARK: Public
 
     public let backend: RerankBackend
-    public var isEnabled = false
+
+    /// 直接對位 `UserDef.UseExternalReranker`；預設關。
+    public var isEnabled: Bool {
+      get { prefs.useExternalReranker }
+      set { prefs.useExternalReranker = newValue }
+    }
 
     /// 回傳是否真的套用了模型排序。`false` 代表未啟用、無 eligible 候選、或模型回空排序。
     @discardableResult
@@ -45,5 +55,9 @@ extension LXAssembly {
     public func free() async {
       await backend.free()
     }
+
+    // MARK: Private
+
+    private var prefs: any PrefMgrProtocol
   }
 }
