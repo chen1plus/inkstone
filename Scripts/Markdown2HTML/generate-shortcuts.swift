@@ -1,9 +1,5 @@
 #!/usr/bin/env swift
 
-// (c) 2026 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 // 墨硯輸入法「鍵盤熱鍵使用手冊」（`shortcuts.html`）之產製器：將 Markdown 編譯為輸入法所搭載的
 // 單檔 HTML。HTML 之骨架、內嵌樣式與 Markdown 之支援子集皆定義於本檔內（單一出處），各語系之
 // 內容則為其 Markdown 原文。用法、參數與所支援之語法見同目錄之 `README.md`。

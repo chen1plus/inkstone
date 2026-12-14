@@ -1,9 +1,5 @@
 #!/usr/bin/env swift
 
-// (c) 2026 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 // 自本倉之繁體中文原文副本推得簡體中文原文：**只作字元簡化、語彙一律沿用臺灣用語**
 // （`設定 → 设定`、`資料 → 资料`、`視窗 → 视窗`、`滑鼠 → 滑鼠`…）。用法見同目錄之 `README.md`。
 

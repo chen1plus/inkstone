@@ -1,7 +1,3 @@
-// (c) 2022 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 import InstallerAssembly4Darwin
 
 // `asyncInit()` 需要 macOS 10.15 起的 concurrency 執行期，故以編譯器世代分流：6.2 以上走它、5.10（legacy 靜態

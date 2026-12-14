@@ -1,7 +1,3 @@
-// (c) 2022 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 // MARK: - BundleAppsLegacy Command Plugin
 
 // Back-deployment support for the legacy (Swift 5.10, `x86_64-apple-macosx10.9`) build:

@@ -1,7 +1,3 @@
-// (c) 2022 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 /// A Swift script to check whether a non-system process is abusing the SecureEventInput.
 /// ---------
 /// This file is only imported by SecurityAgentHelper. No need to compile on Linux.

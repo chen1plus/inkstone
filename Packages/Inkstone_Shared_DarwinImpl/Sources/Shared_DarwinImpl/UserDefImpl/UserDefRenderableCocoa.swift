@@ -1,7 +1,3 @@
-// (c) 2022 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 // 這其實是 UserDefRenderable 的另一個版本，但用的是 AppKit 而非 SwiftUI。
 
 import AppKit

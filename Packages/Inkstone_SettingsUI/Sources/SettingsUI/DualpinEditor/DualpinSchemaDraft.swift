@@ -1,7 +1,3 @@
-// (c) 2022 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 // 本檔為雙拼方案編輯器之資料模型：AppKit 與 SwiftUI 兩版渲染器共用。
 // 刻意只依賴 `Foundation` 與引擎（`Arimitsu`），不碰 SwiftUI／AppKit，
 // 故 5.10 路徑亦可編譯、亦得於單元測試內直接驅動。

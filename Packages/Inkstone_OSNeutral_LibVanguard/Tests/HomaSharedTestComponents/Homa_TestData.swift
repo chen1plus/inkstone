@@ -1,7 +1,3 @@
-// (c) 2022 and onwards The vChewing Project (MulanPSL-2.0 License).
-// ====================
-// This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
-
 public enum HomaTests {
   public static let strLXStressData = """
   sheng1-sheng1 聲聲 -5.506
