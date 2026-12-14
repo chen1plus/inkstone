@@ -119,7 +119,7 @@
 
 ## 应用授权
 
-墨砚输入法 macOS 版以木兰宽松授权条款第 2 版（MulanPSL-2.0）授权释出：© 2021-2022 Inkstone 专案。全文见 `./LICENSE.txt`。
+墨砚输入法 macOS 版以 Apache License 2.0 授权释出，并附加禁止商用条款：© 2026 and onwards Aaron Chen。全文见 `./LICENSE.txt`。vChewing 时期的 MulanPSL-2.0 授权全文（`LICENSE-vChewing.txt`，另含 `LICENSE-CHT.txt`／`LICENSE-CHS.txt`／`LICENSE-JPN.txt` 多语版）、`AUTHORS`、`COPYING` 与 `CREDITS` 收录于 `./Licenses/`。
 
 - 墨砚输入法 macOS 版程式维护：Shiki Suen。特别感谢 Isaac Xen 与 Hiraku Wong 等人对墨砚输入法 1.x 早期版本的技术协力。
 - 铁恨注音并击处理引擎：Shiki Suen (LGPL v3.0 or later, with Swift App Development exception)。

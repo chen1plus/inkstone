@@ -119,7 +119,7 @@
 
 ## 應用授權
 
-墨硯輸入法 macOS 版以木蘭寬鬆授權條款第 2 版（MulanPSL-2.0）授權釋出：© 2021-2022 Inkstone 專案。全文見 `./LICENSE.txt`。
+墨硯輸入法 macOS 版以 Apache License 2.0 授權釋出，並附加禁止商用條款：© 2026 and onwards Aaron Chen。全文見 `./LICENSE.txt`。vChewing 時期的 MulanPSL-2.0 授權全文（`LICENSE-vChewing.txt`，另含 `LICENSE-CHT.txt`／`LICENSE-CHS.txt`／`LICENSE-JPN.txt` 多語版）、`AUTHORS`、`COPYING` 與 `CREDITS` 收錄於 `./Licenses/`。
 
 - 墨硯輸入法 macOS 版程式維護：Shiki Suen。特別感謝 Isaac Xen 與 Hiraku Wong 等人對墨硯輸入法 1.x 早期版本的技術協力。
 - 鐵恨注音並擊處理引擎：Shiki Suen (LGPL v3.0 or later, with Swift App Development exception)。

@@ -283,14 +283,20 @@ extension BundleAppsPlugin {
       )
     }
 
-    // ── Root-level license and script files ──
-    for file in [
-      "LICENSE.txt", "LICENSE-CHT.txt", "LICENSE-CHS.txt", "LICENSE-JPN.txt",
-      "fixinstall.sh", "uninstall.sh",
+    // ── License and script files ──
+    // The canonical LICENSE.txt stays at the package root; the localized
+    // license texts live in Licenses/. Bundle destinations stay flat.
+    for (source, destination) in [
+      ("LICENSE.txt", "LICENSE.txt"),
+      ("Licenses/LICENSE-CHT.txt", "LICENSE-CHT.txt"),
+      ("Licenses/LICENSE-CHS.txt", "LICENSE-CHS.txt"),
+      ("Licenses/LICENSE-JPN.txt", "LICENSE-JPN.txt"),
+      ("fixinstall.sh", "fixinstall.sh"),
+      ("uninstall.sh", "uninstall.sh"),
     ] {
       try fm.copyItem(
-        at: packageDir.appending(path: file),
-        to: resources.appending(path: file)
+        at: packageDir.appending(path: source),
+        to: resources.appending(path: destination)
       )
     }
 

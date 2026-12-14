@@ -262,10 +262,12 @@ localize_resource "pkgTextSuccessful-CHT.rtf" "zh-Hant.lproj" "conclusion.rtf"
 localize_resource "pkgTextSuccessful-CHS.rtf" "zh-Hans.lproj" "conclusion.rtf"
 localize_resource "pkgTextSuccessful-JPN.rtf" "ja.lproj" "conclusion.rtf"
 
-localize_resource "LICENSE.txt" "en.lproj" "license.txt"
-localize_resource "LICENSE-CHT.txt" "zh-Hant.lproj" "license.txt"
-localize_resource "LICENSE-CHS.txt" "zh-Hans.lproj" "license.txt"
-localize_resource "LICENSE-JPN.txt" "ja.lproj" "license.txt"
+# License texts live at the repo root (LICENSE.txt) and in Licenses/;
+# localize_resource prefixes ASSETS_DIR, so step out of it with ../..
+localize_resource "../../LICENSE.txt" "en.lproj" "license.txt"
+localize_resource "../../Licenses/LICENSE-CHT.txt" "zh-Hant.lproj" "license.txt"
+localize_resource "../../Licenses/LICENSE-CHS.txt" "zh-Hans.lproj" "license.txt"
+localize_resource "../../Licenses/LICENSE-JPN.txt" "ja.lproj" "license.txt"
 
 # Unlocalized background images.
 if [ -f "${ASSETS_DIR}/InstallerBg.png" ]; then

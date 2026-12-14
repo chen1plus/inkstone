@@ -12,7 +12,7 @@ macOS 版唯音の開発：Shiki Suen。
 ２０２０年１月 http://license.coscl.org.cn/MulanPSL2
 
 （注意）本文書は便宜のために作成された日本語訳です。法的効力を有するのは
-`LICENSE-CHS.txt` に収録された中国語版、および `LICENSE.txt` に収録された
+`Licenses/LICENSE-CHS.txt` に収録された中国語版、および `Licenses/LICENSE-vChewing.txt` に収録された
 英語版の全文です。本ライセンス第6条により、中国語版と英語版は同一の法的
 効力を有し、両者に齟齬がある場合は中国語版が優先されます。
 
