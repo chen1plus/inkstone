@@ -13,9 +13,7 @@
 
 下述問題途徑可以用來提報與輸入法有關的問題：
 
-- 大陸用戶請洽 Gitee 倉庫的工單區：https://gitee.com/vChewing/vChewing-macOS/issues
 - 台澎金馬及海外用戶請洽 GitLab China 倉庫的工單區（可發起非公開工單）：https://jihulab.com/vChewing/vChewing-macOS/-/issues/
-- 如果台澎金馬用戶無法註冊 Gitee 的話，請使用 GitLab China 的工單區。
   - 還可以使用電郵（理論上最快）：shikisuen◎yeah●net
 
 ## 參與說明：

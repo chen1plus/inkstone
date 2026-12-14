@@ -1,4 +1,4 @@
-語言：[简体中文](./README-CHS.md) | *繁體中文*
+語言：*繁體中文*
 
 僅以此 README 紀念祁建華 (CHIEN-HUA CHI, 1921-2001)。
 
@@ -7,11 +7,6 @@
 本倉庫為上游專案 vChewing（唯音輸入法，https://github.com/vChewing/vChewing-macOS）的 fork，更名為 Inkstone（墨硯輸入法）後獨立維護；上游各倉與其授權標示維持原名。原始詞庫由上游倉庫 `vChewing-VanguardLexicon` 維護，建置時仍自該處取得。
 
 有關該倉庫及該輸入法的最新資訊，請洽產品主頁：https://vchewing.github.io/
-
-該倉庫只能保證在 Gitee 有最新的內容可用：
-
-- 下載：https://gitee.com/vchewing/vChewing-macOS/releases
-- 程式碼倉庫：https://gitee.com/vchewing/vChewing-macOS
 
 # Inkstone 墨硯輸入法
 
@@ -38,7 +33,7 @@
 >- 可以自動整理使用者片語檔案格式、自訂關聯詞語。
 >- ……
 
-墨硯分支專案及墨硯詞庫（先鋒語料庫）由孫志貴（Shiki Suen）維護，其內容屬於可在 Gitee 公開展示的合法內容。但這些內容在被整理收入先鋒語料庫之前的原始資料的合規性不屬於維護者的負責範圍之內。
+墨硯分支專案及墨硯詞庫（先鋒語料庫）由孫志貴（Shiki Suen）維護，其內容屬於可公開展示的合法內容。但這些內容在被整理收入先鋒語料庫之前的原始資料的合規性不屬於維護者的負責範圍之內。
 
 > 資安宣告：墨硯輸入法的 Shift 按鍵監測功能僅藉由對 NSEvent 訊號資料流的上下文關係的觀測來實現，僅接觸藉由 macOS 系統內建的 InputMethodKit 當中的 IMKServer 傳來的 NSEvent 訊號資料流、而無須監聽系統全局鍵盤事件，也無須向使用者申請用以達成這類「可能會引發資安疑慮」的行為所需的輔助權限，更不會將您的電腦內的任何資料傳出去（本來就是這樣，且自墨硯 2.3.0 版引入的 Sandbox 特性更杜絕了這種可能性）。請放心使用。Shift 中英模式切換功能要求至少 macOS 10.15 Catalina 才可以用。
 

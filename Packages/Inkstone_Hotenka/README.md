@@ -1,6 +1,5 @@
 # Hotenka Engine 步天歌引擎
 
-- Gitee: [Swift](https://gitee.com/vChewing/Hotenka)
 - GitHub: [Swift](https://github.com/vChewing/Hotenka)
 
 步天歌引擎是一套簡繁轉換模組。簡繁轉換資料使用 OpenCC 的轉換資料（Apache License 2.0）且有做了一些修改。
