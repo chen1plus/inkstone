@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 由 tools/build.js 注入之全域值（此處僅作型別宣告，不產生執行期碼）。
+// 墨硯輸入法配置助手 // 由 tools/build.js 注入之全域值（此處僅作型別宣告，不產生執行期碼）。
 //
 // 為何不用 `import`：本專案以 TypeScript 7（Go 原生版）編譯，而該版已移除 `module: none`
 // 與 `target: es5`（實測 `error TS5108`／`TS6046`）。故改以「全域 script ＋ namespace 合併」

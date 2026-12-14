@@ -146,7 +146,7 @@ function createDom() {
 
   documentRef = {
     nodeType: 9,
-    title: '唯音輸入法配置助手',
+    title: '墨硯輸入法配置助手',
     body: body,
     documentElement: documentElement,
     activeElement: body,

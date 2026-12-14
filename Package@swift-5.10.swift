@@ -19,13 +19,13 @@ import PackageDescription
 //    目標 triple；故改由倉根 `makefile` 依 `LEGACY_X86_TRIPLE` 逐支線決定（見該檔「Swift 5.10
 //    (legacy) build entry point」一節）。直接手動 `swift build` 而不經 makefile 者，須自行補
 //    `-Xlinker -force_load -Xlinker ./LegacyZone/ARCLite/libarclite_macosx.a`。
-// 4. **installer 的 target 與 executable 更名為 `vChewingInstallerLegacy`**（`Package.swift` 側仍為
-//    `vChewingInstaller`）：同一份 `Sources/Installer_macOS/` 在 5.10 側是 macOS 10.9 專用的另一支
+// 4. **installer 的 target 與 executable 更名為 `InkstoneInstallerLegacy`**（`Package.swift` 側仍為
+//    `InkstoneInstaller`）：同一份 `Sources/Installer_macOS/` 在 5.10 側是 macOS 10.9 專用的另一支
 //    installer，不與 6.4 側的產物同名。
 // 5. **build plugin 改宣告 `BundleAppsLegacy`**（`Package.swift` 側為 `BundleApps`）：現代 bundler 將
-//    deployment target 寫死 macOS 12、並以 `vChewingInstaller` 之名取執行檔，對本側不適用；本側改由
+//    deployment target 寫死 macOS 12、並以 `InkstoneInstaller` 之名取執行檔，對本側不適用；本側改由
 //    `BundleAppsLegacy` 自各 Xcode 蒐集 back-deployment Swift 執行期動態庫，補鏈到兩支執行檔上、並於
-//    `Build/Products/Legacy/` 組出兩份 `.app`（輸出目錄與現代側分開，因 IME bundle 恆名 `vChewing.app`）。
+//    `Build/Products/Legacy/` 組出兩份 `.app`（輸出目錄與現代側分開，因 IME bundle 恆名 `Inkstone.app`）。
 //
 // 環境配對與各項差異的機理見 vChewing-DevLogs/Research/Phase217_SOP.md §三／§四。
 
@@ -55,38 +55,38 @@ import PackageDescription
 
 #if os(macOS)
   let package = Package(
-    name: "vChewingIME",
+    name: "InkstoneIME",
     platforms: nil,
     products: [
       .executable(
-        name: "vChewing",
-        targets: ["vChewing"]
+        name: "Inkstone",
+        targets: ["Inkstone"]
       ),
       .executable(
-        name: "vChewingInstallerLegacy",
-        targets: ["vChewingInstallerLegacy"]
+        name: "InkstoneInstallerLegacy",
+        targets: ["InkstoneInstallerLegacy"]
       ),
     ],
     dependencies: [
-      .package(path: "./Packages/vChewing_InstallerAssembly4Darwin"),
-      .package(path: "./Packages/vChewing_MainAssembly4Darwin"),
+      .package(path: "./Packages/Inkstone_InstallerAssembly4Darwin"),
+      .package(path: "./Packages/Inkstone_MainAssembly4Darwin"),
     ],
     targets: [
       // MARK: - Executable Targets
 
       .executableTarget(
-        name: "vChewing",
+        name: "Inkstone",
         dependencies: [
-          .product(name: "MainAssembly4Darwin", package: "vChewing_MainAssembly4Darwin"),
+          .product(name: "MainAssembly4Darwin", package: "Inkstone_MainAssembly4Darwin"),
         ],
-        path: "./Sources/vChewingIME_macOS",
+        path: "./Sources/InkstoneIME_macOS",
         exclude: ["Resources"],
         sources: ["Modules"]
       ),
       .executableTarget(
-        name: "vChewingInstallerLegacy",
+        name: "InkstoneInstallerLegacy",
         dependencies: [
-          .product(name: "InstallerAssembly4Darwin", package: "vChewing_InstallerAssembly4Darwin"),
+          .product(name: "InstallerAssembly4Darwin", package: "Inkstone_InstallerAssembly4Darwin"),
         ],
         path: "./Sources/Installer_macOS",
         exclude: ["Resources"]
@@ -135,7 +135,7 @@ import PackageDescription
 #else
 
   let package = Package(
-    name: "vChewingIME",
+    name: "InkstoneIME",
     targets: []
   )
 

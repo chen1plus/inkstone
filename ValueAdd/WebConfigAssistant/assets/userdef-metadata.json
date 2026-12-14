@@ -565,19 +565,19 @@
       "key" : "kUseAftermarketCoreLexicon",
       "labels" : {
         "en" : {
-          "description" : "When enabled, the aftermarket core lexicon deployed in the Application Support folder is preferred. The bundled factory core lexicon is still loaded, and only supplies the entry types the aftermarket one lacks.\nDeploy the aftermarket core lexicon with the “make install” command of vChewing-VanguardLexicon, or place a TextMap built by another input-method lexicon provider at: `~\/Library\/Containers\/org.atelierInmu.inputmethod.vChewing\/Data\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`.\nAlso: if you compiled the input method for your own use and have disabled App Sandbox, that directory is `~\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`.",
+          "description" : "When enabled, the aftermarket core lexicon deployed in the Application Support folder is preferred. The bundled factory core lexicon is still loaded, and only supplies the entry types the aftermarket one lacks.\nDeploy the aftermarket core lexicon with the “make install” command of vChewing-VanguardLexicon, or place a TextMap built by another input-method lexicon provider at: `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`.\nAlso: if you compiled the input method for your own use and have disabled App Sandbox, that directory is `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`.",
           "shortTitle" : "Prefer the aftermarket core lexicon"
         },
         "ja" : {
-          "description" : "有効にすると、アプリケーションサポート内に配置された外部供給の核心辞書を優先して用いる。内蔵核心辞書も引き続き読み込まれ、外部供給側に無い種別の語彙表だけを補う。\n外部供給の核心辞書は vChewing-VanguardLexicon の make install で配置するか、他の入力メソッドの辞書提供者がビルドした TextMap を次のパスに手動で置く： `~\/Library\/Containers\/org.atelierInmu.inputmethod.vChewing\/Data\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`。\nなお、入力メソッドを自分用にビルドし、App Sandbox を無効にしている場合、そのディレクトリは `~\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap` となる。",
+          "description" : "有効にすると、アプリケーションサポート内に配置された外部供給の核心辞書を優先して用いる。内蔵核心辞書も引き続き読み込まれ、外部供給側に無い種別の語彙表だけを補う。\n外部供給の核心辞書は vChewing-VanguardLexicon の make install で配置するか、他の入力メソッドの辞書提供者がビルドした TextMap を次のパスに手動で置く： `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\nなお、入力メソッドを自分用にビルドし、App Sandbox を無効にしている場合、そのディレクトリは `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap` となる。",
           "shortTitle" : "なるべく外部供給の核心辞書を利用"
         },
         "zh-Hans" : {
-          "description" : "启用后，会优先使用部署于应用程式支援资料夹的副厂核心辞典；输入法内建的原厂核心辞典仍会载入，仅在副厂核心辞典缺少该类词表时补位。\n副厂核心辞典可由 vChewing-VanguardLexicon 之 make install 部署，或其他输入法辞典提供者所建置的 TextMap 手动置于： `~\/Library\/Containers\/org.atelierInmu.inputmethod.vChewing\/Data\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行编译输入法且关闭 App Sandbox，该目录为 `~\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
+          "description" : "启用后，会优先使用部署于应用程式支援资料夹的副厂核心辞典；输入法内建的原厂核心辞典仍会载入，仅在副厂核心辞典缺少该类词表时补位。\n副厂核心辞典可由 vChewing-VanguardLexicon 之 make install 部署，或其他输入法辞典提供者所建置的 TextMap 手动置于： `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行编译输入法且关闭 App Sandbox，该目录为 `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
           "shortTitle" : "尽量使用副厂核心辞典"
         },
         "zh-Hant" : {
-          "description" : "啟用後，會優先使用部署於應用程式支援資料夾的副廠核心辭典；輸入法內建的原廠核心辭典仍會載入，僅在副廠核心辭典缺少該類詞表時補位。\n副廠核心辭典可由 vChewing-VanguardLexicon 之 make install 部署，或其他輸入法辭典提供者所建置的 TextMap 手動置於： `~\/Library\/Containers\/org.atelierInmu.inputmethod.vChewing\/Data\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行編譯輸入法且關閉 App Sandbox，該目錄為 `~\/Library\/Application Support\/vChewingFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
+          "description" : "啟用後，會優先使用部署於應用程式支援資料夾的副廠核心辭典；輸入法內建的原廠核心辭典仍會載入，僅在副廠核心辭典缺少該類詞表時補位。\n副廠核心辭典可由 vChewing-VanguardLexicon 之 make install 部署，或其他輸入法辭典提供者所建置的 TextMap 手動置於： `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行編譯輸入法且關閉 App Sandbox，該目錄為 `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
           "shortTitle" : "盡量使用副廠核心辭典"
         }
       },
@@ -992,19 +992,19 @@
       "key" : "kShowModeDescriptionOnActivatingServer",
       "labels" : {
         "en" : {
-          "description" : "When enabled, vChewing shows the current typing mode as a transient floating hint right after it starts serving an input client — for example when you switch back to vChewing or toggle back to Chinese with Caps Lock. The hint automatically fades out after 0.7 seconds. Note that some client apps report the location of the text input area even when they are not actually receiving any text input, which may cause the hint to appear at an unexpected location.",
+          "description" : "When enabled, Inkstone shows the current typing mode as a transient floating hint right after it starts serving an input client — for example when you switch back to Inkstone or toggle back to Chinese with Caps Lock. The hint automatically fades out after 0.7 seconds. Note that some client apps report the location of the text input area even when they are not actually receiving any text input, which may cause the hint to appear at an unexpected location.",
           "shortTitle" : "Show the current typing mode as a floating hint upon connecting to an input client"
         },
         "ja" : {
-          "description" : "有効にすると、vChewing が入力クライアントへのサービスを開始した直後（vChewing に切り替えたときや、Caps Lock で中国語モードに戻したときなど）に、現在の入力モードが一時的なフローティングヒントで表示されます。ヒントは 0.7 秒後に自動的に消えます。ただし、一部のクライアントアプリは、文字入力を受け付けていないにもかかわらずテキスト入力エリアの位置を報告することがあり、ヒントが意図しない場所に表示される可能性があります。",
+          "description" : "有効にすると、Inkstone が入力クライアントへのサービスを開始した直後（Inkstone に切り替えたときや、Caps Lock で中国語モードに戻したときなど）に、現在の入力モードが一時的なフローティングヒントで表示されます。ヒントは 0.7 秒後に自動的に消えます。ただし、一部のクライアントアプリは、文字入力を受け付けていないにもかかわらずテキスト入力エリアの位置を報告することがあり、ヒントが意図しない場所に表示される可能性があります。",
           "shortTitle" : "入力クライアント接続時に現在の入力モードをフローティングヒントで表示"
         },
         "zh-Hans" : {
-          "description" : "勾选后，每次唯音开始服务某个输入客体（例如切换到唯音输入法、或以 Caps Lock 切回中文模式）时，会以浮动提示显示目前使用的打字模式。该提示会在 0.7 秒后自动消失。不过，有些客体软体在没有接收文字输入时也会谎报文字输入区的位置，使提示可能出现在非预期的位置。",
+          "description" : "勾选后，每次墨砚开始服务某个输入客体（例如切换到墨砚输入法、或以 Caps Lock 切回中文模式）时，会以浮动提示显示目前使用的打字模式。该提示会在 0.7 秒后自动消失。不过，有些客体软体在没有接收文字输入时也会谎报文字输入区的位置，使提示可能出现在非预期的位置。",
           "shortTitle" : "在刚刚对接输入客体时，以浮动提示提醒当前的打字模式"
         },
         "zh-Hant" : {
-          "description" : "勾選後，每次唯音開始服務某個輸入客體（例如切換到唯音輸入法、或以 Caps Lock 切回中文模式）時，會以浮動提示顯示目前使用的打字模式。該提示會在 0.7 秒後自動消失。不過，有些客體軟體在沒有接收文字輸入時也會謊報文字輸入區的位置，使提示可能出現在非預期的位置。",
+          "description" : "勾選後，每次墨硯開始服務某個輸入客體（例如切換到墨硯輸入法、或以 Caps Lock 切回中文模式）時，會以浮動提示顯示目前使用的打字模式。該提示會在 0.7 秒後自動消失。不過，有些客體軟體在沒有接收文字輸入時也會謊報文字輸入區的位置，使提示可能出現在非預期的位置。",
           "shortTitle" : "在剛剛對接輸入客體時，以浮動提示提醒當前的打字模式"
         }
       },
@@ -1755,7 +1755,7 @@
       "key" : "kCassetteEnabled",
       "labels" : {
         "en" : {
-          "description" : "Cassette mode is similar to the CIN support of the Yahoo! KeyKey IME, allowing users to use their own CIN tables to implement their stroked-based input schema (e.g. Wubi, Cangjie, Boshiamy, etc.) as a plan-B in vChewing IME. However, since vChewing won't compromise its phonabet input mode experience for this cassette mode, users might not feel comfortable enough comparing to their experiences with RIME (recommended) or OpenVanilla (deprecated).",
+          "description" : "Cassette mode is similar to the CIN support of the Yahoo! KeyKey IME, allowing users to use their own CIN tables to implement their stroked-based input schema (e.g. Wubi, Cangjie, Boshiamy, etc.) as a plan-B in Inkstone IME. However, since Inkstone won't compromise its phonabet input mode experience for this cassette mode, users might not feel comfortable enough comparing to their experiences with RIME (recommended) or OpenVanilla (deprecated).",
           "shortTitle" : "Enable cassette mode, suppressing phonabet input"
         },
         "ja" : {
@@ -1763,11 +1763,11 @@
           "shortTitle" : "カセットモードを起用（注音入力はこのモードで使えぬ）"
         },
         "zh-Hans" : {
-          "description" : "磁带模式类似于雅虎奇摩输入法的 CIN 支援模式，允许使用者借由 CIN 表格档案扩充自己想要的笔画输入法（比如五笔、仓颉、呒虾米，等）。然而，因为唯音不打算为了这个功能而牺牲注音输入的体验，所以这个磁带模式的体验对于已经习惯 RIME 或者 OpenVanilla 的人群而言可能会稍微麻烦一些。",
+          "description" : "磁带模式类似于雅虎奇摩输入法的 CIN 支援模式，允许使用者借由 CIN 表格档案扩充自己想要的笔画输入法（比如五笔、仓颉、呒虾米，等）。然而，因为墨砚不打算为了这个功能而牺牲注音输入的体验，所以这个磁带模式的体验对于已经习惯 RIME 或者 OpenVanilla 的人群而言可能会稍微麻烦一些。",
           "shortTitle" : "启用磁带模式，会停用注音输入"
         },
         "zh-Hant" : {
-          "description" : "磁帶模式類似於雅虎奇摩輸入法的 CIN 支援模式，允許使用者藉由 CIN 表格檔案擴充自己想要的筆畫輸入法（比如五筆、倉頡、嘸蝦米，等）。然而，因為唯音不打算為了這個功能而犧牲注音輸入的體驗，所以這個磁帶模式的體驗對於已經習慣 RIME 或者 OpenVanilla 的人群而言可能會稍微麻煩一些。",
+          "description" : "磁帶模式類似於雅虎奇摩輸入法的 CIN 支援模式，允許使用者藉由 CIN 表格檔案擴充自己想要的筆畫輸入法（比如五筆、倉頡、嘸蝦米，等）。然而，因為墨硯不打算為了這個功能而犧牲注音輸入的體驗，所以這個磁帶模式的體驗對於已經習慣 RIME 或者 OpenVanilla 的人群而言可能會稍微麻煩一些。",
           "shortTitle" : "啟用磁帶模式，會停用注音輸入"
         }
       },
@@ -1851,19 +1851,19 @@
       "key" : "kEnableLatchedAlnumStateInMixedAlnumMode",
       "labels" : {
         "en" : {
-          "description" : "This option takes effect only when \"Enable mixed Chinese-English typing fallback\" is on, and it is off by default.\n- Once enabled: the mixed-alphanumerical mode latches its verdict on alphanumerical content. As soon as a run is judged to be English, that run is committed at once and the verdict is pinned; every subsequent printable ASCII character is committed to the input client immediately instead of accumulating inside the input method, until you press a release key. This makes typing a long English run feel closer to a plain alphanumerical input mode, without confirming it piece by piece.\n- Release keys: Enter (releases and then passes through, not intercepted), BackSpace, Delete, Esc, and Option+BackSpace. The input method shows a floating hint for about 1.5 seconds on both latching and releasing. Please note in particular: BackSpace, Delete and Esc only release the latch — they do not send or delete any character, because what you typed earlier has already been committed and the input method cannot take it back. In other words, these keys cannot \"undo\" the English you just typed.\n- Keys that do not release the latch: the Space bar (while latched, it commits a half-width space immediately), the Tab key and the arrow keys (while the composition buffer is empty, these keys are passed straight through to the input client).\n- The latch is released automatically, without any notification, when you toggle the alphanumerical mode (Shift, CapsLock, or the JIS Eisu key), when you switch to another input client, or when the input method is reactivated.\n- Please note: this option does not switch vChewing into an alphanumerical input mode. vChewing stays in Chinese typing mode; only the verdict of its mixed-typing judgement is latched. Also, the latch applies to English only — there is no such state as \"latched to Chinese\". The first few keystrokes, before a verdict is reached, still go through the per-keystroke judgement as before. If you cannot clearly perceive the difference that a latched verdict makes, leaving this option off is recommended.",
+          "description" : "This option takes effect only when \"Enable mixed Chinese-English typing fallback\" is on, and it is off by default.\n- Once enabled: the mixed-alphanumerical mode latches its verdict on alphanumerical content. As soon as a run is judged to be English, that run is committed at once and the verdict is pinned; every subsequent printable ASCII character is committed to the input client immediately instead of accumulating inside the input method, until you press a release key. This makes typing a long English run feel closer to a plain alphanumerical input mode, without confirming it piece by piece.\n- Release keys: Enter (releases and then passes through, not intercepted), BackSpace, Delete, Esc, and Option+BackSpace. The input method shows a floating hint for about 1.5 seconds on both latching and releasing. Please note in particular: BackSpace, Delete and Esc only release the latch — they do not send or delete any character, because what you typed earlier has already been committed and the input method cannot take it back. In other words, these keys cannot \"undo\" the English you just typed.\n- Keys that do not release the latch: the Space bar (while latched, it commits a half-width space immediately), the Tab key and the arrow keys (while the composition buffer is empty, these keys are passed straight through to the input client).\n- The latch is released automatically, without any notification, when you toggle the alphanumerical mode (Shift, CapsLock, or the JIS Eisu key), when you switch to another input client, or when the input method is reactivated.\n- Please note: this option does not switch Inkstone into an alphanumerical input mode. Inkstone stays in Chinese typing mode; only the verdict of its mixed-typing judgement is latched. Also, the latch applies to English only — there is no such state as \"latched to Chinese\". The first few keystrokes, before a verdict is reached, still go through the per-keystroke judgement as before. If you cannot clearly perceive the difference that a latched verdict makes, leaving this option off is recommended.",
           "shortTitle" : "Enable latched alphanumerical state in mixed alphanumerical mode"
         },
         "ja" : {
-          "description" : "この項目は「中英混在入力のフォールバックを有効化」がオンの場合にのみ機能し、既定ではオフです。\n- オンにすると：中英混在モードの英数内容に対する判定結果がラッチされます。英文と判定された時点で、その区切りは直ちにコミットされ、判定結果が固定されます。以降、打鍵した印字可能な ASCII 文字は一文字ずつ直ちにクライアントへコミットされ、解除キーを押すまで入力法内に蓄積されません。これにより「英文をまとめて一気に入力する」体験が英数入力モードに近くなり、逐次確認が不要になります。\n- 解除キー：Enter（解除後に通過させます。傍受しません）、BackSpace、Delete、Esc、Option+BackSpace。ラッチの開始時と解除時に、それぞれ約 1.5 秒のフローティング通知が表示されます（組字バッファを占有しないため、連続打鍵中でも見えます）。ご注意：BackSpace・Delete・Esc はラッチを解除するだけであって、文字を送信も削除もしません。先に打った英数内容はすでにコミット済みで、入力法側から取り消せないためです。つまりこれらのキーで「今打った英文を撤回」することはできません。\n- ラッチを解除しないキー：スペースキー（ラッチ中は半角スペースを即座にコミットします）、Tab キーと方向キー（組字バッファが空のとき、これらのキーはそのままクライアントへ通過します）。\n- 次の場合はラッチが自動的に解除されます（通知は出ません）：英数モードの切替（Shift キー・CapsLock キー・JIS 英数キー）、別の入力クライアントへの切替、入力法の再有効化。\n- ご注意：この項目は唯音を英数入力モードに切り替えるものではありません。唯音は中文入力モードのままで、中英混在の判定結果が固定されるだけです。また、ラッチは英文にのみ作用し、「中文にラッチされる」状態は存在しません。判定が確定するまでの最初の数打鍵は、従来どおり打鍵ごとの判定になります。「判定結果が固定される」違いをはっきり感じられない場合は、オフのままを推奨します。",
+          "description" : "この項目は「中英混在入力のフォールバックを有効化」がオンの場合にのみ機能し、既定ではオフです。\n- オンにすると：中英混在モードの英数内容に対する判定結果がラッチされます。英文と判定された時点で、その区切りは直ちにコミットされ、判定結果が固定されます。以降、打鍵した印字可能な ASCII 文字は一文字ずつ直ちにクライアントへコミットされ、解除キーを押すまで入力法内に蓄積されません。これにより「英文をまとめて一気に入力する」体験が英数入力モードに近くなり、逐次確認が不要になります。\n- 解除キー：Enter（解除後に通過させます。傍受しません）、BackSpace、Delete、Esc、Option+BackSpace。ラッチの開始時と解除時に、それぞれ約 1.5 秒のフローティング通知が表示されます（組字バッファを占有しないため、連続打鍵中でも見えます）。ご注意：BackSpace・Delete・Esc はラッチを解除するだけであって、文字を送信も削除もしません。先に打った英数内容はすでにコミット済みで、入力法側から取り消せないためです。つまりこれらのキーで「今打った英文を撤回」することはできません。\n- ラッチを解除しないキー：スペースキー（ラッチ中は半角スペースを即座にコミットします）、Tab キーと方向キー（組字バッファが空のとき、これらのキーはそのままクライアントへ通過します）。\n- 次の場合はラッチが自動的に解除されます（通知は出ません）：英数モードの切替（Shift キー・CapsLock キー・JIS 英数キー）、別の入力クライアントへの切替、入力法の再有効化。\n- ご注意：この項目は墨硯を英数入力モードに切り替えるものではありません。墨硯は中文入力モードのままで、中英混在の判定結果が固定されるだけです。また、ラッチは英文にのみ作用し、「中文にラッチされる」状態は存在しません。判定が確定するまでの最初の数打鍵は、従来どおり打鍵ごとの判定になります。「判定結果が固定される」違いをはっきり感じられない場合は、オフのままを推奨します。",
           "shortTitle" : "中英混在モードで英数のラッチ状態を有効化"
         },
         "zh-Hans" : {
-          "description" : "本选项仅在「启用中英混合输入回退」已开启时才有作用，且预设为关闭。\n- 启用后：中英混打模式对英数内容的判定结果会被「闩滞」住：一旦判定落定为英文，该段即立刻递交并固定判定结果，其后敲出的每一颗可列印 ASCII 字元都会立刻递交给当前的输入客体，不再累积在输入法内等待确认，直到您按下解除键为止；这让「一次打一整串英文」的体验接近英数输入模式，而不需逐段确认。\n- 解除键：Enter（解除后放行，不作拦截）、BackSpace、Delete、Esc、Option+BackSpace；进入与解除闩滞时各会显示一则约一秒半的浮动提示（不占用内文组字区，故连续打字时仍看得见）。请特别留意：BackSpace、Delete 与 Esc 只会解除闩滞，并不会送出或删除任何字元——先前的英数内容早已递交出去，输入法无从回收，故这些键并不能「撤销」您刚打的英文。\n- 不会解除闩滞的按键：键盘空白键（闩滞于英打时会即刻递交一个半形空白字元）、Tab 键与方向键（组字缓冲区为空时会直接放行给输入客体）。\n- 以下情形会自动解除闩滞、不另发提示：切换中英数模式（Shift 键、CapsLock 键、或 JIS 英数键）、切换到另一个输入客体、或输入法被重新启用。\n- 请注意：本选项并不是把唯音切换成英数模式——唯音仍处于中文打字模式，只是中英混打的判定结果被固定住了而已。另外，「闩滞」只作用于英文，不存在「闩滞于中文」的状态；而在判定落定之前的最初几颗按键，仍会走原有的逐键判定。若您感受不到「判定结果被固定」所带来的差别，建议维持关闭本选项。",
+          "description" : "本选项仅在「启用中英混合输入回退」已开启时才有作用，且预设为关闭。\n- 启用后：中英混打模式对英数内容的判定结果会被「闩滞」住：一旦判定落定为英文，该段即立刻递交并固定判定结果，其后敲出的每一颗可列印 ASCII 字元都会立刻递交给当前的输入客体，不再累积在输入法内等待确认，直到您按下解除键为止；这让「一次打一整串英文」的体验接近英数输入模式，而不需逐段确认。\n- 解除键：Enter（解除后放行，不作拦截）、BackSpace、Delete、Esc、Option+BackSpace；进入与解除闩滞时各会显示一则约一秒半的浮动提示（不占用内文组字区，故连续打字时仍看得见）。请特别留意：BackSpace、Delete 与 Esc 只会解除闩滞，并不会送出或删除任何字元——先前的英数内容早已递交出去，输入法无从回收，故这些键并不能「撤销」您刚打的英文。\n- 不会解除闩滞的按键：键盘空白键（闩滞于英打时会即刻递交一个半形空白字元）、Tab 键与方向键（组字缓冲区为空时会直接放行给输入客体）。\n- 以下情形会自动解除闩滞、不另发提示：切换中英数模式（Shift 键、CapsLock 键、或 JIS 英数键）、切换到另一个输入客体、或输入法被重新启用。\n- 请注意：本选项并不是把墨砚切换成英数模式——墨砚仍处于中文打字模式，只是中英混打的判定结果被固定住了而已。另外，「闩滞」只作用于英文，不存在「闩滞于中文」的状态；而在判定落定之前的最初几颗按键，仍会走原有的逐键判定。若您感受不到「判定结果被固定」所带来的差别，建议维持关闭本选项。",
           "shortTitle" : "启用中英混打模式的英数闩滞状态"
         },
         "zh-Hant" : {
-          "description" : "本選項僅在「啟用中英混合輸入回退」已開啟時才有作用，且預設為關閉。\n- 啟用後：中英混打模式對英數內容的判定結果會被「閂滯」住：一旦判定落定為英文，該段即立刻遞交並固定判定結果，其後敲出的每一顆可列印 ASCII 字元都會立刻遞交給當前的輸入客體，不再累積在輸入法內等待確認，直到您按下解除鍵為止；這讓「一次打一整串英文」的體驗接近英數輸入模式，而不需逐段確認。\n- 解除鍵：Enter（解除後放行，不作攔截）、BackSpace、Delete、Esc、Option+BackSpace；進入與解除閂滯時各會顯示一則約一秒半的浮動提示（不佔用內文組字區，故連續打字時仍看得見）。請特別留意：BackSpace、Delete 與 Esc 只會解除閂滯，並不會送出或刪除任何字元——先前的英數內容早已遞交出去，輸入法無從回收，故這些鍵並不能「撤銷」您剛打的英文。\n- 不會解除閂滯的按鍵：鍵盤空白鍵（閂滯於英打時會即刻遞交一個半形空白字元）、Tab 鍵與方向鍵（組字緩衝區為空時會直接放行給輸入客體）。\n- 以下情形會自動解除閂滯、不另發提示：切換中英數模式（Shift 鍵、CapsLock 鍵、或 JIS 英數鍵）、切換到另一個輸入客體、或輸入法被重新啟用。\n- 請注意：本選項並不是把唯音切換成英數模式——唯音仍處於中文打字模式，只是中英混打的判定結果被固定住了而已。另外，「閂滯」只作用於英文，不存在「閂滯於中文」的狀態；而在判定落定之前的最初幾顆按鍵，仍會走原有的逐鍵判定。若您感受不到「判定結果被固定」所帶來的差別，建議維持關閉本選項。",
+          "description" : "本選項僅在「啟用中英混合輸入回退」已開啟時才有作用，且預設為關閉。\n- 啟用後：中英混打模式對英數內容的判定結果會被「閂滯」住：一旦判定落定為英文，該段即立刻遞交並固定判定結果，其後敲出的每一顆可列印 ASCII 字元都會立刻遞交給當前的輸入客體，不再累積在輸入法內等待確認，直到您按下解除鍵為止；這讓「一次打一整串英文」的體驗接近英數輸入模式，而不需逐段確認。\n- 解除鍵：Enter（解除後放行，不作攔截）、BackSpace、Delete、Esc、Option+BackSpace；進入與解除閂滯時各會顯示一則約一秒半的浮動提示（不佔用內文組字區，故連續打字時仍看得見）。請特別留意：BackSpace、Delete 與 Esc 只會解除閂滯，並不會送出或刪除任何字元——先前的英數內容早已遞交出去，輸入法無從回收，故這些鍵並不能「撤銷」您剛打的英文。\n- 不會解除閂滯的按鍵：鍵盤空白鍵（閂滯於英打時會即刻遞交一個半形空白字元）、Tab 鍵與方向鍵（組字緩衝區為空時會直接放行給輸入客體）。\n- 以下情形會自動解除閂滯、不另發提示：切換中英數模式（Shift 鍵、CapsLock 鍵、或 JIS 英數鍵）、切換到另一個輸入客體、或輸入法被重新啟用。\n- 請注意：本選項並不是把墨硯切換成英數模式——墨硯仍處於中文打字模式，只是中英混打的判定結果被固定住了而已。另外，「閂滯」只作用於英文，不存在「閂滯於中文」的狀態；而在判定落定之前的最初幾顆按鍵，仍會走原有的逐鍵判定。若您感受不到「判定結果被固定」所帶來的差別，建議維持關閉本選項。",
           "shortTitle" : "啟用中英混打模式的英數閂滯狀態"
         }
       },
@@ -2841,10 +2841,10 @@
         {
           "i18nKey" : "i18n:UserDef.kBeepSoundPreference.option.2",
           "labels" : {
-            "en" : "Use vChewing SFX",
-            "ja" : "唯音SFXを使用",
-            "zh-Hans" : "使用唯音音效",
-            "zh-Hant" : "使用唯音音效"
+            "en" : "Use Inkstone SFX",
+            "ja" : "墨硯SFXを使用",
+            "zh-Hans" : "使用墨砚音效",
+            "zh-Hant" : "使用墨硯音效"
           },
           "value" : 2
         }
@@ -3179,19 +3179,19 @@
       "labels" : {
         "en" : {
           "description" : "This won't affect the same feature offered by macOS since 10.14 Mojave and later.",
-          "shortTitle" : "Bypass the vChewing built-in Caps Lock handling"
+          "shortTitle" : "Bypass the Inkstone built-in Caps Lock handling"
         },
         "ja" : {
           "description" : "macOS 10.14 からのシステム内蔵機能としての同じ機能に影響しません。",
-          "shortTitle" : "唯音入力アプリの内蔵CapsLock処理を不使用"
+          "shortTitle" : "墨硯入力アプリの内蔵CapsLock処理を不使用"
         },
         "zh-Hans" : {
           "description" : "这不会影响到自 macOS 10.14 开始的系统内建的同名功能。",
-          "shortTitle" : "不使用唯音输入法内建的 Caps Lock 处理"
+          "shortTitle" : "不使用墨砚输入法内建的 Caps Lock 处理"
         },
         "zh-Hant" : {
           "description" : "這不會影響到自 macOS 10.14 開始的系統內建的同名功能。",
-          "shortTitle" : "不使用唯音輸入法內建的 Caps Lock 處理"
+          "shortTitle" : "不使用墨硯輸入法內建的 Caps Lock 處理"
         }
       },
       "metadataPending" : false,
@@ -3210,7 +3210,7 @@
       "key" : "kShiftEisuToggleOffTogetherWithCapsLock",
       "labels" : {
         "en" : {
-          "description" : "This does: 1) On macOS 12 and later, if the Caps Lock gets turned off, then the internal switch for Shift-key \/ JIS-Eisu-key Alphanumerical Mode Toggle will also be switched off. 2) If you have turned off the same switch by JIS-Eisu key, then the Caps Lock gets turned off together. Note: vChewing has no way to recognize single hits of Shift key when Caps Lock is on.",
+          "description" : "This does: 1) On macOS 12 and later, if the Caps Lock gets turned off, then the internal switch for Shift-key \/ JIS-Eisu-key Alphanumerical Mode Toggle will also be switched off. 2) If you have turned off the same switch by JIS-Eisu key, then the Caps Lock gets turned off together. Note: Inkstone has no way to recognize single hits of Shift key when Caps Lock is on.",
           "shortTitle" : "Sync the off state between Caps Lock and Shift \/ Eisu Alphanumerical Toggle"
         },
         "ja" : {
@@ -3218,11 +3218,11 @@
           "shortTitle" : "「Shiftキー・JIS英数キー」による英数モードのオフ状態をCapsLockのオフ状態と同期する"
         },
         "zh-Hans" : {
-          "description" : "勾选该选项后：1) [至少 macOS 12 起] Caps Lock 在关掉的时候，会连带关掉由 Shift 键 \/ JIS 英数键负责控制的英数模式；2) 在借由 JIS 英数键关掉其控制的英数模式的时候，也会关掉 Caps Lock。注：唯音无法在 Caps Lock 亮灯的时候感知 Shift 键的单独敲击事件。",
+          "description" : "勾选该选项后：1) [至少 macOS 12 起] Caps Lock 在关掉的时候，会连带关掉由 Shift 键 \/ JIS 英数键负责控制的英数模式；2) 在借由 JIS 英数键关掉其控制的英数模式的时候，也会关掉 Caps Lock。注：墨砚无法在 Caps Lock 亮灯的时候感知 Shift 键的单独敲击事件。",
           "shortTitle" : "使「Shift 键 \/ JIS 英数键」英数模式的关闭状态与 Caps Lock 的关闭状态保持彼此同步"
         },
         "zh-Hant" : {
-          "description" : "勾選該選項後：1) [至少 macOS 12 起] Caps Lock 在關掉的時候，會連帶關掉由 Shift 鍵 \/ JIS 英數鍵負責控制的英數模式；2) 在藉由 JIS 英數鍵關掉其控制的英數模式的時候，也會關掉 Caps Lock。註：唯音無法在 Caps Lock 亮燈的時候感知 Shift 鍵的單獨敲擊事件。",
+          "description" : "勾選該選項後：1) [至少 macOS 12 起] Caps Lock 在關掉的時候，會連帶關掉由 Shift 鍵 \/ JIS 英數鍵負責控制的英數模式；2) 在藉由 JIS 英數鍵關掉其控制的英數模式的時候，也會關掉 Caps Lock。註：墨硯無法在 Caps Lock 亮燈的時候感知 Shift 鍵的單獨敲擊事件。",
           "shortTitle" : "使「Shift 鍵 \/ JIS 英数鍵」英數模式的關閉狀態與 Caps Lock 的關閉狀態保持彼此同步"
         }
       },
@@ -4752,19 +4752,19 @@
       "key" : "kDisableIMKSwiftServerControllerPruning",
       "labels" : {
         "en" : {
-          "description" : "Stops vChewing from evicting the oldest non-current entry of IMKServer's private controller registry each time an input controller is initialised. Use it to tell whether event delivery breaks because of that eviction.\nBy default, vChewing proactively tries to evict possibly-stale IMKInputController instances from IMKServer, so that they do not pile up while the user keeps switching among client apps and typing (which would otherwise let the memory heap footprint only grow, never shrink).",
+          "description" : "Stops Inkstone from evicting the oldest non-current entry of IMKServer's private controller registry each time an input controller is initialised. Use it to tell whether event delivery breaks because of that eviction.\nBy default, Inkstone proactively tries to evict possibly-stale IMKInputController instances from IMKServer, so that they do not pile up while the user keeps switching among client apps and typing (which would otherwise let the memory heap footprint only grow, never shrink).",
           "shortTitle" : "Disable IMKServer controller pruning"
         },
         "ja" : {
-          "description" : "入力コントローラを初期化するたびに、IMKServer の非公開コントローラ登録簿から最古の（現在使用中でない）一件を間引く処理を止める。イベント配送の不具合がこの間引きに由来するかどうかの切り分け用。\n既定では、唯音入力方式は IMKServer から失効した可能性のある IMKInputController の複製を積極的に間引こうとし、客体ソフトを頻繁に切り替えながら入力する際に複製が蓄積する現象（メモリ Heap の占有が増える一方になる）を防いでいる。",
+          "description" : "入力コントローラを初期化するたびに、IMKServer の非公開コントローラ登録簿から最古の（現在使用中でない）一件を間引く処理を止める。イベント配送の不具合がこの間引きに由来するかどうかの切り分け用。\n既定では、墨硯入力方式は IMKServer から失効した可能性のある IMKInputController の複製を積極的に間引こうとし、客体ソフトを頻繁に切り替えながら入力する際に複製が蓄積する現象（メモリ Heap の占有が増える一方になる）を防いでいる。",
           "shortTitle" : "IMKServer のコントローラ間引きを停止"
         },
         "zh-Hans" : {
-          "description" : "停用「唯音在每次建立输入控制器时，从 IMKServer 私有控制器登记表剔除一枚最旧且非当前者」的动作。用于判断事件投递失灵是否源于该剔除。\n预设情况下，唯音输入法会主动从 IMKServer 尝试剔除可能失效的 IMKInputController 副本、防止在经常切换客体软体打字时出现 IMKInputController 副本蓄积之现象（会导致记忆体 Heap 占用的只增不减）。",
+          "description" : "停用「墨砚在每次建立输入控制器时，从 IMKServer 私有控制器登记表剔除一枚最旧且非当前者」的动作。用于判断事件投递失灵是否源于该剔除。\n预设情况下，墨砚输入法会主动从 IMKServer 尝试剔除可能失效的 IMKInputController 副本、防止在经常切换客体软体打字时出现 IMKInputController 副本蓄积之现象（会导致记忆体 Heap 占用的只增不减）。",
           "shortTitle" : "停用 IMKServer 控制器剔除"
         },
         "zh-Hant" : {
-          "description" : "停用「唯音在每次建立輸入控制器時，自 IMKServer 私有控制器登記表剔除一枚最舊且非當前者」的動作。用於判斷事件投遞失靈是否源於該剔除。\n預設情況下，唯音輸入法會主動從 IMKServer 嘗試剔除可能失效的 IMKInputController 副本、防止在經常切換客體軟體打字時出現 IMKInputController 副本蓄積之現象（會導致記憶體 Heap 佔用的只增不減）。",
+          "description" : "停用「墨硯在每次建立輸入控制器時，自 IMKServer 私有控制器登記表剔除一枚最舊且非當前者」的動作。用於判斷事件投遞失靈是否源於該剔除。\n預設情況下，墨硯輸入法會主動從 IMKServer 嘗試剔除可能失效的 IMKInputController 副本、防止在經常切換客體軟體打字時出現 IMKInputController 副本蓄積之現象（會導致記憶體 Heap 佔用的只增不減）。",
           "shortTitle" : "停用 IMKServer 控制器剔除"
         }
       },
@@ -4784,19 +4784,19 @@
       "key" : "kDisableIMKSwiftEvictedClientInvalidation",
       "labels" : {
         "en" : {
-          "description" : "Stops vChewing from invalidating the client XPC connection of a registration while that registration is evicted from IMKServer's private controller registry; the eviction itself still happens. Use it to tell whether event delivery breaks because of that invalidation.\nBy default, vChewing invalidates the client XPC connection along with the evicted controller registration, so that the connection does not outlive the controller and accumulate.",
+          "description" : "Stops Inkstone from invalidating the client XPC connection of a registration while that registration is evicted from IMKServer's private controller registry; the eviction itself still happens. Use it to tell whether event delivery breaks because of that invalidation.\nBy default, Inkstone invalidates the client XPC connection along with the evicted controller registration, so that the connection does not outlive the controller and accumulate.",
           "shortTitle" : "Keep client connections alive when evicting a controller"
         },
         "ja" : {
-          "description" : "IMKServer の非公開コントローラ登録簿から登録を間引く際に、その登録の客体 XPC 接続まで無効化する処理を止める（間引き自体は従来どおり行う）。イベント配送の不具合がこの無効化に由来するかどうかの切り分け用。\n既定では、唯音入力方式はコントローラの登録を間引く際にその客体 XPC 接続も併せて無効化し、接続がコントローラより長生きして蓄積するのを防いでいる。",
+          "description" : "IMKServer の非公開コントローラ登録簿から登録を間引く際に、その登録の客体 XPC 接続まで無効化する処理を止める（間引き自体は従来どおり行う）。イベント配送の不具合がこの無効化に由来するかどうかの切り分け用。\n既定では、墨硯入力方式はコントローラの登録を間引く際にその客体 XPC 接続も併せて無効化し、接続がコントローラより長生きして蓄積するのを防いでいる。",
           "shortTitle" : "コントローラ間引き時に客体接続を維持"
         },
         "zh-Hans" : {
-          "description" : "停用「唯音剔除 IMKServer 私有控制器登记表之登记时、顺带作废该笔登记之客体 XPC 连线」的动作（剔除本身照旧）。用于判断事件投递失灵是否源于该作废。\n预设情况下，唯音输入法会在剔除控制器登记时一并作废其客体 XPC 连线，以免该连线比控制器活得还久而蓄积。",
+          "description" : "停用「墨砚剔除 IMKServer 私有控制器登记表之登记时、顺带作废该笔登记之客体 XPC 连线」的动作（剔除本身照旧）。用于判断事件投递失灵是否源于该作废。\n预设情况下，墨砚输入法会在剔除控制器登记时一并作废其客体 XPC 连线，以免该连线比控制器活得还久而蓄积。",
           "shortTitle" : "剔除控制器时保留客体连线"
         },
         "zh-Hant" : {
-          "description" : "停用「唯音剔除 IMKServer 私有控制器登記表之登記時、順帶作廢該筆登記之客體 XPC 連線」的動作（剔除本身照舊）。用於判斷事件投遞失靈是否源於該作廢。\n預設情況下，唯音輸入法會在剔除控制器登記時一併作廢其客體 XPC 連線，以免該連線比控制器活得還久而蓄積。",
+          "description" : "停用「墨硯剔除 IMKServer 私有控制器登記表之登記時、順帶作廢該筆登記之客體 XPC 連線」的動作（剔除本身照舊）。用於判斷事件投遞失靈是否源於該作廢。\n預設情況下，墨硯輸入法會在剔除控制器登記時一併作廢其客體 XPC 連線，以免該連線比控制器活得還久而蓄積。",
           "shortTitle" : "剔除控制器時保留客體連線"
         }
       },
@@ -4816,19 +4816,19 @@
       "key" : "kDisableIMKSwiftClientWrapperTermination",
       "labels" : {
         "en" : {
-          "description" : "Three seconds after an input controller is deactivated, vChewing normally terminates that client's XPC connection; this switch keeps the connection alive instead. The controller itself is still unregistered from the input method's tables.\nBy default, vChewing aggressively tears down the discarded Client Object XPC Wrapper, so that the useless IMKInputController instances can be deallocated in a timely manner.",
+          "description" : "Three seconds after an input controller is deactivated, Inkstone normally terminates that client's XPC connection; this switch keeps the connection alive instead. The controller itself is still unregistered from the input method's tables.\nBy default, Inkstone aggressively tears down the discarded Client Object XPC Wrapper, so that the useless IMKInputController instances can be deallocated in a timely manner.",
           "shortTitle" : "Keep client connections alive after deactivating IMKInputController"
         },
         "ja" : {
-          "description" : "入力コントローラの停止から 3 秒後に、その客体の XPC 接続を切断する処理を止めて接続を維持する（コントローラ自身の登録解除は従来どおり）。\n既定では、唯音入力方式は使われなくなった Client Object XPC Wrapper を積極的に破棄し、不要な IMKInputController の複製が速やかに解放されるようにしている。",
+          "description" : "入力コントローラの停止から 3 秒後に、その客体の XPC 接続を切断する処理を止めて接続を維持する（コントローラ自身の登録解除は従来どおり）。\n既定では、墨硯入力方式は使われなくなった Client Object XPC Wrapper を積極的に破棄し、不要な IMKInputController の複製が速やかに解放されるようにしている。",
           "shortTitle" : "IMKInputController の入力停止後も客体接続を維持"
         },
         "zh-Hans" : {
-          "description" : "输入控制器停用 3 秒后，唯音原本会终止该客体的 XPC 连线；本开关保留该连线（控制器本身的除名照旧）。\n预设情况下，唯音输入法会积极析构被弃用的 Client Object XPC Wrapper，以便让 IMKInputController 无用副本得以被及时析构。",
+          "description" : "输入控制器停用 3 秒后，墨砚原本会终止该客体的 XPC 连线；本开关保留该连线（控制器本身的除名照旧）。\n预设情况下，墨砚输入法会积极析构被弃用的 Client Object XPC Wrapper，以便让 IMKInputController 无用副本得以被及时析构。",
           "shortTitle" : "停用 IMKInputController 后保留客体连线"
         },
         "zh-Hant" : {
-          "description" : "輸入控制器停用 3 秒後，唯音原會終止該客體的 XPC 連線；本開關保留該連線（控制器本身的除名照舊）。\n預設情況下，唯音輸入法會積極析構被棄用的 Client Object XPC Wrapper，以便讓 IMKInputController 無用副本得以被及時析構。",
+          "description" : "輸入控制器停用 3 秒後，墨硯原會終止該客體的 XPC 連線；本開關保留該連線（控制器本身的除名照舊）。\n預設情況下，墨硯輸入法會積極析構被棄用的 Client Object XPC Wrapper，以便讓 IMKInputController 無用副本得以被及時析構。",
           "shortTitle" : "停用 IMKInputController 後保留客體連線"
         }
       },
@@ -4848,19 +4848,19 @@
       "key" : "kDisableIMKSwiftControllerDelayedDeallocation",
       "labels" : {
         "en" : {
-          "description" : "Suppresses the whole deferred-deallocation pass that normally runs three seconds after deactivation: the controller is neither unregistered nor is its client connection torn down, so both wait for the controller's real deallocation instead.\nBy default, vChewing applies deferred deallocation to the instance three seconds after the IMKInputController is deactivated, so that the client XPC connection resources it occupies are returned.",
+          "description" : "Suppresses the whole deferred-deallocation pass that normally runs three seconds after deactivation: the controller is neither unregistered nor is its client connection torn down, so both wait for the controller's real deallocation instead.\nBy default, Inkstone applies deferred deallocation to the instance three seconds after the IMKInputController is deactivated, so that the client XPC connection resources it occupies are returned.",
           "shortTitle" : "Disable deferred deallocation of the IMKInputController instance"
         },
         "ja" : {
-          "description" : "停止 3 秒後に走る遅延解放の処理を丸ごと止める（コントローラの登録解除も客体接続の切断も行わず、コントローラが実際に解放されるまで待つ）。\n既定では、唯音入力方式は IMKInputController の停止から 3 秒後にその複製を遅延解放し、占有していた客体 XPC 接続の資源を返却する。",
+          "description" : "停止 3 秒後に走る遅延解放の処理を丸ごと止める（コントローラの登録解除も客体接続の切断も行わず、コントローラが実際に解放されるまで待つ）。\n既定では、墨硯入力方式は IMKInputController の停止から 3 秒後にその複製を遅延解放し、占有していた客体 XPC 接続の資源を返却する。",
           "shortTitle" : "IMKInputController の複製の遅延解放を停止"
         },
         "zh-Hans" : {
-          "description" : "停用「停用 3 秒后的延迟释放」的整个流程（既不除名、也不终止客体连线），改为等待控制器真正解构。\n预设情况下，唯音输入法会在 IMKInputController 停用 3 秒后对该副本施以延迟析构，以便归还其占用的客体 XPC 连线资源。",
+          "description" : "停用「停用 3 秒后的延迟释放」的整个流程（既不除名、也不终止客体连线），改为等待控制器真正解构。\n预设情况下，墨砚输入法会在 IMKInputController 停用 3 秒后对该副本施以延迟析构，以便归还其占用的客体 XPC 连线资源。",
           "shortTitle" : "停用对 IMKInputController 副本的延迟释放"
         },
         "zh-Hant" : {
-          "description" : "停用「停用 3 秒後之延遲釋放」的整個流程（既不除名、亦不終止客體連線），改為等待控制器真正解構。\n預設情況下，唯音輸入法會在 IMKInputController 停用 3 秒後對該副本施以延遲析構，以便歸還其佔用的客體 XPC 連線資源。",
+          "description" : "停用「停用 3 秒後之延遲釋放」的整個流程（既不除名、亦不終止客體連線），改為等待控制器真正解構。\n預設情況下，墨硯輸入法會在 IMKInputController 停用 3 秒後對該副本施以延遲析構，以便歸還其佔用的客體 XPC 連線資源。",
           "shortTitle" : "停用對 IMKInputController 副本的延遲釋放"
         }
       },
@@ -5012,7 +5012,7 @@
       "i18n:TypingMethod.YalePinyinNumeral" : "耶魯拼音+數字標調"
     }
   },
-  "generator" : "vChewingSharedCLI dump-userdef-metadata",
+  "generator" : "InkstoneSharedCLI dump-userdef-metadata",
   "locales" : [
     "zh-Hant",
     "zh-Hans",

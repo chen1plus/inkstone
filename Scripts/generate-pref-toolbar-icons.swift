@@ -8,7 +8,7 @@ import Foundation
 // P385（`ae9decc2`）量得約 1MB malloc 之差；改為離線產 PNG 之後，執行期只讀點陣，
 // 既留得住 P385 之節省，又拿回 SF Symbols 之字形。
 //
-// 產物：`Packages/vChewing_SettingsUI/Sources/SettingsUI/Resources/PrefToolbar-<分頁>.png`
+// 產物：`Packages/Inkstone_SettingsUI/Sources/SettingsUI/Resources/PrefToolbar-<分頁>.png`
 // （1x，16×16 像素）與 `…@2x.png`（32×32 像素）。設計尺寸 16pt＝側欄之圖位；字形為純白、
 // 背景透明，故 `isTemplate = true` 之後由系統／`SidebarIconView` 上色；10.9 沒有樣板上色，
 // 由 `PrefUITabs` 填 `#6A7382`。
@@ -34,7 +34,7 @@ let tabs: [(name: String, symbol: String)] = [
 
 let designSize = NSSize(width: 16, height: 16)
 let resources = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-  .appendingPathComponent("Packages/vChewing_SettingsUI/Sources/SettingsUI/Resources")
+  .appendingPathComponent("Packages/Inkstone_SettingsUI/Sources/SettingsUI/Resources")
 
 guard #available(macOS 11.0, *) else {
   FileHandle.standardError.write(Data("此腳本需 macOS 11 以上之 SF Symbols。\n".utf8))

@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 出口：剪貼簿與檔案下載。
+// 墨硯輸入法配置助手 // 出口：剪貼簿與檔案下載。
 //
 // 相容性策略（目標含 macOS 10.9 之 Safari 7）：
 //   ① 剪貼簿：`navigator.clipboard`（現代）＞ `document.execCommand("copy")`（Safari 10 起）

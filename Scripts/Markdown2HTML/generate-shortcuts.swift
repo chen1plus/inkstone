@@ -4,7 +4,7 @@
 // ====================
 // This code is released under the SPDX-License-Identifier: `MulanPSL-2.0`.
 
-// 唯音輸入法「鍵盤熱鍵使用手冊」（`shortcuts.html`）之產製器：將 Markdown 編譯為輸入法所搭載的
+// 墨硯輸入法「鍵盤熱鍵使用手冊」（`shortcuts.html`）之產製器：將 Markdown 編譯為輸入法所搭載的
 // 單檔 HTML。HTML 之骨架、內嵌樣式與 Markdown 之支援子集皆定義於本檔內（單一出處），各語系之
 // 內容則為其 Markdown 原文。用法、參數與所支援之語法見同目錄之 `README.md`。
 
@@ -16,25 +16,25 @@ import Foundation
 private let allLocales: [Locale] = [
   Locale(
     id: "zh-Hant",
-    output: "Sources/vChewingIME_macOS/Resources/zh-Hant.lproj/shortcuts.html",
+    output: "Sources/InkstoneIME_macOS/Resources/zh-Hant.lproj/shortcuts.html",
     source: .homePageMarkdown,
     subtitleSource: .none
   ),
   Locale(
     id: "zh-Hans",
-    output: "Sources/vChewingIME_macOS/Resources/zh-Hans.lproj/shortcuts.html",
+    output: "Sources/InkstoneIME_macOS/Resources/zh-Hans.lproj/shortcuts.html",
     source: .localMarkdown(localMarkdownPath(for: "zh-Hans")),
     subtitleSource: .localMarkdown(localMarkdownPath(for: "zh-Hant"))
   ),
   Locale(
     id: "en",
-    output: "Sources/vChewingIME_macOS/Resources/en.lproj/shortcuts.html",
+    output: "Sources/InkstoneIME_macOS/Resources/en.lproj/shortcuts.html",
     source: .localMarkdown(localMarkdownPath(for: "en")),
     subtitleSource: .localMarkdown(localMarkdownPath(for: "zh-Hant"))
   ),
   Locale(
     id: "ja",
-    output: "Sources/vChewingIME_macOS/Resources/ja.lproj/shortcuts.html",
+    output: "Sources/InkstoneIME_macOS/Resources/ja.lproj/shortcuts.html",
     source: .localMarkdown(localMarkdownPath(for: "ja")),
     subtitleSource: .localMarkdown(localMarkdownPath(for: "zh-Hant"))
   ),
@@ -56,7 +56,7 @@ private struct Locale {
 
 /// 本倉之原文檔案路徑。
 private func localMarkdownPath(for locale: String) -> String {
-  "Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.\(locale).md"
+  "Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.\(locale).md"
 }
 
 // MARK: - Source
@@ -84,7 +84,7 @@ private let defaultHomePageRepo = "../../../vChewing-HomePage.io"
 /// 官網倉內該文之落點。
 private let homePageMarkdownPath = "manual/shortcuts.md"
 /// 繁體中文原文在本倉之同步副本（官網倉不在手邊時的退路）。
-private let homePageMarkdownMirror = "Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md"
+private let homePageMarkdownMirror = "Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md"
 
 // MARK: - 骨架與樣式
 
@@ -487,10 +487,10 @@ private func subtitleMarkup(for localeID: String, zhHantMarkdown: String) -> Str
   let sentence: String
   switch localeID {
   case "en":
-    sentence = "This article describes keyboard shortcuts used as of vChewing \(version) release."
+    sentence = "This article describes keyboard shortcuts used as of Inkstone \(version) release."
       + "<br />Please use mouse wheel to scroll this page."
   case "ja":
-    sentence = "この文章は、唯音入力アプリ v\(version) アップデートのキーボードショートカットの"
+    sentence = "この文章は、墨硯入力アプリ v\(version) アップデートのキーボードショートカットの"
       + "取り扱う方法を説明します。<br />マウスホイールでこの文章をご覧ください。"
   default:
     return renderLineBreaks(text)
@@ -569,7 +569,7 @@ usage: generate-shortcuts.swift [選項] [語系 …]
   -l, --locale <id>     只產製該語系（可重複；同位置參數）
       --list            只列出語系、其原文來源與產物，不寫入
       --check           只比對產物是否為最新（有落差即以非零值收場）
-      --repo-root <dir> vChewing-macOS 倉根（預設自本檔位置推得）
+      --repo-root <dir> Inkstone-macOS 倉根（預設自本檔位置推得）
       --homepage <dir>  vChewing-HomePage.io 倉根（預設 \(defaultHomePageRepo)，
                         亦可用環境變數 VCHEWING_HOMEPAGE 指定）
   -h, --help            顯示本說明
@@ -578,7 +578,7 @@ usage: generate-shortcuts.swift [選項] [語系 …]
 
 """
 
-/// 自本檔之位置推得 vChewing-macOS 之倉根：`<root>/Scripts/Markdown2HTML/<本檔>`。
+/// 自本檔之位置推得 Inkstone-macOS 之倉根：`<root>/Scripts/Markdown2HTML/<本檔>`。
 private func inferRepoRoot() -> String {
   let scriptPath = URL(fileURLWithPath: CommandLine.arguments[0]).standardizedFileURL.path
   let scriptDirectory = URL(fileURLWithPath: scriptPath).deletingLastPathComponent()
@@ -653,7 +653,7 @@ private func main() {
     : (repoRoot + "/" + rawHomePageRepo).standardizedRepoRoot()
 
   guard FileManager.default.fileExists(atPath: repoRoot + "/Package.swift") else {
-    fail("`\(repoRoot)` 之下沒有 `Package.swift`——請以 `--repo-root` 指定 vChewing-macOS 倉根。")
+    fail("`\(repoRoot)` 之下沒有 `Package.swift`——請以 `--repo-root` 指定 Inkstone-macOS 倉根。")
   }
 
   let selected = allLocales.filter { locale in

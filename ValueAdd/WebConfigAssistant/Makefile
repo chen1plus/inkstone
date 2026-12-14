@@ -1,8 +1,8 @@
-# 唯音輸入法配置助手（vChewing WebConfigAssistant）// 本目錄專用之 Makefile。
+# 墨硯輸入法配置助手（Inkstone WebConfigAssistant）// 本目錄專用之 Makefile。
 #
-# 主倉（vChewing-macOS）之 Makefile 不受影響、亦不呼叫本檔。
+# 主倉（Inkstone-macOS）之 Makefile 不受影響、亦不呼叫本檔。
 # 本目錄之建置**不跨倉**：後設資料走本倉自己那份 SwiftPM 套件
-# （`Packages/vChewing_OSNeutral_LibVanguard`），不觸及 vChewing-LibVanguard。
+# （`Packages/Inkstone_OSNeutral_LibVanguard`），不觸及 vChewing-LibVanguard。
 #
 # 建置鏈之外部相依**只有 `tsc`**（Phase 246）：
 #   * JS 宿主改用 macOS 內建之 JXA（`osascript -l JavaScript`）——不再需要 node 與 npm；
@@ -21,8 +21,8 @@ DEPLOY_SUBDIR  ?= assistant
 # 「深入說明 →」之目標根。預設指向官網絕對位址（產物可雙擊開啟，相對路徑在 file:// 下必為死鏈）；
 # 若助手與官網同網域（部署於 <站根>/assistant/），可改用 `make ... DOC_BASE=../`。
 DOC_BASE       ?= https://vchewing.github.io/
-CLI_PKG        ?= ../../Packages/vChewing_OSNeutral_LibVanguard
-STRINGS_DIR    ?= ../../Sources/vChewingIME_macOS/Resources
+CLI_PKG        ?= ../../Packages/Inkstone_OSNeutral_LibVanguard
+STRINGS_DIR    ?= ../../Sources/InkstoneIME_macOS/Resources
 METADATA       := assets/userdef-metadata.json
 METADATA_TMP   := dist/userdef-metadata.json
 
@@ -38,7 +38,7 @@ EXTRA_ARGS = \
 	--extra-label-prefix="i18n:TypingMethod."
 
 DUMP = swift run --disable-sandbox -c release --package-path $(CLI_PKG) \
-	vChewingSharedCLI dump-userdef-metadata $(LOCALE_ARGS) $(EXTRA_ARGS)
+	InkstoneSharedCLI dump-userdef-metadata $(LOCALE_ARGS) $(EXTRA_ARGS)
 
 .PHONY: help check-tsc typecheck build bundle test es5 metadata metadata-update metadata-audit surface surface-check version-check fixtures fixtures-check audit serve deploy clean
 

@@ -10,7 +10,7 @@ import PackageDescription
 // `plugins/outputs/…` 之下，但 SwiftPM 對每個 destination（＝每個 `--arch`／每個 config）各跑一次
 // build command——故只要把 plugin 掛在 app 自己的建置目標上，`make release` 的 arm64 與 x86_64 兩個
 // slice 就會各建一次原廠辭典（實測各約 35–49 秒）。改由本套件以 **host-only（不下 `--arch`）** 建置
-// 一次、把產物集中到固定目錄，再由 `vChewing_MainAssembly4Darwin` 的本地 buildTool plugin 純複製注入，
+// 一次、把產物集中到固定目錄，再由 `Inkstone_MainAssembly4Darwin` 的本地 buildTool plugin 純複製注入，
 // 整條鏈就只建一次。Swift 5.10 legacy 側同理：`bundleLegacy` 由此固定目錄取用。
 //
 // 平台下限隨 5.10 側定為 macOS 10.15（legacy app 的部署目標是 10.9，而 lexicon 的產製工具真的用了

@@ -3,17 +3,17 @@
 all: release
 install: install-release
 update:
-	@echo "Running lexicon update script for vChewing-macOS..."
-	@chmod +x ./Scripts/vchewing-update-lexicon.swift || true
+	@echo "Running lexicon update script for Inkstone-macOS..."
+	@chmod +x ./Scripts/inkstone-update-lexicon.swift || true
 	@if [ "$(DRY_RUN)" = "true" ]; then \
-		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/vchewing-update-lexicon.swift --path . --dry-run; \
+		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/inkstone-update-lexicon.swift --path . --dry-run; \
 	else \
-		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/vchewing-update-lexicon.swift --path .; \
+		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/inkstone-update-lexicon.swift --path .; \
 	fi
 
 # ── 鍵盤熱鍵使用手冊（`shortcuts.html`）之產製 ──────────────────────
 # 四語系一體產製：繁體中文之權威原文住官網倉（`vChewing-HomePage.io/manual/shortcuts.md`），
-# 本倉之 `Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md` 為其同步副本；
+# 本倉之 `Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md` 為其同步副本；
 # 簡體中文版由該副本推得；英日文為該目錄下之手寫原稿。詳見 `Scripts/Markdown2HTML/README.md`。
 # 產製器為 Swift 腳本，僅需 `swift` 在 PATH（不參與任何建置）。全程不聯網。
 SHORTCUTS_GENERATOR ?= ./Scripts/Markdown2HTML/generate-shortcuts.swift
@@ -78,7 +78,7 @@ spmClean:
 	@rm -rf ./.build/.legacy-* ./Packages/*/.build/.legacy* ./Packages/*/Deps/*/.build/.legacy*
 
 spmLinuxTest-LibVanguard:
-	docker run --rm -v '$(shell pwd):/workspace' -w /workspace/Packages/vChewing_OSNeutral_LibVanguard swift:latest swift test --filter InputHandlerTests
+	docker run --rm -v '$(shell pwd):/workspace' -w /workspace/Packages/Inkstone_OSNeutral_LibVanguard swift:latest swift test --filter InputHandlerTests
 
 # ── Swift 5.10 (legacy) build entry points ───────────────────────────
 #
@@ -96,7 +96,7 @@ clean510:
 # ── Swift 5.10 (legacy) build entry point: the repo-root package ─────
 #
 # `Package@swift-5.10.swift` at the repo root is the one 5.10 manifest that produces executables
-# (`vChewing`, `vChewingInstallerLegacy`); the subpackages stop at static `.a`. Its scratch lives
+# (`Inkstone`, `InkstoneInstallerLegacy`); the subpackages stop at static `.a`. Its scratch lives
 # under `.build/.legacy-root`, which the `spmClean` loop above already sweeps.
 #
 # `DEVELOPER_DIR` is pinned because `--sdk` does not reach build-plugin compilation: with a newer
@@ -152,9 +152,9 @@ LEGACY_SWIFT_EXTRA_FLAGS ?=
 # 是以 13.3 的 SDK 鏈結的（`--sdk` 有生效，只是沒寫進這個欄位）。
 #
 # `sdk` 那一格不是裝飾：AppKit 用它判定「這個 app 是不是以 10.14 之後的 SDK 鏈出的」，據此決定要不要把
-# app 鎖進 Aqua 外觀。填成 10.9 的後果實測為：`vChewingInstallerLegacy` 沒有暗色模式；而 `vChewing.app`
+# app 鎖進 Aqua 外觀。填成 10.9 的後果實測為：`InkstoneInstallerLegacy` 沒有暗色模式；而 `Inkstone.app`
 # 倖免，只因它的 Info.plist 另帶 `NSRequiresAquaSystemAppearance = No`（見
-# `Sources/vChewingIME_macOS/Resources/Info.plist`），安裝程式的來源 plist 沒有這一鍵。
+# `Sources/InkstoneIME_macOS/Resources/Info.plist`），安裝程式的來源 plist 沒有這一鍵。
 # 補上本旗標後兩支都記成 `sdk 13.3`，與 `vChewing-OSX-legacy` 以 Xcode 15.4 建出的參照產物一致。
 #
 # 版本值取自 `$(LEGACY_SDK)` 自己的 `SDKSettings.plist`，故換 SDK 不必另改一處。後出現者勝（同 `-target`
@@ -175,7 +175,7 @@ LEGACY_PRODUCTS_DIR ?= $(LEGACY_X86_DIR)
 debugLegacy: LEGACY_CONFIG := debug
 debugLegacy:
 	@export LC_ALL=C; export DEVELOPER_DIR="$(LEGACY_XCODE)"; set -e; \
-	echo "Building vChewingIME at the repo root with Swift 5.10 ($(LEGACY_CONFIG), $(LEGACY_X86_TRIPLE))…"; \
+	echo "Building InkstoneIME at the repo root with Swift 5.10 ($(LEGACY_CONFIG), $(LEGACY_X86_TRIPLE))…"; \
 	"$(LEGACY_TOOLCHAIN)/usr/bin/swift" build $(LEGACY_BUILD_FLAGS) \
 		--configuration "$(LEGACY_CONFIG)" \
 		--triple "$(LEGACY_X86_TRIPLE)" \
@@ -199,7 +199,7 @@ debugLegacy:
 releaseLegacy: LEGACY_CONFIG := release
 releaseLegacy:
 	@export LC_ALL=C; export DEVELOPER_DIR="$(LEGACY_XCODE)"; set -e; \
-	echo "Building vChewingIME at the repo root with Swift 5.10 ($(LEGACY_CONFIG), $(LEGACY_X86_TRIPLE))…"; \
+	echo "Building InkstoneIME at the repo root with Swift 5.10 ($(LEGACY_CONFIG), $(LEGACY_X86_TRIPLE))…"; \
 	"$(LEGACY_TOOLCHAIN)/usr/bin/swift" build $(LEGACY_BUILD_FLAGS) \
 		--configuration "$(LEGACY_CONFIG)" \
 		--triple "$(LEGACY_X86_TRIPLE)" \
@@ -207,14 +207,14 @@ releaseLegacy:
 		-Xcc -target -Xcc "$(LEGACY_X86_TRIPLE)" \
 		$(call LEGACY_PLATFORM_VERSION_FLAG,$(patsubst x86_64-apple-macosx%,%,$(LEGACY_X86_TRIPLE))) \
 		-Xlinker -force_load -Xlinker "$(LEGACY_ARCLITE)"; \
-	echo "Building vChewingIME at the repo root with Swift 5.10 ($(LEGACY_CONFIG), $(LEGACY_ARM_TRIPLE))…"; \
+	echo "Building InkstoneIME at the repo root with Swift 5.10 ($(LEGACY_CONFIG), $(LEGACY_ARM_TRIPLE))…"; \
 	"$(LEGACY_TOOLCHAIN)/usr/bin/swift" build $(LEGACY_BUILD_FLAGS) \
 		--configuration "$(LEGACY_CONFIG)" \
 		--triple "$(LEGACY_ARM_TRIPLE)" \
 		-Xswiftc -target -Xswiftc "$(LEGACY_ARM_TRIPLE)" \
 		-Xcc -target -Xcc "$(LEGACY_ARM_TRIPLE)" \
 		$(call LEGACY_PLATFORM_VERSION_FLAG,$(patsubst arm64-apple-macosx%,%,$(LEGACY_ARM_TRIPLE))); \
-	for exe in vChewing vChewingInstallerLegacy; do \
+	for exe in Inkstone InkstoneInstallerLegacy; do \
 		echo "Merging $$exe into a universal binary…"; \
 		lipo -create "$(LEGACY_ARM_DIR)/$$exe" "$(LEGACY_X86_DIR)/$$exe" -output "$(LEGACY_X86_DIR)/$$exe.universal"; \
 		mv -f "$(LEGACY_X86_DIR)/$$exe.universal" "$(LEGACY_X86_DIR)/$$exe"; \
@@ -222,8 +222,8 @@ releaseLegacy:
 	done; \
 	$(MAKE) bundleLegacy LEGACY_CONFIG=release
 
-# Assembles the two legacy `.app` bundles under `Build/Products/Legacy/` — `vChewing.app` (the IME)
-# and `vChewingInstallerLegacy.app` (the installer, embedding the IME).  Runs with Xcode 15 active
+# Assembles the two legacy `.app` bundles under `Build/Products/Legacy/` — `Inkstone.app` (the IME)
+# and `InkstoneInstallerLegacy.app` (the installer, embedding the IME).  Runs with Xcode 15 active
 # like the two build targets: the plugin itself is compiled by the host SDK, and `actool` is taken
 # from the active developer directory.
 #
@@ -271,7 +271,7 @@ lexiconLegacy:
 #
 # Produces the legacy distro's `.xcarchive`, the artifact to hand to Xcode Organizer for Developer
 # ID signing and notarization — the modern distro's counterpart is `make archive`.  The archive
-# holds `vChewingInstallerLegacy.app` (which embeds the IME) under `Products/Applications/` plus
+# holds `InkstoneInstallerLegacy.app` (which embeds the IME) under `Products/Applications/` plus
 # dSYMs for both executables, exactly the layout `BundleApps` writes on the modern side.
 #
 # It chains into `releaseLegacy` because an archive is a distribution artifact: a one-slice debug
@@ -310,7 +310,7 @@ cleanLegacy:
 # destination 各跑一次；只要把它們掛在 app 自己的建置目標上，`make release` 的 arm64／x86_64 兩個
 # slice 就會各編一次辭典（實測各 35–49 秒）。改由 `LexiconZone/LexiconBuildTrigger`（host-only）
 # 產製、集中到 `$(LEXICON_ASSETS_DIR)` 後，app 側只剩一個純複製的本地 plugin
-#（`Packages/vChewing_MainAssembly4Darwin/Plugins/LexiconAssetRelay`），成本以毫秒計。
+#（`Packages/Inkstone_MainAssembly4Darwin/Plugins/LexiconAssetRelay`），成本以毫秒計。
 #
 # 這與 `lexiconLegacy`（Swift 5.10 側）共用同一個套件與同一個 `collect` 家族；差別僅在工具鏈——本側
 # 用當前 shell 的 `swift`，不需 5.10 那組 toolchain／SDK／triple。兩側的資產目錄分開（本側
@@ -343,9 +343,9 @@ MACOS_SDK_VER := $(shell xcrun --sdk macosx --show-sdk-version 2>/dev/null)
 
 universal-build: lexiconModern
 	@# Remove previously-built binary artifacts from ARM64_DIR, X86_64_DIR, and NEXUS_DIR.
-	@rm -f $(ARM64_DIR)/vChewing $(ARM64_DIR)/vChewingInstaller
-	@rm -f $(X86_64_DIR)/vChewing $(X86_64_DIR)/vChewingInstaller
-	@rm -f $(NEXUS_DIR)/vChewing $(NEXUS_DIR)/vChewingInstaller
+	@rm -f $(ARM64_DIR)/Inkstone $(ARM64_DIR)/InkstoneInstaller
+	@rm -f $(X86_64_DIR)/Inkstone $(X86_64_DIR)/InkstoneInstaller
+	@rm -f $(NEXUS_DIR)/Inkstone $(NEXUS_DIR)/InkstoneInstaller
 	@# Dynamic products (`Product.library(type: .dynamic)`) are architecture-specific, so
 	@# stale copies must go as well — a leftover dylib would otherwise be lipo'd and embedded.
 	@rm -f $(ARM64_DIR)/*.dylib $(X86_64_DIR)/*.dylib
@@ -354,13 +354,13 @@ universal-build: lexiconModern
 	@touch $(NEXUS_DIR)/.pre-build-marker
 	swift build -c release --arch arm64
 	@# Check whether the built binary is at the Nexus path and its modified time is fresh. If these conditions are met, copy it to ARM64_DIR.
-	@if [ -f $(NEXUS_DIR)/vChewing ] && [ $(NEXUS_DIR)/vChewing -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
+	@if [ -f $(NEXUS_DIR)/Inkstone ] && [ $(NEXUS_DIR)/Inkstone -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
 		mkdir -p $(ARM64_DIR); \
-		cp -f $(NEXUS_DIR)/vChewing $(ARM64_DIR)/vChewing; \
+		cp -f $(NEXUS_DIR)/Inkstone $(ARM64_DIR)/Inkstone; \
 	fi
-	@if [ -f $(NEXUS_DIR)/vChewingInstaller ] && [ $(NEXUS_DIR)/vChewingInstaller -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
+	@if [ -f $(NEXUS_DIR)/InkstoneInstaller ] && [ $(NEXUS_DIR)/InkstoneInstaller -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
 		mkdir -p $(ARM64_DIR); \
-		cp -f $(NEXUS_DIR)/vChewingInstaller $(ARM64_DIR)/vChewingInstaller; \
+		cp -f $(NEXUS_DIR)/InkstoneInstaller $(ARM64_DIR)/InkstoneInstaller; \
 	fi
 	@# Resource bundles are arch-independent but in Swift 6.4 also land only in the Nexus path; copy them to ARM64_DIR so the later bundle loop finds them.
 	@for bundle in $(NEXUS_DIR)/*.bundle; do \
@@ -380,13 +380,13 @@ universal-build: lexiconModern
 	@touch $(NEXUS_DIR)/.pre-build-marker
 	swift build -c release --arch x86_64
 	@# Check whether the built binary is at the Nexus path and its modified time is fresh. If these conditions are met, copy it to X86_64_DIR.
-	@if [ -f $(NEXUS_DIR)/vChewing ] && [ $(NEXUS_DIR)/vChewing -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
+	@if [ -f $(NEXUS_DIR)/Inkstone ] && [ $(NEXUS_DIR)/Inkstone -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
 		mkdir -p $(X86_64_DIR); \
-		cp -f $(NEXUS_DIR)/vChewing $(X86_64_DIR)/vChewing; \
+		cp -f $(NEXUS_DIR)/Inkstone $(X86_64_DIR)/Inkstone; \
 	fi
-	@if [ -f $(NEXUS_DIR)/vChewingInstaller ] && [ $(NEXUS_DIR)/vChewingInstaller -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
+	@if [ -f $(NEXUS_DIR)/InkstoneInstaller ] && [ $(NEXUS_DIR)/InkstoneInstaller -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
 		mkdir -p $(X86_64_DIR); \
-		cp -f $(NEXUS_DIR)/vChewingInstaller $(X86_64_DIR)/vChewingInstaller; \
+		cp -f $(NEXUS_DIR)/InkstoneInstaller $(X86_64_DIR)/InkstoneInstaller; \
 	fi
 	@for dylib in $(NEXUS_DIR)/*.dylib; do \
 		if [ -f "$$dylib" ]; then \
@@ -396,10 +396,10 @@ universal-build: lexiconModern
 	done
 	@echo "Creating universal binaries..."
 	@mkdir -p $(UNIVERSAL_DIR)
-	@lipo -create $(ARM64_DIR)/vChewing $(X86_64_DIR)/vChewing \
-		-output $(UNIVERSAL_DIR)/vChewing
-	@lipo -create $(ARM64_DIR)/vChewingInstaller $(X86_64_DIR)/vChewingInstaller \
-		-output $(UNIVERSAL_DIR)/vChewingInstaller
+	@lipo -create $(ARM64_DIR)/Inkstone $(X86_64_DIR)/Inkstone \
+		-output $(UNIVERSAL_DIR)/Inkstone
+	@lipo -create $(ARM64_DIR)/InkstoneInstaller $(X86_64_DIR)/InkstoneInstaller \
+		-output $(UNIVERSAL_DIR)/InkstoneInstaller
 	@# Dynamic products need their own per-arch lipo: the bundles below are arch-independent,
 	@# the executables are handled above, and neither loop would carry a `.dylib` across.
 	@for dylib in $(ARM64_DIR)/*.dylib; do \
@@ -423,7 +423,7 @@ universal-build: lexiconModern
 	@# Re-stamp LC_BUILD_VERSION so the sdk field reflects the real macOS SDK (e.g. 27.0) while
 	@# preserving the deployment target as minos. SwiftPM writes the deployment target into sdk,
 	@# which disables Liquid Glass on macOS Tahoe; bundle-apps re-signs the assembled apps afterward.
-	@for bin in vChewing vChewingInstaller; do \
+	@for bin in Inkstone InkstoneInstaller; do \
 		minos=$$(otool -l -arch arm64 $(UNIVERSAL_DIR)/$$bin 2>/dev/null | awk '/LC_BUILD_VERSION/{f=1} f && /minos/{print $$2; exit}'); \
 		vtool -set-build-version macos $$minos $(MACOS_SDK_VER) \
 			-output $(UNIVERSAL_DIR)/$$bin.tmp $(UNIVERSAL_DIR)/$$bin && \
@@ -451,7 +451,7 @@ pkg-signed: archive
 # 兩份 zip 落 `Build/Notarized/`。
 #
 # `assemblePublish` 再把三份產物與 `shasum.txt` 湊進發佈目錄（預設 `../../Publish/
-# Published-v<版號>`，即 `_vChewing/Publish/` 底下那一層），檔名與 shasum 順序沿用
+# Published-v<版號>`，即 `_Inkstone/Publish/` 底下那一層），檔名與 shasum 順序沿用
 # 4.9.2 以來既有的習慣。
 NOTARY_PROFILE ?= AC_PASSWORD
 NOTARIZED_DIR ?= Build/Notarized
@@ -465,10 +465,10 @@ notarizeAppInstallers:
 assemblePublish: notarizeAppInstallers
 	@set -e; \
 	ver=$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Release-Version.plist); \
-	pkg="Build/vChewing-macOS-$$ver-signed.pkg"; \
+	pkg="Build/Inkstone-macOS-$$ver-signed.pkg"; \
 	if [ ! -f "$$pkg" ]; then echo "缺少 $$pkg；請先跑 make pkg-signed。" >&2; exit 1; fi; \
-	alt="vChewing-macOS-$$ver-signed-alternative.zip"; \
-	aqua="vChewingAqua-$$ver-signed.zip"; \
+	alt="Inkstone-macOS-$$ver-signed-alternative.zip"; \
+	aqua="InkstoneAqua-$$ver-signed.zip"; \
 	dst="$(PUBLISH_ROOT)/Published-v$$ver"; \
 	mkdir -p "$$dst"; \
 	cp "$$pkg" "$$dst/"; \
@@ -476,7 +476,7 @@ assemblePublish: notarizeAppInstallers
 	cp "$(NOTARIZED_DIR)/$$aqua" "$$dst/"; \
 	cd "$$dst"; \
 	rm -f .DS_Store; \
-	shasum -a 256 "$$alt" "vChewing-macOS-$$ver-signed.pkg" "$$aqua" > shasum.txt; \
+	shasum -a 256 "$$alt" "Inkstone-macOS-$$ver-signed.pkg" "$$aqua" > shasum.txt; \
 	ls -lh; \
 	echo; \
 	cat shasum.txt
@@ -499,14 +499,14 @@ debug: lexiconModern
 	@echo "Building and assembling app bundles (Debug)..."
 	swift package --allow-writing-to-package-directory bundle-apps -- --debug
 
-# ── Xcode-based build targets (legacy, requires vChewing.xcodeproj) ──
+# ── Xcode-based build targets (legacy, requires Inkstone.xcodeproj) ──
 
 # 定义日期和时间变量
 DATE_DIR := $(shell date +%Y-%m-%d)
 DATE_FILE := $(shell date +%Y-%-m-%-d)
 TIME_FILE := $(shell date +%H.%M)
 ARCHIVE_DIR := $(HOME)/Library/Developer/Xcode/Archives/$(DATE_DIR)
-ARCHIVE_NAME := vChewingInstaller-$(DATE_FILE)-$(TIME_FILE).xcarchive
+ARCHIVE_NAME := InkstoneInstaller-$(DATE_FILE)-$(TIME_FILE).xcarchive
 ARCHIVE_PATH := $(ARCHIVE_DIR)/$(ARCHIVE_NAME)
 
 xcode-release:
@@ -514,8 +514,8 @@ xcode-release:
 	@mkdir -p "$(ARCHIVE_DIR)"
 	@echo "Archiving to: $(ARCHIVE_PATH)"
 	xcodebuild archive \
-	-project vChewing.xcodeproj \
-	-scheme vChewingInstaller \
+	-project Inkstone.xcodeproj \
+	-scheme InkstoneInstaller \
 	-configuration Release \
 	-archivePath "$(ARCHIVE_PATH)" \
 	-allowProvisioningUpdates
@@ -523,12 +523,12 @@ xcode-release:
 xcode-debug:
 	@echo "Building debug configuration"
 	xcodebuild build \
-	-project vChewing.xcodeproj \
-	-scheme vChewingInstaller \
+	-project Inkstone.xcodeproj \
+	-scheme InkstoneInstaller \
 	-configuration Debug
 
 DSTROOT = /Library/Input Methods
-VC_APP_ROOT = $(DSTROOT)/vChewing.app
+VC_APP_ROOT = $(DSTROOT)/Inkstone.app
 
 # Pin LC_ALL so CJK collation stays identical regardless of the machine's locale settings.
 .PHONY: lint format lintFormat lintFormatUncommitted formatObjC
@@ -585,10 +585,10 @@ formatObjC:
 .PHONY: install-release
 
 install-debug: debug
-	open Build/Products/Debug/vChewingInstaller.app
+	open Build/Products/Debug/InkstoneInstaller.app
 
 install-release: release
-	open Build/Products/Release/vChewingInstaller.app
+	open Build/Products/Release/InkstoneInstaller.app
 
 .PHONY: clean
 
@@ -603,8 +603,8 @@ clean-spm:
 	rm -rf ./Packages/Build
 
 xcode-clean:
-	xcodebuild -scheme vChewingInstaller -configuration Debug $(BUILD_SETTINGS) clean || true
-	xcodebuild -scheme vChewingInstaller -configuration Release $(BUILD_SETTINGS) clean || true
+	xcodebuild -scheme InkstoneInstaller -configuration Debug $(BUILD_SETTINGS) clean || true
+	xcodebuild -scheme InkstoneInstaller -configuration Release $(BUILD_SETTINGS) clean || true
 
 gitclean:
 	git clean -fdx
@@ -625,18 +625,18 @@ gc:
 # 都重編；落倉內後既不碰使用者目錄，也免去為此傳 `--disable-sandbox`。
 test: lexiconModern
 	swift test --cache-path "$(CURDIR)/.build/cache"
-	swift test --package-path ./Packages/vChewing_OSNeutral_LibVanguard --cache-path "$(CURDIR)/.build/cache"
+	swift test --package-path ./Packages/Inkstone_OSNeutral_LibVanguard --cache-path "$(CURDIR)/.build/cache"
 
 xcode-test:
-	xcodebuild -project vChewing.xcodeproj -scheme vChewing -configuration Debug test
+	xcodebuild -project Inkstone.xcodeproj -scheme Inkstone -configuration Debug test
 
 .PHONY: gitrelease
 
 gitrelease:
-	@echo "Running git release script for vChewing-macOS..."
-	@chmod +x ./Scripts/vchewing-update.swift || true
+	@echo "Running git release script for Inkstone-macOS..."
+	@chmod +x ./Scripts/inkstone-update.swift || true
 	@if [ "$(DRY_RUN)" = "true" ]; then \
-		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/vchewing-update.swift --path . --dry-run; \
+		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/inkstone-update.swift --path . --dry-run; \
 	else \
-		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/vchewing-update.swift --path .; \
+		SWIFT_EXTRA_FLAGS="$(LEGACY_SWIFT_EXTRA_FLAGS)" ./Scripts/inkstone-update.swift --path .; \
 	fi

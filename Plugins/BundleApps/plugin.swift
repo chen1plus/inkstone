@@ -4,7 +4,7 @@
 
 // MARK: - BundleApps Command Plugin
 
-// Assembles macOS `.app` bundles for vChewing and vChewingInstaller,
+// Assembles macOS `.app` bundles for Inkstone and InkstoneInstaller,
 // replicating the output that `xcodebuild` produces from the xcodeproj.
 //
 // Usage:
@@ -89,13 +89,13 @@ struct BundleAppsPlugin: CommandPlugin {
     }
 
     // Locate built executables.
-    let vChewingExeURL = spmBuildDir.appending(path: "vChewing")
-    let installerExeURL = spmBuildDir.appending(path: "vChewingInstaller")
-    guard fm.fileExists(atPath: vChewingExeURL.path) else {
-      throw PluginError("vChewing executable not found at \(vChewingExeURL.path)")
+    let inkstoneExeURL = spmBuildDir.appending(path: "Inkstone")
+    let installerExeURL = spmBuildDir.appending(path: "InkstoneInstaller")
+    guard fm.fileExists(atPath: inkstoneExeURL.path) else {
+      throw PluginError("Inkstone executable not found at \(inkstoneExeURL.path)")
     }
     guard fm.fileExists(atPath: installerExeURL.path) else {
-      throw PluginError("vChewingInstaller executable not found at \(installerExeURL.path)")
+      throw PluginError("InkstoneInstaller executable not found at \(installerExeURL.path)")
     }
 
     // Discover SPM resource bundles and dynamic libraries next to the built executables.
@@ -112,21 +112,21 @@ struct BundleAppsPlugin: CommandPlugin {
     // `Build/Products/<Config>/` directory is also written by Xcode when the build
     // location is `<workspace>/Build/Products` (Xcode's `IDECustomBuildProductsPath`),
     // so removing the whole directory would destroy artifacts this plugin does not own
-    // (`vChewingDebuggable.app`, the per-target `.o`/`.swiftmodule` blobs, and Xcode's
+    // (`InkstoneDebuggable.app`, the per-target `.o`/`.swiftmodule` blobs, and Xcode's
     // own `.app.dSYM` bundles).
     try fm.createDirectory(at: outputDir, withIntermediateDirectories: true)
-    let vChewingApp = outputDir.appending(path: "vChewing.app")
-    let installerApp = outputDir.appending(path: "vChewingInstaller.app")
-    for ownedApp in [vChewingApp, installerApp] {
+    let inkstoneApp = outputDir.appending(path: "Inkstone.app")
+    let installerApp = outputDir.appending(path: "InkstoneInstaller.app")
+    for ownedApp in [inkstoneApp, installerApp] {
       try? fm.removeItem(at: ownedApp)
     }
 
-    // ── Step 2: Assemble vChewing.app ──────────────────────────────────
-    print("📦 Assembling vChewing.app...")
+    // ── Step 2: Assemble Inkstone.app ──────────────────────────────────
+    print("📦 Assembling Inkstone.app...")
     try assembleMainIMEApp(
-      appDir: vChewingApp,
+      appDir: inkstoneApp,
       packageDir: packageDir,
-      executableURL: vChewingExeURL,
+      executableURL: inkstoneExeURL,
       spmBundles: spmBundles,
       spmDylibs: spmDylibs,
       marketingVersion: marketingVersion,
@@ -134,29 +134,29 @@ struct BundleAppsPlugin: CommandPlugin {
       deploymentTarget: deploymentTarget,
       buildMetadata: buildMetadata
     )
-    print("  ✓ vChewing.app assembled.")
+    print("  ✓ Inkstone.app assembled.")
 
-    // ── Step 3: Assemble vChewingInstaller.app ─────────────────────────
-    print("📦 Assembling vChewingInstaller.app...")
+    // ── Step 3: Assemble InkstoneInstaller.app ─────────────────────────
+    print("📦 Assembling InkstoneInstaller.app...")
     try assembleInstallerApp(
       appDir: installerApp,
       packageDir: packageDir,
       executableURL: installerExeURL,
-      embeddedMainIMEApp: vChewingApp,
+      embeddedMainIMEApp: inkstoneApp,
       spmDylibs: spmDylibs,
       marketingVersion: marketingVersion,
       buildVersion: buildVersion,
       deploymentTarget: deploymentTarget,
       buildMetadata: buildMetadata
     )
-    print("  ✓ vChewingInstaller.app assembled.")
+    print("  ✓ InkstoneInstaller.app assembled.")
 
     // ── Step 4 (optional): Create .xcarchive ──────────────────────────
     if shouldArchive {
       print("📁 Creating .xcarchive...")
       let archivePath = try assembleXcarchive(
         installerApp: installerApp,
-        vChewingApp: vChewingApp,
+        inkstoneApp: inkstoneApp,
         spmBuildDir: spmBuildDir,
         packageDir: packageDir,
         marketingVersion: marketingVersion,
@@ -169,7 +169,7 @@ struct BundleAppsPlugin: CommandPlugin {
   }
 }
 
-// MARK: - vChewing.app Assembly
+// MARK: - Inkstone.app Assembly
 
 extension BundleAppsPlugin {
   private func assembleMainIMEApp(
@@ -187,13 +187,13 @@ extension BundleAppsPlugin {
     let contents = appDir.appending(path: "Contents")
     let macOS = contents.appending(path: "MacOS")
     let resources = contents.appending(path: "Resources")
-    let srcRes = packageDir.appending(path: "Sources/vChewingIME_macOS/Resources")
+    let srcRes = packageDir.appending(path: "Sources/InkstoneIME_macOS/Resources")
 
     try fm.createDirectory(at: macOS, withIntermediateDirectories: true)
     try fm.createDirectory(at: resources, withIntermediateDirectories: true)
 
     // ── Executable ──
-    let mainExecutable = macOS.appending(path: "vChewing")
+    let mainExecutable = macOS.appending(path: "Inkstone")
     try fm.copyItem(at: executableURL, to: mainExecutable)
 
     // ── Frameworks (SwiftPM dynamic products) ──
@@ -209,11 +209,11 @@ extension BundleAppsPlugin {
       source: srcRes.appending(path: "Info.plist"),
       destination: contents.appending(path: "Info.plist"),
       substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.inputmethod.vChewing",
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.inputmethod.Inkstone",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
-        "${EXECUTABLE_NAME}": "vChewing",
-        "${PRODUCT_NAME}": "vChewing",
+        "${EXECUTABLE_NAME}": "Inkstone",
+        "${PRODUCT_NAME}": "Inkstone",
         "${MACOSX_DEPLOYMENT_TARGET}": deploymentTarget,
       ],
       additionalKeys: [
@@ -270,7 +270,7 @@ extension BundleAppsPlugin {
     //
     // 六份 `.keylayout` 於原始碼樹即置於 `Resources/` 根、並**平鋪**複製進 `Contents/Resources/`：
     // 系統只在該形制下把它們登記為「輸入法私有佈局」（不可選取、隨輸入法一起卸除）。先前之巢狀
-    // `vChewingKeyLayout.bundle` 從未被登記（其 `KLInfo_*` 亦然），故已自原始碼樹移除。
+    // `InkstoneKeyLayout.bundle` 從未被登記（其 `KLInfo_*` 亦然），故已自原始碼樹移除。
     let keyLayoutSource = srcRes
     let keyLayouts = try fm.contentsOfDirectory(atPath: keyLayoutSource.path)
       .filter { $0.hasSuffix(".keylayout") }.sorted()
@@ -341,8 +341,8 @@ extension BundleAppsPlugin {
       additionalEntitlements["com.apple.security.cs.disable-library-validation"] = true
     }
     let processedEntitlements = try processEntitlements(
-      source: srcRes.appending(path: "vChewing.entitlements"),
-      bundleIdentifier: "org.atelierInmu.inputmethod.vChewing",
+      source: srcRes.appending(path: "Inkstone.entitlements"),
+      bundleIdentifier: "org.atelierInmu.inputmethod.Inkstone",
       additionalEntitlements: additionalEntitlements
     )
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
@@ -371,7 +371,7 @@ extension BundleAppsPlugin {
   }
 }
 
-// MARK: - vChewingInstaller.app Assembly
+// MARK: - InkstoneInstaller.app Assembly
 
 extension BundleAppsPlugin {
   private func assembleInstallerApp(
@@ -395,7 +395,7 @@ extension BundleAppsPlugin {
     try fm.createDirectory(at: resources, withIntermediateDirectories: true)
 
     // ── Executable ──
-    let mainExecutable = macOS.appending(path: "vChewingInstaller")
+    let mainExecutable = macOS.appending(path: "InkstoneInstaller")
     try fm.copyItem(at: executableURL, to: mainExecutable)
 
     // ── Frameworks (SwiftPM dynamic products) ──
@@ -411,11 +411,11 @@ extension BundleAppsPlugin {
       source: srcRes.appending(path: "Info.plist"),
       destination: contents.appending(path: "Info.plist"),
       substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.vChewing.vChewingInstaller",
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.Inkstone.InkstoneInstaller",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
-        "${EXECUTABLE_NAME}": "vChewingInstaller",
-        "${PRODUCT_NAME}": "vChewingInstaller",
+        "${EXECUTABLE_NAME}": "InkstoneInstaller",
+        "${PRODUCT_NAME}": "InkstoneInstaller",
         "${MACOSX_DEPLOYMENT_TARGET}": deploymentTarget,
       ],
       additionalKeys: [
@@ -441,10 +441,10 @@ extension BundleAppsPlugin {
       }
     }
 
-    // ── Embed the entire vChewing.app ──
+    // ── Embed the entire Inkstone.app ──
     try fm.copyItem(
       at: embeddedMainIMEApp,
-      to: resources.appending(path: "vChewing.app")
+      to: resources.appending(path: "Inkstone.app")
     )
 
     // ── Code sign ──
@@ -456,8 +456,8 @@ extension BundleAppsPlugin {
       additionalEntitlements["com.apple.security.cs.disable-library-validation"] = true
     }
     let processedEntitlements = try processEntitlements(
-      source: srcRes.appending(path: "vChewingInstaller.entitlements"),
-      bundleIdentifier: "org.atelierInmu.vChewing.vChewingInstaller",
+      source: srcRes.appending(path: "InkstoneInstaller.entitlements"),
+      bundleIdentifier: "org.atelierInmu.Inkstone.InkstoneInstaller",
       additionalEntitlements: additionalEntitlements
     )
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
@@ -473,14 +473,14 @@ extension BundleAppsPlugin {
   /// ```
   /// Name.xcarchive/
   ///   Info.plist
-  ///   Products/Applications/vChewingInstaller.app/
+  ///   Products/Applications/InkstoneInstaller.app/
   ///   dSYMs/
-  ///     vChewing.app.dSYM/
-  ///     vChewingInstaller.app.dSYM/
+  ///     Inkstone.app.dSYM/
+  ///     InkstoneInstaller.app.dSYM/
   /// ```
   private func assembleXcarchive(
     installerApp: URL,
-    vChewingApp: URL,
+    inkstoneApp: URL,
     spmBuildDir: URL,
     packageDir: URL,
     marketingVersion: String,
@@ -498,7 +498,7 @@ extension BundleAppsPlugin {
     let hour = cal.component(.hour, from: now)
     let minute = cal.component(.minute, from: now)
     let archiveName =
-      "vChewingInstaller-\(year)-\(month)-\(day)-\(String(format: "%02d%02d", hour, minute))hrs.xcarchive"
+      "InkstoneInstaller-\(year)-\(month)-\(day)-\(String(format: "%02d%02d", hour, minute))hrs.xcarchive"
 
     // Build the xcarchive inside the package directory first (sandbox-safe).
     let archiveDir = packageDir.appending(path: "Build/Products/\(archiveName)")
@@ -508,7 +508,7 @@ extension BundleAppsPlugin {
     // ── Products/Applications/ ──
     let productsApps = archiveDir.appending(path: "Products/Applications")
     try fm.createDirectory(at: productsApps, withIntermediateDirectories: true)
-    try fm.copyItem(at: installerApp, to: productsApps.appending(path: "vChewingInstaller.app"))
+    try fm.copyItem(at: installerApp, to: productsApps.appending(path: "InkstoneInstaller.app"))
 
     // ── dSYMs/ ──
     let dSYMsDir = archiveDir.appending(path: "dSYMs")
@@ -516,8 +516,8 @@ extension BundleAppsPlugin {
 
     // Generate dSYMs for both executables using dsymutil.
     for (name, app) in [
-      ("vChewing", vChewingApp),
-      ("vChewingInstaller", installerApp),
+      ("Inkstone", inkstoneApp),
+      ("InkstoneInstaller", installerApp),
     ] {
       let execPath = app.appending(path: "Contents/MacOS/\(name)").path
       let dSYMDest = dSYMsDir.appending(path: "\(name).app.dSYM").path
@@ -530,14 +530,14 @@ extension BundleAppsPlugin {
     let archiveInfo: [String: Any] = [
       "ArchiveVersion": 2,
       "CreationDate": now,
-      "Name": "vChewingInstaller",
-      "SchemeName": "vChewingInstaller",
+      "Name": "InkstoneInstaller",
+      "SchemeName": "InkstoneInstaller",
       "ApplicationProperties": [
-        "ApplicationPath": "Applications/vChewingInstaller.app",
+        "ApplicationPath": "Applications/InkstoneInstaller.app",
         "Architectures": try detectArchitectures(
-          executable: installerApp.appending(path: "Contents/MacOS/vChewingInstaller")
+          executable: installerApp.appending(path: "Contents/MacOS/InkstoneInstaller")
         ),
-        "CFBundleIdentifier": "org.atelierInmu.vChewing.vChewingInstaller",
+        "CFBundleIdentifier": "org.atelierInmu.Inkstone.InkstoneInstaller",
         "CFBundleShortVersionString": marketingVersion,
         "CFBundleVersion": buildVersion,
         "SigningIdentity": "",

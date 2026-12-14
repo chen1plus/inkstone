@@ -159,7 +159,7 @@
       let msgStr = msg.description
       if #available(macOS 26.0, *) {
         #if canImport(OSLog)
-          let logger = Logger(subsystem: "vChewing", category: "BookmarkManager")
+          let logger = Logger(subsystem: "Inkstone", category: "BookmarkManager")
           logger.log(level: .default, "\(msgStr, privacy: .public)")
           return
         #else

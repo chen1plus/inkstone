@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 資料模型（與 assets/userdef-metadata.json 之 schema 對位）。
+// 墨硯輸入法配置助手 // 資料模型（與 assets/userdef-metadata.json 之 schema 對位）。
 
 namespace VCA {
   /// 偏好值：與 `UserDef.DataType` 之六種載荷對位。
@@ -38,7 +38,7 @@ namespace VCA {
     labels: { [locale: string]: EntryLabels };
   }
 
-  /// 後設資料檔之根物件（`vChewingSharedCLI dump-userdef-metadata` 之產物）。
+  /// 後設資料檔之根物件（`InkstoneSharedCLI dump-userdef-metadata` 之產物）。
   export interface MetadataFile {
     schemaVersion: number;
     generator: string;
@@ -110,7 +110,7 @@ namespace VCA {
     starterNamedOff: { [rawValue: string]: boolean };
     /// 起始配置之「回歸出廠預設」段中，被使用者**逐項取消勾選**之鍵（rawValue → true）。
     ///
-    /// **預設為空**（＝全選）：本組未指名之相關鍵一律一併寫入唯音之出廠預設值，以免同一台
+    /// **預設為空**（＝全選）：本組未指名之相關鍵一律一併寫入墨硯之出廠預設值，以免同一台
     /// 電腦上他人（或自己先前）套用過之配置殘留；使用者可就任何一項取消勾選。
     starterResetOff: { [rawValue: string]: boolean };
     /// 是否只套用起始配置：勾選者跳過後面之逐項問題（全流程遂為四頁）。

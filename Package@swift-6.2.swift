@@ -3,8 +3,8 @@ import PackageDescription
 
 // **本檔是封堵檔（blocker），不是建置設定檔。**
 //
-// 本 manifest（`vChewingIME`）是倉根 meta-manifest：兩支執行檔 ＋ `BundleApps` 插件，其依賴閉包經
-// `vChewing_MainAssembly4Darwin` 一路吃到 `vChewing_OSNeutral_LibVanguard`；該聚合體已於其
+// 本 manifest（`InkstoneIME`）是倉根 meta-manifest：兩支執行檔 ＋ `BundleApps` 插件，其依賴閉包經
+// `Inkstone_MainAssembly4Darwin` 一路吃到 `Inkstone_OSNeutral_LibVanguard`；該聚合體已於其
 // `Package@swift-6.2.swift`／`Package@swift-6.3.swift` 明文拒絕該兩版，本 manifest 同步拒絕。
 //
 // 理由：Swift 6.2／6.3 對「default-isolated 的下游型別遵循 default-isolated 的上游協定」會強制索求
@@ -16,7 +16,7 @@ import PackageDescription
 // 可用的路：Swift 6.4 以上（見 `Package.swift`）。本 manifest 不在 Swift 5.10 側（無 5.10 對位版）。
 #error(
   """
-  vChewingIME 不支援 Swift 6.2 / 6.3 toolchain：Swift 6.x 僅支援 6.4+。
+  InkstoneIME 不支援 Swift 6.2 / 6.3 toolchain：Swift 6.x 僅支援 6.4+。
   6.2／6.3 對「default-isolated 下游型別遵循 default-isolated 協定」會強制索求明文 @MainActor
   （#ConformanceIsolation），故本依賴閉包在該兩版下不存在可用的產物形態。
   理由與實測見 vChewing-DevLogs/Research/Phase216_PostResearch.md §13.6。

@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 測試宿主（Phase 246：取代 `node --test tests/*.test.js`）。
+// 墨硯輸入法配置助手 // 測試宿主（Phase 246：取代 `node --test tests/*.test.js`）。
 //
 // 既有之五支測試檔與 DOM 替身**一字不改**——它們只 `require('node:test')`／
 // `require('node:assert')`／`require('./core-loader')`，而三者皆由本宿主提供。

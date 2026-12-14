@@ -2,7 +2,7 @@
 # 而存在的空殼套件，同時服務兩條建置鏈。
 #
 #   make build   collect      現代（Swift 6.4+）鏈：以**當前 shell 的 `swift`**、host-only 建置一次，
-#                             產物集中到固定目錄，供 `Packages/vChewing_MainAssembly4Darwin` 的
+#                             產物集中到固定目錄，供 `Packages/Inkstone_MainAssembly4Darwin` 的
 #                             `LexiconAssetRelayPlugin` 純複製注入。
 #   make build510 collect510  Swift 5.10 legacy 鏈：另備 toolchain 與 `DEVELOPER_DIR`，產物同樣集中，
 #                             供 `bundleLegacy`（`Plugins/BundleAppsLegacy`）取用。

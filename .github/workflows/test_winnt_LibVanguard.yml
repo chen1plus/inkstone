@@ -36,7 +36,7 @@ jobs:
           # -enable-testing in release (P289). The test step below runs the
           # release configuration with -Onone, because plain -O discovers zero
           # Swift Testing tests on Windows.
-          swift build --build-tests -c release --package-path ./Packages/vChewing_OSNeutral_LibVanguard/ --jobs 1 -Xswiftc -enable-testing
+          swift build --build-tests -c release --package-path ./Packages/Inkstone_OSNeutral_LibVanguard/ --jobs 1 -Xswiftc -enable-testing
 
       - name: Run tests (release, unoptimized)
         shell: pwsh
@@ -44,4 +44,4 @@ jobs:
           # `-Onone` keeps the Swift Testing content records alive in a release
           # build on Windows; with plain `-O` the runner sees none of them.
           # `--jobs 1` serializes the Windows resource-bundle copy race.
-          swift test -c release --package-path ./Packages/vChewing_OSNeutral_LibVanguard/ --jobs 1 -Xswiftc -Onone
+          swift test -c release --package-path ./Packages/Inkstone_OSNeutral_LibVanguard/ --jobs 1 -Xswiftc -Onone

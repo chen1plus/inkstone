@@ -37,17 +37,17 @@
 //
 // It then assembles the two `.app` bundles the legacy Xcode project produces:
 //
-//   Build/Products/Legacy/vChewing.app                    — the IME
-//   Build/Products/Legacy/vChewingInstallerLegacy.app     — the installer, embedding the IME
+//   Build/Products/Legacy/Inkstone.app                    — the IME
+//   Build/Products/Legacy/InkstoneInstallerLegacy.app     — the installer, embedding the IME
 //
 // The output directory is `Build/Products/Legacy/` and not `Build/Products/<Config>/`: the IME
-// bundle has to keep the name `vChewing.app`, which is the name `BundleApps` owns one level up.
+// bundle has to keep the name `Inkstone.app`, which is the name `BundleApps` owns one level up.
 // Each bundle carries its own copy of the collected runtime in `Contents/Frameworks/` and gets
 // `@executable_path/../Frameworks` appended to its rpath, which is exactly the two-tier lookup the
 // legacy Xcode build installs.
 //
 // The IME bundle takes its lexicon assets from `LegacyZone/Build/` — the 5.10 build carries no
-// lexicon dependency of its own (`Packages/vChewing_MainAssembly4Darwin/
+// lexicon dependency of its own (`Packages/Inkstone_MainAssembly4Darwin/
 // Package@swift-5.10.swift` omits it), so those three files are produced out of band by
 // `LexiconZone/LexiconBuildTrigger` built with the 5.10 toolchain (`make lexiconLegacy`).
 //
@@ -449,7 +449,7 @@ extension BundleAppsLegacyPlugin {
   }
 
   /// Assembles the IME app: the executable, its own copy of the Swift runtime, the resources the
-  /// modern `vChewing.app` also carries, and the lexicon assets the 5.10 manifest cannot inject.
+  /// modern `Inkstone.app` also carries, and the lexicon assets the 5.10 manifest cannot inject.
   private func assembleMainIMEApp(
     appDir: URL,
     packageDir: URL,
@@ -466,7 +466,7 @@ extension BundleAppsLegacyPlugin {
     let resources = contents.appendingPathComponent("Resources")
     let srcRes = packageDir
       .appendingPathComponent("Sources")
-      .appendingPathComponent("vChewingIME_macOS")
+      .appendingPathComponent("InkstoneIME_macOS")
       .appendingPathComponent("Resources")
 
     try fm.createDirectory(at: macOS, withIntermediateDirectories: true)
@@ -588,7 +588,7 @@ extension BundleAppsLegacyPlugin {
 
     // ── Code sign ──
     // The same three keys the modern plugin injects for its IME app; the legacy Xcode target
-    // carries them in `vChewing.entitlements` itself, and the shared file deliberately leaves them
+    // carries them in `Inkstone.entitlements` itself, and the shared file deliberately leaves them
     // out (the modern plugin injects them at signing time).
     //
     // Unlike the modern plugin, no `com.apple.security.cs.disable-library-validation` is needed:
@@ -600,7 +600,7 @@ extension BundleAppsLegacyPlugin {
       "com.apple.security.files.user-selected.read-write": true,
     ]
     let processedEntitlements = try processEntitlements(
-      source: srcRes.appendingPathComponent("vChewing.entitlements"),
+      source: srcRes.appendingPathComponent("Inkstone.entitlements"),
       bundleIdentifier: imeBundleIdentifier,
       additionalEntitlements: additionalEntitlements
     )
@@ -714,7 +714,7 @@ extension BundleAppsLegacyPlugin {
 
     // ── Code sign ──
     let processedEntitlements = try processEntitlements(
-      source: srcRes.appendingPathComponent("vChewingInstaller.entitlements"),
+      source: srcRes.appendingPathComponent("InkstoneInstaller.entitlements"),
       bundleIdentifier: installerBundleIdentifier
     )
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
@@ -849,7 +849,7 @@ extension BundleAppsLegacyPlugin {
   /// That bundle is what `Bundle.currentSPM` resolves, and the `.txtMap` is read from it by
   /// `LXMgr.getBundleDataPath`; the associated-phrase templates sit next to it because that is
   /// exactly where the modern build's injector plugins leave all three.  Nothing is copied flat
-  /// into `Contents/Resources/` — the modern `vChewing.app` does not carry them there either, so
+  /// into `Contents/Resources/` — the modern `Inkstone.app` does not carry them there either, so
   /// the two builds keep the same layout.
   private func copyLexiconAssets(from lexiconDir: URL, into resources: URL) throws {
     let fm = FileManager.default
@@ -932,7 +932,7 @@ extension BundleAppsLegacyPlugin {
   ///   apart once both sit in `/Applications` — the shared `Info.plist` already sets
   ///   `LSHasLocalizedDisplayName`, which is what makes LaunchServices read the name out of this file
   ///   instead of off the bundle's file name. The bundle on disk therefore stays
-  ///   `vChewingInstallerLegacy.app` while Finder shows the legacy name.
+  ///   `InkstoneInstallerLegacy.app` while Finder shows the legacy name.
   ///
   /// Merging rather than replacing is deliberate: `CFEULAContent`, which the About window reads
   /// through `Bundle.localizedInfoDictionary`, has to survive the copy untouched.
@@ -1087,15 +1087,15 @@ extension BundleAppsLegacyPlugin {
   /// ```
   /// Name.xcarchive/
   ///   Info.plist
-  ///   Products/Applications/vChewingInstallerLegacy.app/
+  ///   Products/Applications/InkstoneInstallerLegacy.app/
   ///   dSYMs/
-  ///     vChewing.app.dSYM/
-  ///     vChewingInstallerLegacy.app.dSYM/
+  ///     Inkstone.app.dSYM/
+  ///     InkstoneInstallerLegacy.app.dSYM/
   /// ```
   ///
   /// The installer goes under `Products/Applications/` because it is the artifact that carries the
   /// IME — the IME rides inside its `Contents/Resources/` — so it is what a distributable archive is
-  /// built around; the modern side archives `vChewingInstaller.app` for the same reason. dSYMs are
+  /// built around; the modern side archives `InkstoneInstaller.app` for the same reason. dSYMs are
   /// emitted for both executables, so that a report naming either bundle can be symbolicated.
   /// `SwiftSupport/` is deliberately absent: it exists for App Store uploads of apps that ship the
   /// Swift runtime, while this archive is meant for Developer ID signing and notarization.
@@ -1111,8 +1111,8 @@ extension BundleAppsLegacyPlugin {
     -> URL {
     let fm = FileManager.default
 
-    // `vChewingInstallerLegacy-YYYY-M-D-HHMMhrs.xcarchive` — the shape `BundleApps` uses for the
-    // modern distro's `vChewingInstaller-…`, and the shape Organizer expects to find.
+    // `InkstoneInstallerLegacy-YYYY-M-D-HHMMhrs.xcarchive` — the shape `BundleApps` uses for the
+    // modern distro's `InkstoneInstaller-…`, and the shape Organizer expects to find.
     let now = Date()
     let calendar = Calendar.current
     let stamp = [
@@ -1600,25 +1600,25 @@ private let requestedDylibNames = [
 ]
 
 /// The executables the legacy build produces, and the bundles named after them.
-private let imeExecutableName = "vChewing"
-private let installerExecutableName = "vChewingInstallerLegacy"
+private let imeExecutableName = "Inkstone"
+private let installerExecutableName = "InkstoneInstallerLegacy"
 private let executableNames = [imeExecutableName, installerExecutableName]
 
 /// The `.app` bundles the plugin assembles, and the identifiers their Info.plists and entitlements
 /// are stamped with. The IME keeps the mainstream identifier — both the legacy and the modern
-/// builds of it are `vChewing` — while the installer is renamed so that the two can coexist.
+/// builds of it are `Inkstone` — while the installer is renamed so that the two can coexist.
 private let imeBundleName = "\(imeExecutableName).app"
 private let installerBundleName = "\(installerExecutableName).app"
 private let appBundleNames = [imeBundleName, installerBundleName]
-private let imeBundleIdentifier = "org.atelierInmu.inputmethod.vChewing"
-private let installerBundleIdentifier = "org.atelierInmu.vChewing.vChewingInstallerLegacy"
+private let imeBundleIdentifier = "org.atelierInmu.inputmethod.Inkstone"
+private let installerBundleIdentifier = "org.atelierInmu.Inkstone.InkstoneInstallerLegacy"
 
 /// The deployment target the 5.10 binaries are built for. It is written into the installer's
 /// `LSMinimumSystemVersion`; the IME's Info.plist takes the same token.
 ///
 /// **10.9, because that is the entire point of this path** — the legacy distro is the only thing
 /// that has to run below macOS 10.10. Holding the floor there costs exactly three guards in
-/// `vChewing_SettingsUI` — nine `NSViewController.addChild` calls, the `NSSearchField` accessors
+/// `Inkstone_SettingsUI` — nine `NSViewController.addChild` calls, the `NSSearchField` accessors
 /// `placeholderString` / `sendsWholeSearchString` / `sendsSearchStringImmediately`, and
 /// `NSColor.secondaryLabelColor`; apart from those the closure compiles at 10.9 unchanged, and
 /// `vChewing-OSX-Legacy` shows the 10.9-compliant shape for each. The installer prints this value
@@ -1630,7 +1630,7 @@ private let legacyDeploymentTarget = "10.9"
 private let spmResourceBundleName = "MainAssembly4Darwin_MainAssembly4Darwin.bundle"
 
 /// Identifier prefix for the flat resource bundles SwiftPM 5.10 emits without an `Info.plist`.
-private let legacyResourceBundleIdentifierPrefix = "org.atelierInmu.vChewing.legacy"
+private let legacyResourceBundleIdentifierPrefix = "org.atelierInmu.Inkstone.legacy"
 
 /// What `make lexiconLegacy` (the 5.10 build of `LexiconZone/LexiconBuildTrigger`) yields and the
 /// IME app consumes.

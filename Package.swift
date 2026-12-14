@@ -3,33 +3,33 @@ import PackageDescription
 
 #if os(macOS)
   let package = Package(
-    name: "vChewingIME",
+    name: "InkstoneIME",
     platforms: [
       .macOS(.v12),
     ],
     products: [
       .executable(
-        name: "vChewing",
-        targets: ["vChewing"]
+        name: "Inkstone",
+        targets: ["Inkstone"]
       ),
       .executable(
-        name: "vChewingInstaller",
-        targets: ["vChewingInstaller"]
+        name: "InkstoneInstaller",
+        targets: ["InkstoneInstaller"]
       ),
     ],
     dependencies: [
-      .package(path: "./Packages/vChewing_InstallerAssembly4Darwin"),
-      .package(path: "./Packages/vChewing_MainAssembly4Darwin"),
+      .package(path: "./Packages/Inkstone_InstallerAssembly4Darwin"),
+      .package(path: "./Packages/Inkstone_MainAssembly4Darwin"),
     ],
     targets: [
       // MARK: - Executable Targets
 
       .executableTarget(
-        name: "vChewing",
+        name: "Inkstone",
         dependencies: [
-          .product(name: "MainAssembly4Darwin", package: "vChewing_MainAssembly4Darwin"),
+          .product(name: "MainAssembly4Darwin", package: "Inkstone_MainAssembly4Darwin"),
         ],
-        path: "./Sources/vChewingIME_macOS",
+        path: "./Sources/InkstoneIME_macOS",
         exclude: ["Resources"],
         sources: ["Modules"],
         swiftSettings: [
@@ -37,9 +37,9 @@ import PackageDescription
         ]
       ),
       .executableTarget(
-        name: "vChewingInstaller",
+        name: "InkstoneInstaller",
         dependencies: [
-          .product(name: "InstallerAssembly4Darwin", package: "vChewing_InstallerAssembly4Darwin"),
+          .product(name: "InstallerAssembly4Darwin", package: "Inkstone_InstallerAssembly4Darwin"),
         ],
         path: "./Sources/Installer_macOS",
         exclude: ["Resources"],
@@ -50,7 +50,7 @@ import PackageDescription
 
       // MARK: - Build Plugin
 
-      /// Assembles macOS `.app` bundles for vChewing and vChewingInstaller.
+      /// Assembles macOS `.app` bundles for Inkstone and InkstoneInstaller.
       ///
       /// Usage:
       /// ```
@@ -67,7 +67,7 @@ import PackageDescription
         capability: .command(
           intent: .custom(
             verb: "bundle-apps",
-            description: "Build and assemble macOS app bundles for vChewing and vChewingInstaller"
+            description: "Build and assemble macOS app bundles for Inkstone and InkstoneInstaller"
           ),
           permissions: [
             .writeToPackageDirectory(
@@ -82,7 +82,7 @@ import PackageDescription
 #else
 
   let package = Package(
-    name: "vChewingIME",
+    name: "InkstoneIME",
     targets: []
   )
 

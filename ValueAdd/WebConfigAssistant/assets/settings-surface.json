@@ -1,8 +1,8 @@
 {
   "generator": "tools/settings-surface.js",
   "sourceDirectories": [
-    "../../Packages/vChewing_SettingsUI/Sources/SettingsUI/SettingsUI",
-    "../../Packages/vChewing_SettingsUI/Sources/SettingsUI/SettingsCocoa"
+    "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsUI",
+    "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
   "scannedFileCount": 35,
   "count": 116,

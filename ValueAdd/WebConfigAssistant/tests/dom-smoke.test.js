@@ -59,10 +59,10 @@ test('冒煙：掛載後之 DOM 結構（Win2000 外框）', function () {
   walk(dom.root);
   assert.strictEqual(windows.length, 1, '應恰有一個 .vca-window');
   const win = windows[0];
-  // 產品名一律取 app l10n 之全稱（`i18n:Common.VChewing`）＋「配置助手」。
-  assert.ok(win.textContent.indexOf('唯音輸入法配置助手') >= 0, '標題帶應顯示助手之全稱');
-  assert.strictEqual(win.textContent.indexOf('唯音配置助手'), -1, '不得再出現舊的簡稱');
-  assert.ok(win.textContent.indexOf('歡迎使用唯音輸入法配置助手') >= 0, '首頁應為歡迎頁');
+  // 產品名一律取 app l10n 之全稱（`i18n:Common.Inkstone`）＋「配置助手」。
+  assert.ok(win.textContent.indexOf('墨硯輸入法配置助手') >= 0, '標題帶應顯示助手之全稱');
+  assert.strictEqual(win.textContent.indexOf('墨硯配置助手'), -1, '不得再出現舊的簡稱');
+  assert.ok(win.textContent.indexOf('歡迎使用墨硯輸入法配置助手') >= 0, '首頁應為歡迎頁');
 
   // 進度字樣與分段方塊：快速路線之四頁。
   // 類名一律以**逐詞**比對——`.vca-seg-host`（分段方塊之容器）含 `vca-seg` 之前綴，
@@ -197,7 +197,7 @@ test('冒煙：快速路線——只套用起始配置即四頁走完', function
     seen.push(stepTitle(dom));
     clickNext(dom);
   }
-  assert.deepStrictEqual(seen, ['歡迎使用唯音輸入法配置助手', '您的輸入習慣', '起始配置']);
+  assert.deepStrictEqual(seen, ['歡迎使用墨硯輸入法配置助手', '您的輸入習慣', '起始配置']);
   const summary = contentOf(dom).textContent;
   assert.ok(summary.indexOf('摘要與產生') >= 0, '末頁應為摘要頁');
   assert.ok(summary.indexOf('接下來怎麼做？') >= 0);
@@ -431,7 +431,7 @@ function blockAllLink(dom, headingFragment) {
 }
 
 function resetAllLink(dom) {
-  return blockAllLink(dom, '一併回歸唯音出廠預設的項目');
+  return blockAllLink(dom, '一併回歸墨硯出廠預設的項目');
 }
 
 function namedAllLink(dom) {
@@ -466,7 +466,7 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
     assert.strictEqual(boxes[raw].checked, true, '預設應全選：' + raw);
   }
   assert.strictEqual(allTableRows(dom).length, starter.keys.length, '全選時應列出全集');
-  assert.ok(contentOf(dom).textContent.indexOf('一併回歸唯音出廠預設的項目') >= 0);
+  assert.ok(contentOf(dom).textContent.indexOf('一併回歸墨硯出廠預設的項目') >= 0);
   // 題庫外之鍵（關聯詞語模式）應以 app 既有之顯示名呈現，而非 rawValue。
   const previewText = contentOf(dom).textContent;
   assert.ok(previewText.indexOf('關聯詞語模式') >= 0, '關聯詞語應以顯示名呈現');
@@ -704,7 +704,7 @@ test('冒煙：起始配置——套用、預覽、撤回與預設配置名', fu
   radios[1].click(); // 再點一次仍為套用（冪等）
   const preview = contentOf(dom).textContent;
   assert.ok(preview.indexOf('本組指名的項目') >= 0, '套用後應列出本組指名之項目');
-  assert.ok(preview.indexOf('一併回歸唯音出廠預設的項目') >= 0, '並應列出回歸出廠預設之項目');
+  assert.ok(preview.indexOf('一併回歸墨硯出廠預設的項目') >= 0, '並應列出回歸出廠預設之項目');
   assert.strictEqual(summaryRows(dom).length, starter.namedKeys.length,
     '第一段（指名）之列數應等於指名之鍵數');
   assert.strictEqual(allTableRows(dom).length, starter.keys.length,
@@ -889,7 +889,7 @@ test('冒煙：取消對話框會清空作答', function () {
   assert.ok(dialogYes, '應出現確認對話框');
   dialogYes.onclick();
   // 回到首頁；再前進時，先前之選取應已清空。
-  assert.ok(contentOf(dom).textContent.indexOf('歡迎使用唯音輸入法配置助手') >= 0);
+  assert.ok(contentOf(dom).textContent.indexOf('歡迎使用墨硯輸入法配置助手') >= 0);
   clickNext(dom);
   const after = findByTag(contentOf(dom), 'input');
   let checked = 0;
@@ -904,7 +904,7 @@ test('冒煙：鍵盤導覽（Alt+← 上一步）', function () {
   clickNext(dom);
   assert.ok(contentOf(dom).textContent.indexOf('您原本用哪一款輸入法') >= 0);
   dom.window.onkeydown({ keyCode: 37, altKey: true, target: dom.document.body });
-  assert.ok(contentOf(dom).textContent.indexOf('歡迎使用唯音輸入法配置助手') >= 0, 'Alt+← 應回到上一頁');
+  assert.ok(contentOf(dom).textContent.indexOf('歡迎使用墨硯輸入法配置助手') >= 0, 'Alt+← 應回到上一頁');
 });
 
 test('冒煙：「維持不變」右側標明保留之對象與該項之出廠預設值', function () {
@@ -921,7 +921,7 @@ test('冒煙：「維持不變」右側標明保留之對象與該項之出廠�
     if (option.textContent.indexOf('維持不變') === 0) { keepRow = option; break; }
   }
   assert.ok(keepRow, '應有「維持不變」之選項列');
-  assert.ok(keepRow.textContent.indexOf('保留您目前在唯音內的設定值') >= 0,
+  assert.ok(keepRow.textContent.indexOf('保留您目前在墨硯內的設定值') >= 0,
     '應說明保留之對象：' + keepRow.textContent);
   assert.ok(keepRow.textContent.indexOf('出廠預設為：') >= 0,
     '應附出廠預設值：' + keepRow.textContent);
@@ -1095,7 +1095,7 @@ test('靜態產物：dist/index.html 自動跳轉至 assistant.html', function (
   assert.ok(html.indexOf('http-equiv="refresh"') >= 0 && html.indexOf('url=assistant.html') >= 0,
     '應以 meta refresh 自動跳轉至 assistant.html');
   assert.ok(html.indexOf('href="assistant.html"') >= 0, '應附手動連結之後備');
-  assert.ok(html.indexOf('唯音輸入法配置助手') >= 0, '入口頁之標題應為助手之全稱');
+  assert.ok(html.indexOf('墨硯輸入法配置助手') >= 0, '入口頁之標題應為助手之全稱');
 });
 
 test('靜態產物：助手頁與入口頁皆附分享預覽（Open Graph）之標籤', function () {
@@ -1170,8 +1170,8 @@ test('冒煙：macOS 內建注音之接待流程（說明、文章連結、推�
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', 'macOS 內建注音'), '來源清單應有 macOS 內建注音一項');
   const text = contentOf(dom).textContent;
-  // 接待說明：明示「唯音預設即照內建注音的習慣」。
-  assert.ok(text.indexOf('唯音的預設值就是照 macOS 10.9 開始的內建注音的習慣來的') >= 0,
+  // 接待說明：明示「墨硯預設即照內建注音的習慣」。
+  assert.ok(text.indexOf('墨硯的預設值就是照 macOS 10.9 開始的內建注音的習慣來的') >= 0,
     '應顯示該來源之接待說明：' + text.slice(0, 240));
   assert.strictEqual(contentOf(dom).querySelectorAll('.vca-note-box').length, 1);
   // 文章連結：指向新增之 onboarding 文章（用戶端 permalink）。
@@ -1184,13 +1184,13 @@ test('冒煙：macOS 內建注音之接待流程（說明、文章連結、推�
     'https://vchewing.github.io/manual/onboarding_macOSZhuyinSinceSnowLeopard.html');
   assert.strictEqual(links[1].href,
     'https://vchewing.github.io/manual/onboarding_macOSZhuyinSinceSnowLeopard.html');
-  // 起始配置一頁亦指該文章，且該來源之起始配置為「有內容、但不改動唯音預設」之一組。
+  // 起始配置一頁亦指該文章，且該來源之起始配置為「有內容、但不改動墨硯預設」之一組。
   clickNext(dom);
   assert.strictEqual(stepTitle(dom), '起始配置');
   assert.ok(contentOf(dom).textContent.indexOf('您原本使用的是「macOS 內建注音') >= 0,
     '應點明該組配置所對應之來源');
 
-  // 推薦值：該文章明載之兩項行為，且皆為唯音之出廠預設。
+  // 推薦值：該文章明載之兩項行為，且皆為墨硯之出廠預設。
   const steps = VCA.buildSteps({ origin: 'macoszhuyin', typing: 'zhuyin' }, null);
   const byId = {};
   for (const step of steps) {
@@ -1240,7 +1240,7 @@ test('冒煙：首頁以 #114514 之小字顯示適配之輸入法版本', funct
     if (separator > 0) values[trimmed.slice(0, separator).trim()] = trimmed.slice(separator + 1).trim();
   }
   assert.ok(values.version && values.build, 'version.txt 應有 version 與 build');
-  const expected = '適配唯音輸入法 ' + values.version + ' (' + values.build + ')';
+  const expected = '適配墨硯輸入法 ' + values.version + ' (' + values.build + ')';
   assert.strictEqual(versionNodes[0].textContent, expected,
     '版本標示應與 version.txt 一致');
   assert.ok(welcome.textContent.indexOf(expected) >= 0);

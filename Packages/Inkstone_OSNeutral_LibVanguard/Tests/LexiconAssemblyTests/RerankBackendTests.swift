@@ -1,0 +1,315 @@
+// (c) 2025 and onwards The vChewing Project (LGPL v3.0 License or later).
+// ====================
+// This code is released under the SPDX-License-Identifier: `LGPL-3.0-or-later`.
+
+#if !os(Windows)
+  import Foundation
+  import Homa
+  import Testing
+
+  @testable import LexiconAssembly
+
+  // MARK: - RerankBackendTests
+
+  struct RerankBackendTests {
+    @Test("Manifest round-trips and computes effective weight")
+    func testManifestEffectiveWeight() throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
+      #expect(manifest.schema == LXAssembly.RerankManifest.schemaName)
+      #expect(manifest.contextRunes == 62)
+      #expect(abs((manifest.effectiveWeight ?? 0) - 1.8) < 1e-9)
+
+      let lnFixture = try Fixture(
+        script: Fixture.identityScript(generation: 7),
+        scoreBase: "ln"
+      )
+      let lnManifest = try LXAssembly.RerankManifest.load(from: lnFixture.manifestURL)
+      #expect(abs((lnManifest.effectiveWeight ?? 0) - 1.8 * log(10.0)) < 1e-9)
+    }
+
+    @Test("Manifest rejects missing score_base")
+    func testManifestMissingScoreBase() throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      var object = try #require(
+        JSONSerialization.jsonObject(with: Data(contentsOf: fixture.manifestURL)) as? [String: Any]
+      )
+      object.removeValue(forKey: "score_base")
+      try JSONSerialization.data(withJSONObject: object).write(to: fixture.manifestURL)
+      #expect(throws: LXAssembly.RerankManifestError.malformedJSON) {
+        try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
+      }
+    }
+
+    @Test("Manifest rejects unsupported score base")
+    func testManifestUnsupportedScoreBase() throws {
+      let fixture = try Fixture(
+        script: Fixture.identityScript(generation: 7),
+        scoreBase: "log3"
+      )
+      let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
+      #expect(throws: LXAssembly.RerankManifestError.unsupportedScoreBase("log3")) {
+        try manifest.validate(rootURL: fixture.root, expectedLexiconCRC32: fixture.lexiconCRC32)
+      }
+    }
+
+    @Test("Manifest rejects lexicon mismatch")
+    func testManifestLexiconMismatch() throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
+      #expect(throws: LXAssembly.RerankManifestError.lexiconMismatch(
+        expected: "deadbeef",
+        actual: fixture.lexiconCRC32
+      )) {
+        try manifest.validate(rootURL: fixture.root, expectedLexiconCRC32: "deadbeef")
+      }
+    }
+
+    @Test("Manifest rejects model CRC mismatch")
+    func testManifestModelHashMismatch() throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      try Data("tampered".utf8).write(to: fixture.modelURL)
+      let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
+      #expect(throws: LXAssembly.RerankManifestError.self) {
+        try manifest.validate(rootURL: fixture.root, expectedLexiconCRC32: fixture.lexiconCRC32)
+      }
+    }
+
+    @Test("CRC32 matches the standard check value")
+    func testCRC32CheckValue() throws {
+      let url = FileManager.default.temporaryDirectory
+        .appendingPathComponent("inkstone-crc32-\(UUID().uuidString)")
+      try Data("123456789".utf8).write(to: url)
+      defer { try? FileManager.default.removeItem(at: url) }
+      #expect(try LXAssembly.RerankManifest.crc32(of: url) == "cbf43926")
+    }
+
+    @Test("Process backend runs a valid rerank transaction")
+    func testProcessValidRerank() async throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      try await backend.prepare()
+      let job = try await backend.take(Fixture.request, generation: 7)
+      let result = try await backend.run(job)
+      #expect(result.order == [2, 0, 1])
+      #expect(try await backend.apply(result, to: job) == [2, 0, 1])
+      await backend.free()
+    }
+
+    @Test("Process backend latency stays under budget")
+    func testProcessLatency() async throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      try await backend.prepare()
+      var samples: [Double] = []
+      for _ in 0 ..< 60 {
+        let job = try await backend.take(Fixture.request, generation: 7)
+        let start = Date()
+        _ = try await backend.run(job)
+        samples.append(Date().timeIntervalSince(start))
+      }
+      samples.sort()
+      let p50 = samples[samples.count / 2]
+      let p95 = samples[Int(Double(samples.count - 1) * 0.95)]
+      print("P401 ProcessBackend latency p50=\(p50 * 1_000)ms p95=\(p95 * 1_000)ms")
+      #if !DEBUG
+        // 共享 CI runner 偶有排程尖峰；本機仍以 0.1s 為硬預算。
+        let budget = ProcessInfo.processInfo.environment["CI"] == nil ? 0.1 : 0.5
+        #expect(p95 < budget)
+      #endif
+      await backend.free()
+    }
+
+    @Test("Process backend rejects stale generation")
+    func testProcessStaleGeneration() async throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      try await backend.prepare()
+      let job = try await backend.take(Fixture.request, generation: 8)
+      await #expect(throws: LXAssembly.RerankBackendError.generationMismatch(
+        expected: 8,
+        actual: 7
+      )) {
+        try await backend.run(job)
+      }
+      await backend.free()
+    }
+
+    @Test("Process backend maps invalid output to invalidOutput")
+    func testProcessInvalidOutput() async throws {
+      let fixture = try Fixture(script: Fixture.invalidScript)
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      try await backend.prepare()
+      let job = try await backend.take(Fixture.request, generation: 7)
+      await #expect(throws: LXAssembly.RerankBackendError.invalidOutput) {
+        try await backend.run(job)
+      }
+      await backend.free()
+    }
+
+    @Test("Process backend maps crash to processExited")
+    func testProcessCrash() async throws {
+      let fixture = try Fixture(script: Fixture.crashScript)
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      try await backend.prepare()
+      let job = try await backend.take(Fixture.request, generation: 7)
+      await #expect(throws: LXAssembly.RerankBackendError.processExited) {
+        try await backend.run(job)
+      }
+      await backend.free()
+    }
+
+    @Test("Process backend times out and disables after consecutive failures")
+    func testProcessTimeoutDisables() async throws {
+      let fixture = try Fixture(script: Fixture.timeoutScript)
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.05,
+        maxConsecutiveFailures: 3
+      )
+      try await backend.prepare()
+      for _ in 0 ..< 3 {
+        let job = try await backend.take(Fixture.request, generation: 7)
+        await #expect(throws: LXAssembly.RerankBackendError.timeout) {
+          try await backend.run(job)
+        }
+      }
+      #expect(await backend.isDisabled)
+      await #expect(throws: LXAssembly.RerankBackendError.notPrepared) {
+        _ = try await backend.take(Fixture.request, generation: 7)
+      }
+      await backend.free()
+    }
+  }
+
+  // MARK: - Fixture
+
+  private struct Fixture {
+    // MARK: Lifecycle
+
+    init(script: String, scoreBase: String = "log10") throws {
+      self.lexiconCRC32 = Self.lexiconCRC32
+      self.root = FileManager.default.temporaryDirectory
+        .appendingPathComponent("inkstone-rerank-\(UUID().uuidString)", isDirectory: true)
+      try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+      self.modelURL = root.appendingPathComponent("model.bin")
+      try Data("model-bytes".utf8).write(to: modelURL)
+      let entrypointURL = root.appendingPathComponent("rerank.sh")
+      try script.write(to: entrypointURL, atomically: true, encoding: .utf8)
+      try FileManager.default.setAttributes(
+        [.posixPermissions: 0o755],
+        ofItemAtPath: entrypointURL.path
+      )
+      let modelCRC = try LXAssembly.RerankManifest.crc32(of: modelURL)
+      let object: [String: Any] = [
+        "schema": LXAssembly.RerankManifest.schemaName,
+        "weight": 1.8,
+        "margin": 0.0,
+        "tau": 2.0,
+        "context_runes": 62,
+        "max_candidates": 8,
+        "min_syllables": 1,
+        "max_syllables": 32,
+        "score_base": scoreBase,
+        "lexicon_crc32": lexiconCRC32,
+        "identifier": "org.inkstone.rerank.test",
+        "entrypoint": "rerank.sh",
+        "model": "model.bin",
+        "model_crc32": modelCRC,
+        "model_version": "test-1",
+      ]
+      self.manifestURL = root.appendingPathComponent("manifest.json")
+      try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+        .write(to: manifestURL)
+    }
+
+    // MARK: Internal
+
+    static let lexiconCRC32 = "01234567"
+
+    static let request: Homa.RerankRequest = {
+      let candidates = (0 ..< 3).map { index in
+        Homa.CandidatePath(steps: [], grams: [], score: Double(-index))
+      }
+      return Homa.RerankRequest(
+        context: "前文",
+        readingChain: ["甲", "乙", "丙"],
+        candidates: candidates
+      )
+    }()
+
+    static let invalidScript = """
+    #!/bin/sh
+    while IFS= read -r line; do
+      case "$line" in
+        *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
+        *'"command":"rerank"'*) printf 'not-json\\n' ;;
+      esac
+    done
+    """
+
+    static let crashScript = """
+    #!/bin/sh
+    while IFS= read -r line; do
+      case "$line" in
+        *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
+        *'"command":"rerank"'*) exit 0 ;;
+      esac
+    done
+    """
+
+    static let timeoutScript = """
+    #!/bin/sh
+    while IFS= read -r line; do
+      case "$line" in
+        *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
+        *'"command":"rerank"'*) sleep 1 ;;
+      esac
+    done
+    """
+
+    let root: URL
+    let manifestURL: URL
+    let modelURL: URL
+    let lexiconCRC32: String
+
+    static func identityScript(generation: Int) -> String {
+      """
+      #!/bin/sh
+      while IFS= read -r line; do
+        case "$line" in
+          *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
+          *'"command":"rerank"'*) printf '{"generation":\(generation),"order":[2,0,1]}\\n' ;;
+        esac
+      done
+      """
+    }
+  }
+#endif

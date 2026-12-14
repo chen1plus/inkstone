@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 建置鏈之宿主入口（Phase 246）。
+// 墨硯輸入法配置助手 // 建置鏈之宿主入口（Phase 246）。
 //
 // 以 macOS 內建之 **JXA**（`osascript -l JavaScript`）為 JS 宿主，令整條建置鏈
 // 只要求 devenv 事先安裝 `tsc`。

@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手之建置器（零 npm 相依；由 tools/host 之 JXA 宿主執行，不需要 node）。
+// 墨硯輸入法配置助手之建置器（零 npm 相依；由 tools/host 之 JXA 宿主執行，不需要 node）。
 //
 // 產物：
 //   dist/js/<module>.js   ← `tsc` 之產物（本檔不負責編譯，只負責串接）
@@ -22,10 +22,10 @@ const ASSETS_DIR = path.join(ROOT, 'assets');
 // 載入順序即執行順序：tsc 之產物是「全域 script」，沒有模組系統可供解析相依。
 // 入口頁之文案（助手之全稱一律取 app l10n 之全稱；此處為靜態檔，故四語系各備一句）。
 const UI_TITLE = {
-  'zh-Hant': '唯音輸入法配置助手',
-  'zh-Hans': '唯音输入法配置助手',
-  en: 'vChewing Configuration Assistant',
-  ja: '唯音入力アプリ配置助手',
+  'zh-Hant': '墨硯輸入法配置助手',
+  'zh-Hans': '墨砚输入法配置助手',
+  en: 'Inkstone Configuration Assistant',
+  ja: '墨硯入力アプリ配置助手',
 };
 const UI_LEAD = {
   'zh-Hant': '正在前往配置助手……',
@@ -53,17 +53,17 @@ const SHARE_IMAGE_HEIGHT = '248';
 const OG_URL_ASSISTANT = SITE_ROOT + 'assistant/assistant.html';
 const OG_URL_ENTRY = SITE_ROOT + 'assistant/';
 const SITE_NAME = {
-  'zh-Hant': '唯音輸入法',
-  'zh-Hans': '唯音输入法',
-  en: 'vChewing',
-  ja: '唯音入力アプリ',
+  'zh-Hant': '墨硯輸入法',
+  'zh-Hans': '墨砚输入法',
+  en: 'Inkstone',
+  ja: '墨硯入力アプリ',
 };
 // 僅供分享預覽之一句話：助手介面內不出現此句，故與 src/i18n.ts 無涉（沿 UI_LEAD 之例）。
 const OG_DESCRIPTION = {
-  'zh-Hant': '回答幾個問題，取得一份為您整理的唯音配置包。',
-  'zh-Hans': '回答几个问题，取得一份为您整理的唯音配置包。',
-  en: 'Answer a few questions and get a vChewing configuration profile fitted to how you type.',
-  ja: 'いくつかの質問に答えると、お使いの入力に合わせた唯音の配置データを作成します。',
+  'zh-Hant': '回答幾個問題，取得一份為您整理的墨硯配置包。',
+  'zh-Hans': '回答几个问题，取得一份为您整理的墨砚配置包。',
+  en: 'Answer a few questions and get a Inkstone configuration profile fitted to how you type.',
+  ja: 'いくつかの質問に答えると、お使いの入力に合わせた墨硯の配置データを作成します。',
 };
 const OG_LOCALE = {
   'zh-Hant': 'zh_TW',

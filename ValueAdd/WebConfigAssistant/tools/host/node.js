@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // node API 之墊片（Phase 246）。
+// 墨硯輸入法配置助手 // node API 之墊片（Phase 246）。
 //
 // 建置鏈與測試所用到之 node 面（實測清單）僅止於此：
 //   fs(readFileSync／writeFileSync／existsSync／readdirSync／statSync／mkdirSync)、

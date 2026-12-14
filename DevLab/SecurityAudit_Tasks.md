@@ -1,4 +1,4 @@
-## vChewing Security Audit Tasks (2025-12-04)
+## Inkstone Security Audit Tasks (2025-12-04)
 
 以下為由安全審計 (bookmark/entitlements/typed unarchiving) 得出的任務清單，已標記出優先順序與推薦實作步驟。
 
@@ -9,7 +9,7 @@
 ## ✅ 已完成
 
 - [x] Audit UpdateSputnik
-  - 檢查 `UpdateSputnik` 下載到的 plist 內容並限制可用 scheme（建議強制 `https`），避免打開任意或不安全的 URL。檔案位置：`Packages/vChewing_UpdateSputnik/Sources/UpdateSputnik/UpdateSputnik.swift`
+  - 檢查 `UpdateSputnik` 下載到的 plist 內容並限制可用 scheme（建議強制 `https`），避免打開任意或不安全的 URL。檔案位置：`Packages/Inkstone_UpdateSputnik/Sources/UpdateSputnik/UpdateSputnik.swift`
   - 建議：若可能，對更新清單簽章或驗證以避免 MITM 攻擊。
 
 ---
@@ -21,19 +21,19 @@
   - 問題：多處 `NSApp.shell(...)` 或 `ShellHelper.shell(...)` 使用 `-c`（`zsh -c` / `bash -c`），並以字串插入參數，可能導致命令注入。請改成 `Process.executableURL` + `arguments` 的呼叫方式，並避免使用 shell 字串解析。
   - 主要檔案：
     - `Installer/InstallerShared.swift` (函式 `NSApplication.shell`)
-    - `Packages/vChewing_OSFrameworkImpl/Sources/OSFrameworkImpl/AppKitImpl/AppKitImpl_Misc.swift`
+    - `Packages/Inkstone_OSFrameworkImpl/Sources/OSFrameworkImpl/AppKitImpl/AppKitImpl_Misc.swift`
     - `Source/Data/Sources/LibVanguardChewingData/Utils/ShellHelper.swift`
     - 其他呼叫 `NSApp.shell(...)` 的地方：`Installer/MainViewImpl.swift` 等。
   - 建議步驟：
     1. 新增一個安全 shell wrapper，例如 `exec(_ executable: String, args: [String])`，確保 `executableURL` 與 `arguments` 分離。
     2. 對所有呼叫 `-c` 的地方改用 wrapper，或直接改為 `Process` 調用。
     3. 新增單元測試，模擬注入內容與非注入場景，確保拒絕惡意參數。
-  - 額外：檢查開發腳本 `Scripts/vchewing-update.swift` 及 `Source/Data/.../DataBuilder_*` 的參數處理。這些腳本可能接受 CLI 參數或環境變數（例如 `--path`），若這些參數會被放入 `-lc`/`-c` 之命令字串中，請替換為 `Process.executableURL` + `arguments`，或嚴格的參數 escape / 驗證。
+  - 額外：檢查開發腳本 `Scripts/inkstone-update.swift` 及 `Source/Data/.../DataBuilder_*` 的參數處理。這些腳本可能接受 CLI 參數或環境變數（例如 `--path`），若這些參數會被放入 `-lc`/`-c` 之命令字串中，請替換為 `Process.executableURL` + `arguments`，或嚴格的參數 escape / 驗證。
 
 - [x] Fix Hotenka SQL & URL Building (High)
 
   - 問題：`HotenkaChineseConverter` 在建立 SQLite 查詢時使用字串插入（例如：`theKey = '...`），以及使用 `URL(string: dictDir + $0)` 來建立檔案系統路徑。兩者均為風險源（SQL injection 與路徑解析錯誤）。
-  - 主要檔案：`Packages/vChewing_Hotenka/Sources/Hotenka/HotenkaChineseConverter.swift`
+  - 主要檔案：`Packages/Inkstone_Hotenka/Sources/Hotenka/HotenkaChineseConverter.swift`
   - 建議步驟：
     1. 改為使用 `sqlite3_prepare_v2` + `sqlite3_bind_text` / `sqlite3_bind_int`，杜絕 SQL 注入風險。
     2. 將路徑建立換成 `URL(fileURLWithPath: base).appendingPathComponent(filename)`，或在 Swift 中使用 `FileManager` 檢查與處理檔案。
@@ -55,7 +55,7 @@
 
 - [x] Harden Candidate Text Services (High)
   - 問題：`CandidateTextService` 允許以 `@URL:` 含 user-editable 的 URL 字串與 `@SEL:` 含 selector 的字串，並在 UI 中把這些輸入當作可執行動作（`NSWorkspace.shared.open(url)` 或 `performSelector`）執行。若使用者/偏好設定可由外部操控，攻擊者可將惡意 URL（javascript: 等）或任意 selector 放入偏好中以誘導執行。
-  - 主要檔案：`Packages/vChewing_OSNeutral_LibVanguard/Sources/Shared/CandidateTextService.swift`、`Packages/vChewing_MainAssembly4Darwin/Sources/MainAssembly/CandidateTextService_SelectorImpl.swift`、`Packages/vChewing_MainAssembly4Darwin/Sources/MainAssembly/SessionController/InputSession_Delegates.swift`
+  - 主要檔案：`Packages/Inkstone_OSNeutral_LibVanguard/Sources/Shared/CandidateTextService.swift`、`Packages/Inkstone_MainAssembly4Darwin/Sources/MainAssembly/CandidateTextService_SelectorImpl.swift`、`Packages/Inkstone_MainAssembly4Darwin/Sources/MainAssembly/SessionController/InputSession_Delegates.swift`
   - 建議步驟：
     1. URL 白名單：`CandidateTextService` 構造時已限制 `@URL:` 只接受 `http`/`https` 這兩個 scheme。
     2. Selector 白名單：`finalSanityCheck` 已修改為 deny-by-default，並新增白名單（`copyUnicodeMetadata:`、`copyRuby*`、`copyInline*`、`copyBraille*`），且在 `Coordinator.runTask` 執行前再次檢查。已加入單元測試來驗證不允許的 `@SEL:` 或不安全 URL 被拒絕。
@@ -75,8 +75,8 @@
 ## 目前不處理或無法處理的內容
 
 - 1. Harden Kimo NSConnection handling (Medium)
-  - 問題：`KimoCommunicator` 使用 `NSConnection rootProxyForConnectionWithRegisteredName` (舊 IPC 機制) 來與 Yahoo! Kimo 進行資料交換。雖然這是舊 API，會帶來來源驗證的風險，但 Yahoo! Kimo 自 2012 年底即停止維護（該專案被徹底取消），且原始設計針對 macOS 10.4+，不能支援 `NSXPCConnection`。vChewing 的目的僅是幫助遷移 Kimo 使用者資料；若要保持相容性，應避免移除該對接，而是以防禦性方式降低風險。
-  - 主要檔案：`Packages/vChewing_KimoDataReader/Sources/ObjcKimoCommunicator/KimoCommunicator.m`
+  - 問題：`KimoCommunicator` 使用 `NSConnection rootProxyForConnectionWithRegisteredName` (舊 IPC 機制) 來與 Yahoo! Kimo 進行資料交換。雖然這是舊 API，會帶來來源驗證的風險，但 Yahoo! Kimo 自 2012 年底即停止維護（該專案被徹底取消），且原始設計針對 macOS 10.4+，不能支援 `NSXPCConnection`。Inkstone 的目的僅是幫助遷移 Kimo 使用者資料；若要保持相容性，應避免移除該對接，而是以防禦性方式降低風險。
+  - 主要檔案：`Packages/Inkstone_KimoDataReader/Sources/ObjcKimoCommunicator/KimoCommunicator.m`
   - 建議步驟（不可改用 XPC 或不易轉移時）：
     1. 最小暴露面：將 Kimo 的 IPC 行為限定在 user-initiated 路徑（例如：匯入/匯出按鍵），並避免在背景自動啟動該連線。
     2. 輸入格式驗證：對 `userPhraseDBDictionaryAtRow:`, `exportUserPhraseDBToFile:` 等回傳內容進行結構 & schema 驗證（例如只接受 [String: String] / 具體 keys），拒絕任意不合格式或超大 payload。
@@ -106,12 +106,12 @@
     - `NSApp.shell`/`ShellHelper`: 改寫後以單元測試確保安全和可預期輸出。
   - 建議步驟：
     1. 建立 `macos-latest` workflow，包含 `swift test` 執行的 packages。
-    2. 啟用 `swift test` 過濾對應 macOS-only 包（`Jad_BookmarkManager`, `vChewing_Hotenka`, `UpdateSputnik` 等）。
+    2. 啟用 `swift test` 過濾對應 macOS-only 包（`Jad_BookmarkManager`, `Inkstone_Hotenka`, `UpdateSputnik` 等）。
     3. 新增 `CandidateTextService` 的單元測試：
       - 註：目前已新增與強化 `build_darwin_MainAssembly.yml`，使 macOS CI:
         - 使用 `actions/checkout@v4` 並檢出 submodule。
         - 快取 SwiftPM 與 `.build` 產物以加速重複工作。
-        - 在 macOS Runner 上為關鍵 macOS-only package（`vChewing_OSNeutral_LibVanguard`, `vChewing_MainAssembly4Darwin`, `vChewing_Hotenka`, `vChewing_OSFrameworkImpl`, `vChewing_UpdateSputnik`, `Jad_BookmarkManager`）逐一執行 `swift test`。
+        - 在 macOS Runner 上為關鍵 macOS-only package（`Inkstone_OSNeutral_LibVanguard`, `Inkstone_MainAssembly4Darwin`, `Inkstone_Hotenka`, `Inkstone_OSFrameworkImpl`, `Inkstone_UpdateSputnik`, `Jad_BookmarkManager`）逐一執行 `swift test`。
         - 適當處理 `swift test` 回傳的 `no tests found` (exit code 1) 情況，不會使 CI 失敗。
 
     - 確認 `@URL:` 只接受 `http`/`https`（`file:`、`data:`、`javascript:`、`mailto:` 等均被拒絕）。
@@ -140,13 +140,13 @@
 ## 參考檔案
 
 - `Packages/Jad_BookmarkManager/Sources/BookmarkManager/BookmarkManager.swift`
-- `Packages/vChewing_UpdateSputnik/Sources/UpdateSputnik/UpdateSputnik.swift`
+- `Packages/Inkstone_UpdateSputnik/Sources/UpdateSputnik/UpdateSputnik.swift`
 - `Installer/InstallerShared.swift`
 - `Installer/MainViewImpl.swift`
-- `Packages/vChewing_OSFrameworkImpl/Sources/OSFrameworkImpl/AppKitImpl/AppKitImpl_Misc.swift`
+- `Packages/Inkstone_OSFrameworkImpl/Sources/OSFrameworkImpl/AppKitImpl/AppKitImpl_Misc.swift`
 - `Source/Data/Sources/LibVanguardChewingData/Utils/ShellHelper.swift`
-- `Packages/vChewing_Hotenka/Sources/Hotenka/HotenkaChineseConverter.swift`
-- `Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly/LXFacade_SQLExtension.swift`
+- `Packages/Inkstone_Hotenka/Sources/Hotenka/HotenkaChineseConverter.swift`
+- `Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/LXFacade_SQLExtension.swift`
 
 ---
 

@@ -1,14 +1,14 @@
-# 唯音輸入法配置助手（vChewing Configuration Assistant）
+# 墨硯輸入法配置助手（Inkstone Configuration Assistant）
 
-唯音輸入法（vChewing）的偏好設定項目繁多（現有 131 條），初次接觸者往往不知從何調起。本目錄是「**唯音輸入法配置助手**」的原始碼與建置來源：它是一個**單檔自足**的網頁小工具，以分支問卷問出使用者的打字背景與習慣，整理出一份「**配置包**」（JSON）；使用者把配置包匯入唯音，即可一次完成整組偏好的調整。
+墨硯輸入法（Inkstone）的偏好設定項目繁多（現有 131 條），初次接觸者往往不知從何調起。本目錄是「**墨硯輸入法配置助手**」的原始碼與建置來源：它是一個**單檔自足**的網頁小工具，以分支問卷問出使用者的打字背景與習慣，整理出一份「**配置包**」（JSON）；使用者把配置包匯入墨硯，即可一次完成整組偏好的調整。
 
 ## 一、這是什麼
 
 - **交付物**：`dist/assistant.html`——CSS 與 JavaScript 皆已內聯的單一 HTML 檔；可雙擊開啟（`file://`）、可部署到任何網頁空間，亦可直接嵌入網頁。
 - **目錄入口頁**：`dist/index.html`——以 `<meta http-equiv="refresh">` 自動跳轉至 `assistant.html`，附手動連結後備；把整個 `dist/` 目錄丟上網即可使用。
-- **使用者動線**：在助手內作答 → 於摘要頁按「複製」取得配置包（或下載 `vChewing_Preferences.json`）→ 切到唯音「偏好設定 → 一般設定」→ 按「點此從剪貼簿匯入（由配置助手生成的）配置資料」→ 核對清單 → 按「套用」。
+- **使用者動線**：在助手內作答 → 於摘要頁按「複製」取得配置包（或下載 `Inkstone_Preferences.json`）→ 切到墨硯「偏好設定 → 一般設定」→ 按「點此從剪貼簿匯入（由配置助手生成的）配置資料」→ 核對清單 → 按「套用」。
 - 助手完全在使用者的瀏覽器內運作：不會把使用者填入的內容帶離該部電腦，也不會讀取電腦上的任何設定（唯「深入說明 →」之連結會開啟官網頁面）。
-- 助手之產物另有一份收錄於 `vChewing.app` 的 `Contents/Resources/assistant/`，供離線使用（見 §十）。
+- 助手之產物另有一份收錄於 `Inkstone.app` 的 `Contents/Resources/assistant/`，供離線使用（見 §十）。
 - `dist/core.js`（無 DOM 的純邏輯）與 `dist/app.js`（含 DOM 介面的完整程式）是中間產物，供測試與除錯使用；真正的交付物是上面兩個 HTML。
 
 ### 配置包之格式
@@ -19,17 +19,17 @@
 {
   "__UserDefMeta": {
     "title": "極簡包（只表態一項）",
-    "description": "由唯音輸入法配置助手生成：只調整了選字窗字號一項，其餘一概不動。"
+    "description": "由墨硯輸入法配置助手生成：只調整了選字窗字號一項，其餘一概不動。"
   },
   "CandidateListTextSize": 32
 }
 ```
 
-- 根層的 `__UserDefMeta`（`title`／`description`）是唯音匯入時顯示於清單的中介資訊，置於最前。
-- 其餘每一條鍵都是唯音 `UserDef` 的 `rawValue`（如 `CandidateListTextSize`）；值之型別與值域依唯音之後設資料。助手一律以 `rawValue` 為鍵（少數 case 之 `rawValue` 與其名稱略有出入，屬歷史遺留；一切以 `assets/userdef-metadata.json` 為準）。
-- 配置包是**稀疏**的：只寫入使用者明確表態過的鍵；未出現的鍵，唯音匯入時一概不碰。
-- 唯音之匯入語意是「**只寫入包內出現的鍵**」——助手如何為「多組配置互相殘留」把關，見 §五第 5 條。
-- 助手能收得下的值，唯音必須也收得下：最終權威是唯音端的 `UserDef.importFromDictionary(_:)`（定義於 `Packages/vChewing_OSNeutral_LibVanguard/Sources/Shared/UserDef/UserDef.swift`）；助手端之驗證只是先驗，兩者之落差由 Swift 側契約測試守住（見 §七）。
+- 根層的 `__UserDefMeta`（`title`／`description`）是墨硯匯入時顯示於清單的中介資訊，置於最前。
+- 其餘每一條鍵都是墨硯 `UserDef` 的 `rawValue`（如 `CandidateListTextSize`）；值之型別與值域依墨硯之後設資料。助手一律以 `rawValue` 為鍵（少數 case 之 `rawValue` 與其名稱略有出入，屬歷史遺留；一切以 `assets/userdef-metadata.json` 為準）。
+- 配置包是**稀疏**的：只寫入使用者明確表態過的鍵；未出現的鍵，墨硯匯入時一概不碰。
+- 墨硯之匯入語意是「**只寫入包內出現的鍵**」——助手如何為「多組配置互相殘留」把關，見 §五第 5 條。
+- 助手能收得下的值，墨硯必須也收得下：最終權威是墨硯端的 `UserDef.importFromDictionary(_:)`（定義於 `Packages/Inkstone_OSNeutral_LibVanguard/Sources/Shared/UserDef/UserDef.swift`）；助手端之驗證只是先驗，兩者之落差由 Swift 側契約測試守住（見 §七）。
 
 ## 二、使用者的流程
 
@@ -43,7 +43,7 @@
 - **背景頁**收兩個分支樞紐：「您原本用哪一款輸入法？」與「您主要用哪一種打字方式？」。兩題本身不輸出任何鍵，但決定後續的推薦值（`Profile`）。
 - **起始配置頁**依所選 profile 給出一組現成配置：
   - 內容即推薦值表對該 profile 的**全集**（不另立一份題庫）；逐項頁上標示的推薦值與此處所寫入者恆為同組同值。
-  - 該頁明示將寫入的兩段內容：「本組指名的項目」與「一併回歸唯音出廠預設的項目」。兩段皆為**逐項核取清單**（預設全選，可逐項取消，亦各有「全部勾選／全部取消勾選」連結）；取消某項即該鍵不予更動。
+  - 該頁明示將寫入的兩段內容：「本組指名的項目」與「一併回歸墨硯出廠預設的項目」。兩段皆為**逐項核取清單**（預設全選，可逐項取消，亦各有「全部勾選／全部取消勾選」連結）；取消某項即該鍵不予更動。
   - 取捨項預設為「套用這組起始配置」。套用之後即可直接前往摘要結束，除非想更細緻地逐項微調。
   - 使用者親自改過的鍵不會被覆蓋；取消套用只撤回助手寫入、且未被使用者改動過的鍵。
 - **逐項頁**：每題之預設狀態為「維持不變」（＝不輸出該鍵），題下標示推薦值（若有）。每頁另有「以推薦值（或出廠預設值）補齊本頁未答之項目」開關——這是**逐頁、明示**的動作：只補上本頁尚未表態的鍵，不動已作答者。「維持不變」之註記亦會標明該鍵的出廠預設值。
@@ -58,7 +58,7 @@
 - **macOS**（JXA 與 Foundation 皆為系統內建）。
 - **`tsc`：TypeScript 7 之原生執行檔**（見 §三.1）。
 
-（`surface`／`metadata`／`version-check` 等目標會讀取 `Packages/` 與倉根檔案，故請在完整的 `vChewing-macOS` 檢出內執行本目錄之 Makefile；其中 `metadata*` 另需 Swift 工具鏈——會以 `swift run` 執行 `vChewingSharedCLI`。）
+（`surface`／`metadata`／`version-check` 等目標會讀取 `Packages/` 與倉根檔案，故請在完整的 `Inkstone-macOS` 檢出內執行本目錄之 Makefile；其中 `metadata*` 另需 Swift 工具鏈——會以 `swift run` 執行 `InkstoneSharedCLI`。）
 
 ### 三.1 `tsc` 之取得（三條路，皆不需 node／npm）
 
@@ -93,7 +93,7 @@ make check-tsc   # 驗證「執行檔不是以 #! 起頭之啟動器」
 ## 四、常用指令
 
 ```sh
-cd vChewing-macOS/ValueAdd/WebConfigAssistant
+cd Inkstone-macOS/ValueAdd/WebConfigAssistant
 make bundle   # 產出 dist/assistant.html（單檔自足）
 make serve    # 本機預覽 http://127.0.0.1:8787/assistant.html（需 python3）
 make audit    # 提交前總檢
@@ -111,7 +111,7 @@ make audit    # 提交前總檢
 - `make audit`——提交前總檢：型別檢查＋ES5 守衛＋單元測試＋後設資料防漂移＋i18n 稽核＋曝露面防漂移＋版本防漂移＋契約樣本防漂移。
 - `make serve`——本機預覽（產物本身可雙擊開啟，故僅開發期需要）。
 - `make deploy`——複製產物進官網倉（不自動提交；見 §十）。
-- `make metadata`——自唯音重新導出後設資料，並與入庫版逐位元組比對（有差即失敗）。
+- `make metadata`——自墨硯重新導出後設資料，並與入庫版逐位元組比對（有差即失敗）。
 - `make metadata-update`——重新導出後設資料並寫入 `assets/`（僅在 Swift 側確有變更時執行）。
 - `make metadata-audit`——以 `--strict` 稽核 i18n：缺鍵或真欠譯即失敗。
 - `make surface`——重新掃描設定介面之曝露面（見 §五第 2 條）。
@@ -126,13 +126,13 @@ make audit    # 提交前總檢
 ## 五、設計約束（改題庫或推薦值前必讀）
 
 1. **不替使用者決定未表態之事。** 每個單選題之預設選項一律為「維持不變」；未表態即不輸出該鍵。推薦值之補齊是**逐頁、明示**的動作，不是全域預設。
-2. **只問設定介面曝露過的選項。** 凡未出現於唯音設定介面（`Packages/vChewing_SettingsUI` 之 `SettingsUI/`（SwiftUI）或 `SettingsCocoa/`（AppKit））者，使用者即無從自行調整——助手問了也只會把人推進死巷。此集合由 `tools/settings-surface.js` 掃描那兩個目錄之源碼生成（`assets/settings-surface.json`），並由 `tests/questions.test.js` 以「題庫 ⊆ 曝露面」之不變式守住；設定介面增刪曝露項時跑 `make surface` 即可跟上。
-3. **只寫唯音收得下的值。** 前端先驗（型別、值域、選項）一律從嚴：凡本目錄之驗證所接受者，唯音之匯入端亦須接受。此契約由 Swift 側契約測試守住（見 §七）。
-4. **推薦值必須有依據。** 推薦值表是官網既有策展知識（`onboarding/*.md`、`manual/preferences.md` 一類）的可執行化，或唯音既有行為之對位；助手**不**為「讓起始配置看起來有用」而臆造值——無依據者寧可照實顯示（如「沒有需要先套用的項目」）。
-5. **起始配置封閉於固定之鍵全集。** 唯音之匯入是「只寫入包內出現的鍵」，故稀疏的配置會互相殘留——極端例：`kCassetteEnabled`（磁帶）一旦為真會停用注音輸入，前一位使用者留下它，下一位注音使用者就當場壞掉。為此起始配置一律封閉於 `starterUniverse()`（現為 20 鍵；較舊系統另依 `minimumOS` 過濾，如 macOS 10.9 為 18 鍵）：全集內有推薦值者寫入該值（「指名」）、無者寫入唯音之**出廠預設值**（「回歸」）。於是任兩組配置之鍵集完全相同，同一台電腦上換人套用時後者必完整覆蓋前者；全集之外的一切偏好（選字窗字級、熱鍵、通知……）一概不碰。此封閉性由 `tests/questions.test.js` 以「任兩組配置之鍵集逐項相等」之不變式守住。
+2. **只問設定介面曝露過的選項。** 凡未出現於墨硯設定介面（`Packages/Inkstone_SettingsUI` 之 `SettingsUI/`（SwiftUI）或 `SettingsCocoa/`（AppKit））者，使用者即無從自行調整——助手問了也只會把人推進死巷。此集合由 `tools/settings-surface.js` 掃描那兩個目錄之源碼生成（`assets/settings-surface.json`），並由 `tests/questions.test.js` 以「題庫 ⊆ 曝露面」之不變式守住；設定介面增刪曝露項時跑 `make surface` 即可跟上。
+3. **只寫墨硯收得下的值。** 前端先驗（型別、值域、選項）一律從嚴：凡本目錄之驗證所接受者，墨硯之匯入端亦須接受。此契約由 Swift 側契約測試守住（見 §七）。
+4. **推薦值必須有依據。** 推薦值表是官網既有策展知識（`onboarding/*.md`、`manual/preferences.md` 一類）的可執行化，或墨硯既有行為之對位；助手**不**為「讓起始配置看起來有用」而臆造值——無依據者寧可照實顯示（如「沒有需要先套用的項目」）。
+5. **起始配置封閉於固定之鍵全集。** 墨硯之匯入是「只寫入包內出現的鍵」，故稀疏的配置會互相殘留——極端例：`kCassetteEnabled`（磁帶）一旦為真會停用注音輸入，前一位使用者留下它，下一位注音使用者就當場壞掉。為此起始配置一律封閉於 `starterUniverse()`（現為 20 鍵；較舊系統另依 `minimumOS` 過濾，如 macOS 10.9 為 18 鍵）：全集內有推薦值者寫入該值（「指名」）、無者寫入墨硯之**出廠預設值**（「回歸」）。於是任兩組配置之鍵集完全相同，同一台電腦上換人套用時後者必完整覆蓋前者；全集之外的一切偏好（選字窗字級、熱鍵、通知……）一概不碰。此封閉性由 `tests/questions.test.js` 以「任兩組配置之鍵集逐項相等」之不變式守住。
    - 全集另收「不出題、但同屬打字風格」之鍵（現僅 `kAssociatedPhrasesEnabled`：「關聯詞語模式」）。該鍵不在設定介面曝露面內，故不入題庫；其可復原路徑是輸入法選單（⌃⌘O）。
 6. **使用者的表態優先。** 使用者親自改過的鍵不受起始配置覆蓋；取消套用只撤回助手寫入、且未被使用者改動過的鍵。
-7. **文案不手抄。** 偏好選項的標題與說明一律取自唯音自己的 `.strings`（經後設資料導出），故助手的措辭永不與 app 分歧；助手自己的句子（步驟標題、按鈕、提示）才寫在 `src/i18n.ts`。
+7. **文案不手抄。** 偏好選項的標題與說明一律取自墨硯自己的 `.strings`（經後設資料導出），故助手的措辭永不與 app 分歧；助手自己的句子（步驟標題、按鈕、提示）才寫在 `src/i18n.ts`。
 
 ### 新增題目之檢查清單
 
@@ -151,7 +151,7 @@ ValueAdd/WebConfigAssistant/
 ├── version.txt              ← 助手適配之輸入法版本（與倉根 Release-Version.plist 比對）
 ├── assets/
 │   ├── assistant.css        ← 樣式（Windows 2000／ME 復古風）
-│   ├── userdef-metadata.json← 唯音偏好之後設資料（導出物，入庫）
+│   ├── userdef-metadata.json← 墨硯偏好之後設資料（導出物，入庫）
 │   └── settings-surface.json← 設定介面之曝露鍵集（掃描物，入庫）
 ├── src/                     ← TypeScript 原始碼（全域 script、namespace VCA）
 │   ├── globals.ts           ← 建置期注入之全域值（型別宣告）
@@ -180,7 +180,7 @@ ValueAdd/WebConfigAssistant/
     ├── target-version.js    ← version.txt 之讀取與比對
     ├── settings-surface.js  ← 掃描設定介面之曝露面
     ├── fixtures.js          ← 由助手自身核心邏輯生成契約樣本
-    ├── embed-into-bundle.sh ← 收錄進 vChewing.app（供三條建置路徑呼叫）
+    ├── embed-into-bundle.sh ← 收錄進 Inkstone.app（供三條建置路徑呼叫）
     └── host/                ← JXA 宿主（run.js／node.js／loader.js／tests.js）
 ```
 
@@ -232,20 +232,20 @@ osascript -l JavaScript tools/host/run.js --tests
 
 ## 七、資料之防漂移與契約測試
 
-助手需要知道唯音全部偏好鍵之名稱、型別、值域、預設值與四語系標籤——這些**一律不手抄**，且以機器守住漂移。
+助手需要知道墨硯全部偏好鍵之名稱、型別、值域、預設值與四語系標籤——這些**一律不手抄**，且以機器守住漂移。
 
-- **後設資料（`assets/userdef-metadata.json`）**：由唯音自己導出（`vChewingSharedCLI dump-userdef-metadata`；四語系之 `.strings` ＋ 兩個 `--extra-label-prefix`，用以收錄「不在 `UserDef` 命名空間內、但助手也需要」之既有 i18n 標籤——如注音／拼音排列之選單名稱）。`make metadata` 重新導出並與入庫版**逐位元組**比對，有差即失敗；`make metadata-update` 更新入庫版；`make metadata-audit` 以 `--strict` 稽核缺鍵與真欠譯。建置一律只走本倉內那份 `Packages/vChewing_OSNeutral_LibVanguard`，不跨倉。
+- **後設資料（`assets/userdef-metadata.json`）**：由墨硯自己導出（`InkstoneSharedCLI dump-userdef-metadata`；四語系之 `.strings` ＋ 兩個 `--extra-label-prefix`，用以收錄「不在 `UserDef` 命名空間內、但助手也需要」之既有 i18n 標籤——如注音／拼音排列之選單名稱）。`make metadata` 重新導出並與入庫版**逐位元組**比對，有差即失敗；`make metadata-update` 更新入庫版；`make metadata-audit` 以 `--strict` 稽核缺鍵與真欠譯。建置一律只走本倉內那份 `Packages/Inkstone_OSNeutral_LibVanguard`，不跨倉。
 - **設定介面曝露面（`assets/settings-surface.json`）**：由 `tools/settings-surface.js` 掃描 `SettingsUI`／`SettingsCocoa` 之源碼生成（另含注音／拼音排列之順序、標籤與分組——皆取自 app 源碼，助手不手抄）。`make surface` 更新、`make surface-check` 防漂移。
-- **契約樣本（`tests/fixtures/*.json`）**：由 `tools/fixtures.js` 以助手自己的核心邏輯（`dist/core.js`）實際生成，故樣本恆等於助手之真實產物（手抄必然漂移）。`make fixtures` 更新、`make fixtures-check` 防漂移。Swift 側之契約測試 `Packages/vChewing_SettingsUI/Tests/SettingsUITests/AssistantContractTests.swift` 讀取這批樣本，斷言「唯音一概收得下、且不含黑名單鍵」——助手一旦產出唯音不收的包，Swift 側測試即紅。該測試只做純查詢（`UserDef.destructureExchange(_:)` ＋ `UserDef.diffAgainstCurrent(_:)`），不呼叫 `importFromExchangeJSON(_:)`；其 fixture 之定位以 `#filePath` 為錨，故無須改動任何 `Package.swift`。
-- **版本（`version.txt`）**：助手適配之輸入法版本（`key=value` 形制），於首頁顯示為「適配唯音輸入法 〈版本〉 (〈build〉)」。倉庫側之 SSOT 是倉根 `Release-Version.plist`；`make version-check` 比對兩者。發版時由 `Scripts/vchewing-update.swift` 一併更新 `version.txt`（並有驗收；沒寫入即發版流程中止）——平時無須手改。
+- **契約樣本（`tests/fixtures/*.json`）**：由 `tools/fixtures.js` 以助手自己的核心邏輯（`dist/core.js`）實際生成，故樣本恆等於助手之真實產物（手抄必然漂移）。`make fixtures` 更新、`make fixtures-check` 防漂移。Swift 側之契約測試 `Packages/Inkstone_SettingsUI/Tests/SettingsUITests/AssistantContractTests.swift` 讀取這批樣本，斷言「墨硯一概收得下、且不含黑名單鍵」——助手一旦產出墨硯不收的包，Swift 側測試即紅。該測試只做純查詢（`UserDef.destructureExchange(_:)` ＋ `UserDef.diffAgainstCurrent(_:)`），不呼叫 `importFromExchangeJSON(_:)`；其 fixture 之定位以 `#filePath` 為錨，故無須改動任何 `Package.swift`。
+- **版本（`version.txt`）**：助手適配之輸入法版本（`key=value` 形制），於首頁顯示為「適配墨硯輸入法 〈版本〉 (〈build〉)」。倉庫側之 SSOT 是倉根 `Release-Version.plist`；`make version-check` 比對兩者。發版時由 `Scripts/inkstone-update.swift` 一併更新 `version.txt`（並有驗收；沒寫入即發版流程中止）——平時無須手改。
 
 ## 八、語言與文案
 
 - 四語系：`zh-Hant`／`zh-Hans`／`en`／`ja`。語言決定序：URL `?lang=` ＞ `navigator.language` ＞ `zh-Hant`；切換語言**不重置**答案。
-- 助手自身的介面文案（步驟標題、按鈕、摘要……）為手寫之四語系表，置於 `src/i18n.ts`（缺鍵時回退 `zh-Hant`；完整性由 `tests/i18n.test.js` 守住）。偏好選項之標題與說明則**一律來自唯音已翻譯好的 `.strings`**（經後設資料導出）。
+- 助手自身的介面文案（步驟標題、按鈕、摘要……）為手寫之四語系表，置於 `src/i18n.ts`（缺鍵時回退 `zh-Hant`；完整性由 `tests/i18n.test.js` 守住）。偏好選項之標題與說明則**一律來自墨硯已翻譯好的 `.strings`**（經後設資料導出）。
 - `zh-Hant` 之語言名一律作「繁體中文」（不用「正體中文」）。
 - `zh-Hans` 一律為「臺灣華語、簡體字形」（zh-Hans-TW）：只簡化字形，**不得改用大陸用語**——剪贴簿 ≠ 剪贴板、汇入 ≠ 导入、设定 ≠ 设置、资料 ≠ 数据、视窗 ≠ 窗口、软体 ≠ 软件、拷贝 ≠ 复制、使用者 ≠ 用户……此紀律由 `tests/i18n.test.js` 以禁用詞表守住。
-- 產品名一律取 app l10n 之全稱（唯音輸入法配置助手／唯音输入法配置助手／vChewing Configuration Assistant／唯音入力アプリ配置助手）。若文稿中逐字引用 app 按鈕文案（如摘要頁之「由配置助手生成的」），不得逕改措辭。
+- 產品名一律取 app l10n 之全稱（墨硯輸入法配置助手／墨砚输入法配置助手／Inkstone Configuration Assistant／墨硯入力アプリ配置助手）。若文稿中逐字引用 app 按鈕文案（如摘要頁之「由配置助手生成的」），不得逕改措辭。
 
 ## 九、目標環境與相容性
 
@@ -260,20 +260,20 @@ osascript -l JavaScript tools/host/run.js --tests
 
 - 「深入說明 →」之目標由 `DOC_BASE` 決定：**預設為官網之絕對位址 `https://vchewing.github.io/`**——產物可雙擊開啟（`file://`），而相對路徑在 `file://` 下必為死鏈。若助手與官網同網域（部署於 `<站根>/assistant/`），可改用 `make deploy DOC_BASE=../`。文章路徑一律取官網各篇之實際 `permalink`（如 `manual/preferences.html`）。
 
-**app bundle**：`tools/embed-into-bundle.sh` 把 `dist/assistant.html` 收錄到 `vChewing.app` 之 `Contents/Resources/assistant/`。**只收 `assistant.html`**：它是單檔自足之物，`dist/index.html`（目錄入口之跳轉頁）在此情境無用。三條建置路徑共用同一支腳本，且皆在**簽章之前**呼叫（資源受簽章封印，簽後追加會使簽章失效）：
+**app bundle**：`tools/embed-into-bundle.sh` 把 `dist/assistant.html` 收錄到 `Inkstone.app` 之 `Contents/Resources/assistant/`。**只收 `assistant.html`**：它是單檔自足之物，`dist/index.html`（目錄入口之跳轉頁）在此情境無用。三條建置路徑共用同一支腳本，且皆在**簽章之前**呼叫（資源受簽章封印，簽後追加會使簽章失效）：
 
 - SwiftPM 現代側：`Plugins/BundleApps/plugin.swift` 之 `embedAssistant`（`make debug`／`release`／`archive`）。
 - SwiftPM 5.10 legacy 側：`Plugins/BundleAppsLegacy/plugin.swift`（`make debugLegacy`／`releaseLegacy`／`archiveLegacy`）。
-- Xcode：`vChewing.xcodeproj` 之 `vChewing` 目標上的 Run Script phase「Run Script (Embed Configuration Assistant)」。
+- Xcode：`Inkstone.xcodeproj` 之 `Inkstone` 目標上的 Run Script phase「Run Script (Embed Configuration Assistant)」。
 
-**何以在 plugin 內呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做**：`--archive` 會在同一趟 plugin 執行內完成組裝與封存，事後補做會漏掉 `.xcarchive`；且上面三條路徑皆恰好落在簽章之前——資源受簽章封印，簽後追加會使簽章失效（實測：收錄後 `codesign --verify --strict` 仍回 `valid on disk` 與 `satisfies its Designated Requirement`）。另：收錄進 IME 之後，安裝程式所內嵌之那份 `vChewing.app` 亦一併帶著它（其組裝在 IME 之後）。
+**何以在 plugin 內呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做**：`--archive` 會在同一趟 plugin 執行內完成組裝與封存，事後補做會漏掉 `.xcarchive`；且上面三條路徑皆恰好落在簽章之前——資源受簽章封印，簽後追加會使簽章失效（實測：收錄後 `codesign --verify --strict` 仍回 `valid on disk` 與 `satisfies its Designated Requirement`）。另：收錄進 IME 之後，安裝程式所內嵌之那份 `Inkstone.app` 亦一併帶著它（其組裝在 IME 之後）。
 
 **唯一的閘是 `tsc`**：當且僅當偵測到 `tsc` 時才編譯並收錄；未偵測到、或編譯失敗，一律只印警告、**絕不中斷輸入法之建置**（本步為選配）。
 
 ## 十一、授權與延伸閱讀
 
-本目錄之內容以 **MulanPSL-2.0** 授權（與 `vChewing-macOS` 之自研內容一致）。
+本目錄之內容以 **MulanPSL-2.0** 授權（與 `Inkstone-macOS` 之自研內容一致）。
 
 - 專案總覽與開發公約：`../../README.md`、`../../AGENTS.md`。
-- 匯入端實作（交換格式之權威）：`Packages/vChewing_OSNeutral_LibVanguard/Sources/Shared/UserDef/UserDef.swift`。
-- 契約測試：`Packages/vChewing_SettingsUI/Tests/SettingsUITests/AssistantContractTests.swift`。
+- 匯入端實作（交換格式之權威）：`Packages/Inkstone_OSNeutral_LibVanguard/Sources/Shared/UserDef/UserDef.swift`。
+- 契約測試：`Packages/Inkstone_SettingsUI/Tests/SettingsUITests/AssistantContractTests.swift`。

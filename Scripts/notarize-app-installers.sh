@@ -55,8 +55,8 @@ usage() {
   --help, -h                  顯示本說明
 
 產物：
-  vChewing-macOS-<版本>-signed-alternative.zip   現代版（vChewingInstaller.app）
-  vChewingAqua-<版本>-signed.zip                  legacy 版（vChewingInstallerLegacy.app）
+  Inkstone-macOS-<版本>-signed-alternative.zip   現代版（InkstoneInstaller.app）
+  InkstoneAqua-<版本>-signed.zip                  legacy 版（InkstoneInstallerLegacy.app）
 EOF
 }
 
@@ -95,9 +95,9 @@ case "$IDENTITY" in
     ;;
 esac
 
-# 最新一份 archive：檔名形如 `vChewingInstaller-2026-11-13-0212hrs.xcarchive`、
-# `vChewingInstallerLegacy-2026-11-13-0212hrs.xcarchive`。兩者的前綴互不包含，故用
-# `vChewingInstaller-` 不會誤中 legacy 那一份。
+# 最新一份 archive：檔名形如 `InkstoneInstaller-2026-11-13-0212hrs.xcarchive`、
+# `InkstoneInstallerLegacy-2026-11-13-0212hrs.xcarchive`。兩者的前綴互不包含，故用
+# `InkstoneInstaller-` 不會誤中 legacy 那一份。
 newest_archive() {
   local stem="$1"
   ls -dt "$ARCHIVE_ROOT"/*/"${stem}"-*.xcarchive 2>/dev/null | head -n 1 || true
@@ -112,7 +112,7 @@ archive_version() {
 re_sign() {
   local target="$1"
   local ent
-  ent="$(mktemp -t vchewing-entitlements)"
+  ent="$(mktemp -t inkstone-entitlements)"
   if codesign -d --entitlements :- "$target" >"$ent" 2>/dev/null && [ -s "$ent" ]; then
     codesign --force --options runtime --timestamp --sign "$IDENTITY" \
       --entitlements "$ent" "$target"
@@ -174,7 +174,7 @@ verify_signature() {
 notarize_bundle() {
   local app="$1" zip="$2"
   local result submission_id status
-  result="$(mktemp -t vchewing-notary)"
+  result="$(mktemp -t inkstone-notary)"
   log "  ── 送審 ──"
   log "  壓縮：$(basename "$zip")"
   ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
@@ -268,7 +268,7 @@ process_artifact() {
 
 # ── 前置檢查 ─────────────────────────────────────────────────────────
 
-[ -f Release-Version.plist ] || die "這裡不像 vChewing-macOS 倉根（找不到 Release-Version.plist）。"
+[ -f Release-Version.plist ] || die "這裡不像 Inkstone-macOS 倉根（找不到 Release-Version.plist）。"
 command -v xcrun >/dev/null || die "找不到 xcrun。"
 identities="$(security find-identity -v -p codesigning 2>/dev/null || true)"
 case "$identities" in
@@ -277,7 +277,7 @@ case "$identities" in
 esac
 [ "$SIGN_ONLY" -eq 1 ] || xcrun notarytool --version >/dev/null 2>&1 || die "notarytool 不可用。"
 
-log "vChewing .app 版安裝包公證產線（版本 ${MARKETING_VERSION}）"
+log "Inkstone .app 版安裝包公證產線（版本 ${MARKETING_VERSION}）"
 if [ "$SIGN_ONLY" -eq 1 ]; then
   log "⚠️  --sign-only：僅重簽與驗章。"
 fi
@@ -285,17 +285,17 @@ fi
 # ── 兩顆安裝器 ───────────────────────────────────────────────────────
 
 if [ "$ONLY" != "legacy" ]; then
-  [ -n "$MODERN_ARCHIVE" ] || MODERN_ARCHIVE="$(newest_archive vChewingInstaller)"
+  [ -n "$MODERN_ARCHIVE" ] || MODERN_ARCHIVE="$(newest_archive InkstoneInstaller)"
   [ -n "$MODERN_ARCHIVE" ] || die "在 $ARCHIVE_ROOT 找不到現代版的 archive；請先跑 make archive。"
-  process_artifact "現代版安裝器" "$MODERN_ARCHIVE" "vChewingInstaller.app" \
-    "vChewing-macOS-$MARKETING_VERSION-signed-alternative.zip"
+  process_artifact "現代版安裝器" "$MODERN_ARCHIVE" "InkstoneInstaller.app" \
+    "Inkstone-macOS-$MARKETING_VERSION-signed-alternative.zip"
 fi
 
 if [ "$ONLY" != "modern" ]; then
-  [ -n "$LEGACY_ARCHIVE" ] || LEGACY_ARCHIVE="$(newest_archive vChewingInstallerLegacy)"
+  [ -n "$LEGACY_ARCHIVE" ] || LEGACY_ARCHIVE="$(newest_archive InkstoneInstallerLegacy)"
   [ -n "$LEGACY_ARCHIVE" ] || die "在 $ARCHIVE_ROOT 找不到 legacy 版的 archive；請先跑 make archiveLegacy。"
-  process_artifact "legacy（Aqua）版安裝器" "$LEGACY_ARCHIVE" "vChewingInstallerLegacy.app" \
-    "vChewingAqua-$MARKETING_VERSION-signed.zip"
+  process_artifact "legacy（Aqua）版安裝器" "$LEGACY_ARCHIVE" "InkstoneInstallerLegacy.app" \
+    "InkstoneAqua-$MARKETING_VERSION-signed.zip"
 fi
 
 if [ "$KEEP_STAGING" -eq 0 ] && [ "$SIGN_ONLY" -eq 0 ]; then

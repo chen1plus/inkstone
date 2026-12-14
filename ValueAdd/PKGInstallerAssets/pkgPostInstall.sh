@@ -1,6 +1,6 @@
 #!/bin/sh
 
-TARGET='vChewing'
+TARGET='Inkstone'
 IME_EXECUTABLE="${TARGET}"
 
 # Determine the console user and their home directory.
@@ -164,7 +164,7 @@ sleep 0.5
 
 # Register the input method by running the IME executable with the "install"
 # argument. This must run as the console user, not as root.
-register_script=$(mktemp /tmp/vchewing-register.XXXXXX.sh)
+register_script=$(mktemp /tmp/inkstone-register.XXXXXX.sh)
 cat > "${register_script}" <<EOF
 #!/bin/sh
 exec "${user_ime_path}/Contents/MacOS/${IME_EXECUTABLE}" install

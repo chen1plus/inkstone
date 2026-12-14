@@ -4,10 +4,10 @@
 ●　宜しければ、このプロジェクトへのご寄付をご検討ください。関連情報は、https://vChewing.github.io のウェブサイトでご覧いただけます。
 
 ●　以前に macOS 10.x～11.x で本アプリを実装された皆様へ：macOS 12 Monterey 以前の OS（macOS 10.x～11.x）に存在するバグにより、これらの OS で本入力メソッドを実装する際は、必ずご自身で実装先を「ユーザーフォルダ」に設定してください。これを怠ると、将来 macOS 12 へアップデートし、本入力メソッドの新しいバージョンを実装する際に、予期せぬ不具合が発生する恐れがあります。もし不具合が生じた場合は、下記のターミナルコマンドを（必ず下記の通り sudo を付けて）実行することで、この問題を解決できます：
-    sudo bash /Users/$(stat -f%Su /dev/console)/Library/Input\ Methods/vChewing.app/Contents/Resources/fixinstall.sh
+    sudo bash /Users/$(stat -f%Su /dev/console)/Library/Input\ Methods/Inkstone.app/Contents/Resources/fixinstall.sh
 
 ●　あと、IT 担当者は、Terminal で実装したい場合、OS バージョンを問わずに、下記の指令をご参考ください：
-    installer -pkg ~/Downloads/vChewing-macOS-?.?.?-unsigned.pkg -target CurrentUserHomeDirectory
+    installer -pkg ~/Downloads/Inkstone-macOS-?.?.?-unsigned.pkg -target CurrentUserHomeDirectory
 
 よろしくお願いいたします。
-唯音入力アプリ
+墨硯入力アプリ

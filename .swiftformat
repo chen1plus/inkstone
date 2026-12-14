@@ -104,7 +104,7 @@ strongifiedSelf
 
 # https://github.com/NoemiRozpara/Google-SwiftFormat-Config
 
-# vChewing-specific settings:
+# Inkstone-specific settings:
 
  --disable preferForLoop
  

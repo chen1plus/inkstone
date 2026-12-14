@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // CommonJS 載入器（Phase 246）。
+// 墨硯輸入法配置助手 // CommonJS 載入器（Phase 246）。
 //
 // 何以需要自建：JXA 無模組系統，而本鏈之五支工具與五支測試檔皆彼此 `require`／被 `require`。
 // 本載入器提供 node 之 CommonJS 語意（`require`／`module`／`exports`／`__filename`／

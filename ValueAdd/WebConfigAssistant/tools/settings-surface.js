@@ -11,14 +11,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(path.dirname(__filename), '..');
 const ASSET_PATH = path.join(ROOT, 'assets', 'settings-surface.json');
-// 助手目錄位於 vChewing-macOS/ValueAdd/WebConfigAssistant ⇒ 往上三層即倉根。
-const SETTINGS_ROOT = path.join(ROOT, '..', '..', 'Packages', 'vChewing_SettingsUI', 'Sources', 'SettingsUI');
+// 助手目錄位於 Inkstone-macOS/ValueAdd/WebConfigAssistant ⇒ 往上三層即倉根。
+const SETTINGS_ROOT = path.join(ROOT, '..', '..', 'Packages', 'Inkstone_SettingsUI', 'Sources', 'SettingsUI');
 // 注音／拼音／雙拼排列之清單：順序與標籤皆取自 app 自身（`KeyboardParser` 之宣告序 ＋ 其選單名稱），
 // 分隔線則取自設定介面之繪製碼——故助手不必手抄這 20 條，亦不會與介面分歧。
 // 三槽之分界即 `KeyboardParser` 之值域設計：注音 0…10、拼音 100…105、雙拼 200…202
 // （雙拼係拼音輸入之加掛模式，於偏好設定中另有 `kDualpinEnabledForPinyinTyping` 一閘）。
 const SHARED_SWIFT = path.join(
-  ROOT, '..', '..', 'Packages', 'vChewing_OSNeutral_LibVanguard', 'Sources', 'Shared', 'Shared.swift'
+  ROOT, '..', '..', 'Packages', 'Inkstone_OSNeutral_LibVanguard', 'Sources', 'Shared', 'Shared.swift'
 );
 const SWIFTUI_RENDERER = path.join(SETTINGS_ROOT, 'SettingsUI', 'UserDefRenderableImpl.swift');
 const SCAN_DIRS = [

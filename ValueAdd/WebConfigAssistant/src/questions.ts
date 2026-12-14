@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 題庫（分支問卷）。
+// 墨硯輸入法配置助手 // 題庫（分支問卷）。
 //
 // 設計立場：題庫**不新造**，而是把官網既有的策展知識（`onboarding/*.md`、`manual/preferences.md`）
 // 可執行化。每一題的標題與說明一律取自 app 自己的 `.strings`（經後設資料導出）；
@@ -65,7 +65,7 @@ namespace VCA {
 
   /// **助手之題庫不得觸及「設定介面未曝露」之選項（事主 2026-09-24 立規）**。
   ///
-  /// 判準：凡未出現於 `vChewing_SettingsUI` 之 `SettingsUI/`（SwiftUI）或 `SettingsCocoa/`
+  /// 判準：凡未出現於 `Inkstone_SettingsUI` 之 `SettingsUI/`（SwiftUI）或 `SettingsCocoa/`
   /// （AppKit）者，即使用者無從於設定介面自行調整，助手亦不應過問——以免問出使用者
   /// 在設定介面內找不到、因而無法自行復原的項目。此清單由 `tools/settings-surface.js`
   /// 掃描那兩個目錄之源碼生成（`assets/settings-surface.json`），並由
@@ -98,7 +98,7 @@ namespace VCA {
   /// 各「原本使用之輸入法」於來源頁顯示之接待說明（`null` ＝ 不顯示）。
   ///
   /// macOS 內建注音一支取自〈寫給 macOS 10.6 開始的內建注音輸入法的使用者〉之要旨：
-  /// **唯音的預設值即照 macOS 10.9 起之內建注音的習慣**，故該支多半無須改動任何設定。
+  /// **墨硯的預設值即照 macOS 10.9 起之內建注音的習慣**，故該支多半無須改動任何設定。
   export var NOTE_KEY_BY_ORIGIN: { [origin: string]: string } = {
     macoszhuyin: "origin.note.macoszhuyin",
   };
@@ -107,7 +107,7 @@ namespace VCA {
   ///
   /// 與 `NOTE_KEY_BY_ORIGIN` 同制，僅掛在**打字方式**而非來源之上，且不掛於背景頁而掛於
   /// 「打」步——**事主 2026-10-13 裁定**：選「漢語拼音（雙拼）」者於第三步要額外看到
-  /// 「雙拼方案編輯器」之存在（唯音輸入法偏好設定 → 鍵盤設定）與方案檔之獲取處。
+  /// 「雙拼方案編輯器」之存在（墨硯輸入法偏好設定 → 鍵盤設定）與方案檔之獲取處。
   /// 該說明落在此頁，正因雙拼方案即在此步選擇（`kKeyboardParser4Dualpin`）。
   export var NOTE_KEY_BY_TYPING: { [typing: string]: string } = {
     pinyindualpin: "typing.note.pinyindualpin",
@@ -115,7 +115,7 @@ namespace VCA {
 
   /// 打字方式加註之附帶連結（無者即不附）。
   ///
-  /// 方案檔之獲取處即唯音官網倉庫之 `valueadd/dualpin-schema-files`——值得可點，故與加註
+  /// 方案檔之獲取處即墨硯官網倉庫之 `valueadd/dualpin-schema-files`——值得可點，故與加註
   /// 同制另立一表，而非把網址逕寫進文案（文案本身不含任何標記）。
   export interface TypingNoteLink {
     labelKey: string;
@@ -350,7 +350,7 @@ namespace VCA {
       //   · 微軟新注音／小麥注音／奇摩／OpenVanilla／自然／華碩／ㄅ半 ⇒ "123456789"；
       //   · CIN（所有字根類；**來源或打字方式**為之皆然）⇒ "1234567890"（該派需用第 10 鍵）；
       //   · macOS 內建注音／漢音／狂拼流 ⇒ "123456"（狂拼流列舉到之輸入法在選字鍵數量上各異，
-      //     故取唯音之出廠值）；
+      //     故取墨硯之出廠值）；
       //   · 其餘（含未列舉之來源）⇒ "123456"（＝`value` 之回退值）。
       // 兩級衝突時以**打字方式**為準（既有優先序）：故 CIN 來源而打字方式為 ㄅ半 者 ⇒
       // "123456789"（該人明示自己以注音逐字選字）。
@@ -415,20 +415,20 @@ namespace VCA {
       return { value: null, typing: { scpc: true }, origin: null };
     case "kAlsoConfirmAssociatedCandidatesByEnter":
       return { value: null, typing: { scpc: true }, origin: null };
-    // 選字游標之位置：微軟新注音派在後方；macOS 內建注音派在前方（與唯音預設同）。
+    // 選字游標之位置：微軟新注音派在後方；macOS 內建注音派在前方（與墨硯預設同）。
     case "kUseRearCursorMode":
       return { value: null, typing: null, origin: { msnewphonetic: true, macoszhuyin: false } };
-    // 聲調鍵覆寫字音：macOS 內建注音之習慣（值 0）；唯音預設亦為 0。
+    // 聲調鍵覆寫字音：macOS 內建注音之習慣（值 0）；墨硯預設亦為 0。
     case "kSpecifyIntonationKeyBehavior":
       return { value: null, typing: null, origin: { macoszhuyin: 0 } };
     case "kClassicHaninKeyboardSymbolModeShortcutEnabled":
       // 〈寫給漢音輸入法的使用者〉：「漢音輸入法原版的「\」鍵功能得在輸入法偏好設定內手動啟用」。
       return { value: null, typing: null, origin: { hanin: true } };
     case "kCassetteEnabled":
-      // 〈寫給行列三十的使用者〉：「您屆時可以使用唯音輸入法的磁帶模式載入表格」。
+      // 〈寫給行列三十的使用者〉：「您屆時可以使用墨硯輸入法的磁帶模式載入表格」。
       return { value: null, typing: { cin: true }, origin: null };
     case "kMixedAlphanumericalEnabled":
-      // 混打回退：〈寫給華碩輸入法的使用者〉明示「需要在『唯音偏好設定 -> 行為設定』頁面找到
+      // 混打回退：〈寫給華碩輸入法的使用者〉明示「需要在『墨硯偏好設定 -> 行為設定』頁面找到
       // 『啟用中英混合輸入回退』這個選項來啟用」。
       //
       // 其餘來源**刻意不推薦**（事主 2026-09-25 裁定：「原本用哪一款輸入法」除了華碩以外
@@ -455,7 +455,7 @@ namespace VCA {
         origin: { msnewphonetic: true, kimo: true, goingime: true, asus: true, pinyin: true },
       };
     case "kSuppressFactoryUnigramsOfKanaSyllables":
-      // 〈寫給華碩輸入法的使用者〉：「出現了您本來不想打的日文？您或許會想在『唯音偏好設定 →
+      // 〈寫給華碩輸入法的使用者〉：「出現了您本來不想打的日文？您或許會想在『墨硯偏好設定 →
       // 辭典設定』畫面開啟『停用原廠假名音節資料』以確保某些超短英文單詞的順利鍵入。」
       return { value: null, typing: null, origin: { asus: true } };
     case "kCheckUpdateAutomatically":
@@ -482,9 +482,9 @@ namespace VCA {
       // 各方案一律指名 `true`（＝選項 1「空白鍵 換下一頁，Shift+空白鍵 換選下一個候選字」）。
       //   · 依據（事主逐款實測）：於選字窗內**單敲空白鍵翻行（下一頁）**係各款輸入法之通例——
       //     新酷音、macOS 內建注音（以及其餘注音／拼音方案）皆然；反之，**「以 Shift+空白鍵
-      //     控制選字窗內游標行為」係唯音獨有之設計**，故凡有他款肌肉記憶者，皆不應沿用唯音
+      //     控制選字窗內游標行為」係墨硯獨有之設計**，故凡有他款肌肉記憶者，皆不應沿用墨硯
       //     之出廠值（出廠 `false`＝「Shift+空白鍵 換下一頁，空白鍵 換選下一個候選字」）。
-      //   · 「全新使用者」**不表態**：其無既有肌肉記憶，逕用唯音之出廠值（`false`）。
+      //   · 「全新使用者」**不表態**：其無既有肌肉記憶，逕用墨硯之出廠值（`false`）。
       //
       // 註：逐字選字（SCPC）模式下，不帶 Shift 之空白鍵**恆**為翻頁（`useSCPCTypingMode` 已令
       // `effectiveSpecifyShift` 為真，見 `InputHandler_HandleCandidate.swift`），故本推薦值於

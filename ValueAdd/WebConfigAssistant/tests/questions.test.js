@@ -620,7 +620,7 @@ test('題庫：選字窗內之空白鍵——除「全新使用者」外一律�
   assert.strictEqual(question.entry.default, false,
     '該鍵之出廠預設值應為 false（「Shift+空白鍵 換下一頁，空白鍵 換選下一個候選字」）');
   // 規範：凡非「全新使用者」之來源一律指名 true（＝「空白鍵 換下一頁，Shift+空白鍵 換選下一個
-  // 候選字」）；「全新使用者」不表態——其無他款肌肉記憶，逕用唯音之出廠值。
+  // 候選字」）；「全新使用者」不表態——其無他款肌肉記憶，逕用墨硯之出廠值。
   for (const origin of ALL_ORIGIN) {
     for (const typing of ALL_TYPING) {
       const expected = origin === 'newbie' ? null : true;
@@ -672,7 +672,7 @@ test('題庫：選字鍵之逐來源預設值（事主 2026-09-25 裁定）', fu
       const starter = VCA.starterFor({ origin: origin, typing: typing }, 2700);
       assert.ok(starter.namedKeys.indexOf('CandidateKeys') >= 0,
         origin + '/' + typing + ' 之選字鍵應屬指名段');
-      // 值域：唯音之選字鍵校驗為長度 6…10 之可列印 ASCII。
+      // 值域：墨硯之選字鍵校驗為長度 6…10 之可列印 ASCII。
       assert.ok(actual.length >= 6 && actual.length <= 10, '長度須在 6…10：' + actual);
       assert.strictEqual(VCA.validateValue(VCA.entryByRawKey ? null : VCA.entryByRawValue('CandidateKeys'), actual), null);
     }

@@ -32,7 +32,7 @@ let package = Package(
     ),
   ],
   dependencies: [
-    .package(path: "../vChewing_OSNeutral_LibVanguard"),
+    .package(path: "../Inkstone_OSNeutral_LibVanguard"),
   ],
   targets: [
     .target(
@@ -46,7 +46,7 @@ let package = Package(
       name: "SwiftyCapsLockToggler",
       dependencies: [
         "CapsLockToggler",
-        .product(name: "Vanguard", package: "vChewing_OSNeutral_LibVanguard"),
+        .product(name: "Vanguard", package: "Inkstone_OSNeutral_LibVanguard"),
       ]
     ),
   ],

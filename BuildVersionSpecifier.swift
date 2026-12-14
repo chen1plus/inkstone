@@ -24,7 +24,7 @@ extension String {
 var verMarket: String = "1.0.0"
 var verBuild: String = "1000"
 var strXcodeProjContent: String = ""
-var dirXcodeProjectFile = "./vChewing.xcodeproj/project.pbxproj"
+var dirXcodeProjectFile = "./Inkstone.xcodeproj/project.pbxproj"
 var dirUpdateInfoPlist = "./Update-Info.plist"
 var dirUpdateInfoPlist4SPM = "./Release-Version.plist"
 var theDictionary: NSDictionary?

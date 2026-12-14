@@ -1,8 +1,8 @@
 // 契約測試用之 fixture 產生器（零 npm 相依；由 tools/host 之 JXA 宿主執行，不需要 node）。
 //
-// 為何要「產生」而非「手抄」：fixture 是助手與唯音之間的契約樣本——手抄必然漂移。
+// 為何要「產生」而非「手抄」：fixture 是助手與墨硯之間的契約樣本——手抄必然漂移。
 // 本檔以助手自己的核心邏輯（dist/core.js）實際生成配置包，故 fixture 恆等於助手之真實產物；
-// 其後由 Swift 側之契約測試斷言「唯音收得下這些包」。
+// 其後由 Swift 側之契約測試斷言「墨硯收得下這些包」。
 //
 // 用法：osascript -l JavaScript tools/host/run.js tools/fixtures.js [--check]
 //   --check：只重新生成到 dist/ 並與入庫版比對，有差即失敗（供 `make fixtures-check` 用）。
@@ -23,16 +23,16 @@ const CHECK_DIR = path.join(ROOT, 'dist', 'fixtures');
 const SCENARIOS = [
   {
     name: 'msnewphonetic-scpc',
-    title: '微軟新注音轉唯音（逐字選字派）',
-    description: '由唯音輸入法配置助手生成：微軟新注音之用戶，改用注音逐字選字（ㄅ半）風格。',
+    title: '微軟新注音轉墨硯（逐字選字派）',
+    description: '由墨硯輸入法配置助手生成：微軟新注音之用戶，改用注音逐字選字（ㄅ半）風格。',
     profile: { origin: 'msnewphonetic', typing: 'scpc' },
     fillAllPages: true,
     manualAnswers: { CandidateListTextSize: 48 },
   },
   {
     name: 'kimo-zhuyin',
-    title: '奇摩輸入法轉唯音（注音組句）',
-    description: '由唯音輸入法配置助手生成：雅虎奇摩輸入法之用戶，改用注音組句。',
+    title: '奇摩輸入法轉墨硯（注音組句）',
+    description: '由墨硯輸入法配置助手生成：雅虎奇摩輸入法之用戶，改用注音組句。',
     profile: { origin: 'kimo', typing: 'zhuyin' },
     fillAllPages: true,
     manualAnswers: {},
@@ -40,7 +40,7 @@ const SCENARIOS = [
   {
     name: 'pinyin-newbie',
     title: '全新使用者（漢語拼音）',
-    description: '由唯音輸入法配置助手生成：全新使用者，以漢語拼音打字。',
+    description: '由墨硯輸入法配置助手生成：全新使用者，以漢語拼音打字。',
     profile: { origin: 'newbie', typing: 'pinyin' },
     fillAllPages: true,
     manualAnswers: { UseAftermarketCoreLexicon: true },
@@ -48,15 +48,15 @@ const SCENARIOS = [
   {
     name: 'minimal-sparse',
     title: '極簡包（只表態一項）',
-    description: '由唯音輸入法配置助手生成：只調整了選字窗字號一項，其餘一概不動。',
+    description: '由墨硯輸入法配置助手生成：只調整了選字窗字號一項，其餘一概不動。',
     profile: { origin: 'newbie', typing: 'unsure' },
     fillAllPages: false,
     manualAnswers: { CandidateListTextSize: 32 },
   },
   {
     name: 'starter-macoszhuyin',
-    title: 'macOS 內建注音轉唯音（起始配置）',
-    description: '由唯音輸入法配置助手生成：macOS 內建注音之用戶，套用助手建議之起始配置。',
+    title: 'macOS 內建注音轉墨硯（起始配置）',
+    description: '由墨硯輸入法配置助手生成：macOS 內建注音之用戶，套用助手建議之起始配置。',
     profile: { origin: 'macoszhuyin', typing: 'zhuyin' },
     starter: true,
     fillAllPages: false,
@@ -64,8 +64,8 @@ const SCENARIOS = [
   },
   {
     name: 'starter-goingime',
-    title: '自然輸入法轉唯音（起始配置）',
-    description: '由唯音輸入法配置助手生成：自然輸入法之用戶，套用助手建議之起始配置。',
+    title: '自然輸入法轉墨硯（起始配置）',
+    description: '由墨硯輸入法配置助手生成：自然輸入法之用戶，套用助手建議之起始配置。',
     profile: { origin: 'goingime', typing: 'zhuyin' },
     starter: true,
     fillAllPages: false,
@@ -110,7 +110,7 @@ function buildScenario(VCA, scenario) {
     state.manual[key] = true;
   }
   if (scenario.starter === true) {
-    // 起始配置之封閉全集：指名者取其推薦值、餘者回歸唯音之出廠預設。
+    // 起始配置之封閉全集：指名者取其推薦值、餘者回歸墨硯之出廠預設。
     const starter = VCA.starterFor(scenario.profile, null);
     for (const raw of starter.keys) state.answers[raw] = starter.values[raw];
   }

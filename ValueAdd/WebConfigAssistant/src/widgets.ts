@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手 // 表單控制項（Win2000 風格）。
+// 墨硯輸入法配置助手 // 表單控制項（Win2000 風格）。
 //
 // 兩條原則：
 //   ① 一律用**原生**之 `<input type="radio|checkbox">`（語意、鍵盤、輔助技術皆免費），
@@ -241,7 +241,7 @@ namespace VCA {
     return frame;
   }
 
-  /// 「維持不變」右側之註記：明示「保留的是您在唯音內的現值」，並附上該項之出廠預設值
+  /// 「維持不變」右側之註記：明示「保留的是您在墨硯內的現值」，並附上該項之出廠預設值
   /// 供對照（事主 2026-09-24 選定「兩者並列」）。
   function keepUnchangedNote(question: Question, state: AssistantState): string | undefined {
     if (!question.entry) return undefined;

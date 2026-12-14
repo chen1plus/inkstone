@@ -1,12 +1,12 @@
-// 唯音輸入法配置助手 // 進入點：狀態持有、流程控制、鍵盤導覽、摘要與出口。
+// 墨硯輸入法配置助手 // 進入點：狀態持有、流程控制、鍵盤導覽、摘要與出口。
 
 namespace VCA {
   var state: AssistantState;
   var refs: ShellRefs | null = null;
   var osVersion: number | null = null;
 
-  /// 交付物之檔名（與唯音既有之 `fileExporter` 一致）。
-  var PRESET_FILENAME: string = "vChewing_Preferences.json";
+  /// 交付物之檔名（與墨硯既有之 `fileExporter` 一致）。
+  var PRESET_FILENAME: string = "Inkstone_Preferences.json";
 
   // MARK: - 進入點
 
@@ -696,7 +696,7 @@ namespace VCA {
   }
 
   /// 配置名稱：使用者填者優先；未填者於「已套用起始配置」時給出對應之預設名
-  /// （唯音之匯入確認視窗會顯示它，故比「自訂配置」更該說明來歷）。
+  /// （墨硯之匯入確認視窗會顯示它，故比「自訂配置」更該說明來歷）。
   function effectiveTitle(): string {
     var typed = state.metaTitle.replace(/^\s+|\s+$/g, "");
     return typed ? typed : defaultTitle();

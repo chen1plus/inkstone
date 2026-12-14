@@ -9,8 +9,8 @@
 
 import Foundation
 
-private let hantRelativePath = "Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md"
-private let hansRelativePath = "Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hans.md"
+private let hantRelativePath = "Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md"
+private let hansRelativePath = "Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hans.md"
 
 /// ICU 之 `Hant-Hans` 未收之字形（實測），就地補正。
 private let glyphOverrides: [(traditional: String, simplified: String)] = [

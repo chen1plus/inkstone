@@ -1,7 +1,7 @@
 # Markdown2HTML — `shortcuts.html` Compilation
 
 `generate-shortcuts.swift` compiles the Markdown source of the in-app keyboard shortcut cheat sheet
-(`Sources/vChewingIME_macOS/Resources/<locale>.lproj/shortcuts.html`, reached from the IME menu as
+(`Sources/InkstoneIME_macOS/Resources/<locale>.lproj/shortcuts.html`, reached from the IME menu as
 「鍵盤熱鍵使用手冊」) and is the **single home of that HTML's shape**: the document skeleton, the inline
 stylesheet and the supported Markdown subset all live in that one script. The per-locale content lives
 in the Markdown sources only.
@@ -13,10 +13,10 @@ dependency and is never part of a build (nothing in `Package.swift` or the Xcode
 
 | Locale    | Markdown source                                                          | HTML product                                                     |
 |-----------|--------------------------------------------------------------------------|------------------------------------------------------------------|
-| `zh-Hant` | `vChewing-HomePage.io/manual/shortcuts.md` (**authoritative**), falling back to the checked-in mirror `Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md` | `Sources/vChewingIME_macOS/Resources/zh-Hant.lproj/shortcuts.html` |
-| `zh-Hans` | `Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hans.md` | `Sources/vChewingIME_macOS/Resources/zh-Hans.lproj/shortcuts.html` |
-| `en`      | `Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.en.md`      | `Sources/vChewingIME_macOS/Resources/en.lproj/shortcuts.html`    |
-| `ja`      | `Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.ja.md`      | `Sources/vChewingIME_macOS/Resources/ja.lproj/shortcuts.html`    |
+| `zh-Hant` | `vChewing-HomePage.io/manual/shortcuts.md` (**authoritative**), falling back to the checked-in mirror `Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md` | `Sources/InkstoneIME_macOS/Resources/zh-Hant.lproj/shortcuts.html` |
+| `zh-Hans` | `Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hans.md` | `Sources/InkstoneIME_macOS/Resources/zh-Hans.lproj/shortcuts.html` |
+| `en`      | `Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.en.md`      | `Sources/InkstoneIME_macOS/Resources/en.lproj/shortcuts.html`    |
+| `ja`      | `Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.ja.md`      | `Sources/InkstoneIME_macOS/Resources/ja.lproj/shortcuts.html`    |
 
 * Traditional Chinese is authored on the website repository (`vChewing-HomePage.io`), which is where
   the manual's canonical text lives. The mirror inside this repository is kept byte-for-byte identical

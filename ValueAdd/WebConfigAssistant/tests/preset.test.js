@@ -9,7 +9,7 @@ function build(VCA, answers, title, description) {
   return VCA.buildPreset({
     answers: answers || {},
     title: typeof title === 'undefined' ? '自訂配置' : title,
-    description: typeof description === 'undefined' ? '由唯音輸入法配置助手產生。' : description,
+    description: typeof description === 'undefined' ? '由墨硯輸入法配置助手產生。' : description,
   });
 }
 

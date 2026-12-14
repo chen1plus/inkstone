@@ -9,7 +9,7 @@
 
 import Foundation
 
-private let mirrorRelativePath = "Sources/vChewingIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md"
+private let mirrorRelativePath = "Sources/InkstoneIME_macOS/Resources/shortcuts-src/shortcuts.zh-Hant.md"
 private let defaultHomePageRepo = "../../../vChewing-HomePage.io"
 private let homePageMarkdownPath = "manual/shortcuts.md"
 

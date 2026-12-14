@@ -1,4 +1,4 @@
-// 唯音輸入法配置助手之 ES5 語法守衛（零 npm 相依；由 tools/host 之 JXA 宿主執行，不需要 node）。
+// 墨硯輸入法配置助手之 ES5 語法守衛（零 npm 相依；由 tools/host 之 JXA 宿主執行，不需要 node）。
 //
 // 為何需要：本機之 TypeScript 為 7.x（Go 原生版），其已**移除** `target: es5` 與
 // `module: none` 兩個選項（實測：`error TS5108`）。故本專案改以 `target: es2015` 編譯、

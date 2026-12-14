@@ -1,8 +1,8 @@
 #!/bin/sh
 # BuildPKG.sh
-# Builds the vChewing PKG installer using pkgbuild + productbuild.
+# Builds the Inkstone PKG installer using pkgbuild + productbuild.
 # The resulting installer always targets the current user's home directory and
-# never requests administrator credentials unless a suspicious vChewing bundle
+# never requests administrator credentials unless a suspicious Inkstone bundle
 # is detected in /Library/Input Methods that needs to be renamed.
 
 set -e
@@ -13,7 +13,7 @@ set -e
 # forwarded to stderr and the original exit status is preserved.
 run_with_filtered_stderr() {
     local stderr_file
-    stderr_file=$(mktemp /tmp/vchewing-pkgbuild-stderr.XXXXXX)
+    stderr_file=$(mktemp /tmp/inkstone-pkgbuild-stderr.XXXXXX)
     "$@" 2>"${stderr_file}"
     local status=$?
     grep -v '^write: Permission denied$' "${stderr_file}" >&2 || true
@@ -39,16 +39,16 @@ if [ -z "${MARKETING_VERSION}" ] || [ -z "${BUILD_VERSION}" ]; then
     exit 1
 fi
 
-TARGET='vChewing'
+TARGET='Inkstone'
 IME_APP="Build/Products/Release/${TARGET}.app"
-KEYLAYOUT_RESOURCES="Sources/vChewingIME_macOS/Resources"
+KEYLAYOUT_RESOURCES="Sources/InkstoneIME_macOS/Resources"
 ASSETS_DIR="ValueAdd/PKGInstallerAssets"
 OUTPUT_DIR="Build"
 
 # Allow command-line overrides: BuildPKG.sh [--sign [TEAM_ID]]
 # Version information is always read from Release-Version.plist.
 SIGN_PRODUCT=0
-# Default Team ID for vChewing release builds. Override with --sign <TEAM_ID>
+# Default Team ID for Inkstone release builds. Override with --sign <TEAM_ID>
 # or by setting the VCHEWING_TEAM_ID environment variable.
 DEFAULT_TEAM_ID="WEY3MS268C"
 TEAM_ID="${VCHEWING_TEAM_ID:-${DEFAULT_TEAM_ID}}"
@@ -124,7 +124,7 @@ STAGING_ROOT="${SCRIPT_DIR}/.build/pkg-staging/root"
 RESOURCES_STAGING="${SCRIPT_DIR}/.build/pkg-staging/resources"
 SCRIPTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/scripts"
 DISTRIBUTION_XML="${SCRIPT_DIR}/.build/pkg-staging/distribution.xml"
-ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/vChewing.entitlements"
+ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/Inkstone.entitlements"
 rm -rf "${SCRIPT_DIR}/.build/pkg-staging"
 mkdir -p "${STAGING_ROOT}/Library/Input Methods"
 mkdir -p "${STAGING_ROOT}/Library/Keyboard Layouts"
@@ -139,14 +139,14 @@ trap cleanup_staging EXIT
 # Stage the IME app bundle.
 cp -R "${IME_APP}" "${STAGING_ROOT}/Library/Input Methods/"
 
-# The Ukelele layouts are bundled inside `vChewing.app/Contents/Resources/` (flat) and are
+# The Ukelele layouts are bundled inside `Inkstone.app/Contents/Resources/` (flat) and are
 # registered as the input method's private keyboard layouts. They are still staged into
 # `~/Library/Keyboard Layouts/` as well, because such a registration only becomes visible to
 # other processes (including the client that draws the on-screen keyboard) after one login
 # cycle; the loose copies keep the first run of a fresh login working. Once the switch has a
 # restart prompt, this staging block goes away and uninstalling the app becomes enough.
 
-for keylayout in "${KEYLAYOUT_RESOURCES}"/vChewing*.keylayout; do
+for keylayout in "${KEYLAYOUT_RESOURCES}"/Inkstone*.keylayout; do
     [ -e "${keylayout}" ] || continue
     cp "${keylayout}" "${STAGING_ROOT}/Library/Keyboard Layouts/"
 done
@@ -177,7 +177,7 @@ if [ "${SIGN_PRODUCT}" -eq 1 ]; then
         --vendor "${TEAM_ID}" \
         --upgrade-vendor
 
-    ENTITLEMENTS_SRC="Sources/vChewingIME_macOS/Resources/vChewing.entitlements"
+    ENTITLEMENTS_SRC="Sources/InkstoneIME_macOS/Resources/Inkstone.entitlements"
     if bundle_is_signed_by_team "${STAGING_ROOT}/Library/Input Methods/${TARGET}.app" "${TEAM_ID}"; then
         echo "App bundle is already signed by Team ID ${TEAM_ID}; skipping re-sign."
     else
@@ -185,15 +185,15 @@ if [ "${SIGN_PRODUCT}" -eq 1 ]; then
 
         # Resolve the entitlements file used by the SPM bundle-apps plugin.
         # The plugin (Plugins/BundleApps/plugin.swift ← assembleMainIMEApp) injects
-        # three Xcode build-setting-derived entitlements on top of vChewing.entitlements:
+        # three Xcode build-setting-derived entitlements on top of Inkstone.entitlements:
         #   com.apple.security.app-sandbox              = true
         #   com.apple.security.network.client           = true
         #   com.apple.security.files.user-selected.read-write = true
         # We must include them here as well, otherwise re-signing with a different
         # set of entitlements strips the app sandbox and breaks runtime behaviour.
-        ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/vChewing.entitlements"
+        ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/Inkstone.entitlements"
         if [ -f "${ENTITLEMENTS_SRC}" ]; then
-            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/org.atelierInmu.inputmethod.vChewing/g' \
+            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/org.atelierInmu.inputmethod.Inkstone/g' \
                 "${ENTITLEMENTS_SRC}" > "${ENTITLEMENTS_STAGING}"
             /usr/libexec/PlistBuddy -c 'Add :com.apple.security.app-sandbox bool true' \
                 "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
@@ -224,7 +224,7 @@ chmod +x "${SCRIPTS_STAGING}/preinstall" "${SCRIPTS_STAGING}/postinstall"
 # Using one non-localized title key plus per-locale Localizable.strings avoids
 # the broken xml:lang matching in modern macOS Installer (which otherwise picks
 # the last <title> tag regardless of the user's language).
-INSTALLER_TITLE_KEY="vChewing Input Method"
+INSTALLER_TITLE_KEY="Inkstone Input Method"
 
 localize_title() {
     lproj="$1"
@@ -234,12 +234,12 @@ localize_title() {
         > "${RESOURCES_STAGING}/${lproj}/Localizable.strings"
 }
 
-localize_title "en.lproj" "vChewing Input Method"
-localize_title "ja.lproj" "唯音入力アプリ"
-localize_title "zh-Hans.lproj" "唯音输入法"
-localize_title "zh-Hans-CN.lproj" "唯音输入法"
-localize_title "zh-Hant.lproj" "唯音輸入法"
-localize_title "zh-Hant-TW.lproj" "唯音輸入法"
+localize_title "en.lproj" "Inkstone Input Method"
+localize_title "ja.lproj" "墨硯入力アプリ"
+localize_title "zh-Hans.lproj" "墨砚输入法"
+localize_title "zh-Hans-CN.lproj" "墨砚输入法"
+localize_title "zh-Hant.lproj" "墨硯輸入法"
+localize_title "zh-Hant-TW.lproj" "墨硯輸入法"
 
 # Localize presentation resources into standard lproj directories.
 localize_resource() {
@@ -282,11 +282,11 @@ mkdir -p "${OUTPUT_DIR}"
 run_with_filtered_stderr pkgbuild \
     --root "${STAGING_ROOT}" \
     --install-location "/" \
-    --identifier "org.atelierInmu.vChewing" \
+    --identifier "org.atelierInmu.Inkstone" \
     --version "${MARKETING_VERSION}" \
     --scripts "${SCRIPTS_STAGING}" \
     --ownership recommended \
-    "${OUTPUT_DIR}/vChewing-component.pkg"
+    "${OUTPUT_DIR}/Inkstone-component.pkg"
 
 # Build the distribution descriptor.
 cat > "${DISTRIBUTION_XML}" <<EOF
@@ -305,12 +305,12 @@ cat > "${DISTRIBUTION_XML}" <<EOF
     <welcome file="welcome.txt" mime-type="text/plain"/>
     <license file="license.txt" mime-type="text/plain"/>
     <conclusion file="conclusion.rtf" mime-type="text/rtf"/>
-    <pkg-ref id="org.atelierInmu.vChewing" version="${MARKETING_VERSION}" auth="none">vChewing-component.pkg</pkg-ref>
+    <pkg-ref id="org.atelierInmu.Inkstone" version="${MARKETING_VERSION}" auth="none">Inkstone-component.pkg</pkg-ref>
     <choices-outline>
-        <line choice="org.atelierInmu.vChewing"/>
+        <line choice="org.atelierInmu.Inkstone"/>
     </choices-outline>
-    <choice id="org.atelierInmu.vChewing" title="vChewing Input Method" visible="false">
-        <pkg-ref id="org.atelierInmu.vChewing"/>
+    <choice id="org.atelierInmu.Inkstone" title="Inkstone Input Method" visible="false">
+        <pkg-ref id="org.atelierInmu.Inkstone"/>
     </choice>
 </installer-script>
 EOF
@@ -334,7 +334,7 @@ else
 fi
 
 # Remove the intermediate component package; only the final product remains.
-rm -f "${OUTPUT_DIR}/vChewing-component.pkg"
+rm -f "${OUTPUT_DIR}/Inkstone-component.pkg"
 
 # Submit the signed package for notarization and staple the returned ticket.
 if [ "${SIGN_PRODUCT}" -eq 1 ]; then

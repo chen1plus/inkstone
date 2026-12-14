@@ -1,13 +1,13 @@
 #!/bin/sh
 
-TARGET='vChewing'
+TARGET='Inkstone'
 
 # Determine the console user: the person who will actually use the input method.
 login_user=$(/usr/bin/stat -f%Su /dev/console)
 user_home=$(eval echo "~${login_user}")
 user_trash="${user_home}/.Trash"
 
-# Terminate any running vChewing processes so the bundles are not locked. This
+# Terminate any running Inkstone processes so the bundles are not locked. This
 # is a best-effort first cut and carries no guarantee: killing before the
 # payload lands cannot retire the old code for good, since IMK launches input
 # methods on demand from whichever bundle is registered on disk at that moment
@@ -93,7 +93,7 @@ rename_system_bundle() {
     fi
 }
 
-# Remove other vChewing artifacts (keyboard layouts). No admin prompt is used.
+# Remove other Inkstone artifacts (keyboard layouts). No admin prompt is used.
 remove_artifacts() {
     for item in "$1"/${TARGET}*; do
         [ -e "${item}" ] || continue
@@ -101,16 +101,16 @@ remove_artifacts() {
     done
 }
 
-# Handle any vChewing input method bundle left in the system directory.
+# Handle any Inkstone input method bundle left in the system directory.
 rename_system_bundle "/Library/Input Methods/${TARGET}.app"
 
-# When running as root, also remove old vChewing keyboard layout artifacts in
+# When running as root, also remove old Inkstone keyboard layout artifacts in
 # system directories. We do not prompt for admin here.
 if [ "$(id -u)" -eq 0 ]; then
     remove_artifacts "/Library/Keyboard Layouts"
 fi
 
-# Trash the old vChewing IME bundle in the current user's home directory and
+# Trash the old Inkstone IME bundle in the current user's home directory and
 # remove old keyboard layout artifacts there.
 trash_user_bundle "${user_home}/Library/Input Methods/${TARGET}.app"
 remove_artifacts "${user_home}/Library/Keyboard Layouts"

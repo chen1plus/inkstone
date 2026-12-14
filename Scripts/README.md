@@ -1,6 +1,6 @@
-# Scripts for vChewing-macOS Repository
+# Scripts for Inkstone-macOS Repository
 
-This folder contains `vchewing-update.swift` which automates the following project maintenance tasks:
+This folder contains `inkstone-update.swift` which automates the following project maintenance tasks:
 
 - Run `make update` to update submodule lexicons.
 - Commit submodule updates using `Update Data - YYYYMMDD` commit message.
@@ -14,12 +14,12 @@ This folder contains `vchewing-update.swift` which automates the following proje
 Usage:
 ```pwsh
 # from the repo root
-chmod +x Scripts/vchewing-update.swift
-Scripts/vchewing-update.swift --path .
+chmod +x Scripts/inkstone-update.swift
+Scripts/inkstone-update.swift --path .
 
 # developments and safety options
-Scripts/vchewing-update.swift --path . --dry-run   # does not make changes
-Scripts/vchewing-update.swift --path . --push      # enable push after manual confirmation
+Scripts/inkstone-update.swift --path . --dry-run   # does not make changes
+Scripts/inkstone-update.swift --path . --push      # enable push after manual confirmation
 ```
 
 Notes & Safety:
@@ -50,11 +50,11 @@ make gitrelease
 ## Markdown2HTML — in-app cheat sheet
 
 `Markdown2HTML/generate-shortcuts.swift` compiles the Markdown source of the in-app keyboard shortcut
-cheat sheet (`Sources/vChewingIME_macOS/Resources/<locale>.lproj/shortcuts.html`) and owns that HTML's
+cheat sheet (`Sources/InkstoneIME_macOS/Resources/<locale>.lproj/shortcuts.html`) and owns that HTML's
 skeleton, stylesheet and Markdown subset. All four locales are covered: Traditional Chinese is authored
 on the website repository (`vChewing-HomePage.io/manual/shortcuts.md`) and mirrored here, Simplified
 Chinese is a character-level derivation of that mirror, and English / Japanese are hand-written Markdown
-under `Sources/vChewingIME_macOS/Resources/shortcuts-src/`. See `Markdown2HTML/README.md` for the
+under `Sources/InkstoneIME_macOS/Resources/shortcuts-src/`. See `Markdown2HTML/README.md` for the
 provenance table, the supported Markdown subset and the update workflow.
 
 Makefile usage:

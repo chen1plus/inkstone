@@ -1,6 +1,6 @@
-# 唯音（vChewing）演算法說明
+# 墨硯（Inkstone）演算法說明
 
-本文件說明唯音（vChewing）在 macOS 上的核心演算法與模組分工，涵蓋：注音符號（ㄅㄆㄇㄈ）與鍵盤配置、輸入態械（FSM）、組句引擎（Homa，採用 DAG 動態規劃），以及語言模型匯流（LexiconAssembly）和字典資料來源（VanguardLexicon）。
+本文件說明墨硯（Inkstone）在 macOS 上的核心演算法與模組分工，涵蓋：注音符號（ㄅㄆㄇㄈ）與鍵盤配置、輸入態械（FSM）、組句引擎（Homa，採用 DAG 動態規劃），以及語言模型匯流（LexiconAssembly）和字典資料來源（VanguardLexicon）。
 
 ## 建置與測試
 
@@ -42,16 +42,16 @@
 
 ### 關鍵模組
 
-- Packages/vChewing_MainAssembly4Darwin：IMK 進入點與整合。Sessions 體系（`InputSession` 等）已遷移至 LibVanguard 且 OS-independent；本套件僅保留 Darwin 表面（`InputSession_DarwinSurface.swift`：controller 綁定、NSEvent→KBEvent 轉換、IMKInputController surface、`toggleInputMode`）與 `SessionHostWiring.swift`（`SessionHost` 閉包注入）。InputSession 也參與態械管理。
-- Packages/vChewing_OSNeutral_LibVanguard：輸入處理邏輯、態械與鍵盤事件分診；亦提供整個 OS-independent 會話體系（`Session` 子目錄）：`SessionCoreProtocol` 作為所有輸入法會話（含測試用 MockSession 與 Darwin SessionProtocol）的共用基底協定，另有 `SessionProtocol`＋`InputSession`（會話類別）、`IMEState` factories／`IMEStateParsed`、`SessionClientProxy`（跨平台客戶端 proxy 抽象）、`SessionHost`（OS-dependent 動作注入點，未注入＝無操作預設）。
-- Packages/vChewing_OSNeutral_LibVanguard/Sources/Tekkon：注音（ㄅㄆㄇㄈ）鍵盤與音節組合。
-- Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa：句子組裝（DAG-DP 動態規劃求最大分數路徑、候選覆寫與上下文鞏固）。
-- Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly：語言模型匯流與資料來源整合。
+- Packages/Inkstone_MainAssembly4Darwin：IMK 進入點與整合。Sessions 體系（`InputSession` 等）已遷移至 LibVanguard 且 OS-independent；本套件僅保留 Darwin 表面（`InputSession_DarwinSurface.swift`：controller 綁定、NSEvent→KBEvent 轉換、IMKInputController surface、`toggleInputMode`）與 `SessionHostWiring.swift`（`SessionHost` 閉包注入）。InputSession 也參與態械管理。
+- Packages/Inkstone_OSNeutral_LibVanguard：輸入處理邏輯、態械與鍵盤事件分診；亦提供整個 OS-independent 會話體系（`Session` 子目錄）：`SessionCoreProtocol` 作為所有輸入法會話（含測試用 MockSession 與 Darwin SessionProtocol）的共用基底協定，另有 `SessionProtocol`＋`InputSession`（會話類別）、`IMEState` factories／`IMEStateParsed`、`SessionClientProxy`（跨平台客戶端 proxy 抽象）、`SessionHost`（OS-dependent 動作注入點，未注入＝無操作預設）。
+- Packages/Inkstone_OSNeutral_LibVanguard/Sources/Tekkon：注音（ㄅㄆㄇㄈ）鍵盤與音節組合。
+- Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa：句子組裝（DAG-DP 動態規劃求最大分數路徑、候選覆寫與上下文鞏固）。
+- Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly：語言模型匯流與資料來源整合。
 - Lexicon 資料：由 `LexiconZone/LexiconBuildTrigger`（`make lexiconModern`，host-only 只建一次）以遠端 `vChewing-VanguardLexicon` 倉庫的 `VanguardTextMapPlugin` 編譯成 `.txtMap` 並集中產出，再由本地 `LexiconAssetRelayPlugin` 複製注入（非 git 子模組）。
 
 ### 事件到輸出的基本流程
 
-1. NSEvent 抵達 → IMK 實例化的 `IMKInputSessionController`（vChewing_IMKUtils）經 `SessionControllerSputnik` 轉發至對應的 `InputSession`；Darwin 表面 `InputSession_DarwinSurface.handleNSEvent` 將 NSEvent 轉為 KBEvent 後交給 portable 會話核心。
+1. NSEvent 抵達 → IMK 實例化的 `IMKInputSessionController`（Inkstone_IMKUtils）經 `SessionControllerSputnik` 轉發至對應的 `InputSession`；Darwin 表面 `InputSession_DarwinSurface.handleNSEvent` 將 NSEvent 轉為 KBEvent 後交給 portable 會話核心。
 2. InputSession 根據 KeyUp 與 KeyDown 的文脈關係事先決定某些行為（比如對 Shift 鍵的單擊行為的感知），然後將 KeyDown（KBEvent）交給 LibVanguard.InputHandler 分診。
 3. Tekkon 組音（依使用者配置的鍵盤與容錯規則）得出合法注音鍵序列，由 InputHandler 將合法注音鍵序列塞入 Homa 引擎。
 4. LexiconAssembly 依鍵序列回傳候選語元（unigram 為主，另附加帶前後文語境的 bigram／trigram 語元——POM n-gram 注入詳見後文），皆含分數。
@@ -69,7 +69,7 @@
 - 支援多種鍵盤排列與使用者偏好（如「ㄓㄔㄕ」是否允許單獨作韻）。
 - 產物是「鍵序列」，之後交由語言模型查詢。
 
-> 關鍵檔案：Packages/vChewing_OSNeutral_LibVanguard/Sources/Tekkon/
+> 關鍵檔案：Packages/Inkstone_OSNeutral_LibVanguard/Sources/Tekkon/
 
 ---
 
@@ -79,7 +79,7 @@ LibVanguard 是可以在 Linux 系統下建置的 Swift Package，以一個比�
 
 `SessionCoreProtocol` 亦定義於 LibVanguard（`Session/SessionCoreProtocol.swift`），為所有輸入法會話（包含測試用 MockSession 與 Darwin 生產環境的 `SessionProtocol`）提供共用的 `switchState()` 與 `resetInputHandler()` 預設實作，避免在 Shared/LibVanguard/MainAssembly 之間重複相同邏輯。整個會話體系（`SessionProtocol`、`InputSession`、`IMEState` factories、`IMEStateParsed`、`SessionClientProxy`、`SessionHost`）均位於 LibVanguard 的 `Session/` 子目錄且 OS-independent——所有 OS-dependent 動作（LXMgr、IMEApp、Notifier、AppDelegate、NS* 系列、IMKHelper 等）皆由 `SessionHost.shared` 的閉包屬性注入（MainAssembly 的 `SessionHostWiring.swift` 於啟動時呼叫 `wireUp()`），未注入時維持無操作預設值，使套件可在 Linux／Windows 直接編譯。
 
-> 關鍵檔案：Packages/vChewing_OSNeutral_LibVanguard/Sources/LibVanguard/
+> 關鍵檔案：Packages/Inkstone_OSNeutral_LibVanguard/Sources/LibVanguard/
 
 ### KBEvent 轉換與分診
 
@@ -106,7 +106,7 @@ LibVanguard 是可以在 Linux 系統下建置的 Swift Package，以一個比�
 
 ### 資料模型
 
-檔案位置：Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/
+檔案位置：Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/
 - Gram：單一候選（值＋機率分數；可選 previous／anterior 字段承載雙元／三元語法的前驅字詞值、不含讀音）。
 - Node：某一段鍵序列對應的一組 Gram，含：
   - keyArray：覆蓋的鍵數。
@@ -121,7 +121,7 @@ LibVanguard 是可以在 Linux 系統下建置的 Swift Package，以一個比�
 
 ### 尋路演算法（PathFinder）
 
-核心實作：Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_PathFinder.swift
+核心實作：Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_PathFinder.swift
 
 - 令 keyCount 為鍵序列長度；建立陣列：
   - dp[i]：到達位置 i 的最佳分數（預設負無限，dp[0]=0）
@@ -147,7 +147,7 @@ LibVanguard 是可以在 Linux 系統下建置的 Swift Package，以一個比�
 
 LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益調整，對外提供以「鍵序列」為鍵的 Homa Gram 陣列。
 
-關鍵檔案：Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly/
+關鍵檔案：Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/
 
 ### 子語言模型與分數
 
@@ -178,7 +178,7 @@ LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益�
 
 ## 字典與語料：VanguardLexicon
 
-本專案的字典與語料由外部倉庫 `vChewing-VanguardLexicon` 維護。工廠詞庫由遠端 Swift Package plugin `VanguardTextMapPlugin` 編譯為 Vanguard TextMap 格式（`.txtMap`），但**不在 app 自身的建置圖內**：`LexiconZone/LexiconBuildTrigger`（`make lexiconModern`，host-only）只建一次、集中到 `LexiconZone/Build/`，再由 `vChewing_MainAssembly4Darwin` 的本地 `LexiconAssetRelayPlugin` 複製進資源 bundle（非 git 子模組）；Xcode 一側由三個 `.xcscheme` 的 BuildAction pre-action 跑 `Scripts/ensure-lexicon-assets.sh`，以 `LexiconZone/Build/` 內的 pin 戳記判斷是否需要重建（`make` 目標則直接前置 `lexiconModern`）；執行期後端為 `VanguardTrie.TextMapTrie`。
+本專案的字典與語料由外部倉庫 `vChewing-VanguardLexicon` 維護。工廠詞庫由遠端 Swift Package plugin `VanguardTextMapPlugin` 編譯為 Vanguard TextMap 格式（`.txtMap`），但**不在 app 自身的建置圖內**：`LexiconZone/LexiconBuildTrigger`（`make lexiconModern`，host-only）只建一次、集中到 `LexiconZone/Build/`，再由 `Inkstone_MainAssembly4Darwin` 的本地 `LexiconAssetRelayPlugin` 複製進資源 bundle（非 git 子模組）；Xcode 一側由三個 `.xcscheme` 的 BuildAction pre-action 跑 `Scripts/ensure-lexicon-assets.sh`，以 `LexiconZone/Build/` 內的 pin 戳記判斷是否需要重建（`make` 目標則直接前置 `lexiconModern`）；執行期後端為 `VanguardTrie.TextMapTrie`。
 
 開發者一般不建議在本倉庫中直接修改大型辭典腳本或編譯產物，除非有特定任務。
 
@@ -187,23 +187,23 @@ LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益�
 ## 關鍵檔案位置
 
 - MainAssembly：
-  - Packages/vChewing_MainAssembly4Darwin/Sources/MainAssembly4Darwin/SessionController/InputSession_DarwinSurface.swift（IMK surface：controller 綁定、NSEvent→KBEvent 轉換、IMKInputController surface、`toggleInputMode` TIS 邏輯）
-  - Packages/vChewing_MainAssembly4Darwin/Sources/MainAssembly4Darwin/SessionController/SessionControllerSputnik.swift
-  - Packages/vChewing_MainAssembly4Darwin/Sources/MainAssembly4Darwin/SessionController/SessionHostWiring.swift（`SessionHost` 閉包注入）
+  - Packages/Inkstone_MainAssembly4Darwin/Sources/MainAssembly4Darwin/SessionController/InputSession_DarwinSurface.swift（IMK surface：controller 綁定、NSEvent→KBEvent 轉換、IMKInputController surface、`toggleInputMode` TIS 邏輯）
+  - Packages/Inkstone_MainAssembly4Darwin/Sources/MainAssembly4Darwin/SessionController/SessionControllerSputnik.swift
+  - Packages/Inkstone_MainAssembly4Darwin/Sources/MainAssembly4Darwin/SessionController/SessionHostWiring.swift（`SessionHost` 閉包注入）
 - LibVanguard：
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/LibVanguard/InputHandler/*.swift
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/LibVanguard/Session/（OS-independent 會話體系：`SessionCoreProtocol`、`SessionProtocol`、`InputSession`、`IMEState` factories、`IMEStateParsed`、`SessionClientProxy`、`SessionHost`）
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/LibVanguard/InputHandler/*.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/LibVanguard/Session/（OS-independent 會話體系：`SessionCoreProtocol`、`SessionProtocol`、`InputSession`、`IMEState` factories、`IMEStateParsed`、`SessionClientProxy`、`SessionHost`）
 - Tekkon：
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/Tekkon/
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/Tekkon/
 - Homa：
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_Assembler.swift
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_PathFinder.swift
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_CandidateAPIs_FetchAndApply.swift
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_ConsolidatorAPIs.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_Assembler.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_PathFinder.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_CandidateAPIs_FetchAndApply.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_ConsolidatorAPIs.swift
 - LexiconAssembly：
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly/LXConsolidator.swift
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly/LXFacade*.swift
-  - Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly/SubLMs/*.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/LXConsolidator.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/LXFacade*.swift
+  - Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/SubLMs/*.swift
 - VanguardLexicon（外部倉庫）：
   - `vChewing-VanguardLexicon`（詞庫編譯工具與語料來源，非本倉庫子模組）
 
@@ -212,9 +212,9 @@ LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益�
 ## 延伸閱讀
 
 - AGENTS.md（本庫工作流程與規範總覽）
-- Packages/vChewing_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_PathFinder.swift（DAG 動規實作）
-- Packages/vChewing_OSNeutral_LibVanguard/Sources/Tekkon/（注音組音與鍵盤邏輯）
-- Packages/vChewing_OSNeutral_LibVanguard/Sources/LexiconAssembly/（語言模型匯流）
+- Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/Homa_MainComponents/Homa_PathFinder.swift（DAG 動規實作）
+- Packages/Inkstone_OSNeutral_LibVanguard/Sources/Tekkon/（注音組音與鍵盤邏輯）
+- Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/（語言模型匯流）
 
 ---
 
@@ -222,4 +222,4 @@ LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益�
 
 - 文件版本：1.6
 - 最後更新：2026-09-06
-- 適用版本：vChewing 4.7.3 SP1（Build 4731）及之後的版本
+- 適用版本：Inkstone 4.7.3 SP1（Build 4731）及之後的版本
