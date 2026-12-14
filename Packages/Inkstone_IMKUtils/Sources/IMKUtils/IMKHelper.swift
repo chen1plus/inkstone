@@ -25,7 +25,7 @@ public enum IMKHelper {
   ///
   /// - Note: 不以 `Bundle.main` 代勞：`IMKHelper` 亦被安裝器行程連結，而那裡的主 bundle 是
   ///   安裝器、不是輸入法。此值與 entitlement／連線名所用者一致。
-  public static let inputMethodBundleIdentifier = "org.atelierInmu.inputmethod.Inkstone"
+  public static let inputMethodBundleIdentifier = "com.ajarment.inkstone"
 
   /// 基礎鍵盤佈局選單之值域：私有佈局優先，其次為 Apple 之注音佈局與舊識別碼（僅作遷移後備）。
   ///

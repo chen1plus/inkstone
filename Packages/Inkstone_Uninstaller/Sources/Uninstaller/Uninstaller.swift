@@ -92,11 +92,11 @@ public enum Uninstaller {
       FileManager
         .trashTargetIfExists(pathLibrary + "/Preferences/" + bundleID + ".plist") // 之後移除 App 偏好設定
       FileManager
-        .trashTargetIfExists(pathLibrary + "/Receipts/org.atelierInmu.Inkstone.bom") // pkg 垃圾
+        .trashTargetIfExists(pathLibrary + "/Receipts/com.ajarment.inkstone.pkg.bom") // pkg 垃圾
       FileManager
         .trashTargetIfExists(
           pathLibrary +
-            "/Receipts/org.atelierInmu.Inkstone.plist"
+            "/Receipts/com.ajarment.inkstone.pkg.plist"
         ) // pkg 垃圾
     }
     if !FileManager.trashTargetIfExists(pathIMELibrary + kTargetBundle) { return -1 } // 最後移除 App 自身

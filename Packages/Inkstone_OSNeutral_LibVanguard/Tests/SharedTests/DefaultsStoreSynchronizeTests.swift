@@ -25,7 +25,7 @@ final class DefaultsStoreSynchronizeTests {
 
   @Test
   func doSynchronizeKeepsValuesAndCacheIntact() {
-    let suiteName = "org.atelierInmu.Inkstone.DefaultsStoreSynchronizeTests"
+    let suiteName = "com.ajarment.inkstone.DefaultsStoreSynchronizeTests"
     guard let defaults = UserDefaults(suiteName: suiteName) else {
       Issue.record("無法建立臨時 UserDefaults suite。")
       return
@@ -49,7 +49,7 @@ final class DefaultsStoreSynchronizeTests {
   /// `%LOCALAPPDATA%`（Core Foundation 之 `CFKnownLocations`）。查無檔即明示失敗，不略過。
   @Test(.enabled(if: nonDarwinFlushIsTestable))
   func doSynchronizeFlushesOnNonDarwin() throws {
-    let suiteName = "org.atelierInmu.Inkstone.DefaultsStoreSynchronizeFlushTests"
+    let suiteName = "com.ajarment.inkstone.DefaultsStoreSynchronizeFlushTests"
     guard let defaults = UserDefaults(suiteName: suiteName) else {
       Issue.record("無法建立臨時 UserDefaults suite。")
       return

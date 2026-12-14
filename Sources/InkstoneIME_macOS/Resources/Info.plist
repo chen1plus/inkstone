@@ -30,7 +30,7 @@
 	<dict>
 		<key>tsInputModeListKey</key>
 		<dict>
-			<key>org.atelierInmu.inputmethod.Inkstone.IMECHS</key>
+			<key>com.ajarment.inkstone.IMECHS</key>
 			<dict>
 				<key>TISIconLabels</key>
 				<dict>
@@ -38,7 +38,7 @@
 					<string>简唯</string>
 				</dict>
 				<key>TISInputSourceID</key>
-				<string>org.atelierInmu.inputmethod.Inkstone.IMECHS</string>
+				<string>com.ajarment.inkstone.IMECHS</string>
 				<key>TISIntendedLanguage</key>
 				<string>zh-Hans</string>
 				<key>tsInputModeCharacterRepertoireKey</key>
@@ -59,7 +59,7 @@
 				<key>tsInputModeScriptKey</key>
 				<string>smUnicode</string>
 			</dict>
-			<key>org.atelierInmu.inputmethod.Inkstone.IMECHT</key>
+			<key>com.ajarment.inkstone.IMECHT</key>
 			<dict>
 				<key>TISIconLabels</key>
 				<dict>
@@ -67,7 +67,7 @@
 					<string>繁唯</string>
 				</dict>
 				<key>TISInputSourceID</key>
-				<string>org.atelierInmu.inputmethod.Inkstone.IMECHT</string>
+				<string>com.ajarment.inkstone.IMECHT</string>
 				<key>TISIntendedLanguage</key>
 				<string>zh-Hant</string>
 				<key>tsInputModeCharacterRepertoireKey</key>
@@ -91,8 +91,8 @@
 		</dict>
 		<key>tsVisibleInputModeOrderedArrayKey</key>
 		<array>
-			<string>org.atelierInmu.inputmethod.Inkstone.IMECHT</string>
-			<string>org.atelierInmu.inputmethod.Inkstone.IMECHS</string>
+			<string>com.ajarment.inkstone.IMECHT</string>
+			<string>com.ajarment.inkstone.IMECHS</string>
 		</array>
 	</dict>
 	<key>InputMethodConnectionName</key>
@@ -128,7 +128,7 @@
 	<key>TISIconIsTemplate</key>
 	<true/>
 	<key>TISInputSourceID</key>
-	<string>org.atelierInmu.inputmethod.Inkstone</string>
+	<string>com.ajarment.inkstone</string>
 	<key>TISParticipatesInTouchBar</key>
 	<false/>
 	<key>UIDesignRequiresCompatibility</key>

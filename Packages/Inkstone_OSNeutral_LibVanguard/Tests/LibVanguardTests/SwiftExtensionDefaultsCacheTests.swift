@@ -67,7 +67,7 @@ extension LibVanguardTestsRoot {
     // MARK: Private
 
     private func withStore(_ body: (UserDefaultsStore, UserDefaults) -> ()) {
-      let suiteName = "org.atelierInmu.Inkstone.LibVanguard.DefaultsCacheTests"
+      let suiteName = "com.ajarment.inkstone.LibVanguard.DefaultsCacheTests"
       let defaults = UserDefaults(suiteName: suiteName) ?? .standard
       defaults.removePersistentDomain(forName: suiteName)
       defer { defaults.removePersistentDomain(forName: suiteName) }

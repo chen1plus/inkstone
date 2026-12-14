@@ -299,8 +299,8 @@ extension CandidateKey {
 public enum Shared {
   // The type of input modes.
   public enum InputMode: String, CaseIterable, Identifiable, Sendable {
-    case imeModeCHS = "org.atelierInmu.inputmethod.Inkstone.IMECHS"
-    case imeModeCHT = "org.atelierInmu.inputmethod.Inkstone.IMECHT"
+    case imeModeCHS = "com.ajarment.inkstone.IMECHS"
+    case imeModeCHT = "com.ajarment.inkstone.IMECHT"
     case imeModeNULL = ""
 
     // MARK: Public

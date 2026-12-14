@@ -98,7 +98,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testHandler.prefs.specifyShiftSpaceKeyBehavior4CandidateWindow = false
     testHandler.prefs.dodgeInvalidEdgeCandidateCursorPosition = false
 
-    testSession.clientBundleIdentifier = "org.atelierInmu.Inkstone.MainAssembly.UnitTests"
+    testSession.clientBundleIdentifier = "com.ajarment.inkstone.MainAssembly.UnitTests"
 
     /// 「幽蝶能留一縷芳」的大千注音序列，無刻意字詞選擇操作。
     let sampleKeySequence = "u. 2u,6s/6xu.6u4xm3z; "

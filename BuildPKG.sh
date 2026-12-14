@@ -193,7 +193,7 @@ if [ "${SIGN_PRODUCT}" -eq 1 ]; then
         # set of entitlements strips the app sandbox and breaks runtime behaviour.
         ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/Inkstone.entitlements"
         if [ -f "${ENTITLEMENTS_SRC}" ]; then
-            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/org.atelierInmu.inputmethod.Inkstone/g' \
+            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.ajarment.inkstone/g' \
                 "${ENTITLEMENTS_SRC}" > "${ENTITLEMENTS_STAGING}"
             /usr/libexec/PlistBuddy -c 'Add :com.apple.security.app-sandbox bool true' \
                 "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
@@ -284,7 +284,7 @@ mkdir -p "${OUTPUT_DIR}"
 run_with_filtered_stderr pkgbuild \
     --root "${STAGING_ROOT}" \
     --install-location "/" \
-    --identifier "org.atelierInmu.Inkstone" \
+    --identifier "com.ajarment.inkstone.pkg" \
     --version "${MARKETING_VERSION}" \
     --scripts "${SCRIPTS_STAGING}" \
     --ownership recommended \
@@ -307,12 +307,12 @@ cat > "${DISTRIBUTION_XML}" <<EOF
     <welcome file="welcome.txt" mime-type="text/plain"/>
     <license file="license.txt" mime-type="text/plain"/>
     <conclusion file="conclusion.rtf" mime-type="text/rtf"/>
-    <pkg-ref id="org.atelierInmu.Inkstone" version="${MARKETING_VERSION}" auth="none">Inkstone-component.pkg</pkg-ref>
+    <pkg-ref id="com.ajarment.inkstone.pkg" version="${MARKETING_VERSION}" auth="none">Inkstone-component.pkg</pkg-ref>
     <choices-outline>
-        <line choice="org.atelierInmu.Inkstone"/>
+        <line choice="com.ajarment.inkstone.pkg"/>
     </choices-outline>
-    <choice id="org.atelierInmu.Inkstone" title="Inkstone Input Method" visible="false">
-        <pkg-ref id="org.atelierInmu.Inkstone"/>
+    <choice id="com.ajarment.inkstone.pkg" title="Inkstone Input Method" visible="false">
+        <pkg-ref id="com.ajarment.inkstone.pkg"/>
     </choice>
 </installer-script>
 EOF

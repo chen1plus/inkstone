@@ -205,7 +205,7 @@ extension BundleAppsPlugin {
       source: srcRes.appending(path: "Info.plist"),
       destination: contents.appending(path: "Info.plist"),
       substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.inputmethod.Inkstone",
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inkstone",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
         "${EXECUTABLE_NAME}": "Inkstone",
@@ -344,7 +344,7 @@ extension BundleAppsPlugin {
     }
     let processedEntitlements = try processEntitlements(
       source: srcRes.appending(path: "Inkstone.entitlements"),
-      bundleIdentifier: "org.atelierInmu.inputmethod.Inkstone",
+      bundleIdentifier: "com.ajarment.inkstone",
       additionalEntitlements: additionalEntitlements
     )
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
@@ -413,7 +413,7 @@ extension BundleAppsPlugin {
       source: srcRes.appending(path: "Info.plist"),
       destination: contents.appending(path: "Info.plist"),
       substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "org.atelierInmu.Inkstone.InkstoneInstaller",
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inkstone.installer",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
         "${EXECUTABLE_NAME}": "InkstoneInstaller",
@@ -459,7 +459,7 @@ extension BundleAppsPlugin {
     }
     let processedEntitlements = try processEntitlements(
       source: srcRes.appending(path: "InkstoneInstaller.entitlements"),
-      bundleIdentifier: "org.atelierInmu.Inkstone.InkstoneInstaller",
+      bundleIdentifier: "com.ajarment.inkstone.installer",
       additionalEntitlements: additionalEntitlements
     )
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
@@ -539,7 +539,7 @@ extension BundleAppsPlugin {
         "Architectures": try detectArchitectures(
           executable: installerApp.appending(path: "Contents/MacOS/InkstoneInstaller")
         ),
-        "CFBundleIdentifier": "org.atelierInmu.Inkstone.InkstoneInstaller",
+        "CFBundleIdentifier": "com.ajarment.inkstone.installer",
         "CFBundleShortVersionString": marketingVersion,
         "CFBundleVersion": buildVersion,
         "SigningIdentity": "",

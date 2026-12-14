@@ -344,7 +344,7 @@ final class DiagnosticsViewModel {
     logsDirectory.appendingPathComponent("InkstoneDebuggable.log")
   }
 
-  private let suiteName = "org.atelierInmu.Inkstone.InkstoneDebuggable.Diagnostics"
+  private let suiteName = "com.ajarment.inkstone.debuggable.Diagnostics"
 
   private static func bootstrapSandbox(suiteName: String) throws {
     OSUtils.defaultsStore = UserDefaultsStore(UserDefaults(suiteName: suiteName) ?? .standard)

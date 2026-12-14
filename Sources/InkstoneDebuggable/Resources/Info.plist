@@ -26,7 +26,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>org.atelierInmu.Inkstone.InkstoneDebuggable.cmd</string>
+			<string>com.ajarment.inkstone.debuggable.cmd</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>inkstonedbg</string>

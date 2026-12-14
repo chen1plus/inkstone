@@ -90,7 +90,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     restoreOrdinaryCandidateWindowPrefs()
     testHandler.prefs.cassetteEnabled = false
     let originalBundleID = testSession.clientBundleIdentifier
-    testSession.clientBundleIdentifier = "org.atelierInmu.Inkstone.MainAssembly.UnitTests"
+    testSession.clientBundleIdentifier = "com.ajarment.inkstone.MainAssembly.UnitTests"
     defer { testSession.clientBundleIdentifier = originalBundleID }
 
     prepareBasicComposition(sequence: "dk ru4204el ") // 科技蛋糕
@@ -116,7 +116,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     restoreOrdinaryCandidateWindowPrefs()
     testHandler.prefs.cassetteEnabled = false
     let originalBundleID = testSession.clientBundleIdentifier
-    testSession.clientBundleIdentifier = "org.atelierInmu.Inkstone.MainAssembly.UnitTests"
+    testSession.clientBundleIdentifier = "com.ajarment.inkstone.MainAssembly.UnitTests"
     defer { testSession.clientBundleIdentifier = originalBundleID }
 
     prepareBasicComposition(sequence: "dk ru4204el ") // 科技蛋糕
@@ -174,7 +174,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(testSession.candidatePanelRole.allowsContextMenu)
     testSession.clientBundleIdentifier = "com.apple.Spotlight"
     #expect(!testSession.isCandidateContextMenuEnabled)
-    testSession.clientBundleIdentifier = "org.atelierInmu.Inkstone.MainAssembly.UnitTests"
+    testSession.clientBundleIdentifier = "com.ajarment.inkstone.MainAssembly.UnitTests"
     #expect(testSession.isCandidateContextMenuEnabled)
 
     // 軸二：角色不允許（符號選單）× 客體不在黑名單 ⇒ 亦禁。

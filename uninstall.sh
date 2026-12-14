@@ -15,17 +15,17 @@ rm ~/Library/Keyboard\ Layouts/Inkstone\ FakeSeigyou.keylayout
 rm ~/Library/Keyboard\ Layouts/Inkstone\ Seigyou.keylayout
 rm ~/Library/Keyboard\ Layouts/Inkstone\ ETen.keylayout
 rm ~/Library/Keyboard\ Layouts/Inkstone\ Dachen.keylayout
-rm ~/Library/Receipts/org.atelierInmu.Inkstone.bom
-rm ~/Library/Receipts/org.atelierInmu.Inkstone.plist
+rm ~/Library/Receipts/com.ajarment.inkstone.pkg.bom
+rm ~/Library/Receipts/com.ajarment.inkstone.pkg.plist
 
 # Also user phrase folder:
 # 原廠預設的使用者片語辭典目錄不自動刪除了，讓使用者自己刪：
 # rm -rf ~/Library/Application\ Support/Inkstone/
-# rm -rf ~/Library/Containers/org.atelierInmu.inputmethod.Inkstone/Data/Library/Application\ Support/Inkstone/
+# rm -rf ~/Library/Containers/com.ajarment.inkstone/Data/Library/Application\ Support/Inkstone/
 
 # Also the IME configuration file:
 # 輸入法偏好設定檔案：
-rm -rf ~/Library/Preferences/org.atelierInmu.inputmethod.Inkstone.plist
+rm -rf ~/Library/Preferences/com.ajarment.inkstone.plist
 
 # If it is not properly installed, you also check the following possible paths to remove:
 # 如果輸入法沒能被正確安裝的話，您還需要清理下述檔案：
@@ -38,8 +38,8 @@ sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ FakeSeigyou.keylayout
 sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Seigyou.keylayout
 sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ ETen.keylayout
 sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Dachen.keylayout
-sudo rm -rf /Library/Receipts/org.atelierInmu.Inkstone.bom
-sudo rm -rf /Library/Receipts/org.atelierInmu.Inkstone.plist
+sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.bom
+sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.plist
 
 # P.S. The six `Inkstone *.keylayout` files are still installed by the pkg installer (they keep the
 # on-screen keyboard working during the first login cycle, before the input method's own private

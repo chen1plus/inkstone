@@ -11,5 +11,5 @@ sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ FakeSeigyou.keylayout
 sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Seigyou.keylayout
 sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ ETen.keylayout
 sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Dachen.keylayout
-sudo rm -rf /Library/Receipts/org.atelierInmu.Inkstone.bom
-sudo rm -rf /Library/Receipts/org.atelierInmu.Inkstone.plist
+sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.bom
+sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.plist

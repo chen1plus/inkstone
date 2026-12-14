@@ -54,7 +54,7 @@ final class MockClientProxy: NSObject, SessionClientProxy {
   }
 
   func clientBundleIdentifier() -> String? {
-    "org.atelierInmu.Inkstone.LibVanguard.UnitTests.MockedClient"
+    "com.ajarment.inkstone.LibVanguard.UnitTests.MockedClient"
   }
 
   func clientSelectMode(withModeIdentifier _: String) {}

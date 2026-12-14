@@ -20,7 +20,7 @@ extension LibVanguardTestsRoot {
 
     @Test(.enabled(if: crossInstanceInvalidationIsTestable))
     func writeThroughAnotherInstanceInvalidatesTheCache() {
-      let suiteName = "org.atelierInmu.Inkstone.P364ExternalWriteTests"
+      let suiteName = "com.ajarment.inkstone.P364ExternalWriteTests"
       guard let writerDefaults = UserDefaults(suiteName: suiteName),
             let readerDefaults = UserDefaults(suiteName: suiteName)
       else {
@@ -43,7 +43,7 @@ extension LibVanguardTestsRoot {
     /// 平台中立之對照：`DefaultsStore` 自身之寫入必定失效（不依賴 Foundation 之通知）。
     @Test
     func writeThroughTheStoreItselfInvalidatesTheCache() {
-      let suiteName = "org.atelierInmu.Inkstone.P364OwnWriteTests"
+      let suiteName = "com.ajarment.inkstone.P364OwnWriteTests"
       guard let defaults = UserDefaults(suiteName: suiteName) else {
         Issue.record("無法建立臨時 UserDefaults suite。")
         return

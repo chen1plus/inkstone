@@ -1612,8 +1612,8 @@ private let executableNames = [imeExecutableName, installerExecutableName]
 private let imeBundleName = "\(imeExecutableName).app"
 private let installerBundleName = "\(installerExecutableName).app"
 private let appBundleNames = [imeBundleName, installerBundleName]
-private let imeBundleIdentifier = "org.atelierInmu.inputmethod.Inkstone"
-private let installerBundleIdentifier = "org.atelierInmu.Inkstone.InkstoneInstallerLegacy"
+private let imeBundleIdentifier = "com.ajarment.inkstone"
+private let installerBundleIdentifier = "com.ajarment.inkstone.installerlegacy"
 
 /// The deployment target the 5.10 binaries are built for. It is written into the installer's
 /// `LSMinimumSystemVersion`; the IME's Info.plist takes the same token.
@@ -1632,7 +1632,7 @@ private let legacyDeploymentTarget = "10.9"
 private let spmResourceBundleName = "MainAssembly4Darwin_MainAssembly4Darwin.bundle"
 
 /// Identifier prefix for the flat resource bundles SwiftPM 5.10 emits without an `Info.plist`.
-private let legacyResourceBundleIdentifierPrefix = "org.atelierInmu.Inkstone.legacy"
+private let legacyResourceBundleIdentifierPrefix = "com.ajarment.inkstone.legacy"
 
 /// What `make lexiconLegacy` (the 5.10 build of `LexiconZone/LexiconBuildTrigger`) yields and the
 /// IME app consumes.

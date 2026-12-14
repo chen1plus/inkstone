@@ -565,19 +565,19 @@
       "key" : "kUseAftermarketCoreLexicon",
       "labels" : {
         "en" : {
-          "description" : "When enabled, the aftermarket core lexicon deployed in the Application Support folder is preferred. The bundled factory core lexicon is still loaded, and only supplies the entry types the aftermarket one lacks.\nDeploy the aftermarket core lexicon with the “make install” command of vChewing-VanguardLexicon, or place a TextMap built by another input-method lexicon provider at: `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`.\nAlso: if you compiled the input method for your own use and have disabled App Sandbox, that directory is `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`.",
+          "description" : "When enabled, the aftermarket core lexicon deployed in the Application Support folder is preferred. The bundled factory core lexicon is still loaded, and only supplies the entry types the aftermarket one lacks.\nDeploy the aftermarket core lexicon with the “make install” command of vChewing-VanguardLexicon, or place a TextMap built by another input-method lexicon provider at: `~\/Library\/Containers\/com.ajarment.inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`.\nAlso: if you compiled the input method for your own use and have disabled App Sandbox, that directory is `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`.",
           "shortTitle" : "Prefer the aftermarket core lexicon"
         },
         "ja" : {
-          "description" : "有効にすると、アプリケーションサポート内に配置された外部供給の核心辞書を優先して用いる。内蔵核心辞書も引き続き読み込まれ、外部供給側に無い種別の語彙表だけを補う。\n外部供給の核心辞書は vChewing-VanguardLexicon の make install で配置するか、他の入力メソッドの辞書提供者がビルドした TextMap を次のパスに手動で置く： `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\nなお、入力メソッドを自分用にビルドし、App Sandbox を無効にしている場合、そのディレクトリは `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap` となる。",
+          "description" : "有効にすると、アプリケーションサポート内に配置された外部供給の核心辞書を優先して用いる。内蔵核心辞書も引き続き読み込まれ、外部供給側に無い種別の語彙表だけを補う。\n外部供給の核心辞書は vChewing-VanguardLexicon の make install で配置するか、他の入力メソッドの辞書提供者がビルドした TextMap を次のパスに手動で置く： `~\/Library\/Containers\/com.ajarment.inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\nなお、入力メソッドを自分用にビルドし、App Sandbox を無効にしている場合、そのディレクトリは `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap` となる。",
           "shortTitle" : "なるべく外部供給の核心辞書を利用"
         },
         "zh-Hans" : {
-          "description" : "启用后，会优先使用部署于应用程式支援资料夹的副厂核心辞典；输入法内建的原厂核心辞典仍会载入，仅在副厂核心辞典缺少该类词表时补位。\n副厂核心辞典可由 vChewing-VanguardLexicon 之 make install 部署，或其他输入法辞典提供者所建置的 TextMap 手动置于： `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行编译输入法且关闭 App Sandbox，该目录为 `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
+          "description" : "启用后，会优先使用部署于应用程式支援资料夹的副厂核心辞典；输入法内建的原厂核心辞典仍会载入，仅在副厂核心辞典缺少该类词表时补位。\n副厂核心辞典可由 vChewing-VanguardLexicon 之 make install 部署，或其他输入法辞典提供者所建置的 TextMap 手动置于： `~\/Library\/Containers\/com.ajarment.inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行编译输入法且关闭 App Sandbox，该目录为 `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
           "shortTitle" : "尽量使用副厂核心辞典"
         },
         "zh-Hant" : {
-          "description" : "啟用後，會優先使用部署於應用程式支援資料夾的副廠核心辭典；輸入法內建的原廠核心辭典仍會載入，僅在副廠核心辭典缺少該類詞表時補位。\n副廠核心辭典可由 vChewing-VanguardLexicon 之 make install 部署，或其他輸入法辭典提供者所建置的 TextMap 手動置於： `~\/Library\/Containers\/org.atelierInmu.inputmethod.Inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行編譯輸入法且關閉 App Sandbox，該目錄為 `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
+          "description" : "啟用後，會優先使用部署於應用程式支援資料夾的副廠核心辭典；輸入法內建的原廠核心辭典仍會載入，僅在副廠核心辭典缺少該類詞表時補位。\n副廠核心辭典可由 vChewing-VanguardLexicon 之 make install 部署，或其他輸入法辭典提供者所建置的 TextMap 手動置於： `~\/Library\/Containers\/com.ajarment.inkstone\/Data\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行編譯輸入法且關閉 App Sandbox，該目錄為 `~\/Library\/Application Support\/InkstoneFactoryData\/VanguardFactoryDict4Typing.txtMap`。",
           "shortTitle" : "盡量使用副廠核心辭典"
         }
       },
