@@ -392,8 +392,12 @@ gc:
 # `--cache-path "$(CURDIR)/.build/cache"`：SwiftPM 之 manifest 快取預設寫 `~/Library/org.swift.swiftpm`，
 # 在 CI 或受拘束的 shell 內不可寫（`failed storing manifest … readonly database`），退化成每個 manifest
 # 都重編；落倉內後既不碰使用者目錄，也免去為此傳 `--disable-sandbox`。
+# 第一行是 `swift build` 而非 `swift test`：根套件只有兩個 executable 目標與 BundleApps
+# plugin，沒有任何測試目標可跑；`swift test` 必然以 `no tests found` 收場（與環境無關，
+# origin/main 上同樣如此），只會讓本目標永遠失敗。根套件在此僅擔任編譯閘；真正的測試
+# 依 CI 之做法逐套件執行（見 `.github/workflows/build_darwin_SPMTestsAndPackage.yml`）。
 test: lexiconModern
-	swift test --cache-path "$(CURDIR)/.build/cache"
+	swift build --cache-path "$(CURDIR)/.build/cache"
 	swift test --package-path ./Packages/Inkstone_OSNeutral_LibVanguard --cache-path "$(CURDIR)/.build/cache"
 
 xcode-test:

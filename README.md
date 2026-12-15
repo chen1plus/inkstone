@@ -96,4 +96,4 @@
 - **未偵測到 `tsc` 時**：只印一則警告，**不中斷輸入法之建置**，該資源亦不收錄。故若您發現 app 內沒有配置助手，請先確認 `tsc` 是否在 `PATH` 內。
 - **單獨建置助手**：`cd ValueAdd/WebConfigAssistant && make bundle` ⇒ `dist/assistant.html`；`make audit` 為提交前之總檢，`make serve` 可本機預覽。
 
-**dev env 只需一樣：`tsc`（TypeScript 7 之原生執行檔）；不需 node、亦不需 npm**——助手之建置鏈自 Phase 246 起改以 macOS 內建之 JXA（`osascript -l JavaScript`）為 JS 宿主。**npm 版之 `tsc` 不可用**：它是 `#!/usr/bin/env node` 之啟動器，一經使用即等於仍依賴 node；`make check-tsc` 以「執行檔是否以 `#!` 起頭」判別並擋下之。原生 `tsc` 之取得有三條管道（npm registry 之平台套件、GitHub Releases、NuGet），見[助手之說明 §三.1](ValueAdd/WebConfigAssistant/README.md)。
+**dev env 只需一樣：`tsc`（TypeScript 7 之原生執行檔）；不需 node、亦不需 npm**——助手之建置鏈自 Phase 246 起改以 macOS 內建之 JXA（`osascript -l JavaScript`）為 JS 宿主。**npm 版之 `tsc` 不可用**：它是 `#!/usr/bin/env node` 之啟動器，一經使用即等於仍依賴 node；`make check-tsc` 以「執行檔是否以 `#!` 起頭」判別並擋下之。原生 `tsc` 之取得有四條管道（Homebrew 之 `typescript` formula、npm registry 之平台套件、GitHub Releases、NuGet），見[助手之說明 §三.1](ValueAdd/WebConfigAssistant/README.md)。

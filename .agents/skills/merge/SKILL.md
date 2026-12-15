@@ -63,8 +63,11 @@ per-file license banners in Swift sources (`AGENTS.md:76`).
 
 ## 4. Local verification
 
-Run `make test` on the rebased HEAD (`Makefile:395-397`: `lexiconModern`
-dependency, then root and LibVanguard `swift test`). The lexicon dependency
+Run `make test` on the rebased HEAD (`Makefile` `test` target:
+`lexiconModern` dependency, then root `swift build` and LibVanguard
+`swift test`). The root package has no test targets, so the root step is a
+compile gate, not `swift test` (which fails `no tests found` everywhere).
+The lexicon dependency
 is required — bare `swift build`/`swift test` without assets fails by
 design. Failure: stop, report, do not push. This is the only pre-push gate:
 remote checks (section 6) run after the push and cannot gate it.

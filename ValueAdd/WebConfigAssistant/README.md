@@ -60,10 +60,11 @@
 
 （`surface`／`metadata`／`version-check` 等目標會讀取 `Packages/` 與倉根檔案，故請在完整的 `Inkstone-macOS` 檢出內執行本目錄之 Makefile；其中 `metadata*` 另需 Swift 工具鏈——會以 `swift run` 執行 `InkstoneSharedCLI`。）
 
-### 三.1 `tsc` 之取得（三條路，皆不需 node／npm）
+### 三.1 `tsc` 之取得（四條路，皆不需 node／npm）
 
 取得方式：
 
+- **Homebrew**：`brew install typescript`——其 formula 特意以原生執行檔取代 Node 啟動器（`bin.install_symlink …/lib/tsc`），故可通過 `make check-tsc`，且收錄腳本之候選探測含 `/opt/homebrew/bin/tsc`。
 - **npm registry 的平台套件（推薦）**：純 HTTPS GET，數 MB。
 - **GitHub Releases**：`microsoft/typescript-go` 之 `typescript/v7.0.x` tag，各平台之 `.tgz`。
 - **NuGet**：`Microsoft.TypeScript.MSBuild`，體積較大。
