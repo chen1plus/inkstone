@@ -36,6 +36,31 @@ extension SettingsPanesCocoa {
     let lblRerankerStatus: NSTextField = .init()
     let stackRerankerDisabledClients: NSStackView = .init()
     let dragRetrieverKimo: AKFileDragRetrieverButton = .init()
+    lazy var btnRerankerManifest: AKFileDragRetrieverButton = {
+      let button = AKFileDragRetrieverButton(
+        verbatim: "...",
+        target: self,
+        action: #selector(self.chooseRerankerManifestFile(_:))
+      )
+      button.allowedTypes = ["json"]
+      button.postDragHandler = { [weak self] url in
+        self?.acceptRerankerManifest(url)
+      }
+      return button
+    }()
+
+    lazy var btnRerankerAddClient: AKFileDragRetrieverButton = {
+      let button = AKFileDragRetrieverButton(
+        "i18n:settings.externalReranker.disabledClients.add",
+        target: self,
+        action: #selector(self.addDisabledRerankerClients(_:))
+      )
+      button.allowedTypes = ["app"]
+      button.postDragHandler = { [weak self] url in
+        self?.addDisabledRerankerClients(from: [url])
+      }
+      return button
+    }()
 
     var windowWidth: CGFloat { SettingsPanesCocoa.windowWidth }
     var contentWidth: CGFloat { SettingsPanesCocoa.contentWidth }
@@ -163,22 +188,16 @@ extension SettingsPanesCocoa {
           }
           NSStackView.build(.horizontal) {
             self.pctRerankerManifest
-            AKButton(
-              verbatim: "...",
-              target: self,
-              action: #selector(self.chooseRerankerManifestFile(_:))
-            )
+            self.btnRerankerManifest
           }
           self.lblRerankerStatus
-          "i18n:UserDef.kExternalRerankerDisabledClients.description"
-            .makeNSLabel(descriptive: true, fixWidth: contentWidth)
-          self.stackRerankerDisabledClients
+          NSStackView.build(.vertical) {
+            "i18n:UserDef.kExternalRerankerDisabledClients.description"
+              .makeNSLabel(descriptive: true, fixWidth: contentWidth)
+            self.stackRerankerDisabledClients
+          }
           NSStackView.build(.horizontal, spacing: 4) {
-            AKButton(
-              "i18n:settings.externalReranker.disabledClients.add",
-              target: self,
-              action: #selector(self.addDisabledRerankerClients(_:))
-            )
+            self.btnRerankerAddClient
             AKButton(
               "i18n:settings.externalReranker.reset",
               target: self,
@@ -326,8 +345,7 @@ extension SettingsPanesCocoa {
       }
       panel.beginSheetModal(at: CtlSettingsCocoa.shared?.window) { [weak self] result in
         guard result == NSApplication.ModalResponse.OK, let url = panel.url else { return }
-        PrefMgr.shared.externalRerankerManifestPath = url.path
-        self?.updateRerankerControls()
+        self?.acceptRerankerManifest(url)
       }
     }
 
@@ -346,12 +364,7 @@ extension SettingsPanesCocoa {
       }
       panel.beginSheetModal(at: CtlSettingsCocoa.shared?.window) { [weak self] result in
         guard result == NSApplication.ModalResponse.OK else { return }
-        let existing = PrefMgr.shared.externalRerankerDisabledClients
-        PrefMgr.shared.externalRerankerDisabledClients = RerankSettingsSupport.addingDisabledClients(
-          from: panel.urls,
-          to: existing
-        )
-        self?.updateRerankerControls()
+        self?.addDisabledRerankerClients(from: panel.urls)
       }
     }
 
@@ -428,6 +441,19 @@ extension SettingsPanesCocoa {
     }
 
     // MARK: Private
+
+    private func acceptRerankerManifest(_ url: URL) {
+      PrefMgr.shared.externalRerankerManifestPath = url.path
+      updateRerankerControls()
+    }
+
+    private func addDisabledRerankerClients(from urls: [URL]) {
+      PrefMgr.shared.externalRerankerDisabledClients = RerankSettingsSupport.addingDisabledClients(
+        from: urls,
+        to: PrefMgr.shared.externalRerankerDisabledClients
+      )
+      updateRerankerControls()
+    }
 
     private func task4ImportingKeyKeyUserDict(_ url: URL? = nil) {
       do {
