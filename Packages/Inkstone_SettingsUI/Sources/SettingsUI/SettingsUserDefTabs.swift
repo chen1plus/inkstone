@@ -105,6 +105,7 @@ public enum SettingsUserDefTabs {
     .kUpperCaseLetterKeyBehavior: [.tabBehavior],
     .kUseAftermarketCoreLexicon: [.tabDictionary],
     .kUseDynamicCandidateWindowOrigin: [.tabCandidates],
+    .kUseExternalReranker: [.tabDictionary],
     .kUseFixedCandidateOrderOnSelection: [.tabCandidates],
     .kUseHorizontalCandidateList: [.tabCandidates],
     .kUseRearCursorMode: [.tabCandidates],
