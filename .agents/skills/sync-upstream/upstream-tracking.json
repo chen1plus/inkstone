@@ -1,13 +1,13 @@
 {
   "upstream_repository": "origin — chen1plus/inkstone (upstream branch mirrors vChewing/vChewing-macOS main)",
   "upstream_branch": "upstream",
-  "synced_upstream_commit": "a8d449fb7e84b81c546e4ef05df5db2c416b0c2a",
-  "synced_upstream_subject": "LexiconAssembly // Rerank: Add a debounced coordinator skeleton.",
-  "synced_upstream_date": "2026-12-13",
-  "fork_base_commit": "a8d449fb7e84b81c546e4ef05df5db2c416b0c2a",
+  "synced_upstream_commit": "55bbfa1db5ee50c327630156f3a9d2aa18e8657d",
+  "synced_upstream_subject": "WebConfigAssistant // Metadata: Export the external reranker preference.",
+  "synced_upstream_date": "2026-12-15",
+  "fork_base_commit": "c2160056b72ceadf18bfafa941734b8c2261ec58",
   "last_checked_upstream_commit": "55bbfa1db5ee50c327630156f3a9d2aa18e8657d",
   "last_checked_date": "2026-12-15",
-  "pending_note": "origin/upstream now mirrors upstream proper at 55bbfa1d (force-updated from a8d449fb). Batch to triage on next sync (rewritten-history path, SKILL.md section 2): rebased rerank series (subject-equivalent tip 667ac18c), MockRerankerSputnik package bca68dfa (11 files incl. a Package@swift-5.10.swift to drop), localization/WebConfig updates, rerank revisions + tests, bench/string/metadata tweaks. synced_upstream_commit stays a8d449fb until that triage completes.",
+  "pending_note": "None. origin/upstream at 55bbfa1d fully triaged via the rewritten-history path (cherry vs a8d449fb + pair diffs). Next sync: normal ancestor range from 55bbfa1d unless upstream rewrites again.",
   "sync_log": [
     {
       "date": "2026-12-14",
@@ -26,6 +26,12 @@
       "upstream_commit": "55bbfa1db5ee50c327630156f3a9d2aa18e8657d",
       "action": "upstream-mirrored",
       "detail": "origin/upstream force-updated a8d449fb -> 55bbfa1d (mirrors vChewing proper). last_checked advanced; synced stays a8d449fb pending triage."
+    },
+    {
+      "date": "2026-12-15",
+      "upstream_commit": "55bbfa1db5ee50c327630156f3a9d2aa18e8657d",
+      "action": "synced",
+      "detail": "Rewritten-history batch triaged (user approved full adapted apply on branch sync/upstream-20261215). Cherry vs synced a8d449fb: 5 '-' equivalents no-op (174b2cb, 40122e3, aed96e42, cd548588, 93429265). 8 '+' applied as adapted commits keeping upstream subjects: 2a986aa8->fa5c244f (net delta only P397Bench LGPL header), 5a19e37f->4f4a729b, 25068a25->b8cdf53c, 72849a28->f46e1b9c (ResourceProvisionTests upstream revision intentionally not taken: would revert fork rename and reintroduce 5.10 legacy wording), 667ac18c->ad8b2deb, bca68dfa->a496d2c6 (new Inkstone_MockRerankerSputnik; Package@swift-5.10.swift and build510 makefile dropped, repo-style 6.0-6.3 blockers, MulanPSL banners stripped, identifier org.inkstone.rerank.mock), 814145c6->52e4ae11, 55bbfa1d->c2160056 (localization/metadata renamed Inkstone/墨硯, zh-Hans in zh-Hans-TW vocab). Process backend taken verbatim incl. deprecated Process APIs (needed for upstream Linux-compat path); GCD labels/clientInfo/test identifier renamed to Inkstone. Verified: rename-mapped files identical to upstream, LibVanguard full swift test passes, Mock package 11 tests pass; WebConfig node test not run (needs TS7 native tsc). fork_base_commit points at sync-branch tip c2160056; fix to the landed equivalent after merge."
     }
   ]
 }
