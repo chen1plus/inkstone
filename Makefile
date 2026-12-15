@@ -212,6 +212,11 @@ pkg-signed: archive
 	@echo "Building signed and notarized PKG installer..."
 	./BuildPKG.sh --sign
 
+.PHONY: pkg-self-signed
+pkg-self-signed: archive
+	@echo "Building PKG installer with a local self-signed identity (no notarization; this machine only)..."
+	./BuildPKG.sh --self-sign
+
 # ── notarizeAppInstallers／assemblePublish ──────────────────────────
 #
 # `pkg-signed` 自己就會把 pkg 送審（`BuildPKG.sh --sign` 收尾跑 notarytool 並 staple），

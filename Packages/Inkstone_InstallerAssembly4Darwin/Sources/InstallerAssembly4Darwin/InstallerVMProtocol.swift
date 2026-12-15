@@ -180,6 +180,13 @@ extension InstallerVMProtocol {
       escalates: true
     )
 
+    // 先把新 bundle 登記進 LaunchServices，再呼叫 TISRegisterInputSource。
+    // `~/Library/Input Methods` 不在 Spotlight／LaunchServices 的被動掃描範圍，
+    // 以 FileManager 複製到位的新 bundle 不會自動進 LS 資料庫；升級安裝時舊 bundle
+    // 被移進垃圾桶後，LS 裡該識別碼只剩 .appTrashed 的過期紀錄，TIS 的檔案掃描據此
+    // 對照不到正確路徑，`TISRegisterInputSource` 回傳成功也找不到任何輸入源實例。
+    seedLaunchServicesRegistration(for: imeBundleURL)
+
     // P365：升級時亦須一律重新登記——私有佈局只在（重新）登記時被掃描；否則舊版使用者
     // 升級之後，同綑的佈局永遠不會出現。
     OSUtils.consoleLog(
@@ -306,6 +313,31 @@ private func findAppBundlesWithSameConnectionName(
   }
 }
 
+/// `lsregister` 的絕對路徑（LaunchServices 的登記／註銷工具）。
+let kLSRegisterPath =
+  "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+
+/// 以 `lsregister -f` 把剛就位的 bundle 強制登記進 LaunchServices。
+/// 失敗僅記入日誌：TIS 註冊仍會照常嘗試，且安裝流程另有結果提示，不在此中斷。
+func seedLaunchServicesRegistration(for bundleURL: URL) {
+  do {
+    _ = try NSApplication.exec(kLSRegisterPath, args: ["-f", bundleURL.path])
+    OSUtils.consoleLog("LaunchServices registration seeded for \(bundleURL.path).")
+  } catch {
+    OSUtils.consoleLog("LaunchServices registration seeding failed for \(bundleURL.path): \(error)")
+  }
+}
+
+/// 以 `lsregister -u` 把即將被移走的舊 bundle 自 LaunchServices 註銷，
+/// 避免資料庫裡殘留指向 `.appTrashed` 的過期紀錄（見 `seedLaunchServicesRegistration`）。
+func unregisterFromLaunchServices(at bundleURL: URL) {
+  do {
+    _ = try NSApplication.exec(kLSRegisterPath, args: ["-u", bundleURL.path])
+  } catch {
+    OSUtils.consoleLog("LaunchServices unregister failed for \(bundleURL.path): \(error)")
+  }
+}
+
 /// 將指定的 App Bundle 就地改名（附加 ISO 8601 日期與 .appTrashed 副檔名），
 /// 再嘗試丟入垃圾桶。改名後即使 trash 失敗也不再影響後續安裝。
 /// 若目標名稱已存在，會自動附加遞增編號以避免碰撞。
@@ -333,6 +365,8 @@ private func moveAppToTrashWithRename(_ fileURL: URL, fileManager: FileManager) 
       counter += 1
     }
 
+    // 先自 LaunchServices 註銷：否則搬移後 LS 會跟著改名、只剩指向 .appTrashed 的紀錄。
+    unregisterFromLaunchServices(at: fileURL)
     try fileManager.moveItem(at: fileURL, to: trashedURL)
     // 再嘗試將改名後的檔案丟到垃圾桶（失敗也無妨，已不影響 cp）
     try? fileManager.trashItem(at: trashedURL, resultingItemURL: nil)

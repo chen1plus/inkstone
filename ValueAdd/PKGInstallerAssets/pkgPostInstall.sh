@@ -164,9 +164,17 @@ sleep 0.5
 
 # Register the input method by running the IME executable with the "install"
 # argument. This must run as the console user, not as root.
+#
+# Before that, seed LaunchServices with `lsregister -f`: ~/Library/Input Methods
+# is outside Spotlight/LaunchServices passive scanning, so a bundle copied in by
+# the package never enters the LS database on its own. On an upgrade install the
+# old bundle (moved to the Trash by the pre-install script) leaves only a stale
+# .appTrashed record behind, and TISRegisterInputSource then finds no input
+# source instances at all -- the IME never appears in the Input Sources list.
 register_script=$(mktemp /tmp/inkstone-register.XXXXXX.sh)
 cat > "${register_script}" <<EOF
 #!/bin/sh
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "${user_ime_path}" 2>/dev/null || true
 exec "${user_ime_path}/Contents/MacOS/${IME_EXECUTABLE}" install
 EOF
 chmod +x "${register_script}"

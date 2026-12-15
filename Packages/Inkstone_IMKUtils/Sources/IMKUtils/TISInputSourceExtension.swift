@@ -54,8 +54,14 @@
         return false
       }
       // 登記之後才檢索：先前以登記前之快照作 enable 迴圈，首裝時恆空。
-      var succeeded = true
-      TISInputSource.allRegisteredInstancesOfThisInputMethod.forEach {
+      // 登記後仍檢索不到任何實例＝登記實際上沒生效（例如 bundle 未進 LaunchServices），
+      // 此時絕不可回傳成功，否則 `Inkstone install` 會以 0 結束、安裝程式誤以為裝好。
+      let instances = TISInputSource.allRegisteredInstancesOfThisInputMethod
+      var succeeded = !instances.isEmpty
+      if instances.isEmpty {
+        consoleLog("Input source registration produced no instances; treating as failure.")
+      }
+      instances.forEach {
         consoleLog("Enabling input source: \($0.identifier)")
         if !$0.activate() {
           consoleLog("Failed from enabling input source: \($0.identifier)")

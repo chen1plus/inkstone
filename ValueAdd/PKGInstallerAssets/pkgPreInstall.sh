@@ -64,8 +64,14 @@ trash_user_bundle() {
         # Run the move as the console user so ownership stays correct.
         escaped_src=$(printf '%q' "${src_path}")
         escaped_dst=$(printf '%q' "${dst_path}")
+        # Unregister from LaunchServices first (as the console user, whose LS
+        # database matters here): otherwise LS follows the rename and keeps a
+        # stale record pointing at the .appTrashed bundle in the Trash, which
+        # then shadows the freshly installed bundle during TIS registration.
+        su - "${login_user}" -c "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u ${escaped_src}" 2>/dev/null || true
         su - "${login_user}" -c "mv ${escaped_src} ${escaped_dst}" 2>/dev/null || true
     else
+        /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "${src_path}" 2>/dev/null || true
         mv "${src_path}" "${dst_path}" 2>/dev/null || true
     fi
 }
