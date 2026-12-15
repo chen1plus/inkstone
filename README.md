@@ -1,9 +1,3 @@
-語言：*繁體中文*
-
-僅以此 README 紀念祁建華 (CHIEN-HUA CHI, 1921-2001)。
-
----
-
 本倉庫為上游專案 vChewing（唯音輸入法，https://github.com/vChewing/vChewing-macOS）的 fork，更名為 Inkstone（墨硯輸入法）後獨立維護；上游各倉與其授權標示維持原名。原始詞庫由上游倉庫 `vChewing-VanguardLexicon` 維護，建置時仍自該處取得。
 
 有關該倉庫及該輸入法的最新資訊，請洽產品主頁：https://vchewing.github.io/
@@ -103,22 +97,3 @@
 - **單獨建置助手**：`cd ValueAdd/WebConfigAssistant && make bundle` ⇒ `dist/assistant.html`；`make audit` 為提交前之總檢，`make serve` 可本機預覽。
 
 **dev env 只需一樣：`tsc`（TypeScript 7 之原生執行檔）；不需 node、亦不需 npm**——助手之建置鏈自 Phase 246 起改以 macOS 內建之 JXA（`osascript -l JavaScript`）為 JS 宿主。**npm 版之 `tsc` 不可用**：它是 `#!/usr/bin/env node` 之啟動器，一經使用即等於仍依賴 node；`make check-tsc` 以「執行檔是否以 `#!` 起頭」判別並擋下之。原生 `tsc` 之取得有三條管道（npm registry 之平台套件、GitHub Releases、NuGet），見[助手之說明 §三.1](ValueAdd/WebConfigAssistant/README.md)。
-
-## 關於該倉庫的歷史記錄
-
-該輸入法早於 4.1.3 版的記錄全部放在[Inkstone-macOS-AncientArchive](https://github.com/vChewing/vChewing-macOS-AncientArchive)倉庫內。
-
-## 應用授權
-
-墨硯輸入法 macOS 版以 Apache License 2.0 授權釋出，並附加禁止商用條款：© 2026 and onwards Aaron Chen。全文見 `./LICENSE.txt`。vChewing 時期的 MulanPSL-2.0 授權全文（`LICENSE-vChewing.txt`，另含 `LICENSE-CHT.txt`／`LICENSE-CHS.txt`／`LICENSE-JPN.txt` 多語版）、`AUTHORS`、`COPYING` 與 `CREDITS` 收錄於 `./Licenses/`。
-
-- 墨硯輸入法 macOS 版程式維護：Shiki Suen。特別感謝 Isaac Xen 與 Hiraku Wong 等人對墨硯輸入法 1.x 早期版本的技術協力。
-- 鐵恨注音並擊處理引擎：Shiki Suen (LGPL v3.0 or later, with Swift App Development exception)。
-- 護摩組句引擎（Homa）：Shiki Suen (LGPL v3.0 or later, with Swift App Development exception)。
-- 墨硯詞庫（先鋒語料庫）由 Shiki Suen 維護，以木蘭寬鬆授權條款第 2 版（MulanPSL-2.0）授權釋出。其中的詞頻資料[由 NAER 授權用於非商業用途](https://twitter.com/ShikiSuen/status/1479329302713831424)。
-
-> 自 2026 年 04 月下旬，本倉庫的組句引擎已由天權星（Megrez）遷移為敝專案自研先鋒引擎套件 LibVanguard 當中的護摩（Homa）。Homa 元件本身以 LGPL v3.0 or later 授權釋出，且附帶與 Swift App Development 情境的額外許可；詳見 `./Packages/Inkstone_OSNeutral_LibVanguard/LICENSES/Homa-CUSTOM_LGPLv3_EXCEPTION.md` 與 `./Packages/Inkstone_OSNeutral_LibVanguard/LICENSES/Homa-LICENSE.txt`。
-
-使用者可自由使用、散播本軟體，惟散播時必須完整保留版權聲明及軟體授權、且「一旦經過修改便不可以再繼續使用墨硯的產品名稱」。木蘭寬鬆授權條款第 2 版特示：一是第 3 條的商標不許可規定（你 Fork 可以，但 Fork 成單獨發行的產品名稱時就必須修改產品名稱）；二是專利授權與專利訴訟反制條款。詳見全文。
-
-$ EOF.
