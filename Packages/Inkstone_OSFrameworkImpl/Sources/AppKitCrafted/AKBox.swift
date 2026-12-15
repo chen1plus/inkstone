@@ -88,11 +88,7 @@ open class AKBox: NSView {
 
   private var flatFaceColor: NSColor {
     var isDark = false
-    if #unavailable(macOS 10.14) {
-      isDark = false
-    } else {
-      isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-    }
+    isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     return (isDark ? NSColor.white : NSColor.black).withAlphaComponent(0.031)
   }
 

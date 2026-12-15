@@ -110,7 +110,6 @@ import SwiftExtension
   import SwiftUI
 
   /// - note: Idea from [LostMoa](https://lostmoa.com/blog/ReadingTheCurrentWindowInANewSwiftUILifecycleApp/)
-  @available(macOS 10.15, *)
   private struct HostingWindowFinder: NSViewRepresentable {
     var callback: (NSWindow) -> ()
 
@@ -123,7 +122,6 @@ import SwiftExtension
     func updateNSView(_ nsView: NSView, context: Context) {}
   }
 
-  @available(macOS 10.15, *)
   private class BridgingView: NSView {
     var callback: ((NSWindow) -> ())?
 
@@ -136,7 +134,6 @@ import SwiftExtension
     }
   }
 
-  @available(macOS 10.15, *)
   private struct WindowPositionModifier: ViewModifier {
     let position: NSWindow.Position
     let screen: NSScreen?
@@ -150,7 +147,6 @@ import SwiftExtension
     }
   }
 
-  @available(macOS 10.15, *)
   extension View {
     public func hostingWindowPosition(
       vertical: NSWindow.Position.Vertical,

@@ -160,10 +160,6 @@ extension SettingsPanesCocoa.Cassette: NSPathControlDelegate {
       NSWorkspace.shared.activateFileViewerSelecting([url])
       return
     }
-    guard #available(macOS 10.13, *) else {
-      SettingsPanesCocoa.warnAboutComDlg32Inavailability()
-      return
-    }
     let dlgOpenFile = NSOpenPanel()
     dlgOpenFile.showsResizeIndicator = true
     dlgOpenFile.showsHiddenFiles = true
@@ -171,12 +167,8 @@ extension SettingsPanesCocoa.Cassette: NSPathControlDelegate {
     dlgOpenFile.canChooseDirectories = false
     dlgOpenFile.allowsMultipleSelection = false
 
-    if #available(macOS 11.0, *) {
-      dlgOpenFile.allowedContentTypes = ["cin2", "vcin", "cin"]
-        .compactMap { .init(filenameExtension: $0) }
-    } else {
-      dlgOpenFile.allowedFileTypes = ["cin2", "vcin", "cin"]
-    }
+    dlgOpenFile.allowedContentTypes = ["cin2", "vcin", "cin"]
+      .compactMap { .init(filenameExtension: $0) }
     dlgOpenFile.allowsOtherFileTypes = true
 
     let bolPreviousPathValidity = SettingsUIHost.shared.checkCassettePathValidity(
@@ -214,10 +206,7 @@ extension SettingsPanesCocoa.Cassette: NSPathControlDelegate {
 // MARK: - Preview
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.Cassette()
   }
-#endif

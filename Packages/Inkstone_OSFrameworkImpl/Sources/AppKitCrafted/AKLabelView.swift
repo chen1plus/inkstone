@@ -52,11 +52,7 @@ public final class AKLabelView: NSView {
 
   /// 語意文字色：只注入未自帶 `.foregroundColor` 之段落；動態色會隨外觀重解析。
   public var textColor: NSColor = {
-    if #unavailable(macOS 10.14) {
-      return .textColor
-    } else {
-      return .labelColor
-    }
+    return .labelColor
   }() {
     didSet {
       invalidateIntrinsicContentSize()
@@ -115,7 +111,6 @@ public final class AKLabelView: NSView {
   }
 
   /// 系統外觀（明暗）變更時重繪，讓動態色重新解析。
-  @available(macOS 10.14, *)
   override public func viewDidChangeEffectiveAppearance() {
     super.viewDidChangeEffectiveAppearance()
     needsDisplay = true
@@ -123,14 +118,10 @@ public final class AKLabelView: NSView {
 
   /// 把本標籤登記為 `staticText` 輔助使用元素，並同步 label／value。
   public func refreshAccessibility() {
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      setAccessibilityElement(true)
-      setAccessibilityRole(.staticText)
-      setAccessibilityLabel(accessibilityText)
-      setAccessibilityValue(accessibilityText)
-    }
+    setAccessibilityElement(true)
+    setAccessibilityRole(.staticText)
+    setAccessibilityLabel(accessibilityText)
+    setAccessibilityValue(accessibilityText)
   }
 
   // MARK: Private
@@ -151,15 +142,7 @@ public final class AKLabelView: NSView {
         }
       }
     }
-    if #unavailable(macOS 10.14) {
-      injectDefaults()
-    } else if #unavailable(macOS 11.0) {
-      // 10.14–10.15：performAsCurrentDrawingAppearance 尚不可用。
-      NSAppearance.current = effectiveAppearance
-      injectDefaults()
-    } else {
-      effectiveAppearance.performAsCurrentDrawingAppearance(injectDefaults)
-    }
+    effectiveAppearance.performAsCurrentDrawingAppearance(injectDefaults)
     return mutable
   }
 }

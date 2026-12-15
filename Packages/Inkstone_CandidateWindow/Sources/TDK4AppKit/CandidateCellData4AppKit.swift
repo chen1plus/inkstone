@@ -55,19 +55,17 @@ extension TDK4AppKit {
     }
 
     static var menuHighlightedTextColor: NSColor {
-      if #available(macOS 10.14, *) {
-        let yellowHue = NSColor.systemYellow.usingColorSpace(
-          .deviceRGB
-        )?.hueComponent
-        let shitCellHue = CandidatePool4AppKit.shitCell.clientThemeColor?.usingColorSpace(
-          .deviceRGB
-        )?.hueComponent
-        guard let shitCellHue, let yellowHue else {
-          return .selectedMenuItemTextColor
-        }
-        if shitCellHue == yellowHue || (0.12 ... 0.182).contains(shitCellHue) {
-          return .black
-        }
+      let yellowHue = NSColor.systemYellow.usingColorSpace(
+        .deviceRGB
+      )?.hueComponent
+      let shitCellHue = CandidatePool4AppKit.shitCell.clientThemeColor?.usingColorSpace(
+        .deviceRGB
+      )?.hueComponent
+      guard let shitCellHue, let yellowHue else {
+        return .selectedMenuItemTextColor
+      }
+      if shitCellHue == yellowHue || (0.12 ... 0.182).contains(shitCellHue) {
+        return .black
       }
       return .selectedMenuItemTextColor
     }
@@ -328,10 +326,7 @@ extension TDK4AppKit {
 
     func selectionKeyFont(size: CGFloat? = nil) -> NSFont {
       let size: CGFloat = size ?? fontSizeKey
-      if #available(macOS 10.15, *) {
-        return NSFont.monospacedSystemFont(ofSize: fontSizeKey, weight: .regular)
-      }
-      return NSFont(name: "Courier New", size: size) ?? phraseFont(size: size)
+      return NSFont.monospacedSystemFont(ofSize: fontSizeKey, weight: .regular)
     }
 
     /// FB10978412: Since macOS 11 Big Sur, CTFontCreateUIFontForLanguage cannot

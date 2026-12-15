@@ -285,7 +285,7 @@ struct SidebarArtworkTests {
       guard let color = SidebarRowView.selectedTextShadowColor.usingColorSpace(.sRGB) else { return }
       ink = (color.redComponent, color.greenComponent, color.blueComponent, color.alphaComponent)
     }
-    if #available(macOS 10.14, *), let aqua = NSAppearance(named: .aqua) {
+    if let aqua = NSAppearance(named: .aqua) {
       aqua.performAsCurrentDrawingAppearance(readInk)
     } else {
       readInk()
@@ -333,7 +333,6 @@ struct SidebarArtworkTests {
     for tab in PrefUITabs.allCases {
       let icon = tab.icon
       #expect(icon.size != .zero, "\(tab.rawValue) 之圖示應載入成功")
-      guard #available(macOS 10.10, *) else { continue }
       #expect(icon.isTemplate, "\(tab.rawValue) 之圖示應為樣板（純白字形、無陰影）")
       // 畫布為正方形（16pt），字形須以**等比**縮放置中；非等比拉伸會令寬扁之圖示變形。
       #expect(

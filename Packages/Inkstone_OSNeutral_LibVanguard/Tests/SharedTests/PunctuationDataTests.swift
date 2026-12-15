@@ -39,7 +39,7 @@ struct PunctuationDataTests {
     #expect(PunctuationData.hasPairedEntries)
   }
 
-  /// 資料檔缺席時回 `nil`、不崩潰：這條路徑在 5.10 legacy 佈局下曾是 `fatalError`。
+  /// 資料檔缺席時回 `nil`、不崩潰（不經會 `fatalError` 的自動 accessor）。
   @Test("查無資源檔時回 nil")
   func missingResourceReturnsNil() {
     #expect(PunctuationData.loadText("no-such-punctuation-data-114514") == nil)

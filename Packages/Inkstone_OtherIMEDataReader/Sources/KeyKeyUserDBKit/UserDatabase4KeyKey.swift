@@ -436,13 +436,10 @@ extension KeyKeyUserDBKit.UserDatabase: Sequence {
 
 // MARK: - KeyKeyUserDBKit.UserDatabase.AsyncGramSequence
 
-// 非同步迭代需要 macOS 10.15 起的 concurrency 執行期，而 Swift 5.10 靜態路徑的部署目標是 10.9，
-// 該路徑下也沒有任何呼叫端（唯一的消費者是測試，而測試不對 5.10 開放）。整塊因此以編譯器世代分流排除：
-// 只要 `next() async` 留在譯文裡，每一份 `.a` 的未定符號表都會記上 `swift_task_switch`，
-// 執行檔便被迫背著 `@rpath/libswift_Concurrency.dylib` 這條載入記錄——10.9 上並無該執行期。
-#if compiler(>=6.2)
+// 非同步迭代需要 macOS 10.15 起的 concurrency 執行期；本套件地板為 macOS 12，
+// 故無守衛需求，僅在 Darwin 上提供（Linux 側無此迭代介面）。
   #if canImport(Darwin)
-    @available(macOS 10.15, iOS 13, watchOS 6, tvOS 13, *)
+    @available(iOS 13, watchOS 6, tvOS 13, *)
   #endif
   extension KeyKeyUserDBKit.UserDatabase {
     /// 取得非同步序列，用於在 async 環境中迭代資料庫
@@ -613,7 +610,6 @@ extension KeyKeyUserDBKit.UserDatabase: Sequence {
     }
   }
 
-#endif
 
 // MARK: - KeyKeyUserDBKit.DatabaseError
 

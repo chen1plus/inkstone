@@ -138,10 +138,7 @@ public final class VwrAppInstaller4Cocoa: NSViewController, InstallerVMProtocol 
     strResult.addAttribute(
       .font,
       value: {
-        if #available(macOS 10.11, *) {
-          return NSFont.systemFont(ofSize: 12, weight: .bold)
-        }
-        return NSFont.boldSystemFont(ofSize: 12)
+        return NSFont.systemFont(ofSize: 12, weight: .bold)
       }(),
       range: .init(location: 0, length: strResult.length)
     )
@@ -201,9 +198,6 @@ public final class VwrAppInstaller4Cocoa: NSViewController, InstallerVMProtocol 
           NSView()
         }
         var verticalButtonStackSpacing: CGFloat? = 4
-        if #unavailable(macOS 10.10) {
-          verticalButtonStackSpacing = nil
-        }
         NSStackView.build(.vertical, spacing: verticalButtonStackSpacing, width: 114) {
           addKeyEquivalent(installButton)
           cancelButton
@@ -213,11 +207,7 @@ public final class VwrAppInstaller4Cocoa: NSViewController, InstallerVMProtocol 
       }
     }?.withInsets(
       {
-        if #available(macOS 10.10, *) {
-          return .new(all: 20, top: 0, bottom: 24)
-        } else {
-          return .new(all: 20, top: 10, bottom: 24)
-        }
+        return .new(all: 20, top: 0, bottom: 24)
       }()
     )
   }
@@ -280,10 +270,7 @@ public final class VwrAppInstaller4Cocoa: NSViewController, InstallerVMProtocol 
       .font,
       value: {
         guard isBold else { return NSFont.systemFont(ofSize: size) }
-        if #available(macOS 10.11, *) {
-          return NSFont.systemFont(ofSize: size, weight: .bold)
-        }
-        return NSFont.boldSystemFont(ofSize: size)
+        return NSFont.systemFont(ofSize: size, weight: .bold)
       }(),
       range: .init(location: 0, length: attrStr.length)
     )
@@ -414,35 +401,6 @@ public final class VwrAppInstaller4Cocoa: NSViewController, InstallerVMProtocol 
       // Update sheet time label
       if let timeLabel = self.pendingSheetTimeLabel {
         timeLabel.stringValue = "i18n:installer.STOPPING_TIMEOUT_REMAINING".i18n + ": \(self.config.timeRemaining)s"
-      }
-
-      legacyAlert: if #available(macOS 13, *), AppInstallerDelegate.shared.isLegacyDistro {
-        if !config.isLegacyPackageNoticeEverShown {
-          config.isLegacyPackageNoticeEverShown = true
-        } else {
-          break legacyAlert
-        }
-        NSSound.beep()
-        let alert = NSAlert()
-        alert.messageText = "i18n:Installer.PleaseUseMainstreamReleases".i18n
-        alert.informativeText =
-          "i18n:Installer.LegacyInstallerNotice".i18n
-        alert.addButton(withTitle: "i18n:Installer.DownloadMainstreamReleases".i18n)
-        alert.addButton(withTitle: "i18n:Installer.ContinueInstallation".i18n)
-        alert.addButton(withTitle: "i18n:Installer.QuitInstallation".i18n)
-        alert.beginSheetModal(for: self.view.window ?? NSApp.mainWindow ?? NSWindow()) { result in
-          switch result {
-          case .alertFirstButtonReturn:
-            if let url = URL(string: "https://vchewing.github.io/") {
-              NSWorkspace.shared.open(url)
-            }
-            NSApp.terminate(self)
-          case .alertSecondButtonReturn: return
-          case .alertThirdButtonReturn: NSApp.terminate(self)
-          default: NSApp.terminate(self)
-          }
-        }
-        return
       }
 
       // Alerts：統一由 alertItem 驅動，避免多個 alert 互相覆蓋。
@@ -719,10 +677,7 @@ private func linearChannelToSrgb(_ channel: Double) -> Double {
 }
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 1_000, height: 630)) {
     VwrAppInstaller4Cocoa()
   }
-#endif

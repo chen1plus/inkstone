@@ -4,7 +4,7 @@ This folder contains `inkstone-update.swift` which automates the following proje
 
 - Run `make update` to update submodule lexicons.
 - Commit submodule updates using `Update Data - YYYYMMDD` commit message.
-- Detect the highest git tag and bump the patch version. Supports `-legacy` suffix.
+- Detect the highest git tag and bump the patch version.
 - Compute a build number: major*1000 + minor*100 + patch*10.
 - Run `BuildVersionSpecifier.swift` with the computed version/build number. It is launched through `/usr/bin/swift` instead of its own shebang, so that a PATH-level `swift` shim (e.g. the swiftly proxy, which refuses to re-enter itself) cannot silently swallow the invocation.
 - Commit version bump using `[VersionUp] <version> GM Build <build>.` and create the corresponding tag.
@@ -35,8 +35,6 @@ Notes & Safety:
 Requirements:
 - macOS with `swift` command available.
 - Git in PATH and repo is clean (or you accept the script's behavior).
-
-For usage on the legacy repository, see `../vChewing-OSX-legacy/Scripts/vchewing-legacy-update.swift` as a reference.
 
 Makefile usage:
 ```pwsh

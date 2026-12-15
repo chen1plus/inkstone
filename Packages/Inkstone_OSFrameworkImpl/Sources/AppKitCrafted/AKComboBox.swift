@@ -39,16 +39,7 @@ public final class AKComboBox: NSControl, NSTextFieldDelegate, AKAccessibleContr
   override public var font: NSFont? {
     get { editor.font }
     set {
-      // 10.9 之 system font 解析到 `.LucidaGrandeUI`，字面與 SF 不同；此處明確改用
-      // `LucidaGrande`（取不到才退回系統字），以免垂直位置與繪製基準對不上。
-      if #unavailable(macOS 10.10) {
-        let size = newValue?.pointSize ?? 12
-        editor.font = NSFont(name: "LucidaGrande", size: size)
-          ?? newValue
-          ?? .systemFont(ofSize: size)
-      } else {
-        editor.font = newValue
-      }
+      editor.font = newValue
       layoutEditor()
     }
   }
@@ -264,10 +255,6 @@ public final class AKComboBox: NSControl, NSTextFieldDelegate, AKAccessibleContr
   }
 
   private func refreshAccessibilityRole() {
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      applyAccessibilityRole(.comboBox, value: stringValue, enabled: isEnabled)
-    }
+    applyAccessibilityRole(.comboBox, value: stringValue, enabled: isEnabled)
   }
 }

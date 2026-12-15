@@ -1,13 +1,13 @@
 #!/bin/bash
-# 兩顆 `.app` 版安裝包的公證產線：把 `make archive`／`make archiveLegacy` 留在
+# `.app` 版安裝包的公證產線：把 `make archive` 留在
 # `~/Library/Developer/Xcode/Archives/<date>/` 的 `.xcarchive`，變成
 # 「已用 Developer ID 重簽、已公證、已 staple」的 `.app` 與其 `ditto` zip。
 #
 # 從前這一步只能在 Xcode Organizer 裡手動 Distribute：Organizer 乾的活其實就是
 # ① 由內而外重簽、② `notarytool` 送審、③ 把回條 staple 回 bundle。三者都有 CLI，
 # 故本腳本照抄那條路，只是把「哪個 bundle 用哪份 entitlements」交給 archive 自己交代——
-# archive 裡的 bundle 雖是 adhoc 簽章，但各 bundle 的 entitlements 早已由 `BundleApps`／
-# `BundleAppsLegacy` 蓋好（外層安裝器帶 `disable-library-validation`，內嵌的 IME 帶
+# archive 裡的 bundle 雖是 adhoc 簽章，但各 bundle 的 entitlements 早已由 `BundleApps`
+# 蓋好（外層安裝器帶 `disable-library-validation`，內嵌的 IME 帶
 # 沙盒與那串 temporary-exception），於是逐件 `codesign -d --entitlements :-` 取回再套，
 # 既不猜也不漏。`BuildPKG.sh --sign` 走的是同一條路，差別只在它簽的是 pkg 內的暫存副本。
 #
@@ -20,8 +20,7 @@
 #
 # 憑證：`notarytool` 的 keychain profile（預設 `AC_PASSWORD`，與 `BuildPKG.sh` 同一個）。
 # 用法：
-#   ./Scripts/notarize-app-installers.sh                  # 兩顆都做，產物落 Build/Notarized/
-#   ./Scripts/notarize-app-installers.sh --only modern     # 只做現代版
+#   ./Scripts/notarize-app-installers.sh                  # 產物落 Build/Notarized/
 #   ./Scripts/notarize-app-installers.sh --sign-only       # 只重簽＋驗章，不送審（不產出可發佈物）
 # 選項見 `--help`。
 set -euo pipefail
@@ -34,19 +33,15 @@ IDENTITY="${VCHEWING_TEAM_ID:-WEY3MS268C}"
 PROFILE="AC_PASSWORD"
 OUT_DIR="Build/Notarized"
 STAGING_ROOT="Build/Notarization"
-ONLY=""
 SIGN_ONLY=0
 KEEP_STAGING=0
 MODERN_ARCHIVE=""
-LEGACY_ARCHIVE=""
 
 usage() {
   cat <<'EOF'
 用法：notarize-app-installers.sh [選項]
 
   --modern <path.xcarchive>   指定現代版安裝器的 archive（預設取最新一份）
-  --legacy <path.xcarchive>   指定 legacy（Aqua）版安裝器的 archive（預設取最新一份）
-  --only modern|legacy        只處理其中一顆
   --out <dir>                 zip 產物目錄（預設 Build/Notarized）
   --identity <id|team-id>     codesign 身分（預設 ${VCHEWING_TEAM_ID}，否則 WEY3MS268C）
   --profile <name>            notarytool 的 keychain profile（預設 AC_PASSWORD）
@@ -56,15 +51,12 @@ usage() {
 
 產物：
   Inkstone-macOS-<版本>-signed-alternative.zip   現代版（InkstoneInstaller.app）
-  InkstoneAqua-<版本>-signed.zip                  legacy 版（InkstoneInstallerLegacy.app）
 EOF
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --modern) MODERN_ARCHIVE="${2:?--modern 需要路徑}"; shift 2 ;;
-    --legacy) LEGACY_ARCHIVE="${2:?--legacy 需要路徑}"; shift 2 ;;
-    --only) ONLY="${2:?--only 需要 modern 或 legacy}"; shift 2 ;;
     --out) OUT_DIR="${2:?--out 需要目錄}"; shift 2 ;;
     --identity) IDENTITY="${2:?--identity 需要值}"; shift 2 ;;
     --profile) PROFILE="${2:?--profile 需要值}"; shift 2 ;;
@@ -74,11 +66,6 @@ while [ $# -gt 0 ]; do
     *) echo "錯誤：不認得的選項 $1" >&2; usage >&2; exit 2 ;;
   esac
 done
-
-case "$ONLY" in
-  ""|modern|legacy) ;;
-  *) echo "錯誤：--only 只收 modern 或 legacy。" >&2; exit 2 ;;
-esac
 
 MARKETING_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Release-Version.plist)
 
@@ -95,9 +82,7 @@ case "$IDENTITY" in
     ;;
 esac
 
-# 最新一份 archive：檔名形如 `InkstoneInstaller-2026-11-13-0212hrs.xcarchive`、
-# `InkstoneInstallerLegacy-2026-11-13-0212hrs.xcarchive`。兩者的前綴互不包含，故用
-# `InkstoneInstaller-` 不會誤中 legacy 那一份。
+# 最新一份 archive：檔名形如 `InkstoneInstaller-2026-11-13-0212hrs.xcarchive`。
 newest_archive() {
   local stem="$1"
   ls -dt "$ARCHIVE_ROOT"/*/"${stem}"-*.xcarchive 2>/dev/null | head -n 1 || true
@@ -282,21 +267,12 @@ if [ "$SIGN_ONLY" -eq 1 ]; then
   log "⚠️  --sign-only：僅重簽與驗章。"
 fi
 
-# ── 兩顆安裝器 ───────────────────────────────────────────────────────
+# ── 現代版安裝器 ─────────────────────────────────────────────────────
 
-if [ "$ONLY" != "legacy" ]; then
-  [ -n "$MODERN_ARCHIVE" ] || MODERN_ARCHIVE="$(newest_archive InkstoneInstaller)"
-  [ -n "$MODERN_ARCHIVE" ] || die "在 $ARCHIVE_ROOT 找不到現代版的 archive；請先跑 make archive。"
-  process_artifact "現代版安裝器" "$MODERN_ARCHIVE" "InkstoneInstaller.app" \
-    "Inkstone-macOS-$MARKETING_VERSION-signed-alternative.zip"
-fi
-
-if [ "$ONLY" != "modern" ]; then
-  [ -n "$LEGACY_ARCHIVE" ] || LEGACY_ARCHIVE="$(newest_archive InkstoneInstallerLegacy)"
-  [ -n "$LEGACY_ARCHIVE" ] || die "在 $ARCHIVE_ROOT 找不到 legacy 版的 archive；請先跑 make archiveLegacy。"
-  process_artifact "legacy（Aqua）版安裝器" "$LEGACY_ARCHIVE" "InkstoneInstallerLegacy.app" \
-    "InkstoneAqua-$MARKETING_VERSION-signed.zip"
-fi
+[ -n "$MODERN_ARCHIVE" ] || MODERN_ARCHIVE="$(newest_archive InkstoneInstaller)"
+[ -n "$MODERN_ARCHIVE" ] || die "在 $ARCHIVE_ROOT 找不到現代版的 archive；請先跑 make archive。"
+process_artifact "現代版安裝器" "$MODERN_ARCHIVE" "InkstoneInstaller.app" \
+  "Inkstone-macOS-$MARKETING_VERSION-signed-alternative.zip"
 
 if [ "$KEEP_STAGING" -eq 0 ] && [ "$SIGN_ONLY" -eq 0 ]; then
   rm -rf "$STAGING_ROOT"

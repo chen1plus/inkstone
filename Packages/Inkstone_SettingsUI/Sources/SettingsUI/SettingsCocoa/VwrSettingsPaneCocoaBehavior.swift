@@ -23,12 +23,10 @@ extension SettingsPanesCocoa {
     var body: NSView? {
       NSStackView.build(.vertical, insets: .new(all: 14)) {
         NSStackView.buildSection(width: contentWidth) {
-          if #available(macOS 10.14, *) {
-            UserDef.kSpecifiedNotifyUIColorScheme.renderCocoa(
-              fixWidth: contentWidth,
-              prefUITab: .tabBehavior
-            )
-          }
+          UserDef.kSpecifiedNotifyUIColorScheme.renderCocoa(
+            fixWidth: contentWidth,
+            prefUITab: .tabBehavior
+          )
           if #available(macOS 12, *) {
             UserDef.kShowNotificationsWhenTogglingCapsLock.renderCocoa(
               fixWidth: contentWidth,
@@ -39,18 +37,14 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )
-          if #available(macOS 10.15, *) {
-            UserDef.kShowNotificationsWhenTogglingShift.renderCocoa(
-              fixWidth: contentWidth,
-              prefUITab: .tabBehavior
-            )
-          }
-          if #available(macOS 10.13, *) {
-            UserDef.kAlwaysShowTooltipTextsHorizontally.renderCocoa(
-              fixWidth: contentWidth,
-              prefUITab: .tabBehavior
-            )
-          }
+          UserDef.kShowNotificationsWhenTogglingShift.renderCocoa(
+            fixWidth: contentWidth,
+            prefUITab: .tabBehavior
+          )
+          UserDef.kAlwaysShowTooltipTextsHorizontally.renderCocoa(
+            fixWidth: contentWidth,
+            prefUITab: .tabBehavior
+          )
           UserDef.kShowModeDescriptionOnActivatingServer.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
@@ -169,33 +163,31 @@ extension SettingsPanesCocoa {
               fixWidth: contentWidth,
               prefUITab: .tabBehavior
             )
-          if #available(macOS 10.15, *) {
-            NSStackView.build(.vertical) {
-              UserDef.kTogglingAlphanumericalModeWithLShift
-                .renderCocoa(
-                  fixWidth: contentWidth,
-                  prefUITab: .tabBehavior
-                ) { renderable in
-                  renderable.currentControl?.target = self
-                  renderable.currentControl?.action = #selector(self.syncShiftKeyUpChecker(_:))
-                }
-              UserDef.kTogglingAlphanumericalModeWithRShift
-                .renderCocoa(
-                  fixWidth: contentWidth,
-                  prefUITab: .tabBehavior
-                ) { renderable in
-                  renderable.currentControl?.target = self
-                  renderable.currentControl?.action = #selector(self.syncShiftKeyUpChecker(_:))
-                }
-              var strOSReq = " "
-              strOSReq += String(
-                format: "i18n:InfoMessage.FeatureRequiresMacOS:%@".i18n,
-                arguments: ["10.15"]
-              )
-              strOSReq += "\n"
-              strOSReq += "i18n:settings.shiftKeyASCIITogle.description".i18n
-              strOSReq.makeNSLabel(descriptive: true, fixWidth: contentWidth)
-            }
+          NSStackView.build(.vertical) {
+            UserDef.kTogglingAlphanumericalModeWithLShift
+              .renderCocoa(
+                fixWidth: contentWidth,
+                prefUITab: .tabBehavior
+              ) { renderable in
+                renderable.currentControl?.target = self
+                renderable.currentControl?.action = #selector(self.syncShiftKeyUpChecker(_:))
+              }
+            UserDef.kTogglingAlphanumericalModeWithRShift
+              .renderCocoa(
+                fixWidth: contentWidth,
+                prefUITab: .tabBehavior
+              ) { renderable in
+                renderable.currentControl?.target = self
+                renderable.currentControl?.action = #selector(self.syncShiftKeyUpChecker(_:))
+              }
+            var strOSReq = " "
+            strOSReq += String(
+              format: "i18n:InfoMessage.FeatureRequiresMacOS:%@".i18n,
+              arguments: ["10.15"]
+            )
+            strOSReq += "\n"
+            strOSReq += "i18n:settings.shiftKeyASCIITogle.description".i18n
+            strOSReq.makeNSLabel(descriptive: true, fixWidth: contentWidth)
           }
           UserDef.kShiftEisuToggleOffTogetherWithCapsLock.renderCocoa(
             fixWidth: contentWidth,
@@ -249,10 +241,7 @@ extension SettingsPanesCocoa {
 }
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.Behavior()
   }
-#endif

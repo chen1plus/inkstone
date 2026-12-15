@@ -166,12 +166,6 @@ extension SettingsPanesCocoa {
     /// （僅 macOS 10.13 以上），也可直接把 `.json` 檔拽進來（10.12 與更早版本唯一的匯入途徑）。
     @IBAction
     func importDualpinSchema(_: NSControl) {
-      // macOS 10.12 與更早版本（ComDlg32 不可用）：於輸入法自身呼叫 NSOpenPanel 會令自身與客體應用
-      // 陷入無限停止響應（只能斷電或經 SSH 強殺執行緒），故一律不開面板、改請使用者拽檔進來。
-      guard #available(macOS 10.13, *) else {
-        SettingsPanesCocoa.warnAboutComDlg32Inavailability()
-        return
-      }
       let dlgOpenFile = NSOpenPanel()
       dlgOpenFile.title = "i18n:Settings.DualpinScheme.Import".i18n + ":"
       dlgOpenFile.showsResizeIndicator = true
@@ -180,12 +174,8 @@ extension SettingsPanesCocoa {
       dlgOpenFile.allowsMultipleSelection = false
       dlgOpenFile.canChooseDirectories = false
       let allowedExtensions = ["json"]
-      if #unavailable(macOS 11) {
-        dlgOpenFile.allowedFileTypes = allowedExtensions
-      } else {
-        dlgOpenFile.allowedContentTypes = allowedExtensions.compactMap {
-          .init(filenameExtension: $0)
-        }
+      dlgOpenFile.allowedContentTypes = allowedExtensions.compactMap {
+        .init(filenameExtension: $0)
       }
 
       let window = CtlSettingsCocoa.shared?.window
@@ -214,12 +204,7 @@ extension SettingsPanesCocoa {
     /// 匯入區之狀態列。就地更新，故需保留其參照。
     private lazy var dualpinSchemaStatusLabel: NSLabelView = {
       let result = dualpinSchemaStatusText.makeNSLabel(fixWidth: contentWidth)
-      // `secondaryLabelColor` 自 macOS 10.10 起才有；10.9 退回 `.gray`。
-      if #available(macOS 10.10, *) {
-        result.textColor = .secondaryLabelColor
-      } else {
-        result.textColor = .gray
-      }
+      result.textColor = .secondaryLabelColor
       return result
     }()
 
@@ -252,10 +237,7 @@ extension SettingsPanesCocoa {
 }
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.Keyboard()
   }
-#endif

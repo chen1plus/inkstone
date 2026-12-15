@@ -13,10 +13,8 @@ public enum IMKHelper {
   /// 精簡成這種清單的話，不但節省 SwiftUI 的繪製壓力，也方便使用者做選擇。
   public static let arrWhitelistedKeyLayoutsASCII: [String] = {
     var results = LatinKeyboardMappings.allCases
-    if #available(macOS 10.13, *) {
-      results = results.filter {
-        ![.qwertyUS, .qwertzGerman, .azertyFrench].contains($0)
-      }
+    results = results.filter {
+      ![.qwertyUS, .qwertzGerman, .azertyFrench].contains($0)
     }
     return results.map(\.rawValue)
   }()

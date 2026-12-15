@@ -11,7 +11,6 @@ import Testing
 struct InstallerCardColorTests {
   @Test
   func testCardFillFollowsTheSwiftUIGroupBoxInAqua() throws {
-    guard #available(macOS 11.0, *) else { return }
     let aqua = try #require(NSAppearance(named: .aqua))
     var light: CGFloat = -1
     aqua.performAsCurrentDrawingAppearance {
@@ -22,7 +21,6 @@ struct InstallerCardColorTests {
 
   @Test
   func testCardFillStaysDarkInDarkAqua() throws {
-    guard #available(macOS 11.0, *) else { return }
     let dark = try #require(NSAppearance(named: .darkAqua))
     var value: CGFloat = -1
     dark.performAsCurrentDrawingAppearance {

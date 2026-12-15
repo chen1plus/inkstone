@@ -231,23 +231,13 @@ func runProcessCapturingStatus(
   task.standardError = pipe
   task.standardInput = nil
   task.arguments = args
-  if #available(macOS 10.13, *) {
-    task.executableURL = URL(fileURLWithPath: executable)
-  } else {
-    task.launchPath = executable
-  }
+  task.executableURL = URL(fileURLWithPath: executable)
   do {
-    if #available(macOS 10.13, *) {
-      try task.run()
-    } else {
-      task.launch()
-    }
+    try task.run()
   } catch {
     return (nil, "")
   }
   // 先讀到 EOF 再 waitUntilExit：反之，輸出量一旦填滿管線緩衝，兩邊會互等而死鎖。
-  // 註：安裝器之 legacy 臂的部署目標為 10.9，而 `FileHandle.readToEnd()` 需 10.15.4；
-  // 故改用 `availableData` 迴圈逐塊讀到 EOF（該 API 自 10.0 起即有）。
   var data = Data()
   let handle = pipe.fileHandleForReading
   while true {

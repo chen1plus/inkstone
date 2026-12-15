@@ -3,13 +3,10 @@
   import Foundation
   import SwiftUI
 
-  // 本檔為 SwiftUI 專屬（legacy 倉庫無對位模組可繼承），且 `Binding`／`some View` 等 API 起於 macOS 10.15；
-  // 依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」，整段僅限 6.2+，<6.2 分支不提供替代實作。
-  #if compiler(>=6.2)
+  // 本檔為 SwiftUI 專屬；`Binding`／`some View` 等 API 起於 macOS 10.15，本套件地板為 macOS 12 故無守衛需求。
 
     // MARK: - UserDefRenderable
 
-    @available(macOS 10.15, *)
     public struct UserDefRenderable<Value>: Identifiable {
       // MARK: Lifecycle
 
@@ -102,7 +99,6 @@
 
     // MARK: - Private View Extension
 
-    @available(macOS 10.15, *)
     extension View {
       fileprivate func settingsDescription(maxWidth: CGFloat? = .infinity) -> some View {
         controlSize(.small)
@@ -112,6 +108,5 @@
       }
     }
 
-  #endif
 
 #endif

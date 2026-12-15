@@ -107,17 +107,16 @@ struct LexiconPinSite {
 
 /// 語料庫版本在本倉的全部落地點。新增依賴宣告時必須一併加進來，否則該鏈路會靜默落後。
 ///
-/// 目前只有一筆：兩條建置鏈共用 `LexiconZone/LexiconBuildTrigger` 這一支套件（其 manifest 停在
-/// `swift-tools-version: 5.10`，5.10 與 6.4 兩顆工具鏈都讀得懂），差別只在工具鏈與產物目錄，
-/// 故依賴宣告也只有一處。
+/// 目前只有一筆：`LexiconZone/LexiconBuildTrigger` 這一支套件，現代建置鏈以當前工具鏈
+/// 建置它，故依賴宣告也只有一處。
 let lexiconPinSites = [
   LexiconPinSite(packageDirRelPath: "LexiconZone/LexiconBuildTrigger"),
 ]
 
 let vanguardURL = "https://gitee.com/vChewing/vChewing-VanguardLexicon.git"
 
-/// 轉遞給 `swift package resolve` 的額外旗標，來源為環境變數 `SWIFT_EXTRA_FLAGS`（`Makefile` 自
-/// `LEGACY_SWIFT_EXTRA_FLAGS` 映射而來）。預設空：正常環境不該削弱 SwiftPM 之 manifest 沙箱。
+/// 轉遞給 `swift package resolve` 的額外旗標，來源為環境變數 `SWIFT_EXTRA_FLAGS`（由
+/// `Makefile` 以 `SWIFT_EXTRA_FLAGS=` 傳入）。預設空：正常環境不該削弱 SwiftPM 之 manifest 沙箱。
 let swiftExtraFlags =
   ProcessInfo.processInfo.environment["SWIFT_EXTRA_FLAGS"]?
     .split(separator: " ").map(String.init) ?? []
@@ -202,12 +201,12 @@ func performDictionaryUpdate() {
 
       print("Running 'swift package resolve' in \(packageDir)...")
       // 外層已受沙箱拘束者（AI harness 等）會在 manifest 編譯那關失敗（`sandbox-exec: sandbox_apply:
-      // Operation not permitted` ⇒ `error: Invalid manifest`）。與 `LEGACY_SWIFT_EXTRA_FLAGS` 同一慣例：
-      // 旗標由呼叫端傳入（`make update LEGACY_SWIFT_EXTRA_FLAGS=--disable-sandbox`），預設不削弱沙箱。
+      // Operation not permitted` ⇒ `error: Invalid manifest`）。與 `SWIFT_EXTRA_FLAGS` 同一慣例：
+      // 旗標由呼叫端傳入（`make update MODERN_SWIFT_EXTRA_FLAGS=--disable-sandbox`），預設不削弱沙箱。
       let resolve = Shell.runExec("/usr/bin/swift", args: ["package", "resolve"] + swiftExtraFlags, cwd: packageDir)
       if resolve.status != 0 {
         print("Warning: swift package resolve failed: \(resolve.output)")
-        print("Hint: 失敗訊息若含 sandbox_apply／Invalid manifest，請以 LEGACY_SWIFT_EXTRA_FLAGS=--disable-sandbox 重跑。")
+        print("Hint: 失敗訊息若含 sandbox_apply／Invalid manifest，請以 MODERN_SWIFT_EXTRA_FLAGS=--disable-sandbox 重跑。")
       } else {
         print("Successfully resolved package.")
       }

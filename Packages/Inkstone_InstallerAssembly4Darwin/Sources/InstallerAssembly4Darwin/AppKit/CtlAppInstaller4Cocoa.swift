@@ -39,11 +39,7 @@ public final class CtlAppInstaller4Cocoa: NSWindowController, NSWindowDelegate {
   }
 
   override public func windowDidLoad() {
-    if #available(macOS 10.10, *) {
-      windowDidLoadSinceYosemite()
-    } else {
-      windowDidLoad4Mavericks()
-    }
+    windowDidLoadSinceYosemite()
   }
 
   @objc
@@ -88,7 +84,6 @@ public final class CtlAppInstaller4Cocoa: NSWindowController, NSWindowDelegate {
     }
   }
 
-  @available(macOS 10.10, *)
   public func windowDidLoadSinceYosemite() {
     autoreleasepool {
       super.windowDidLoad()

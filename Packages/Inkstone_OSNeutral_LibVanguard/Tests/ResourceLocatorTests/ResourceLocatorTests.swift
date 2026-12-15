@@ -131,9 +131,8 @@ struct ResourceLocatorTests {
     }
   }
 
-  /// SwiftPM 於 Swift 5.10 產出的資源 bundle 是「扁平」形制：載荷直接在 `.bundle` 目錄內、
-  /// 且**沒有 `Info.plist`**——`Bundle(url:)` 對這種目錄的行為不受 Foundation 保證。5.10 legacy
-  /// 之 `.app` 正是把資源 bundle 以這個形制放進 `Contents/Resources/`，故查找器必須認得它：
+  /// 「扁平」形制的資源 bundle：載荷直接在 `.bundle` 目錄內、且**沒有 `Info.plist`**
+  /// ——`Bundle(url:)` 對這種目錄的行為不受 Foundation 保證。查找器必須認得它：
   /// 先試 `Bundle(url:)`，落空再逐檔查找（此即本用例所守之後備）。
   @Test("[ResourceLocator] FlatResourceBundleIsFound")
   func testFlatResourceBundleIsFound() throws {

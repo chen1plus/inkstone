@@ -1,6 +1,4 @@
-// 本檔為 SwiftUI 專屬（含 `@Bindable` 巨集），legacy 倉庫無對位模組可繼承；
-// 依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」整段圈進 compiler condition，<6.2 分支不提供替代實作。
-#if compiler(>=6.2)
+// 本檔為 SwiftUI 專屬（含 `@Bindable` 巨集）；
 
   import SwiftUI
 
@@ -253,4 +251,3 @@
     }
   }
 
-#endif

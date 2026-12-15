@@ -215,7 +215,6 @@ public enum KeyboardParser: Int, CaseIterable {
 
 // MARK: - CandidateKey
 
-#if compiler(>=6.2)
   nonisolated public enum CandidateKey {
     /// 僅列舉那些需要專門檢查才能發現的那種無法自動排除的錯誤。
     nonisolated public enum ValidationError {
@@ -224,16 +223,6 @@ public enum KeyboardParser: Int, CaseIterable {
       case countMismatch
     }
   }
-#else
-  public enum CandidateKey {
-    /// 僅列舉那些需要專門檢查才能發現的那種無法自動排除的錯誤。
-    public enum ValidationError {
-      case noError
-      case invalidCharacters
-      case countMismatch
-    }
-  }
-#endif
 
 extension CandidateKey.ValidationError {
   nonisolated public var description: String {

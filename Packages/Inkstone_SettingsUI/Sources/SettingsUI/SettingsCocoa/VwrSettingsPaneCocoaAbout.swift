@@ -45,10 +45,7 @@ extension SettingsPanesCocoa {
       strResult.addAttribute(
         .font,
         value: {
-          if #available(macOS 10.11, *) {
-            return NSFont.systemFont(ofSize: 12, weight: .bold)
-          }
-          return NSFont.boldSystemFont(ofSize: 12)
+          return NSFont.systemFont(ofSize: 12, weight: .bold)
         }(),
         range: .init(location: 0, length: strResult.length)
       )
@@ -103,9 +100,6 @@ extension SettingsPanesCocoa {
             }?
               .makeSimpleConstraint(.width, relation: .equal, value: disclaimerWidth)
             var verticalButtonStackSpacing: CGFloat? = 4
-            if #unavailable(macOS 10.10) {
-              verticalButtonStackSpacing = nil
-            }
             NSStackView.build(.vertical, spacing: verticalButtonStackSpacing, width: buttonColumnWidth) {
               AKButton(
                 "i18n:aboutWindow.WEBSITE_BUTTON",
@@ -184,10 +178,7 @@ extension SettingsPanesCocoa {
         .font,
         value: {
           guard isBold else { return NSFont.systemFont(ofSize: size) }
-          if #available(macOS 10.11, *) {
-            return NSFont.systemFont(ofSize: size, weight: .bold)
-          }
-          return NSFont.boldSystemFont(ofSize: size)
+          return NSFont.systemFont(ofSize: size, weight: .bold)
         }(),
         range: .init(location: 0, length: attrStr.length)
       )
@@ -211,10 +202,7 @@ extension SettingsPanesCocoa {
 }
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.About()
   }
-#endif

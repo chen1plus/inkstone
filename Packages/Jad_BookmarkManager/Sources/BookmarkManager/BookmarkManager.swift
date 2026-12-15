@@ -63,16 +63,12 @@
         existingBookmarks.merge(bookmarkDataEntry) { _, new in new }
 
         var outData: Data?
-        if #unavailable(macOS 10.13) {
-          outData = NSKeyedArchiver.archivedData(withRootObject: existingBookmarks)
-        } else {
-          // 在可行時優先使用 requiringSecureCoding，以在讀取時強制安全解碼。
-          do {
-            outData = try NSKeyedArchiver.archivedData(withRootObject: existingBookmarks, requiringSecureCoding: true)
-          } catch {
-            // 針對舊版解析機制採用非 secure 的序列化備援。
-            outData = try NSKeyedArchiver.archivedData(withRootObject: existingBookmarks, requiringSecureCoding: false)
-          }
+        // 在可行時優先使用 requiringSecureCoding，以在讀取時強制安全解碼。
+        do {
+          outData = try NSKeyedArchiver.archivedData(withRootObject: existingBookmarks, requiringSecureCoding: true)
+        } catch {
+          // 針對舊版解析機制採用非 secure 的序列化備援。
+          outData = try NSKeyedArchiver.archivedData(withRootObject: existingBookmarks, requiringSecureCoding: false)
         }
         if let outData = outData {
           // 確保 parent 目錄存在
@@ -229,16 +225,11 @@
               }
             }
             existing[key] = newBookmarkData
-            if #unavailable(macOS 10.13) {
-              let newData = NSKeyedArchiver.archivedData(withRootObject: existing)
+            if let newData = try? NSKeyedArchiver.archivedData(
+              withRootObject: existing,
+              requiringSecureCoding: false
+            ) {
               try? newData.write(to: bmURL)
-            } else {
-              if let newData = try? NSKeyedArchiver.archivedData(
-                withRootObject: existing,
-                requiringSecureCoding: false
-              ) {
-                try? newData.write(to: bmURL)
-              }
             }
           }
         } else {
@@ -309,29 +300,17 @@
     /// 相容性 wrapper：在 macOS 11+ 優先使用 typed API 取得 [URL: Data]，舊平台則使用備援解序列化流程並做類型轉換。
     nonisolated static func unarchivedURLDataDictionaryCompat(from data: Data) -> [URL: Data]? {
       // 優先採用 macOS 11 的 typed API
-      if #available(macOS 11.0, *) {
-        if let typed = try? NSKeyedUnarchiver.unarchivedDictionary(
-          ofKeyClass: NSURL.self, objectClass: NSData.self, from: data
-        ) {
-          return extractURLDataMap(from: typed)
-        }
+      if let typed = try? NSKeyedUnarchiver.unarchivedDictionary(
+        ofKeyClass: NSURL.self, objectClass: NSData.self, from: data
+      ) {
+        return extractURLDataMap(from: typed)
       }
 
       // 備援：從最新 API 往舊版逐級降級
-      if #available(macOS 10.14, *) {
-        if let obj = try? NSKeyedUnarchiver.unarchivedObject(
-          ofClass: NSDictionary.self, from: data
-        ) {
-          return extractURLDataMap(from: obj)
-        }
-      } else if #unavailable(macOS 10.11) {
-        if let obj = NSKeyedUnarchiver.unarchiveObject(with: data) {
-          return extractURLDataMap(from: obj)
-        }
-      } else {
-        if let obj = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(data) {
-          return extractURLDataMap(from: obj)
-        }
+      if let obj = try? NSKeyedUnarchiver.unarchivedObject(
+        ofClass: NSDictionary.self, from: data
+      ) {
+        return extractURLDataMap(from: obj)
       }
       return nil
     }

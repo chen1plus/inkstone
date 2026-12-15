@@ -6,7 +6,7 @@ import PackageDescription
 // 6.1 toolchain 只會挑到 tools version 6.1 這一檔。
 #error(
   """
-  VanguardSwiftExtension 不支援 Swift 6.0 / 6.1 toolchain（既不支援 libArcLite 混編，亦不支援 Approachable Concurrency）。
-  請改用 Swift 5.10（Package@swift-5.10.swift）或 Swift 6.2 以上（Package.swift）。
+  VanguardSwiftExtension 不支援 Swift 6.0 / 6.1 toolchain（無 Approachable Concurrency）。
+  請改用 Swift 6.4 以上（Package.swift）。
   """
 )

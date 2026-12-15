@@ -149,7 +149,7 @@ public final class UserDefaultsStore: DefaultsStore, @unchecked Sendable {
   nonisolated public func doSynchronize() {
     #if canImport(Darwin)
       #if os(macOS)
-        if #available(macOS 10.8, *) { return }
+        return
       #else
         return
       #endif

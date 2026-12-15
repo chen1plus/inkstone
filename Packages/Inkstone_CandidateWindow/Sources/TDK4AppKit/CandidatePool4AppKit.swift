@@ -223,7 +223,6 @@ extension TDK4AppKit {
     }
 
     var cellRadius: CGFloat {
-      if #unavailable(macOS 11.0) { return 4 }
       if #unavailable(macOS 26.0) { return 6 }
       return floor(metrics.highlightedCandidate.height / 2)
     }

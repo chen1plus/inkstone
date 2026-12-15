@@ -2,13 +2,8 @@ import Foundation
 
 public enum OS {
   public static let currentOSVersionString: String = {
-    if #available(macOS 10.10, *) {
-      let strSet = ProcessInfo().operatingSystemVersion
-      return "\(strSet.majorVersion).\(strSet.minorVersion).\(strSet.patchVersion)"
-    }
-    let strSet = ProcessInfo().operatingSystemVersionString.components(separatedBy: " ")
-    guard strSet.count >= 2 else { return "10.9.0" }
-    return strSet[1]
+    let strSet = ProcessInfo().operatingSystemVersion
+    return "\(strSet.majorVersion).\(strSet.minorVersion).\(strSet.patchVersion)"
   }()
 
   public static func ifAvailable(_ givenOSVersion: Double) -> Bool {

@@ -4,8 +4,8 @@
 
 import Foundation
 #if canImport(SwiftExtension)
-  // 條件匯入：vChewing-OSX-Legacy 無 `SwiftExtension` 模組（其 `NSMutex` 與本檔同模組），
-  // 故以條件匯入維持三倉 TrieKit 逐位元組一致。
+  // 條件匯入：部分鏡像倉未將 `SwiftExtension` 列為依賴（其 `NSMutex` 與本檔同模組），
+  // 故以條件匯入維持跨倉 TrieKit 逐位元組一致。
   import SwiftExtension
 #endif
 

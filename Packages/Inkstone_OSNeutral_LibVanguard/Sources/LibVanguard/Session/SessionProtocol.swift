@@ -325,11 +325,7 @@ extension SessionProtocol {
           .togglingAlphanumericalModeWithRShift
     }
     if this.isASCIIMode, !host.isKeyboardJIS() {
-      if #available(macOS 10.15, *) {
-        if let shiftKeyDetector, !shiftKeyDetector.enabled {
-          this.isASCIIMode = false
-        }
-      } else {
+      if let shiftKeyDetector, !shiftKeyDetector.enabled {
         this.isASCIIMode = false
       }
     }

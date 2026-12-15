@@ -6,11 +6,9 @@
 # 收錄範圍：**只 `dist/assistant.html`**（事主 2026-09-25 明示）——單檔自足，故 `index.html`
 # （目錄入口之跳轉頁）不收。落點 `<app>/Contents/Resources/assistant/assistant.html`。
 #
-# 三條建置路徑共用本檔，且皆於「組裝 .app 之後、**簽章之前**」呼叫（資源受簽章封印，
+# 兩條建置路徑共用本檔，且皆於「組裝 .app 之後、**簽章之前**」呼叫（資源受簽章封印，
 # 故不可於簽章後追加）：
-#   * SwiftPM 現代側：`Plugins/BundleApps/plugin.swift`（`make debug`／`release`／`archive`）
-#   * SwiftPM 5.10 legacy 側：`Plugins/BundleAppsLegacy/plugin.swift`
-#     （`make debugLegacy`／`releaseLegacy`／`archiveLegacy`）
+#   * SwiftPM 側：`Plugins/BundleApps/plugin.swift`（`make debug`／`release`／`archive`）
 #   * Xcode：`Inkstone.xcodeproj` 之 `Inkstone` 建置目標上的 Run Script phase
 #
 # **紀律（事主 2026-09-25 明示）**：當且僅當偵測到 `tsc` 編譯器時，才編譯教學文章並收錄；

@@ -382,22 +382,10 @@ extension String {
 
 // MARK: - Async Task
 
-// 本節的三個 API 以 compiler flag 分隔為兩套寫法：
-//
-// - **Swift 6.2 以上**（本倉 6.2 manifest 之 target 帶 `defaultIsolation(MainActor.self)`）：
-//   closure 參數須標 `@MainActor @Sendable`，同步路徑須以 `MainActor.assumeIsolated` 承接，
-//   否則過不了 Swift 6 的隔離檢查。
-// - **Swift 6.2 以下**：採 `vChewing-OSX-Legacy` 的寫法——closure 參數不帶 actor 標註、同步路徑
-//   直接呼叫。該寫法在 5.10 側之所以必要：`@MainActor` 與 `MainActor.assumeIsolated` 皆被標為 macOS
-//   10.15 起可用，而本側部署目標是 10.9——`@MainActor` 一寫進簽名，即無條件觸發 availability 錯誤
-//   （`'MainActor' is only available in macOS 10.15 or newer`）。
-//
-// 兩套寫法唯一的行為差異在延遲版本：legacy 於 `#available(macOS 12.0, *)` 那一支改用
-// `Task { @MainActor in … }`，本側則不分系統版本一律走 `DispatchQueue.main`。理由與上面同一條——
-// `Task` 屬 concurrency 執行期，一引用就把 `@rpath/libswift_Concurrency.dylib` 記進每一份 `.a`
-// 的未定符號表，10.9 上的 `.app` 便只能靠同捆副本兜住；而 `DispatchQueue.main` 就是主執行緒，
-// 這兩個 API 的語意在此與 MainActor 執行器等價。
-#if compiler(>=6.2)
+// 本節的三個 API（本倉 manifest 之 target 帶 `defaultIsolation(MainActor.self)`）：
+// closure 參數須標 `@MainActor @Sendable`，同步路徑須以 `MainActor.assumeIsolated` 承接，
+// 否則過不了 Swift 6 的隔離檢查。延遲版本一律走 `DispatchQueue.main`（即主執行緒），
+// 與 MainActor 執行器語意等價，無須分系統版本。
   nonisolated public func asyncOnMain(
     bypassAsync: Bool = false,
     execute work: @MainActor @escaping @Sendable @convention(block) () -> ()
@@ -414,20 +402,7 @@ extension String {
       }
     }
   }
-#else
-  public func asyncOnMain(
-    bypassAsync: Bool = false,
-    execute work: @escaping @convention(block) () -> ()
-  ) {
-    guard !bypassAsync else {
-      work()
-      return
-    }
-    DispatchQueue.main.async { work() }
-  }
-#endif
 
-#if compiler(>=6.2)
   nonisolated public func asyncOnMain(
     after delayInterval: TimeInterval,
     bypassAsync: Bool = false,
@@ -452,22 +427,6 @@ extension String {
       }
     }
   }
-#else
-  public func asyncOnMain(
-    after delayInterval: TimeInterval,
-    bypassAsync: Bool = false,
-    execute work: @escaping @convention(block) () -> ()
-  ) {
-    guard !bypassAsync else {
-      work()
-      return
-    }
-    let delayInterval = Swift.max(0, delayInterval)
-    DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + delayInterval) {
-      work()
-    }
-  }
-#endif
 
 // MARK: - Main-queue identity
 
@@ -503,7 +462,6 @@ public nonisolated func isOnMainQueue() -> Bool {
   return Thread.isMainThread || DispatchQueue.getSpecific(key: MainQueueIdentity.key) != nil
 }
 
-#if compiler(>=6.2)
   @discardableResult
   nonisolated public func mainSync<T>(execute work: @MainActor () throws -> T) rethrows -> T {
     if isOnMainQueue() {
@@ -515,15 +473,6 @@ public nonisolated func isOnMainQueue() -> Bool {
     }
     return try DispatchQueue.main.sync(execute: work)
   }
-#else
-  @discardableResult
-  public func mainSync<T>(execute work: () throws -> T) rethrows -> T {
-    if isOnMainQueue() {
-      return try work()
-    }
-    return try DispatchQueue.main.sync(execute: work)
-  }
-#endif
 
 // MARK: - Debouncer
 
@@ -592,7 +541,6 @@ public final class Debouncer: @unchecked Sendable {
 /// A simple NSMutex implementation using NSLock for macOS 10.9+ compatibility.
 /// Provides thread-safe access to a wrapped value.
 
-#if compiler(>=6.2)
   nonisolated public final class NSMutex<Value>: @unchecked Sendable {
     // MARK: Lifecycle
 
@@ -605,20 +553,6 @@ public final class Debouncer: @unchecked Sendable {
     nonisolated(unsafe) private var storedValue: Value
     private let lock = NSLock()
   }
-#else
-  public final class NSMutex<Value>: @unchecked Sendable {
-    // MARK: Lifecycle
-
-    public init(_ value: Value) {
-      self.storedValue = value
-    }
-
-    // MARK: Private
-
-    nonisolated(unsafe) private var storedValue: Value
-    private let lock = NSLock()
-  }
-#endif
 
 extension NSMutex {
   // MARK: Public
@@ -682,7 +616,6 @@ public enum CRC32 {
 
 /// 一個簡單的顏色結構體，用於跨平台（包括 Linux）承載 HSBA 顏色值。
 /// 每個分量均為 Double 類型，範圍 0.0 ~ 1.0。
-#if compiler(>=6.2)
   nonisolated public struct HSBA: Sendable {
     // MARK: Lifecycle
 
@@ -701,26 +634,6 @@ public enum CRC32 {
     public var brightness: Double
     public var alpha: Double
   }
-#else
-  public struct HSBA: Sendable {
-    // MARK: Lifecycle
-
-    /// 初期化 HSBA 顏色。
-    public init(hue: Double, saturation: Double, brightness: Double, alpha: Double = 1.0) {
-      self.hue = max(0.0, min(1.0, hue))
-      self.saturation = max(0.0, min(1.0, saturation))
-      self.brightness = max(0.0, min(1.0, brightness))
-      self.alpha = max(0.0, min(1.0, alpha))
-    }
-
-    // MARK: Public
-
-    public var hue: Double
-    public var saturation: Double
-    public var brightness: Double
-    public var alpha: Double
-  }
-#endif
 
 // MARK: - FileHandle Backports (current-file only)
 
@@ -804,7 +717,6 @@ extension NSDictionary {
 /// 以位元組為單位對檔案內容逐行迭代的迭代器。
 /// 以所有 Unicode 換行字元斷行（對齊 `CharacterSet.newlines`：U+000A–U+000D、U+0085、U+2028、U+2029；
 /// CRLF 視為單一斷行）；每行以 `ArraySlice<UInt8>` 零拷貝切片的形式回傳，不含斷行符號。
-#if compiler(>=6.2)
   nonisolated public final class ByteLineIterator {
     // MARK: Lifecycle
 
@@ -842,45 +754,6 @@ extension NSDictionary {
       return line
     }
   }
-#else
-  public final class ByteLineIterator {
-    // MARK: Lifecycle
-
-    nonisolated public init(file: FileHandle, chunkSize: Int = 4_096) {
-      self.fileHandle = file
-      self.dataStorage = nil
-      self.chunkSize = chunkSize
-    }
-
-    /// 以記憶體內容初始化：供不落盤之資料來源（例如經 `UserDataLocator` 讀入之內容）逐行讀取。
-    nonisolated public init(data: Data, chunkSize: Int = 4_096) {
-      self.fileHandle = nil
-      self.dataStorage = data
-      self.chunkSize = chunkSize
-    }
-
-    // MARK: Private
-
-    private let fileHandle: FileHandle?
-    private let dataStorage: Data?
-    private var dataOffset = 0
-    private let chunkSize: Int
-    private var buffer: [UInt8] = []
-    private var consumed = 0
-    private var atEof = false
-
-    /// 擷取 `[consumed, lineEnd)` 作為一行，並將已消費位置推過斷行符。
-    private func harvestLine(upTo lineEnd: Int, consuming delimiterLength: Int) -> ArraySlice<UInt8> {
-      let line = buffer[consumed ..< lineEnd]
-      consumed = lineEnd + delimiterLength
-      if consumed == buffer.count {
-        buffer.removeAll(keepingCapacity: true)
-        consumed = 0
-      }
-      return line
-    }
-  }
-#endif
 
 // MARK: - ByteLineIterator + Sequence
 

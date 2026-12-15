@@ -34,8 +34,6 @@ extension TDK4AppKit {
     var isDarkModeResolved: Bool {
       switch self {
       case .auto:
-        // 深色模式係 macOS 10.14 才引進，之前之系統不可能為深色；一律解析為淺色。
-        guard #available(macOS 10.14, *) else { return false }
         return NSApplication.isDarkMode
       case .light: return false
       case .dark: return true
@@ -48,8 +46,6 @@ extension TDK4AppKit {
       case .auto: return nil
       case .light: return NSAppearance(named: .aqua)
       case .dark:
-        // `.darkAqua` 係 macOS 10.14 起；之前之系統無深色模式，回 nil（跟隨系統即可）。
-        guard #available(macOS 10.14, *) else { return nil }
         return NSAppearance(named: .darkAqua)
       }
     }

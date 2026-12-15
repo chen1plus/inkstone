@@ -48,7 +48,6 @@ public protocol IMKInputSessionControllerProtocol: AnyObject, NSObjectProtocol {
   func server() -> IMKServer
   func client() -> (any IMKTextInput)?
 
-  @available(macOS 10.7, *)
   func inputControllerWillClose()
 
   func annotationSelected(_ annotationString: NSAttributedString?, forCandidate candidateString: NSAttributedString?)

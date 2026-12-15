@@ -23,7 +23,7 @@ public enum SettingsUIWindowPolicy {
   /// 現行系統之 macOS 主版本。
   ///
   /// 走 `OS.currentOSVersionString` 而非 `ProcessInfo.operatingSystemVersion`：後者起自
-  /// macOS 10.10，而本套件於 Swift 5.10 之路徑上仍以 10.9 為部署地板。
+  /// macOS 10.10，本套件地板為 macOS 12 故兩者皆可得，此處統一走前者。
   public static var systemMajorVersion: Int {
     guard let majorComponent = OS.currentOSVersionString.split(separator: ".").first else { return 0 }
     return Int(majorComponent) ?? 0

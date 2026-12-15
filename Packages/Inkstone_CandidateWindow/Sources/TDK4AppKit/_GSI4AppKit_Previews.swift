@@ -5,8 +5,6 @@ import SwiftUI
 #if DEBUG
 
   // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-  // 5.10 側編不到它，故整段圈進 compiler condition（既有 `#if DEBUG` 守衛不動）。
-  #if compiler(>=6.2)
 
     @available(macOS 14, *)
     #Preview {
@@ -163,6 +161,5 @@ import SwiftUI
       }
     }
 
-  #endif
 
 #endif

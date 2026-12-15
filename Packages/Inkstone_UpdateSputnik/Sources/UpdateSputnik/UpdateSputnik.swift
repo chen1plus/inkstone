@@ -10,24 +10,11 @@ public final class UpdateSputnik {
 
   // MARK: Public
 
-  /// 由 `MainSputnik4IME.runNSApp(isLegacyDistro:)` 於啟動階段填入；勿再以 bundle ID 之類的線索猜測發行版。
-  /// 讀取端落於 URLSession 的回呼，故以 `nonisolated(unsafe)` 標明「啟動時寫入一次、其後唯讀」。
-  nonisolated(unsafe) public static var isMainStreamRelease = true
   public static let shared: UpdateSputnik = .init()
 
-  public let kUpdateInfoPageURLKey: String = {
-    if #available(macOS 13, *) {
-      return "UpdateInfoSite"
-    }
-    return "UpdateInfoSiteLegacy"
-  }()
+  public let kUpdateInfoPageURLKey: String = "UpdateInfoSite"
 
-  public let kUpdateInfoPageURLGitHubKey: String = {
-    if #available(macOS 13, *) {
-      return "UpdateInfoSiteGitHub"
-    }
-    return "UpdateInfoSiteLegacyGitHub"
-  }()
+  public let kUpdateInfoPageURLGitHubKey: String = "UpdateInfoSiteGitHub"
 
   public let kUpdateCheckDateKeyPrevious: String = "PreviousUpdateCheckDate"
   public let kUpdateCheckDateKeyNext: String = "NextUpdateCheckDate"
@@ -77,11 +64,7 @@ public final class UpdateSputnik {
   // MARK: Internal
 
   var sessionConfiguration: URLSessionConfiguration = {
-    if #available(macOS 10.10, *) {
-      return URLSessionConfiguration.background(withIdentifier: Bundle.main.bundleIdentifier!)
-    } else {
-      return URLSessionConfiguration.backgroundSessionConfiguration(Bundle.main.bundleIdentifier!)
-    }
+    return URLSessionConfiguration.background(withIdentifier: Bundle.main.bundleIdentifier!)
   }()
 
   // MARK: - Private Functions.
@@ -122,7 +105,7 @@ public final class UpdateSputnik {
     else { return } // Shouldn't happen.
     /// 註：此處 isRemoteMainStreamDistro 在 Aqua 紀念版內應該設為 false；主流版則為 true。
     let isRemoteMainStreamDistro: Bool = plist["IsMainStreamDistro"] as? Bool ?? true
-    let crossDistroNotification = Self.isMainStreamRelease != isRemoteMainStreamDistro
+    let crossDistroNotification = !isRemoteMainStreamDistro
     versionCheck: if intRemoteVersion <= intCurrentVersion {
       guard isCurrentCheckForced else { return }
       if intRemoteVersion == intCurrentVersion, crossDistroNotification { break versionCheck }

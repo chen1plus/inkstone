@@ -139,12 +139,8 @@ var minimumOSSupportedDescriptionString: String? {
 }
 
 var mainWindowTitle: String {
-  let result = "i18n:installer.INSTALLER_APP_TITLE_FULL"
+  "i18n:installer.INSTALLER_APP_TITLE_FULL"
     .i18n + " (v\(versionString), Build \(installingVersion))"
-  if AppInstallerDelegate.shared.isLegacyDistro {
-    return "\(result) (Aqua Special)"
-  }
-  return result
 }
 
 var allRegisteredInstancesOfThisInputMethod: [TISInputSource] {
@@ -181,7 +177,6 @@ extension NSApplication {
 
 struct InstallerUIConfig: Hashable {
   var pendingSheetPresenting: Bool = false
-  var isLegacyPackageNoticeEverShown: Bool = false
   var isCancelButtonEnabled: Bool = true
   var isAgreeButtonEnabled: Bool = true
   var isPreviousVersionNotFullyDeactivated: Bool = false

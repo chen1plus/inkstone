@@ -10,9 +10,8 @@ public final class MainSputnik4IME {
     // 而本 init 不可標 `@MainActor`（§5.3 鐵律五：禁為消錯新增 `@MainActor`，會殺死 ≤ macOS 10.14 的相容性）。
     // 本型別依設計「必須運行在 Main Thread 上」（見本檔頂註），故以 `mainSync {}` 表達
     // 「就地於主執行緒執行」——§6.2 允許的調度寫法（Queue 只管觸發時機、任務本體套一圈 `mainSync {}`），
-    // 而非 `{ @MainActor in }`。`mainSync` 於 5.10 側之簽名為 `() throws -> T`、
-    // 於 6.2 以上為 `@MainActor () throws -> T`（見 `VanguardSwiftExtension/SwiftFoundationImpl.swift`），
-    // 故同一則呼叫在兩側皆為合法。
+    // 而非 `{ @MainActor in }`；`mainSync` 的簽名為 `@MainActor () throws -> T`
+    // （見 `VanguardSwiftExtension/SwiftFoundationImpl.swift`）。
     mainSync {
       SettingsUIHost.wireUp()
       SessionHost.wireUp()
@@ -36,23 +35,12 @@ public final class MainSputnik4IME {
   // `async` 所需的 concurrency 執行期起於 macOS 10.15，故標註其可用性下限
   // （與 `InstallerAssembly4Darwin` 的 `MainSputnik4Installer.asyncInit()` 同款處置。
   //   呼叫端為 `Sources/InkstoneIME_macOS/Modules/main.swift`，其部署目標為 12+。）
-  //
-  // 整支再以編譯器世代分流：5.10 側的入口是純同步的 `MainSputnik4IME()`，用不到這一支；留著它只會讓
-  // `MainAssembly4Darwin` 的譯文去引用 `swift_task_switch`，把 `@rpath/libswift_Concurrency.dylib`
-  // 寫進執行檔的載入記錄——10.9 上並無該執行期。
-  #if compiler(>=6.2)
-    @available(macOS 10.15, *)
+  // 入口本身為 async，故 main.swift 以 `await …asyncInit()` 呼叫本支。
     public static func asyncInit() async -> MainSputnik4IME {
       MainSputnik4IME()
     }
-  #endif
 
-  /// `isLegacyDistro` **只認 `@main` 階段（`Sources/InkstoneIME_macOS/Modules/main.swift`）在此明示傳入的值**：
-  /// 它同時驅動 `UpdateSputnik.isMainStreamRelease` 與 `AppDelegate` 挑選的更新資訊 feed 鍵，
-  /// 故不由 bundle ID 之類的線索猜測。
-  public func runNSApp(isLegacyDistro: Bool) {
-    AppDelegate.shared.isLegacyDistro = isLegacyDistro
-    UpdateSputnik.isMainStreamRelease = !isLegacyDistro
+  public func runNSApp() {
     // 下述内容取代 RunLoop.main.run()
     NSApplication.shared.delegate = AppDelegate.shared
     NSApplication.shared.setValue(nil, forKey: "mainWindow") // 輸入法不需要主視窗。
@@ -250,11 +238,7 @@ public final class MainSputnik4IME {
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.canCreateDirectories = false
-    if #available(macOS 11.0, *) {
-      panel.allowedContentTypes = [.json]
-    } else {
-      panel.allowedFileTypes = ["json"]
-    }
+    panel.allowedContentTypes = [.json]
     panel.directoryURL = suggested.deletingLastPathComponent()
     panel.nameFieldStringValue = suggested.lastPathComponent
     guard panel.runModal() == .OK, let selectedURL = panel.url else {
@@ -331,11 +315,7 @@ public final class MainSputnik4IME {
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.canCreateDirectories = false
-    if #available(macOS 11.0, *) {
-      panel.allowedContentTypes = [.init(filenameExtension: "txtMap") ?? .data]
-    } else {
-      panel.allowedFileTypes = ["txtMap"]
-    }
+    panel.allowedContentTypes = [.init(filenameExtension: "txtMap") ?? .data]
     panel.directoryURL = sourceURL.deletingLastPathComponent()
     panel.nameFieldStringValue = sourceURL.lastPathComponent
 

@@ -51,13 +51,7 @@ extension SessionHost {
     host.isAccentColorCustomized = { NSApp.isAccentColorCustomized }
     host.openURL = { NSWorkspace.shared.open($0) }
     host.isVoiceOverEnabled = {
-      if #available(macOS 10.13, *) {
-        return NSWorkspace.shared.isVoiceOverEnabled
-      } else {
-        return !NSRunningApplication.runningApplications(
-          withBundleIdentifier: "com.apple.VoiceOver"
-        ).isEmpty
-      }
+      return NSWorkspace.shared.isVoiceOverEnabled
     }
     host.soundBuzz = { NSSound.buzz() }
     host.setPasteboardString = { str in

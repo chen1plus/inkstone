@@ -272,10 +272,8 @@ extension SettingsPanesCocoa {
       let alert = NSAlert(error: "i18n:Common.Warning".i18n)
       alert.informativeText = content
       alert.addButton(withTitle: "i18n:Common.Uncheck".i18n)
-      if #available(macOS 11, *) {
-        alert.buttons.forEach { button in
-          button.hasDestructiveAction = true
-        }
+      alert.buttons.forEach { button in
+        button.hasDestructiveAction = true
       }
       alert.addButton(withTitle: "i18n:Common.LeaveItChecked".i18n)
       let window = CtlSettingsCocoa.shared?.window
@@ -299,10 +297,7 @@ extension SettingsPanesCocoa {
 }
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.General()
   }
-#endif

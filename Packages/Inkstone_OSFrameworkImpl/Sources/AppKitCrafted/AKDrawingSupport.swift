@@ -2,7 +2,6 @@ import AppKit
 
 // MARK: - AKDrawingSupport
 
-/// 自繪控制項共用之繪圖輔助：顏色一律走帶版本守衛之解析，以維持 macOS 10.9 之可編性。
 enum AKDrawingSupport {
   /// 測試與離屏預覽之覆寫；正式路徑不得設定。
   nonisolated(unsafe) static var shapeHintOverride: Bool?
@@ -21,41 +20,19 @@ enum AKDrawingSupport {
 
   static var accentColor: NSColor {
     if let override = accentOverride { return override }
-    if #unavailable(macOS 10.10) {
-      // 10.9 無強調色 API。取 Aqua 之選取藍為定值：美術 `menu.selection`（10.9）之內緣為
-      // `#3C75F3`（hue ≈ 221°）。**不可**改用 `NSColor.blue` 去飽和——其 hue 為 240°，
-      // 去飽和後偏紫（P388 實測）。
-      return NSColor(deviceRed: 0.24, green: 0.46, blue: 0.95, alpha: 1)
-    } else if #unavailable(macOS 10.14) {
-      return .systemBlue
-    } else {
-      return .controlAccentColor
-    }
+    return .controlAccentColor
   }
 
   static var borderColor: NSColor {
-    if #unavailable(macOS 10.14) {
-      return .gridColor
-    } else {
-      return .separatorColor
-    }
+    return .separatorColor
   }
 
-  /// 主要文字色：10.10 起用 `labelColor`，10.9 退回 `textColor`。
   static var primaryTextColor: NSColor {
-    if #unavailable(macOS 10.10) {
-      return .textColor
-    } else {
-      return .labelColor
-    }
+    return .labelColor
   }
 
   static var secondaryTextColor: NSColor {
-    if #unavailable(macOS 10.10) {
-      return .disabledControlTextColor
-    } else {
-      return .secondaryLabelColor
-    }
+    return .secondaryLabelColor
   }
 
   /// 停用控制項之文字色：10.0+ 即有之 `disabledControlTextColor`（實測 alpha 0.247）。
@@ -65,11 +42,7 @@ enum AKDrawingSupport {
 
   /// 撥動開關之關閉態軌道色。
   static var switchTrackOffColor: NSColor {
-    if #unavailable(macOS 10.10) {
-      return NSColor(calibratedWhite: 0.42, alpha: 1)
-    } else {
-      return NSColor.labelColor.withAlphaComponent(0.12)
-    }
+    return NSColor.labelColor.withAlphaComponent(0.12)
   }
 
   static var bezelBackgroundColor: NSColor {
@@ -79,14 +52,9 @@ enum AKDrawingSupport {
   /// 是否顯示「不以顏色區分」之形狀提示（macOS 之「輔助使用 → 顯示 → 不以顏色區分」）。
   ///
   /// 僅該設定開啟時才畫「○」／「｜」；其餘時候只留軌道與旋鈕。
-  /// 該設定起於 macOS 10.10；10.9 無此設定，故**恆繪製**。
   static var shouldShowShapeHints: Bool {
     if let override = shapeHintOverride { return override }
-    if #unavailable(macOS 10.10) {
-      return true
-    } else {
-      return NSWorkspace.shared.accessibilityDisplayShouldDifferentiateWithoutColor
-    }
+    return NSWorkspace.shared.accessibilityDisplayShouldDifferentiateWithoutColor
   }
 
   /// 目前繪製之背板倍率：優先取預覽覆寫，其次視窗；無視窗時視為 1x。
@@ -126,11 +94,7 @@ enum AKDrawingSupport {
       20.0 / 255
     }
     var isDark = false
-    if #unavailable(macOS 10.14) {
-      isDark = false
-    } else {
-      isDark = view.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-    }
+    isDark = view.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     return (isDark ? NSColor.white : NSColor.black).withAlphaComponent(alpha)
   }
 
@@ -139,12 +103,8 @@ enum AKDrawingSupport {
   /// 何以此處不直接用 `NSColor.secondaryLabelColor`：macOS 26 之每次繪製都會為該動態色
   /// 解析出 vibrance 色，實測每顆控制項約多耗 88K（P387：79 顆開關合計 +7MB）。
   static func stateMarkerColor(for view: NSView) -> NSColor {
-    if #unavailable(macOS 10.14) {
-      return NSColor(calibratedWhite: 0, alpha: 0.45)
-    } else {
-      let isDark = view.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-      return NSColor(calibratedWhite: isDark ? 1 : 0, alpha: 0.45)
-    }
+    let isDark = view.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+    return NSColor(calibratedWhite: isDark ? 1 : 0, alpha: 0.45)
   }
 
   /// 通用之焦點環：以目前 `bounds` 之外擴矩形為遮罩。
@@ -170,30 +130,21 @@ enum AKDrawingSupport {
 
 // MARK: - AKAccessibleControl
 
-/// 自繪控制項之無障礙介面：`NSAccessibility.Role` 起於 macOS 10.10，故 10.9 下為 no-op。
 protocol AKAccessibleControl: NSView {
   var accessibilityLabelText: String? { get set }
 }
 
 extension AKAccessibleControl {
   func applyAccessibilityRole(_ role: NSAccessibility.Role, value: Any?, enabled: Bool) {
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      setAccessibilityRole(role)
-      if let label = accessibilityLabelText, !label.isEmpty {
-        setAccessibilityLabel(label)
-      }
-      setAccessibilityValue(value)
-      setAccessibilityEnabled(enabled)
+    setAccessibilityRole(role)
+    if let label = accessibilityLabelText, !label.isEmpty {
+      setAccessibilityLabel(label)
     }
+    setAccessibilityValue(value)
+    setAccessibilityEnabled(enabled)
   }
 
   func refreshAccessibilityValue(_ value: Any?) {
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      setAccessibilityValue(value)
-    }
+    setAccessibilityValue(value)
   }
 }

@@ -316,9 +316,7 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
     }
     guard JSONSerialization.isValidJSONObject(dict) else { return nil }
     var options: JSONSerialization.WritingOptions = [.prettyPrinted]
-    if #available(macOS 10.13, *) {
-      options.insert(.sortedKeys)
-    }
+    options.insert(.sortedKeys)
     return try? JSONSerialization.data(withJSONObject: dict, options: options)
   }
 
@@ -1548,10 +1546,7 @@ extension UserDef {
   private static let kDefaultCandidateKeys = "123456"
   private static let kDefaultBasicKeyboardLayout = "com.apple.keylayout.ZhuyinBopomofo"
   private static let kDefaultAlphanumericalKeyboardLayout = {
-    if #available(macOS 10.13, *) {
-      return "com.apple.keylayout.ABC"
-    }
-    return "com.apple.keylayout.US"
+    return "com.apple.keylayout.ABC"
   }()
 }
 

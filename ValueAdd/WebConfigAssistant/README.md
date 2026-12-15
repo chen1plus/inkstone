@@ -180,7 +180,7 @@ ValueAdd/WebConfigAssistant/
     ├── target-version.js    ← version.txt 之讀取與比對
     ├── settings-surface.js  ← 掃描設定介面之曝露面
     ├── fixtures.js          ← 由助手自身核心邏輯生成契約樣本
-    ├── embed-into-bundle.sh ← 收錄進 Inkstone.app（供三條建置路徑呼叫）
+    ├── embed-into-bundle.sh ← 收錄進 Inkstone.app（供兩條建置路徑呼叫）
     └── host/                ← JXA 宿主（run.js／node.js／loader.js／tests.js）
 ```
 
@@ -260,13 +260,12 @@ osascript -l JavaScript tools/host/run.js --tests
 
 - 「深入說明 →」之目標由 `DOC_BASE` 決定：**預設為官網之絕對位址 `https://vchewing.github.io/`**——產物可雙擊開啟（`file://`），而相對路徑在 `file://` 下必為死鏈。若助手與官網同網域（部署於 `<站根>/assistant/`），可改用 `make deploy DOC_BASE=../`。文章路徑一律取官網各篇之實際 `permalink`（如 `manual/preferences.html`）。
 
-**app bundle**：`tools/embed-into-bundle.sh` 把 `dist/assistant.html` 收錄到 `Inkstone.app` 之 `Contents/Resources/assistant/`。**只收 `assistant.html`**：它是單檔自足之物，`dist/index.html`（目錄入口之跳轉頁）在此情境無用。三條建置路徑共用同一支腳本，且皆在**簽章之前**呼叫（資源受簽章封印，簽後追加會使簽章失效）：
+**app bundle**：`tools/embed-into-bundle.sh` 把 `dist/assistant.html` 收錄到 `Inkstone.app` 之 `Contents/Resources/assistant/`。**只收 `assistant.html`**：它是單檔自足之物，`dist/index.html`（目錄入口之跳轉頁）在此情境無用。兩條建置路徑共用同一支腳本，且皆在**簽章之前**呼叫（資源受簽章封印，簽後追加會使簽章失效）：
 
-- SwiftPM 現代側：`Plugins/BundleApps/plugin.swift` 之 `embedAssistant`（`make debug`／`release`／`archive`）。
-- SwiftPM 5.10 legacy 側：`Plugins/BundleAppsLegacy/plugin.swift`（`make debugLegacy`／`releaseLegacy`／`archiveLegacy`）。
+- SwiftPM 側：`Plugins/BundleApps/plugin.swift` 之 `embedAssistant`（`make debug`／`release`／`archive`）。
 - Xcode：`Inkstone.xcodeproj` 之 `Inkstone` 目標上的 Run Script phase「Run Script (Embed Configuration Assistant)」。
 
-**何以在 plugin 內呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做**：`--archive` 會在同一趟 plugin 執行內完成組裝與封存，事後補做會漏掉 `.xcarchive`；且上面三條路徑皆恰好落在簽章之前——資源受簽章封印，簽後追加會使簽章失效（實測：收錄後 `codesign --verify --strict` 仍回 `valid on disk` 與 `satisfies its Designated Requirement`）。另：收錄進 IME 之後，安裝程式所內嵌之那份 `Inkstone.app` 亦一併帶著它（其組裝在 IME 之後）。
+**何以在 plugin 內呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做**：`--archive` 會在同一趟 plugin 執行內完成組裝與封存，事後補做會漏掉 `.xcarchive`；且上面兩條路徑皆恰好落在簽章之前——資源受簽章封印，簽後追加會使簽章失效（實測：收錄後 `codesign --verify --strict` 仍回 `valid on disk` 與 `satisfies its Designated Requirement`）。另：收錄進 IME 之後，安裝程式所內嵌之那份 `Inkstone.app` 亦一併帶著它（其組裝在 IME 之後）。
 
 **唯一的閘是 `tsc`**：當且僅當偵測到 `tsc` 時才編譯並收錄；未偵測到、或編譯失敗，一律只印警告、**絕不中斷輸入法之建置**（本步為選配）。
 

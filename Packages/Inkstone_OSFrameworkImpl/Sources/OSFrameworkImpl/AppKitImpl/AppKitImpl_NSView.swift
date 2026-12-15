@@ -344,16 +344,9 @@ import SwiftExtension
       guard !isEmpty else { return nil }
       return mainSync {
         let outerStack = NSStackView()
-        if #unavailable(macOS 10.11) {
-          outerStack.hasEqualSpacing = true
-        } else {
-          outerStack.distribution = .equalSpacing
-        }
+        outerStack.distribution = .equalSpacing
         outerStack.orientation = orientation
 
-        if #unavailable(macOS 10.10) {
-          outerStack.spacing = Swift.max(1, outerStack.spacing) - 1
-        }
         outerStack.spacing = spacing ?? outerStack.spacing
 
         outerStack.setHuggingPriority(.fittingSizeCompression, for: .horizontal)

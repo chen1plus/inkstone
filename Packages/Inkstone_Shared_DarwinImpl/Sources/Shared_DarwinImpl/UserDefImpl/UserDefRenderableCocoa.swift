@@ -155,7 +155,7 @@ extension UserDefRenderableCocoa {
     var descSize = NSSize.zero
     if let text = inlineDescriptionLocalized {
       let label = text.makeNSLabel(descriptive: true)
-      if #available(macOS 10.10, *), tinySize {
+      if tinySize {
         label.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
       }
       label.preferredMaxLayoutWidth = width
@@ -224,9 +224,7 @@ extension UserDefRenderableCocoa {
   public func renderDescription(fixedWidth: CGFloat? = nil) -> NSLabelView? {
     guard let text = inlineDescriptionLocalized else { return nil }
     let textField = text.makeNSLabel(descriptive: true)
-    if #unavailable(macOS 10.10) {
-      // 10.9：無小號語義，維持預設字型。
-    } else if tinySize {
+    if tinySize {
       textField.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
     }
     textField.preferredMaxLayoutWidth = fixedWidth ?? 0
@@ -400,9 +398,7 @@ extension UserDefRenderableCocoa {
       default: return nil
       }
     }
-    if #unavailable(macOS 10.10) {
-      // 10.9：無 `controlSize` 語義，維持原尺寸。
-    } else if tinySize {
+    if tinySize {
       result?.controlSize = .small
       return result?.makeSimpleConstraint(
         .height,

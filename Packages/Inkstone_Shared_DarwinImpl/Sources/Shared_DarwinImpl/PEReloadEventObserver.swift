@@ -1,6 +1,5 @@
-// `@Observable` 是 Swift macro（`Observation`，macOS 14 起），展開需要 6.2 以上的巨集外掛；
-// 5.10 側編不到 `Observation`，故整段圈進 compiler condition，且 <6.2 分支不提供替代實作。
-#if compiler(>=6.2)
+// `@Observable` 是 Swift macro（`Observation`，macOS 14 起），展開需要 6.2 以上的巨集外掛，
+// 本套件只在 6.4+ toolchain 下建置，故無守衛需求。
 
   import AppKit
   import Combine
@@ -48,4 +47,3 @@
     private var observation: NSKeyValueObservation?
   }
 
-#endif

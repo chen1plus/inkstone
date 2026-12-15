@@ -12,12 +12,10 @@
 "i18n:Installer.CannotFindInputSourceAfterRegistration:%@" = "Cannot find input source %@ after registration.";
 "i18n:Installer.CannotRegisterInputSource:%@%@@" = "Cannot register input source %@ at %@.";
 "i18n:Installer.Continue" = "Continue";
-"i18n:Installer.ContinueInstallation" = "Continue Installation";
 "i18n:installer.DEV_CREW" = "Inkstone macOS Development: Shiki Suen.\nPrevious development reinforcers (v1.x): Isaac Xen and Hiraku Wang.\nInkstone Phrase Database Maintained by Shiki Suen.\nSentence-composition algorithm (DAG-DP) implemented by Shiki Suen.";
 "i18n:installer.DISCLAIMER_TEXT" = "NOTE: 1) The core engine modules of the Inkstone input method (including the Homa Compositor; see the LICENSE file shipped with each module) use LGPLv3 license with exceptions for static linking in Swift projects. 2) The Inkstone input method and the data compiler of the Vanguard Corpus are licensed under MulanPSL-2.0. The Vanguard Corpus consists of data from multiple external resources which are credited in its GitHub repository (`vChewing/vChewing-VanguardLexicon` repository).";
 "i18n:installer.DO_APP_UPGRADE" = "Accept & Upgrade";
 "i18n:installer.DONATION_MESSAGE" = "Please consider donation. Details: https://vchewing.github.io";
-"i18n:Installer.DownloadMainstreamReleases" = "Download Mainstream Releases";
 "i18n:installer.EULA_PROMPT_NOTICE" = "By installing the software, you must accept the terms above.";
 "i18n:Installer.FatalError" = "Fatal Error";
 "i18n:installer.HP_AND_DONATION" = "🏠 Donation";
@@ -26,11 +24,8 @@
 "i18n:installer.INSTALLER_APP_TITLE_FULL" = "Inkstone Installer";
 "i18n:installer.INSTALLER_APP_TITLE" = "Inkstone Installer";
 "i18n:Installer.InstallFailed" = "Install Failed";
-"i18n:Installer.LegacyInstallerNotice" = "The current installer only installs version suitable for macOS 10.9 Mavericks, and it theoreotically works with macOS 10.10 Yosemite - macOS 12 Monterey. Meanwhile, the mainstream releases is made available for most recent macOS release.";
 "i18n:installer.LICENSE_TITLE" = "MulanPSL-2.0 License:";
 "i18n:Installer.OldVersionStillInUse" = "The old version could not be released by the system in time, so the installation was not completed. Please log out or reboot, then run the installer again.";
-"i18n:Installer.PleaseUseMainstreamReleases" = "Please use mainstream releases for the current system version.";
-"i18n:Installer.QuitInstallation" = "Quit Installation";
 "i18n:Installer.ReadyToUse" = "Inkstone is ready to use. \n\nPlease relogin if this is the first time you install it in this user account.";
 "i18n:installer.STOPPING_THE_OLD_VERSION" = "Stopping the old version. This may take up to one minute…";
 "i18n:Installer.StoppingOldVersion" = "Stopping the old version. This may take up to one minute…";

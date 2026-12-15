@@ -7,7 +7,6 @@
 
   // Ref: https://mjeld.com/swiftui-macos-10-15-toggle-onchange/
 
-  @available(macOS 10.15, *)
   extension Binding {
     public func didChange(_ action: @escaping () -> ()) -> Binding {
       Binding(
@@ -26,7 +25,6 @@
 
   // Ref: https://stackoverflow.com/questions/62461957
 
-  @available(macOS 10.15, *)
   public struct VisualEffectView: NSViewRepresentable {
     // MARK: Lifecycle
 
@@ -63,7 +61,6 @@
 
   // Ref: https://stackoverflow.com/a/63761738/4162914
 
-  @available(macOS 10.15, *)
   /// A much faster alternative than Apple official TextEditor.
   public struct TextEditorEX: NSViewRepresentable {
     // MARK: Lifecycle
@@ -166,7 +163,6 @@
   #endif
 
   extension AppProperty {
-    @available(macOS 10.15, *)
     public var projectedValue: Binding<Value> {
       .init(
         get: {
@@ -181,7 +177,6 @@
 
   // MARK: - PathControl
 
-  @available(macOS 10.15, *)
   public struct PathControl: NSViewRepresentable {
     // MARK: Lifecycle
 

@@ -60,9 +60,7 @@ extension PrefUITabs {
   }
 
   // `suiView` 是 SwiftUI 專屬（回傳 `some View`、且逐一引用 6.2+ 專屬的 SwiftUI 面板）；
-  // 依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」圈進 compiler condition，<6.2 分支不提供替代實作。
   // 其餘成員（`cocoaTag`／`i18nTitle`／`icon` 等）為 AppKit 側所用，於兩代皆須可編。
-  #if compiler(>=6.2)
 
     @available(macOS 14, *)
     @ViewBuilder
@@ -83,7 +81,6 @@ extension PrefUITabs {
       }
     }
 
-  #endif
 
   public var i18nTitle: String {
     let lang = PrefMgr.shared.effectiveAppleLanguage
@@ -131,7 +128,6 @@ extension PrefUITabs {
 
   /// 10.9 沒有樣板上色之可言，須自行填色。
   static var usesAquaIconFill: Bool {
-    if #unavailable(macOS 10.10) { return true }
     return false
   }
 

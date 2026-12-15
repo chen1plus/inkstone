@@ -103,14 +103,8 @@
   }
 
   extension NSWorkspace {
-    // 本型別以 compiler flag 分隔為兩套寫法：其值由 `mtxActivationFlags` 的 `NSMutex` 保護，
-    // 並在非隔離情境（`getRunningSecureInputApps` 等）之外被讀取。
-    //
-    // - **Swift 6.2 以上**：`defaultIsolation(MainActor.self)` 之下須標 `nonisolated` 方能脫離 MainActor。
-    // - **Swift 6.2 以下**：採 `vChewing-OSX-Legacy` 的寫法（標頭不帶 `nonisolated`）；5.10 拒收
-    //   型別級 `nonisolated`（`'nonisolated' modifier cannot be applied to this declaration`），
-    //   而本側沒有 `defaultIsolation`，該標註在此亦無從依附。
-    #if compiler(>=6.2)
+    // 其值由 `mtxActivationFlags` 的 `NSMutex` 保護，並在非隔離情境（`getRunningSecureInputApps` 等）之外被讀取，
+    // 故須標 `nonisolated` 方能脫離 `defaultIsolation(MainActor.self)`。
       nonisolated public struct ActivationFlags: OptionSet, Sendable {
         // MARK: Lifecycle
 
@@ -127,24 +121,6 @@
 
         public let rawValue: Int
       }
-    #else
-      public struct ActivationFlags: OptionSet, Sendable {
-        // MARK: Lifecycle
-
-        public init(rawValue: Int) {
-          self.rawValue = rawValue
-        }
-
-        // MARK: Public
-
-        public static let hibernating = Self(rawValue: 1 << 0)
-        public static let desktopLocked = Self(rawValue: 1 << 1)
-        public static let sessionSwitchedOut = Self(rawValue: 1 << 2)
-        public static let screenSaverRunning = Self(rawValue: 1 << 3)
-
-        public let rawValue: Int
-      }
-    #endif
 
     nonisolated public static var activationFlags: ActivationFlags {
       get { mtxActivationFlags.value }
@@ -162,123 +138,41 @@
   }
 
   extension SecureEventInputSputnik {
-    nonisolated(unsafe) private static var combinePoolCocoa = [any NSObjectProtocol]()
-
-    @available(macOS 10.15, *)
     nonisolated(unsafe) private static var combinePool = Set<AnyCancellable>()
 
     func oobe() {
-      if #available(macOS 10.15, *) {
-        DistributedNotificationCenter.default()
-          .publisher(for: .init(rawValue: "com.apple.screenIsLocked"))
-          .sink { _ in NSWorkspace.activationFlags.insert(.desktopLocked) }
-          .store(in: &Self.combinePool)
-        DistributedNotificationCenter.default()
-          .publisher(for: .init(rawValue: "com.apple.screenIsUnlocked"))
-          .sink { _ in NSWorkspace.activationFlags.remove(.desktopLocked) }
-          .store(in: &Self.combinePool)
-        DistributedNotificationCenter.default()
-          .publisher(for: .init(rawValue: "com.apple.screensaver.didstart"))
-          .sink { _ in NSWorkspace.activationFlags.insert(.screenSaverRunning) }
-          .store(in: &Self.combinePool)
-        DistributedNotificationCenter.default()
-          .publisher(for: .init(rawValue: "com.apple.screensaver.didstop"))
-          .sink { _ in NSWorkspace.activationFlags.remove(.screenSaverRunning) }
-          .store(in: &Self.combinePool)
-        NSWorkspace.shared.notificationCenter
-          .publisher(for: NSWorkspace.willSleepNotification)
-          .sink { _ in NSWorkspace.activationFlags.insert(.hibernating) }
-          .store(in: &Self.combinePool)
-        NSWorkspace.shared.notificationCenter
-          .publisher(for: NSWorkspace.didWakeNotification)
-          .sink { _ in NSWorkspace.activationFlags.remove(.hibernating) }
-          .store(in: &Self.combinePool)
-        NSWorkspace.shared.notificationCenter
-          .publisher(for: NSWorkspace.sessionDidResignActiveNotification)
-          .sink { _ in NSWorkspace.activationFlags.insert(.sessionSwitchedOut) }
-          .store(in: &Self.combinePool)
-        NSWorkspace.shared.notificationCenter
-          .publisher(for: NSWorkspace.sessionDidBecomeActiveNotification)
-          .sink { _ in NSWorkspace.activationFlags.remove(.sessionSwitchedOut) }
-          .store(in: &Self.combinePool)
-      } else {
-        Self.combinePoolCocoa.append(
-          DistributedNotificationCenter.default()
-            .addObserver(
-              forName: .init("com.apple.screenIsLocked"),
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.insert(.desktopLocked)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          DistributedNotificationCenter.default()
-            .addObserver(
-              forName: .init("com.apple.screenIsUnlocked"),
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.remove(.desktopLocked)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          DistributedNotificationCenter.default()
-            .addObserver(
-              forName: .init("com.apple.screensaver.didstart"),
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.insert(.screenSaverRunning)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          DistributedNotificationCenter.default()
-            .addObserver(
-              forName: .init("com.apple.screensaver.didstop"),
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.remove(.screenSaverRunning)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          NSWorkspace.shared.notificationCenter
-            .addObserver(
-              forName: NSWorkspace.willSleepNotification,
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.insert(.hibernating)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          NSWorkspace.shared.notificationCenter
-            .addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
-              NSWorkspace.activationFlags.remove(.hibernating)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          NSWorkspace.shared.notificationCenter
-            .addObserver(
-              forName: NSWorkspace.sessionDidResignActiveNotification,
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.insert(.sessionSwitchedOut)
-            }
-        )
-        Self.combinePoolCocoa.append(
-          NSWorkspace.shared.notificationCenter
-            .addObserver(
-              forName: NSWorkspace.sessionDidBecomeActiveNotification,
-              object: nil,
-              queue: .main
-            ) { _ in
-              NSWorkspace.activationFlags.remove(.sessionSwitchedOut)
-            }
-        )
-      }
+      DistributedNotificationCenter.default()
+        .publisher(for: .init(rawValue: "com.apple.screenIsLocked"))
+        .sink { _ in NSWorkspace.activationFlags.insert(.desktopLocked) }
+        .store(in: &Self.combinePool)
+      DistributedNotificationCenter.default()
+        .publisher(for: .init(rawValue: "com.apple.screenIsUnlocked"))
+        .sink { _ in NSWorkspace.activationFlags.remove(.desktopLocked) }
+        .store(in: &Self.combinePool)
+      DistributedNotificationCenter.default()
+        .publisher(for: .init(rawValue: "com.apple.screensaver.didstart"))
+        .sink { _ in NSWorkspace.activationFlags.insert(.screenSaverRunning) }
+        .store(in: &Self.combinePool)
+      DistributedNotificationCenter.default()
+        .publisher(for: .init(rawValue: "com.apple.screensaver.didstop"))
+        .sink { _ in NSWorkspace.activationFlags.remove(.screenSaverRunning) }
+        .store(in: &Self.combinePool)
+      NSWorkspace.shared.notificationCenter
+        .publisher(for: NSWorkspace.willSleepNotification)
+        .sink { _ in NSWorkspace.activationFlags.insert(.hibernating) }
+        .store(in: &Self.combinePool)
+      NSWorkspace.shared.notificationCenter
+        .publisher(for: NSWorkspace.didWakeNotification)
+        .sink { _ in NSWorkspace.activationFlags.remove(.hibernating) }
+        .store(in: &Self.combinePool)
+      NSWorkspace.shared.notificationCenter
+        .publisher(for: NSWorkspace.sessionDidResignActiveNotification)
+        .sink { _ in NSWorkspace.activationFlags.insert(.sessionSwitchedOut) }
+        .store(in: &Self.combinePool)
+      NSWorkspace.shared.notificationCenter
+        .publisher(for: NSWorkspace.sessionDidBecomeActiveNotification)
+        .sink { _ in NSWorkspace.activationFlags.remove(.sessionSwitchedOut) }
+        .store(in: &Self.combinePool)
     }
   }
 #endif

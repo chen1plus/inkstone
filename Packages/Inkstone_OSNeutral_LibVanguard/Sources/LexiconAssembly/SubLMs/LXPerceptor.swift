@@ -218,9 +218,7 @@ extension LXAssembly.LXPerceptor {
 
     public var description: String {
       let encoder = JSONEncoder()
-      if #available(macOS 10.13, *) {
-        encoder.outputFormatting = .sortedKeys
-      }
+      encoder.outputFormatting = .sortedKeys
       if let jsonData = try? encoder.encode(self), let json = String(data: jsonData, encoding: .utf8) {
         return json
       }
@@ -287,9 +285,7 @@ extension LXAssembly.LXPerceptor {
 
     public var description: String {
       let encoder = JSONEncoder()
-      if #available(macOS 10.13, *) {
-        encoder.outputFormatting = .sortedKeys
-      }
+      encoder.outputFormatting = .sortedKeys
       if let jsonData = try? encoder.encode(self), let json = String(data: jsonData, encoding: .utf8) {
         return json
       }

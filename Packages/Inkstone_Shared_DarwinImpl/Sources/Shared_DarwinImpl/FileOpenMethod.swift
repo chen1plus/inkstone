@@ -30,18 +30,10 @@ public enum FileOpenMethod: String {
       case .safari: return "Safari"
       }
     case "zh" where tag.hasSuffix("-cn") || tag.hasSuffix("-hans"):
-      if #available(macOS 10.13.2, *) {
-        switch self {
-        case .finder: return "访达"
-        case .textEdit: return "文本编辑"
-        case .safari: return "Safari浏览器"
-        }
-      } else {
-        switch self {
-        case .finder: return "Finder"
-        case .textEdit: return "文本编辑"
-        case .safari: return "Safari"
-        }
+      switch self {
+      case .finder: return "访达"
+      case .textEdit: return "文本编辑"
+      case .safari: return "Safari浏览器"
       }
     case "zh-hant" where tag.hasSuffix("-tw") || tag.hasSuffix("-hk") || tag.hasSuffix("-hant"):
       switch self {
@@ -66,21 +58,16 @@ public enum FileOpenMethod: String {
     switch self {
     case .finder: NSWorkspace.shared.activateFileViewerSelecting([url])
     default:
-      if #unavailable(macOS 10.15) {
-        NSWorkspace.shared.openFile(url.path, withApplication: appName)
-        return
-      } else {
-        let textEditURL = NSWorkspace.shared
-          .urlForApplication(withBundleIdentifier: bundleIdentifier)
-        guard let textEditURL = textEditURL else { return }
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.promptsUserIfNeeded = true
-        NSWorkspace.shared.open(
-          [url],
-          withApplicationAt: textEditURL,
-          configuration: configuration
-        )
-      }
+      let textEditURL = NSWorkspace.shared
+        .urlForApplication(withBundleIdentifier: bundleIdentifier)
+      guard let textEditURL = textEditURL else { return }
+      let configuration = NSWorkspace.OpenConfiguration()
+      configuration.promptsUserIfNeeded = true
+      NSWorkspace.shared.open(
+        [url],
+        withApplicationAt: textEditURL,
+        configuration: configuration
+      )
     }
   }
 }

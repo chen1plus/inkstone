@@ -17,25 +17,16 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
       defer: false
     )
     panel.hasShadow = true
-    if #available(macOS 10.13, *) {
-      panel.backgroundColor = .clear
-      panel.isOpaque = false
-    } else {
-      panel.backgroundColor = NSColor.windowBackgroundColor
-      panel.isOpaque = true
-    }
-    if #available(macOS 10.14, *) {
-      panel.appearance = NSAppearance(named: .darkAqua)
-    }
+    panel.backgroundColor = .clear
+    panel.isOpaque = false
+    panel.appearance = NSAppearance(named: .darkAqua)
 
     self.visualEffectView = {
       if NSApplication.uxLevel == .liquidGlass,
          let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
         let resultView = glassClass.init()
         resultView.setValue(9.0, forKey: "cornerRadius")
-        if #available(macOS 10.14, *) {
-          resultView.appearance = NSAppearance(named: .darkAqua)
-        }
+        resultView.appearance = NSAppearance(named: .darkAqua)
         // macOS 27 的玻璃無需額外的底層 tint，因為文字顏色不再隨底部的內容而變化。
         // resultView.setValue(0, forKey: "style")  // .clear
         // let bgTintColor: NSColor = !NSApplication.isDarkMode ? .white : .black
@@ -45,14 +36,12 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
         // resultView.layer?.backgroundColor = bgTintColor.withAlphaComponent(0.1).cgColor
         return resultView
       }
-      if #available(macOS 10.13, *), NSApplication.uxLevel != .none {
+      if NSApplication.uxLevel != .none {
         let resultView = NSVisualEffectView()
         resultView.material = .titlebar
         resultView.blendingMode = .behindWindow
         resultView.state = .active
-        if #available(macOS 10.14, *) {
-          resultView.appearance = NSAppearance(named: .darkAqua)
-        }
+        resultView.appearance = NSAppearance(named: .darkAqua)
         // 設置圓角以保持原有的視覺特性
         resultView.wantsLayer = true
         resultView.layer?.cornerRadius = 9
@@ -65,35 +54,24 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
     self.compositionView = PopupCompositionView(frame: contentRect)
     let viewSize = compositionView.fittingSize
 
-    if #available(macOS 10.13, *) {
-      // 創建容器視圖作為 ZStack，設置固定尺寸
-      let containerView = NSView(frame: CGRect(origin: .zero, size: viewSize))
-      // 為容器視圖也設置圓角，確保整體一致性
-      containerView.wantsLayer = true
-      containerView.layer?.cornerRadius = 9
-      containerView.layer?.masksToBounds = true
+    // 創建容器視圖作為 ZStack，設置固定尺寸
+    let containerView = NSView(frame: CGRect(origin: .zero, size: viewSize))
+    // 為容器視圖也設置圓角，確保整體一致性
+    containerView.wantsLayer = true
+    containerView.layer?.cornerRadius = 9
+    containerView.layer?.masksToBounds = true
 
-      // 設置背景視覺效果視圖
-      if let visualEffectView {
-        containerView.addSubview(visualEffectView)
-        visualEffectView.pinEdges(to: containerView)
-      }
-
-      // 添加候選窗口內容視圖
-      containerView.addSubview(compositionView)
-      compositionView.pinEdges(to: containerView)
-
-      panel.contentView = containerView
-    } else {
-      compositionView.translatesAutoresizingMaskIntoConstraints = true
-      compositionView.frame = CGRect(origin: .zero, size: viewSize)
-      panel.contentView = compositionView
-      panel.contentView?.wantsLayer = true
-      panel.contentView?.shadow = .init()
-      panel.contentView?.shadow?.shadowBlurRadius = 6
-      panel.contentView?.shadow?.shadowColor = .black
-      panel.contentView?.shadow?.shadowOffset = .zero
+    // 設置背景視覺效果視圖
+    if let visualEffectView {
+      containerView.addSubview(visualEffectView)
+      visualEffectView.pinEdges(to: containerView)
     }
+
+    // 添加候選窗口內容視圖
+    containerView.addSubview(compositionView)
+    compositionView.pinEdges(to: containerView)
+
+    panel.contentView = containerView
 
     // 設置尺寸變更回調
     compositionView.onSizeChanged = { [
@@ -196,22 +174,13 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
     window?.setIsVisible(true)
   }
 
-  // 6.2 側的 `mainSync` 收 `@MainActor` 閉包，故 `nonisolated` 的 `hide()` 可自其中觸及 MainActor 成員；
-  // 5.10 側的 `mainSync` 收非隔離閉包，而 `prepareForHide()` 屬 MainActor 成員，故該側採 legacy 的寫法
-  // （`hide()` 不標 `nonisolated`，直接於其 body 內呼叫——與 `vChewing-OSX-Legacy` 逐字相同）。
-  #if compiler(>=6.2)
+  // `mainSync` 收 `@MainActor` 閉包，故 `nonisolated` 的 `hide()` 可自其中觸及 MainActor 成員。
     nonisolated public func hide() {
       mainSync {
         self.compositionView.prepareForHide()
         self.window?.orderOut(nil)
       }
     }
-  #else
-    public func hide() {
-      compositionView.prepareForHide()
-      window?.orderOut(nil)
-    }
-  #endif
 
   // MARK: Internal
 
@@ -279,13 +248,9 @@ private class PopupCompositionView: NSView {
   }
 
   deinit {
-    // Note: We use mainSync with availability check since deinit is nonisolated.
-    // On older macOS, we still call the method but it may produce a warning.
-    if #available(macOS 10.15, *) {
-      mainSync {
-        self.caretLayer.removeAnimation(forKey: "blink")
-        self.caretLayer.removeAnimation(forKey: "verticalPulse")
-      }
+    mainSync {
+      self.caretLayer.removeAnimation(forKey: "blink")
+      self.caretLayer.removeAnimation(forKey: "verticalPulse")
     }
   }
 
@@ -340,11 +305,7 @@ private class PopupCompositionView: NSView {
       self.accent = themeColorCocoa
     }
     let themeColor = adjustedThemeColor
-    if #available(macOS 10.13, *) {
-      layer?.backgroundColor = themeColor.withAlphaComponent(0.5).cgColor
-    } else {
-      layer?.backgroundColor = themeColor.cgColor
-    }
+    layer?.backgroundColor = themeColor.withAlphaComponent(0.5).cgColor
     layer?.borderColor = NSColor.white.withAlphaComponent(0.1).cgColor
     caretLayer.backgroundColor = textColor.cgColor
     needsDisplay = true
@@ -392,10 +353,7 @@ private class PopupCompositionView: NSView {
   }
 
   private var usesVerticalTypesetting: Bool {
-    if #available(macOS 10.13, *) {
-      return isTypingDirectionVertical
-    }
-    return false
+    return isTypingDirectionVertical
   }
 
   private var themeColorCocoa: NSColor {
@@ -429,22 +387,12 @@ private class PopupCompositionView: NSView {
   }
 
   private var desiredBackgroundAlpha: CGFloat {
-    if #available(macOS 10.13, *) {
-      return PopupCompositionBuffer.bgOpacity
-    }
-    return 1
+    return PopupCompositionBuffer.bgOpacity
   }
 
   private func drawVerticalText(at point: CGPoint) {
     let context: CGContext?
-    if #unavailable(macOS 10.10) {
-      guard let currentNSGraphicsContext = NSGraphicsContext.current else { return }
-      let contextPtr: Unmanaged<CGContext>? = Unmanaged
-        .fromOpaque(currentNSGraphicsContext.graphicsPort)
-      context = contextPtr?.takeUnretainedValue()
-    } else {
-      context = NSGraphicsContext.current?.cgContext
-    }
+    context = NSGraphicsContext.current?.cgContext
     guard let context, attributedText.length > 0 else { return }
 
     let measuredRect = attributedText.boundingRect(
@@ -678,7 +626,7 @@ private class PopupCompositionView: NSView {
       let style = NSMutableParagraphStyle()
       style.lineBreakMode = .byClipping
       // 直書模式需要特殊設定
-      if usesVerticalTypesetting, #available(macOS 10.13, *) {
+      if usesVerticalTypesetting {
         // 使用較緊密的行高以改善直書顯示
         let fontSize = baseFont.pointSize
         style.maximumLineHeight = fontSize * 1.1

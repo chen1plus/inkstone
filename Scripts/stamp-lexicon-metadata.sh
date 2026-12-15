@@ -3,16 +3,14 @@
 #
 # VanguardLexicon 於 `_VENDOR` 與 `_COMMIT_HASH` 兩筆 meta 條目寫入佔位符：
 #   `_VENDOR_PLACEHOLDER`、`_COMMIT_HASH_PLACEHOLDER`（score 皆為 0）。
-# 本倉的現代與 legacy 兩條建置鏈都在 `codesign` 之前呼叫本腳本：
+# 本倉的建置鏈在 `codesign` 之前呼叫本腳本：
 #   - `_COMMIT_HASH_PLACEHOLDER` → `LexiconZone/LexiconBuildTrigger` 當前 pin 之 tag SHA
 #     （取自 `Package.resolved` 的 `state.revision`；先驗其版本與 manifest 的 `exact:` 相符）；
 #   - `_VENDOR_PLACEHOLDER` → 呼叫端給的 Apple Developer Team ID；建置階段尚不知簽名者，
 #     故 bundle 組裝時先落 `VANGUARDLEXICON`，發佈簽名腳本再以 `--upgrade-vendor` 換成
 #     實際 Team ID（取不到 Team ID 時，`VANGUARDLEXICON` 即規定的最終值）。
 #
-# 兩條建置鏈的落點：
-#   現代：`Plugins/BundleApps/plugin.swift`（簽名前，於 `assembleMainIMEApp`）。
-#   legacy：`Plugins/BundleAppsLegacy/plugin.swift`（簽名前，於 `assembleMainIMEApp`）。
+# 建置鏈的落點：`Plugins/BundleApps/plugin.swift`（簽名前，於 `assembleMainIMEApp`）。
 # 發佈簽名：`BuildPKG.sh` 與 `Scripts/notarize-app-installers.sh`（重簽前）。
 #
 # 用法：

@@ -56,11 +56,7 @@ open class AKButton: NSButton {
   /// 依系統版本決定畫風。
   public static var defaultStyle: Style {
     if let override = styleOverride { return override }
-    if #unavailable(macOS 10.10) {
-      return .aqua
-    } else {
-      return .flat
-    }
+    return .flat
   }
 
   override public var isEnabled: Bool {
@@ -243,11 +239,7 @@ open class AKButton: NSButton {
   private var isPressed: Bool {
     if let previewPressed { return previewPressed }
     if isMouseDown { return true }
-    if #unavailable(macOS 10.10) {
-      return false
-    } else {
-      return isHighlighted
-    }
+    return isHighlighted
   }
 
   private var isDefaultButton: Bool { keyEquivalent == "\r" }
@@ -332,11 +324,7 @@ open class AKButton: NSButton {
     paragraph.lineBreakMode = .byTruncatingTail
     let color: NSColor
     if link, isEnabled {
-      if #unavailable(macOS 10.14) {
-        color = AKDrawingSupport.accentColor
-      } else {
-        color = contentTintColor ?? AKDrawingSupport.accentColor
-      }
+      color = contentTintColor ?? AKDrawingSupport.accentColor
     } else if !isEnabled {
       // 停用態用 `disabledControlTextColor`：10.0+ 即有，且其 alpha（實測 0.247）正是
       // macOS 27 原生停用鈕所用；`secondaryLabelColor`（0.498）會深一倍。
@@ -389,11 +377,7 @@ open class AKButton: NSButton {
       if isPressed {
         // 原生之強調鈕按下態：亮色外觀變深、暗色外觀變亮（實測 #006EE6 / #1987FF）。
         var isDarkAppearance = false
-        if #unavailable(macOS 10.14) {
-          isDarkAppearance = false
-        } else {
-          isDarkAppearance = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        }
+        isDarkAppearance = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         let towards: NSColor = isDarkAppearance ? .white : .black
         (accent.blended(withFraction: 0.10, of: towards) ?? accent)
           .setFill()
@@ -403,20 +387,16 @@ open class AKButton: NSButton {
       path.fill()
       return
     }
-    #if compiler(>=6.0)
       if #available(macOS 14.0, *) {
         drawSystemFillFace(in: path)
         return
       }
-    #endif
     AKDrawingSupport.flatButtonFaceColor(for: self, pressed: isPressed, isEnabled: isEnabled).setFill()
     path.fill()
   }
 
-  #if compiler(>=6.0)
     /// 以系統的 fill 階層畫面：14.0 起 `secondarySystemFill` 即為正常面（0.078）、
     /// 按下再疊一層 `systemFill`（合成 0.168）、停用則以 0.5 的 context alpha 減半（0.039）。
-    /// 以 `#if compiler(>=6.0)` 隔開：5.10 工具鏈之 macOS 14 SDK 尚未提供這組 Swift 名稱。
     @available(macOS 14.0, *)
     private func drawSystemFillFace(in path: NSBezierPath) {
       NSGraphicsContext.saveGraphicsState()
@@ -433,7 +413,6 @@ open class AKButton: NSButton {
       NSColor.systemFill.setFill()
       path.fill()
     }
-  #endif
 
   /// 10.9 Aqua 之推鈕：照 CoreUI `pushbutton` rendition 之量測值重畫。
   ///

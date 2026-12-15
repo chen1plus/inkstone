@@ -178,11 +178,7 @@ struct InstallerTerminationTests {
     task.standardError = nil
     task.standardInput = nil
     task.arguments = arguments
-    if #available(macOS 10.13, *) {
-      task.executableURL = URL(fileURLWithPath: executable)
-    } else {
-      task.launchPath = executable
-    }
+    task.executableURL = URL(fileURLWithPath: executable)
     try task.run()
     return task
   }

@@ -97,13 +97,9 @@ extension TDK4AppKit.VwrCandidateTDK4AppKit {
       themeColor = CandidatePool4AppKit.shitCell.clientThemeColor
     }
     // 先塗底色
-    if #available(macOS 10.13, *) {
-      Self.candidateListBackground
-        .withAlphaComponent(NSApplication.uxLevel == .none ? 1 : 0.5)
-        .setFill()
-    } else {
-      Self.candidateListBackground.setFill()
-    }
+    Self.candidateListBackground
+      .withAlphaComponent(NSApplication.uxLevel == .none ? 1 : 0.5)
+      .setFill()
     let allRect = backgroundRect
     NSBezierPath(roundedRect: allRect, xRadius: windowRadius, yRadius: windowRadius).fill()
     // 繪製高亮行背景與高亮候選字詞背景
@@ -284,16 +280,13 @@ extension TDK4AppKit.VwrCandidateTDK4AppKit {
 
 // MARK: - Debug Module Using Swift UI.
 
-// 本段為 SwiftUI 專屬（preview 用的 `NSViewRepresentable` 包裝；legacy 倉庫無對位模組可繼承）；
-// 依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」整段圈進 compiler condition，<6.2 分支不提供替代實作。
-#if compiler(>=6.2)
+// 本段為 SwiftUI 的 preview 專屬包裝（`NSViewRepresentable`）；
 
   import SwiftUI
 
   // MARK: - TDK4AppKit.VwrCandidateTDK4SwiftUI
 
   extension TDK4AppKit {
-    @available(macOS 10.15, *)
     struct VwrCandidateTDK4SwiftUI: NSViewRepresentable {
       weak var controller: CtlCandidateTDK4AppKit?
       var thePool: CandidatePool4AppKit
@@ -310,4 +303,3 @@ extension TDK4AppKit.VwrCandidateTDK4AppKit {
     }
   } // extension TDK4AppKit
 
-#endif

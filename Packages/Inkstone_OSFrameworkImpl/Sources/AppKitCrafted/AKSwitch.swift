@@ -43,11 +43,7 @@ public final class AKSwitch: NSControl, AKAccessibleControl {
 
   /// 依系統版本決定畫風。
   public static var defaultStyle: Style {
-    if #unavailable(macOS 10.10) {
-      return .aqua
-    } else {
-      return .modern
-    }
+    return .modern
   }
 
   override public var isEnabled: Bool {
@@ -116,23 +112,19 @@ public final class AKSwitch: NSControl, AKAccessibleControl {
       }
     }
     // 「不以顏色區分」之設定變更時重繪（10.10 起有此通知）。
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      let center = NSWorkspace.shared.notificationCenter
-      center.removeObserver(
-        self,
-        name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
-        object: nil
-      )
-      guard window != nil else { return }
-      center.addObserver(
-        self,
-        selector: #selector(displayOptionsDidChange(_:)),
-        name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
-        object: nil
-      )
-    }
+    let center = NSWorkspace.shared.notificationCenter
+    center.removeObserver(
+      self,
+      name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+      object: nil
+    )
+    guard window != nil else { return }
+    center.addObserver(
+      self,
+      selector: #selector(displayOptionsDidChange(_:)),
+      name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+      object: nil
+    )
   }
 
   override public func draw(_ dirtyRect: NSRect) {
@@ -373,10 +365,6 @@ public final class AKSwitch: NSControl, AKAccessibleControl {
   }
 
   private func refreshAccessibilityRole() {
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      applyAccessibilityRole(.checkBox, value: isOn ? 1 : 0, enabled: isEnabled)
-    }
+    applyAccessibilityRole(.checkBox, value: isOn ? 1 : 0, enabled: isEnabled)
   }
 }

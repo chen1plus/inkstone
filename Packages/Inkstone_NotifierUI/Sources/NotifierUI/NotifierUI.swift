@@ -36,10 +36,8 @@ public final class Notifier: NSWindowController {
     theWindow.ignoresMouseEvents = true
     theWindow.level = NSWindow.Level(Int(max(CGShieldingWindowLevel(), kCGPopUpMenuWindowLevel)))
     theWindow.title = ""
-    if #available(macOS 10.10, *) {
-      theWindow.titlebarAppearsTransparent = true
-      theWindow.titleVisibility = .hidden
-    }
+    theWindow.titlebarAppearsTransparent = true
+    theWindow.titleVisibility = .hidden
     theWindow.showsToolbarButton = false
     theWindow.standardWindowButton(NSWindow.ButtonType.zoomButton)?.isHidden = true
     theWindow.standardWindowButton(NSWindow.ButtonType.miniaturizeButton)?.isHidden = true
@@ -50,9 +48,7 @@ public final class Notifier: NSWindowController {
     // 的送達語義，避免視窗仍停留在前一空間時錯過後續通知。
     theWindow.collectionBehavior = [.canJoinAllSpaces, .stationary]
     // 強制 Notifier 視窗使用 Dark Mode（僅在 macOS 10.14+ 生效）。
-    if #available(macOS 10.14, *) {
-      theWindow.appearance = Self.currentNSAppearance
-    }
+    theWindow.appearance = Self.currentNSAppearance
     super.init(window: theWindow)
   }
 
@@ -70,15 +66,12 @@ public final class Notifier: NSWindowController {
   // MARK: Fileprivate
 
   fileprivate static var currentNSAppearance: NSAppearance? {
-    if #available(macOS 10.14, *) {
-      // minus-zero: Bright, 0: nil, rest: Dark.
-      switch prefs.specifiedNotifyUIColorScheme {
-      case ..<0: return NSAppearance(named: .aqua)
-      case 0: return nil
-      default: return NSAppearance(named: .darkAqua)
-      }
+    // minus-zero: Bright, 0: nil, rest: Dark.
+    switch prefs.specifiedNotifyUIColorScheme {
+    case ..<0: return NSAppearance(named: .aqua)
+    case 0: return nil
+    default: return NSAppearance(named: .darkAqua)
     }
-    return nil
   }
 
   // MARK: Private
@@ -246,11 +239,9 @@ public final class Notifier: NSWindowController {
   }
 
   private func applyAppearance() {
-    if #available(macOS 10.14, *) {
-      let appearance = Self.currentNSAppearance
-      window?.appearance = appearance
-      viewsByID.values.forEach { $0.applyAppearance(appearance) }
-    }
+    let appearance = Self.currentNSAppearance
+    window?.appearance = appearance
+    viewsByID.values.forEach { $0.applyAppearance(appearance) }
   }
 }
 
@@ -264,22 +255,12 @@ private final class NotifierCard: NSView {
 
   /// 僅建立視覺子視圖（背景 / 文字 / 圖示）；內容於每次 `reset(message:intrinsicWidth:)` 時填寫。
   init() {
-    // 背景 layer：10.10+ 使用視覺材質、其餘以純色填充。
     let backgroundView: NSView
-    if #available(macOS 10.10, *) {
-      let visual = NSVisualEffectView()
-      visual.blendingMode = .behindWindow
-      visual.state = .active
-      if #available(macOS 10.14, *) {
-        visual.material = .underWindowBackground
-      }
-      backgroundView = visual
-    } else {
-      let plain = NSView()
-      plain.wantsLayer = true
-      plain.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-      backgroundView = plain
-    }
+    let visual = NSVisualEffectView()
+    visual.blendingMode = .behindWindow
+    visual.state = .active
+    visual.material = .underWindowBackground
+    backgroundView = visual
     self.backgroundView = backgroundView
 
     let lblMessage = NSTextField()
@@ -304,18 +285,11 @@ private final class NotifierCard: NSView {
 
     super.init(frame: NSRect(x: 0, y: 0, width: 0, height: NotifierViewModel.shared.cardHeight))
     // 卡片自身繪製陰影（需視窗內側留白才不會被邊緣裁切）。
-    // macOS < 10.13 的透明視窗不渲染 CALayer shadow——改以 1px 灰邊替代
-    // （陰影 / 灰邊皆隨卡片 alpha 等比淡化，見 applyDisplayAlpha）。
     wantsLayer = true
-    if #available(macOS 10.13, *) {
-      layer?.shadowColor = NSColor.black.cgColor
-      layer?.shadowOpacity = kNotifierCardShadowOpacity
-      layer?.shadowRadius = 10
-      layer?.shadowOffset = CGSize(width: 0, height: -2)
-    } else {
-      layer?.borderWidth = 1
-      layer?.borderColor = NSColor.gray.withAlphaComponent(1.0).cgColor
-    }
+    layer?.shadowColor = NSColor.black.cgColor
+    layer?.shadowOpacity = kNotifierCardShadowOpacity
+    layer?.shadowRadius = 10
+    layer?.shadowOffset = CGSize(width: 0, height: -2)
     layer?.masksToBounds = false
     addSubview(backgroundView)
     addSubview(lblMessage)
@@ -339,7 +313,6 @@ private final class NotifierCard: NSView {
   /// 系統明暗主題切換時（macOS 10.14+ 由 AppKit 呼叫）：重新套用材質外觀、
   /// 重建訊息字串，使動態顏色（`controlTextColor` / `secondaryLabelColor`）
   /// 於下一次繪製時依目前外觀解析——每張卡片各自獨立回應主題變更。
-  @available(macOS 10.14, *)
   override func viewDidChangeEffectiveAppearance() {
     super.viewDidChangeEffectiveAppearance()
     (backgroundView as? NSVisualEffectView)?.appearance = Notifier.currentNSAppearance
@@ -376,9 +349,7 @@ private final class NotifierCard: NSView {
 
   /// 依偏好設定套用外觀（僅 macOS 10.14+ 生效）。
   func applyAppearance(_ appearance: NSAppearance?) {
-    if #available(macOS 10.14, *) {
-      (backgroundView as? NSVisualEffectView)?.appearance = appearance
-    }
+    (backgroundView as? NSVisualEffectView)?.appearance = appearance
   }
 
   /// 套用顯示透明度：文字、圖示、背景與陰影一律等比淡化（避免只淡內容、
@@ -394,13 +365,8 @@ private final class NotifierCard: NSView {
       iconView?.alphaValue = iconAlpha
       backgroundView.alphaValue = alpha
     }
-    if #available(macOS 10.13, *) {
-      // 陰影透明度隨 alpha 等比縮放（於 NSAnimationContext 內以隱式動畫淡化）。
-      layer?.shadowOpacity = kNotifierCardShadowOpacity * Float(alpha)
-    } else {
-      // macOS < 10.13：灰邊透明度隨 alpha 等比縮放。
-      layer?.borderColor = NSColor.gray.withAlphaComponent(alpha).cgColor
-    }
+    // 陰影透明度隨 alpha 等比縮放（於 NSAnimationContext 內以隱式動畫淡化）。
+    layer?.shadowOpacity = kNotifierCardShadowOpacity * Float(alpha)
   }
 
   /// 依給定的卡片寬度重新定位背景、文字與圖示。
@@ -458,10 +424,7 @@ private final class NotifierCard: NSView {
     ]
     let attrString = NSMutableAttributedString(string: messageArray[0], attributes: attrTitle)
     let foregroundColor: NSColor = {
-      if #available(macOS 10.10, *) {
-        return NSColor.secondaryLabelColor
-      }
-      return NSColor.controlTextColor
+      return NSColor.secondaryLabelColor
     }()
     let attrAlt: [NSAttributedString.Key: Any] = [
       .kern: 0,

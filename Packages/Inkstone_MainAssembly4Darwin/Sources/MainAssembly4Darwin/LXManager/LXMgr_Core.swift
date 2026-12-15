@@ -2,17 +2,10 @@ import AppKit
 
 /// 原廠核心辭典之載入通知：一律於主佇列遞送。
 ///
-/// 5.10 側之完成回呼係 `@Sendable` 且 nonisolated，連 `asyncOnMain` 的 block 閉包亦然；
-/// 故 `Notifier.notify` 這種 MainActor 成員只得經 `DispatchQueue.main.async { @MainActor in … }`
-/// 呼叫——那是 legacy 倉在此處的既有形狀，也是 5.10 唯一能通過的形狀。
+/// 本函式為 nonisolated，呼叫端多在背景佇列；`Notifier.notify` 為 MainActor 成員，
+/// 故經 `asyncOnMain` 於主執行緒上遞送。
 private nonisolated func notifyCoreLexiconLoading(_ messageKey: String) {
-  #if compiler(>=6.2)
     asyncOnMain { Notifier.notify(message: messageKey.i18n) }
-  #else
-    DispatchQueue.main.async { @MainActor in
-      Notifier.notify(message: messageKey.i18n)
-    }
-  #endif
 }
 
 // MARK: - LXMgr
@@ -64,9 +57,7 @@ public final class LXMgr {
   public static func prepareForUnitTests() {
     guard OSUtils.isRunningUnitTests else { return }
     iCloudPathDetectionOverride = nil
-    if #available(macOS 10.15, *) {
-      prepareUnitTestSandbox()
-    }
+    prepareUnitTestSandbox()
     Shared.InputMode.resetLexiconCache(forUnitTests: true)
     LXAssembly.applyEnvironmentDefaults()
   }
@@ -396,14 +387,12 @@ public final class LXMgr {
 
   // MARK: Unit Test Sandbox
 
-  @available(macOS 10.15, *)
   internal static func unitTestFolderPath(isDefaultFolder: Bool) -> String {
     var path = unitTestDataURL(isDefaultFolder: isDefaultFolder).path
     path.ensureTrailingSlash()
     return path
   }
 
-  @available(macOS 10.15, *)
   internal static func unitTestDataURL(isDefaultFolder: Bool) -> URL {
     prepareUnitTestSandbox()
     guard let defaultURL = unitTestDefaultURL, let customURL = unitTestCustomURL else {
@@ -412,7 +401,6 @@ public final class LXMgr {
     return isDefaultFolder ? defaultURL : customURL
   }
 
-  @available(macOS 10.15, *)
   internal static func prepareUnitTestSandbox() {
     guard OSUtils.isRunningUnitTests else { return }
     if let defaultURL = unitTestDefaultURL, let customURL = unitTestCustomURL {
@@ -506,7 +494,6 @@ public final class LXMgr {
       Self.recordedPathInvalidityAlerts.append(.init(msg: msg, infoText: infoText))
       return
     }
-    #if compiler(>=6.2)
       mainSync {
         // 若當前已存在 modal 視窗，避免再開啟重複的 modal。
         if NSApp.modalWindow != nil { return }
@@ -519,23 +506,6 @@ public final class LXMgr {
         _ = alert.runModal()
         NSApp.popup()
       }
-    #else
-      // 5.10 側：`mainSync` 的閉包不帶隔離，其內呼叫 `NSApp.popup()` 這類 Swift 端成員會被拒；
-      // 本函式的呼叫端全在 `asyncOnMain` 內（即已在 main），故照 legacy 倉在此處的形狀改走
-      // `DispatchQueue.main.async { @MainActor in … }`：隔離由閉包自己承擔，交付時機略後一拍但無害。
-      DispatchQueue.main.async { @MainActor in
-        // 若當前已存在 modal 視窗，避免再開啟重複的 modal。
-        if NSApp.modalWindow != nil { return }
-        // 無動作：已停用 cooldown，觀察器改以舊/新值比較來避免重複警示。
-        IMEApp.buzz()
-        let alert = NSAlert()
-        alert.messageText = msg
-        alert.informativeText = infoText
-        alert.addButton(withTitle: "i18n:Common.OK".i18n)
-        _ = alert.runModal()
-        NSApp.popup()
-      }
-    #endif
   }
 }
 

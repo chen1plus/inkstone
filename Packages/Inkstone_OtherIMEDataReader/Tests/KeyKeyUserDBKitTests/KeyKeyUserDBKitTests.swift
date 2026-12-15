@@ -84,7 +84,6 @@ struct KeyKeyUserDBKitTests {
     }
   }
 
-  @available(macOS 10.15, *)
   @Test("[KeyKeyUserDBKit] UserDatabase_AsyncIteration_MatchesFetchAll")
   func userDatabaseAsyncIterationMatchesFetchAll() async throws {
     let fixture = try Self.makeFixtureDatabase()

@@ -230,7 +230,7 @@ extension LXMgr {
   )[0]
 
   public static func dataFolderPath(isDefaultFolder: Bool) -> String {
-    if #available(macOS 10.15, *), OSUtils.isRunningUnitTests {
+    if OSUtils.isRunningUnitTests {
       return unitTestFolderPath(isDefaultFolder: isDefaultFolder)
     }
     var userDictPathSpecified = PrefMgr.shared.userDataFolderSpecified.expandingTildeInPath
@@ -289,7 +289,7 @@ extension LXMgr {
 
   /// Directory for cached cassette files inside App Support (no bookmark needed).
   public static var cassetteCacheDirectoryURL: URL {
-    if #available(macOS 10.15, *), OSUtils.isRunningUnitTests {
+    if OSUtils.isRunningUnitTests {
       return unitTestDataURL(isDefaultFolder: true).appendingPathComponent("Cassettes")
     }
     return appSupportURL.appendingPathComponent("Inkstone/Cassettes")
@@ -748,9 +748,7 @@ extension LXMgr {
     }
     let encoder = JSONEncoder()
     encoder.outputFormatting = .prettyPrinted
-    if #available(macOS 10.13, *) {
-      encoder.outputFormatting.insert(.sortedKeys)
-    }
+    encoder.outputFormatting.insert(.sortedKeys)
     guard let data = try? encoder.encode(summarizedDict) else { return nil }
     guard let outputStr = String(data: data, encoding: .utf8) else { return nil }
     if print { Swift.print(outputStr) }

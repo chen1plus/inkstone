@@ -110,8 +110,6 @@ internal final class SidebarIconView: NSView {
       image.draw(in: imageRect, from: .zero, operation: .sourceOver, fraction: 1)
       return
     }
-    // `cgContext` 起於 10.10，而樣板圖只出現於 10.10 以上，兩者恰好對位。
-    guard #available(macOS 10.10, *) else { return }
     // 上色須包在**透明層**內：`draw(_:)` 之目的地是列之 backing store（選取底色不透明），
     // 直接以 `.sourceAtop` 填整個圖位，命中的是底色而非字形——實機即見「選取列之圖示變成
     // 一個白色方塊」。置於透明層內，起點為全透明，`.sourceAtop` 才只作用於已落筆之字形。
@@ -199,9 +197,7 @@ public final class CtlSettingsCocoa: NSWindowController, NSWindowDelegate {
       var preferencesTitleName = "i18n:Menu.InkstoneSettings".i18n
       preferencesTitleName.removeLast()
       window?.title = preferencesTitleName
-      if #available(macOS 10.10, *) {
-        window?.titlebarAppearsTransparent = false
-      }
+      window?.titlebarAppearsTransparent = false
       window?.allowsToolTipsWhenApplicationIsInactive = false
       window?.autorecalculatesKeyViewLoop = false
       window?.isRestorable = false
@@ -283,16 +279,10 @@ public final class CtlSettingsCocoa: NSWindowController, NSWindowDelegate {
   private(set) lazy var searchField: NSSearchField = {
     let sf = NSSearchField()
     sf.translatesAutoresizingMaskIntoConstraints = false
-    // 這三支（連同 `maximumRecents`）皆自 macOS 10.10 起才有；10.9 退回 `NSSearchFieldCell` 的舊介面
-    // ——形制與 legacy 倉的 `CtlSettingsCocoa.swift` 相同。
-    if #available(macOS 10.10, *) {
-      sf.placeholderString = "i18n:Menu.SearchPreferences".i18n
-      sf.sendsWholeSearchString = false
-      sf.sendsSearchStringImmediately = true
-      sf.maximumRecents = 0
-    } else {
-      (sf.cell as? NSSearchFieldCell)?.placeholderString = "i18n:Menu.SearchPreferences".i18n
-    }
+    sf.placeholderString = "i18n:Menu.SearchPreferences".i18n
+    sf.sendsWholeSearchString = false
+    sf.sendsSearchStringImmediately = true
+    sf.maximumRecents = 0
     sf.target = self
     sf.action = #selector(searchFieldDidChange(_:))
     return sf
@@ -350,14 +340,8 @@ public final class CtlSettingsCocoa: NSWindowController, NSWindowDelegate {
     column.resizingMask = .autoresizingMask
     tv.addTableColumn(column)
     tv.headerView = nil
-    if #available(macOS 11.0, *) {
-      tv.style = .sourceList
-    } else {
-      tv.selectionHighlightStyle = .sourceList
-    }
-    if #available(macOS 10.14, *) {
-      tv.backgroundColor = .clear
-    }
+    tv.style = .sourceList
+    tv.backgroundColor = .clear
     tv.focusRingType = .none
     tv.intercellSpacing = NSSize(width: 0, height: 2)
     tv.backgroundColor = .clear
@@ -403,15 +387,8 @@ public final class CtlSettingsCocoa: NSWindowController, NSWindowDelegate {
       guard let tabs = tabMap[userDef], !tabs.isEmpty, let meta = userDef.metaData else { continue }
       let title = meta.shortTitle?.i18n ?? ""
       let desc = meta.description?.i18n ?? ""
-      // `localizedStandardContains(_:)` 起於 macOS 10.11；10.10 走 `vChewing-OSX-Legacy` 同款的
-      // `range(of:options:)` 對位寫法（§5.1(g)），兩分支皆寫滿（§5.5 第 2 條）。
       let match: Bool
-      if #unavailable(macOS 10.11) {
-        match = title.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-          || desc.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
-      } else {
-        match = title.localizedStandardContains(query) || desc.localizedStandardContains(query)
-      }
+      match = title.localizedStandardContains(query) || desc.localizedStandardContains(query)
       guard match else { continue }
       for tab in PrefUITabs.allCases where tabs.contains(tab) {
         currentSearchResults.append((title: title.isEmpty ? userDef.rawValue : title, tab: tab))
@@ -542,17 +519,11 @@ extension CtlSettingsCocoa {
   fileprivate func makeSidebar() -> NSView {
     // 在支援的 macOS 版本上使用 NSVisualEffectView 作為側邊欄背景。
     let sidebarContainer: NSView
-    if #available(macOS 10.14, *) {
-      let effectView = NSVisualEffectView()
-      effectView.material = .sidebar
-      effectView.blendingMode = .behindWindow
-      effectView.state = .followsWindowActiveState
-      sidebarContainer = effectView
-    } else {
-      // 10.9–10.13：Aqua 之垂直漸層（`#E3E6EC` → `#D1D8E0`），與 Finder 之側欄同制（P391）。
-      // 原為單色 `rgb(0.75, 0.87, 1.00)` 之淺藍，與 Aqua 之其餘部位不成一體。
-      sidebarContainer = AquaSidebarBackgroundView()
-    }
+    let effectView = NSVisualEffectView()
+    effectView.material = .sidebar
+    effectView.blendingMode = .behindWindow
+    effectView.state = .followsWindowActiveState
+    sidebarContainer = effectView
 
     // App icon at the top.
     let iconView = NSImageView()
@@ -590,21 +561,15 @@ extension CtlSettingsCocoa {
     versionLabel.translatesAutoresizingMaskIntoConstraints = false
     versionLabel.attributedStringValue = NSAttributedString(string: versionString)
     versionLabel.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-    if #available(macOS 10.10, *) {
-      versionLabel.textColor = .secondaryLabelColor
-    } else {
-      versionLabel.textColor = .gray
-    }
+    versionLabel.textColor = .secondaryLabelColor
 
     // Homepage & Donation link button.
     let linkButton = AKButton()
     linkButton.translatesAutoresizingMaskIntoConstraints = false
     linkButton.title = "i18n:settings.button.hpAndDonation".i18n
-    if #available(macOS 10.14, *) {
-      linkButton.contentTintColor = .linkColor
-      linkButton.bezelStyle = .inline
-      linkButton.isBordered = false
-    }
+    linkButton.contentTintColor = .linkColor
+    linkButton.bezelStyle = .inline
+    linkButton.isBordered = false
     linkButton.cell?.controlSize = .small
     linkButton.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
     linkButton.target = self
@@ -814,10 +779,8 @@ extension CtlSettingsCocoa: NSTableViewDelegate, NSTableViewDataSource {
     let rowView = NSView()
     let textField = NSLabelView()
     textField.translatesAutoresizingMaskIntoConstraints = false
-    // `secondaryLabelColor` 自 macOS 10.10 起才有；10.9 退回 `.gray`（與同檔上方 versionLabel 同形）。
     let secondaryTextColor: NSColor = {
-      if #available(macOS 10.10, *) { return .secondaryLabelColor }
-      return .gray
+      return .secondaryLabelColor
     }()
     let paragraphStyle = NSMutableParagraphStyle()
     paragraphStyle.lineBreakMode = .byTruncatingTail
@@ -972,7 +935,6 @@ internal final class SidebarRowView: NSTableRowView {
   /// 粗體與字影**只對 10.9 生效**（事主指定）：其餘系統沿用 Finder 之常態字重、無字影。
   /// 宣告為 `var` 係供測試強制走兩條分支。
   static var usesLegacyAquaDecoration: Bool = {
-    if #unavailable(macOS 10.10) { return true }
     return false
   }()
 
@@ -998,11 +960,7 @@ internal final class SidebarRowView: NSTableRowView {
 
   private func syncLabelAppearance() {
     let defaultColor: NSColor
-    if #unavailable(macOS 10.10) {
-      defaultColor = .textColor
-    } else {
-      defaultColor = .labelColor
-    }
+    defaultColor = .labelColor
     let emphasized = isSelected && isEmphasized
     let color = emphasized ? NSColor.white : defaultColor
     // 10.9 之 Finder：選取列之字為粗體，且在 key 視窗內帶一道下投陰影；其餘系統不做此裝飾。
@@ -1054,8 +1012,8 @@ extension NSApplication {
   /// | `activate()`／`NSRunningApplication.activate(ignoringOtherApps:)`＋置前 | 否 | 在客體之下 |
   /// | `NSWorkspace.openApplication(at: 自身 bundle, activates: true)` | **是** | 在客體之上 |
   ///
-  /// 同一份碼在 `make releaseLegacy`（13.3 SDK）無此故障、在 `make release`（27 SDK）才有：
-  /// AppKit 之行緒協作係按連結之 SDK 決定。故 14 以上改走 LS 開啟自身 bundle——已執行者即被
+  /// AppKit 之行緒協作係按連結之 SDK 決定（實測：以舊 SDK 連結時無此故障）。
+  /// 故 14 以上改走 LS 開啟自身 bundle——已執行者即被
   /// 喚回，不會另啟第二份（實測行程數不變）；沙箱下亦可行（實測）。
   func activateForSettingsWindow() {
     // 僅限真正的 `.app` 宿主。測試宿主（`swift test`）之 `Bundle.main` 係 toolchain 內之

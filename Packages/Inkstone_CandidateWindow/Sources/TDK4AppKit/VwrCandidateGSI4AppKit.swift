@@ -162,13 +162,9 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
 
     // Fill background for whole view.
     let bgRect = backgroundRect
-    if #available(macOS 10.13, *) {
-      Self.candidateListBackground
-        .withAlphaComponent(NSApplication.uxLevel == .none ? 1 : 0.5)
-        .setFill()
-    } else {
-      Self.candidateListBackground.setFill()
-    }
+    Self.candidateListBackground
+      .withAlphaComponent(NSApplication.uxLevel == .none ? 1 : 0.5)
+      .setFill()
     if cachedBackgroundPath == nil
       || lastBackgroundBoundsSize != bgRect.size
       || lastBackgroundWindowRadius != thePool.windowRadius {
@@ -418,13 +414,8 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
 
     let trackColor: NSColor
     let thumbColor: NSColor
-    if #available(macOS 10.10, *) {
-      trackColor = .quaternaryLabelColor
-      thumbColor = isHoveringScroller ? .secondaryLabelColor : .tertiaryLabelColor
-    } else {
-      trackColor = .lightGray
-      thumbColor = isHoveringScroller ? .gray : .darkGray
-    }
+    trackColor = .quaternaryLabelColor
+    thumbColor = isHoveringScroller ? .secondaryLabelColor : .tertiaryLabelColor
     trackColor.setFill()
     cachedScrollerTrackPath?.fill()
 
@@ -605,10 +596,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
 
     guard let cellIndex = findCell(from: event) else {
       isDraggingWindow = true
-      // `performDrag(with:)` 起於 macOS 10.11；10.10 無對位 API，該分支留空，不另行改寫拖曳行為。
-      if #unavailable(macOS 10.11) {} else {
-        window?.performDrag(with: event)
-      }
+      window?.performDrag(with: event)
       return
     }
     guard cellIndex != thePool.highlightedIndex else { return }
@@ -800,16 +788,13 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
 
 // MARK: - Debug Module Using Swift UI.
 
-// 本段為 SwiftUI 專屬（preview 用的 `NSViewRepresentable` 包裝；legacy 倉庫無對位模組可繼承）；
-// 依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」整段圈進 compiler condition，<6.2 分支不提供替代實作。
-#if compiler(>=6.2)
+// 本段為 SwiftUI 的 preview 專屬包裝（`NSViewRepresentable`）；
 
   import SwiftUI
 
   // MARK: - GSI4AppKit.VwrCandidateGSI4SwiftUI
 
   extension GSI4AppKit {
-    @available(macOS 10.15, *)
     struct VwrCandidateGSI4SwiftUI: NSViewRepresentable {
       weak var controller: CtlCandidateGSI4AppKit?
       var thePool: TDK4AppKit.CandidatePool4AppKit
@@ -825,5 +810,3 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
       }
     }
   } // extension TDK4AppKit
-
-#endif

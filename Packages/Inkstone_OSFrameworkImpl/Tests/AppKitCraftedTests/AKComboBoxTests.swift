@@ -42,14 +42,10 @@ final class AKComboBoxTests {
     let combo = AKComboBox(frame: NSRect(x: 0, y: 0, width: 128, height: 22))
     combo.accessibilityLabelText = "選字鍵"
     combo.objectValue = "1234567890"
-    if #unavailable(macOS 10.10) {
-      // 10.9 無 AX API。
-    } else {
-      combo.viewDidMoveToWindow()
-      #expect(combo.accessibilityRole() == .comboBox)
-      #expect(combo.accessibilityLabel() == "選字鍵")
-      #expect((combo.accessibilityValue() as? String) == "1234567890")
-    }
+    combo.viewDidMoveToWindow()
+    #expect(combo.accessibilityRole() == .comboBox)
+    #expect(combo.accessibilityLabel() == "選字鍵")
+    #expect((combo.accessibilityValue() as? String) == "1234567890")
   }
 
   /// 內嵌之欄位必須是單行、且過長時裁切（不換行、不加省略號）：combo box 之慣例。

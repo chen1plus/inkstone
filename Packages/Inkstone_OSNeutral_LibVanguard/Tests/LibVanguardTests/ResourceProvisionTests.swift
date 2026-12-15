@@ -33,9 +33,9 @@ extension LibVanguardTestsRoot {
 
     /// 生產碼不得使用 SwiftPM 自動生成的 `Bundle.module`。
     ///
-    /// 該 accessor 於 Swift 5.10 只探「`Bundle.main.bundleURL` ＋ 資源 bundle 名」與建置機上
+    /// 該 accessor 只探「`Bundle.main.bundleURL` ＋ 資源 bundle 名」與建置機上
     /// 那條絕對路徑；資源 bundle 實際住在 `.app/Contents/Resources/`，故換一台機器啟動即
-    /// `fatalError`（5.10 legacy 之輸入法因此完全無法啟動）。資源查找一律走 `ResourceLocator`。
+    /// `fatalError`。資源查找一律走 `ResourceLocator`。
     @Test("[ResourceProvision] ShippingSourcesAvoidBundleModule")
     func testShippingSourcesAvoidBundleModule() throws {
       let packageRoot = URL(fileURLWithPath: #filePath)

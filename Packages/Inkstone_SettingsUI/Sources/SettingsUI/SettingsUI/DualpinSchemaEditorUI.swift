@@ -1,7 +1,5 @@
 // 本檔為雙拼方案編輯器之 SwiftUI 版（macOS 14+）。
-// 依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」整段圈進 compiler condition；
 // 5.10 路徑之對位實作為 `SettingsCocoa/DualpinSchemaEditorCocoa.swift`。
-#if compiler(>=6.2)
 
   import Arimitsu
   import SwiftUI
@@ -556,4 +554,3 @@
     }
   }
 
-#endif

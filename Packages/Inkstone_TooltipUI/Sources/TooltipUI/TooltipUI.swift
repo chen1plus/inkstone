@@ -15,13 +15,8 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
     )
     panel.level = NSWindow.Level(Int(max(CGShieldingWindowLevel(), kCGPopUpMenuWindowLevel)) + 2)
     panel.hasShadow = true
-    if #available(macOS 10.13, *) {
-      panel.backgroundColor = .clear
-      panel.isOpaque = false
-    } else {
-      panel.backgroundColor = NSColor.windowBackgroundColor
-      panel.isOpaque = true
-    }
+    panel.backgroundColor = .clear
+    panel.isOpaque = false
     panel.isMovable = false
     self.tooltipView = TooltipContentView(frame: CGRect(origin: .zero, size: contentRect.size))
     tooltipView.wantsLayer = true
@@ -30,11 +25,7 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
     tooltipView.layer?.masksToBounds = true
     tooltipView.textColor = NSColor.textColor
     tooltipView.translatesAutoresizingMaskIntoConstraints = true
-    if #available(macOS 10.13, *) {
-      panel.contentView = tooltipView
-    } else {
-      panel.contentView = tooltipView
-    }
+    panel.contentView = tooltipView
     Self.currentWindow = panel
     super.init(window: panel)
 
@@ -153,7 +144,7 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
         red: 0.91, green: 0.95, blue: 0.92, alpha: 1.00
       )
     }
-    if !NSApplication.isDarkMode, #available(macOS 10.10, *) {
+    if !NSApplication.isDarkMode {
       let colorInterchange = backgroundColor
       backgroundColor = textColor
       textColor = colorInterchange
@@ -172,22 +163,13 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
   /// TooltipUI 不需外觀同步（配色由 setColor 管理）；以顯式 no-op 滿足協定必備需求。
   public func sync(accent _: HSBA?, locale _: String) {}
 
-  // 6.2 側的 `mainSync` 收 `@MainActor` 閉包，故 `nonisolated` 的 `hide()` 可自其中觸及 MainActor 成員；
-  // 5.10 側的 `mainSync` 收非隔離閉包，而 `setColor(state:)` 屬 MainActor 成員，故該側採 legacy 的寫法
-  // （`hide()` 不標 `nonisolated`，直接於其 body 內呼叫——與 `vChewing-OSX-Legacy` 逐字相同）。
-  #if compiler(>=6.2)
+  // `mainSync` 收 `@MainActor` 閉包，故 `nonisolated` 的 `hide()` 可自其中觸及 MainActor 成員。
     nonisolated public func hide() {
       mainSync {
         self.setColor(state: .normal)
         self.window?.orderOut(nil)
       }
     }
-  #else
-    public func hide() {
-      setColor(state: .normal)
-      window?.orderOut(nil)
-    }
-  #endif
 
   // MARK: Internal
 
@@ -351,10 +333,7 @@ private final class TooltipContentView: NSView {
   }
 
   private var usesVerticalTypesetting: Bool {
-    if #available(macOS 10.13, *) {
-      return writingDirection == .vertical
-    }
-    return false
+    return writingDirection == .vertical
   }
 
   private func commonInit() {
@@ -400,7 +379,7 @@ private final class TooltipContentView: NSView {
     let style = NSMutableParagraphStyle()
     style.alignment = .left
     style.lineBreakMode = .byClipping
-    if usesVerticalTypesetting, #available(macOS 10.13, *) {
+    if usesVerticalTypesetting {
       let lineHeight = font.pointSize * 1.1
       style.minimumLineHeight = lineHeight
       style.maximumLineHeight = lineHeight
@@ -435,13 +414,7 @@ private final class TooltipContentView: NSView {
 
   private func drawVerticalText(at point: CGPoint) {
     let graphicsContext: CGContext?
-    if #unavailable(macOS 10.10) {
-      guard let currentContext = NSGraphicsContext.current else { return }
-      let contextPtr = Unmanaged<CGContext>.fromOpaque(currentContext.graphicsPort)
-      graphicsContext = contextPtr.takeUnretainedValue()
-    } else {
-      graphicsContext = NSGraphicsContext.current?.cgContext
-    }
+    graphicsContext = NSGraphicsContext.current?.cgContext
     guard let context = graphicsContext, attributedText.length > 0 else { return }
 
     let textWidth = max(cachedTextMetrics.width, 1)

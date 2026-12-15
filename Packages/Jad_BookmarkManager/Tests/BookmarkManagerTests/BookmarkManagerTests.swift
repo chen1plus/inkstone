@@ -141,14 +141,10 @@
       // 建立舊式格式的字典，其中 key 為字串路徑
       let legacyDict: [String: Data] = [tempDir.path: bookmarkData]
       let archivedData: Data
-      if #available(macOS 10.13, *) {
-        archivedData = try NSKeyedArchiver.archivedData(
-          withRootObject: legacyDict,
-          requiringSecureCoding: false
-        )
-      } else {
-        archivedData = NSKeyedArchiver.archivedData(withRootObject: legacyDict)
-      }
+      archivedData = try NSKeyedArchiver.archivedData(
+        withRootObject: legacyDict,
+        requiringSecureCoding: false
+      )
 
       let parsed = NSKeyedUnarchiver.unarchivedURLDataDictionaryCompat(from: archivedData)
       #expect(nil != parsed)
@@ -172,14 +168,10 @@
       let fileURLString = URL(fileURLWithPath: tempDir.path).absoluteString
       let legacyDict: [String: Data] = [fileURLString: bookmarkData]
       let archivedData: Data
-      if #available(macOS 10.13, *) {
-        archivedData = try NSKeyedArchiver.archivedData(
-          withRootObject: legacyDict,
-          requiringSecureCoding: false
-        )
-      } else {
-        archivedData = NSKeyedArchiver.archivedData(withRootObject: legacyDict)
-      }
+      archivedData = try NSKeyedArchiver.archivedData(
+        withRootObject: legacyDict,
+        requiringSecureCoding: false
+      )
 
       let parsed = NSKeyedUnarchiver.unarchivedURLDataDictionaryCompat(from: archivedData)
       #expect(nil != parsed)
@@ -201,14 +193,10 @@
 
       let nsDict: [NSURL: NSData] = [tempDir as NSURL: bookmarkData as NSData]
       let archivedData: Data
-      if #available(macOS 10.13, *) {
-        archivedData = try NSKeyedArchiver.archivedData(
-          withRootObject: nsDict,
-          requiringSecureCoding: false
-        )
-      } else {
-        archivedData = NSKeyedArchiver.archivedData(withRootObject: nsDict)
-      }
+      archivedData = try NSKeyedArchiver.archivedData(
+        withRootObject: nsDict,
+        requiringSecureCoding: false
+      )
 
       let parsed = NSKeyedUnarchiver.unarchivedURLDataDictionaryCompat(from: archivedData)
       #expect(nil != parsed)
@@ -232,14 +220,10 @@
       let fileURLString = "file://localhost" + URL(fileURLWithPath: tempDir.path).path
       let legacyDict: [String: Data] = [fileURLString: bookmarkData]
       let archivedData: Data
-      if #available(macOS 10.13, *) {
-        archivedData = try NSKeyedArchiver.archivedData(
-          withRootObject: legacyDict,
-          requiringSecureCoding: false
-        )
-      } else {
-        archivedData = NSKeyedArchiver.archivedData(withRootObject: legacyDict)
-      }
+      archivedData = try NSKeyedArchiver.archivedData(
+        withRootObject: legacyDict,
+        requiringSecureCoding: false
+      )
 
       let parsed = NSKeyedUnarchiver.unarchivedURLDataDictionaryCompat(from: archivedData)
       #expect(nil != parsed)
@@ -262,14 +246,10 @@
       // 舊式字典：String 型別的 key 與 NSData 型別的 value
       let legacyDict: [String: NSData] = [tempDir.path: bookmarkData as NSData]
       let archivedData: Data
-      if #available(macOS 10.13, *) {
-        archivedData = try NSKeyedArchiver.archivedData(
-          withRootObject: legacyDict,
-          requiringSecureCoding: false
-        )
-      } else {
-        archivedData = NSKeyedArchiver.archivedData(withRootObject: legacyDict)
-      }
+      archivedData = try NSKeyedArchiver.archivedData(
+        withRootObject: legacyDict,
+        requiringSecureCoding: false
+      )
 
       let parsed = NSKeyedUnarchiver.unarchivedURLDataDictionaryCompat(from: archivedData)
       #expect(nil != parsed)
@@ -293,14 +273,10 @@
       let httpKey = "http://example.com/this/is/not/a/file"
       let legacyDict: [String: Data] = [httpKey: bookmarkData]
       let archivedData: Data
-      if #available(macOS 10.13, *) {
-        archivedData = try NSKeyedArchiver.archivedData(
-          withRootObject: legacyDict,
-          requiringSecureCoding: false
-        )
-      } else {
-        archivedData = NSKeyedArchiver.archivedData(withRootObject: legacyDict)
-      }
+      archivedData = try NSKeyedArchiver.archivedData(
+        withRootObject: legacyDict,
+        requiringSecureCoding: false
+      )
 
       let parsed = NSKeyedUnarchiver.unarchivedURLDataDictionaryCompat(from: archivedData)
       #expect(nil == parsed)

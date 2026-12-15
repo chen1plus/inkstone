@@ -151,25 +151,24 @@ struct LexiconPinSite {
 
 /// 語料庫版本在本倉的全部落地點。新增依賴宣告時必須一併加進來，否則該鏈路會靜默落後。
 ///
-/// 目前只有一筆：兩條建置鏈共用 `LexiconZone/LexiconBuildTrigger` 這一支套件（其 manifest 停在
-/// `swift-tools-version: 5.10`，5.10 與 6.4 兩顆工具鏈都讀得懂），差別只在工具鏈與產物目錄，
-/// 故依賴宣告也只有一處。
+/// 目前只有一筆：`LexiconZone/LexiconBuildTrigger` 這一支套件，現代建置鏈以當前工具鏈
+/// 建置它，故依賴宣告也只有一處。
 let lexiconPinSites = [
   LexiconPinSite(packageDirRelPath: "LexiconZone/LexiconBuildTrigger"),
 ]
 
 let vanguardURL = "https://gitee.com/vChewing/vChewing-VanguardLexicon.git"
 
-/// 轉遞給 `swift package resolve` 的額外旗標，來源為環境變數 `SWIFT_EXTRA_FLAGS`（`Makefile` 自
-/// `LEGACY_SWIFT_EXTRA_FLAGS` 映射而來）。預設空：正常環境不該削弱 SwiftPM 之 manifest 沙箱。
+/// 轉遞給 `swift package resolve` 的額外旗標，來源為環境變數 `SWIFT_EXTRA_FLAGS`（由
+/// `Makefile` 以 `SWIFT_EXTRA_FLAGS=` 傳入）。預設空：正常環境不該削弱 SwiftPM 之 manifest 沙箱。
 let swiftExtraFlags =
   ProcessInfo.processInfo.environment["SWIFT_EXTRA_FLAGS"]?
     .split(separator: " ").map(String.init) ?? []
 
 // 1) 檢查並更新 DictionaryData (VanguardLexicon)
 // 由於不再使用 submodule，我們直接檢查各 manifest 的 Package.swift 是否需要更新 Dependency。
-// 語料庫的依賴宣告只有一處（`LexiconZone/LexiconBuildTrigger`），且兩條建置鏈共用它——現代鏈路以
-// 當前工具鏈建置、legacy 鏈路以 5.10 建置，故提升版本時不會出現「一邊升、一邊停在舊版」。
+// 語料庫的依賴宣告只有一處（`LexiconZone/LexiconBuildTrigger`），現代鏈路以當前工具鏈
+// 建置它，故提升版本時只需更新這一處。
 
 func performDictionaryUpdate() {
   // 尋找目前的 version
@@ -251,12 +250,12 @@ func performDictionaryUpdate() {
 
       print("Running 'swift package resolve' in \(packageDir)...")
       // 外層已受沙箱拘束者（AI harness 等）會在 manifest 編譯那關失敗（`sandbox-exec: sandbox_apply:
-      // Operation not permitted` ⇒ `error: Invalid manifest`）。與 `LEGACY_SWIFT_EXTRA_FLAGS` 同一慣例：
-      // 旗標由呼叫端傳入（`make gitrelease LEGACY_SWIFT_EXTRA_FLAGS=--disable-sandbox`），預設不削弱沙箱。
+      // Operation not permitted` ⇒ `error: Invalid manifest`）。與 `SWIFT_EXTRA_FLAGS` 同一慣例：
+      // 旗標由呼叫端傳入（`make gitrelease MODERN_SWIFT_EXTRA_FLAGS=--disable-sandbox`），預設不削弱沙箱。
       let resolve = Shell.runExec("/usr/bin/swift", args: ["package", "resolve"] + swiftExtraFlags, cwd: packageDir)
       if resolve.status != 0 {
         print("Warning: swift package resolve failed: \(resolve.output)")
-        print("Hint: 失敗訊息若含 sandbox_apply／Invalid manifest，請以 LEGACY_SWIFT_EXTRA_FLAGS=--disable-sandbox 重跑。")
+        print("Hint: 失敗訊息若含 sandbox_apply／Invalid manifest，請以 MODERN_SWIFT_EXTRA_FLAGS=--disable-sandbox 重跑。")
       }
     } catch {
       print("Error writing \(site.packageSwiftRelPath): \(error)")
@@ -365,37 +364,6 @@ func parsePbxProjectVersionAndBuild(_ pbxPath: String) -> (String, String)? {
   return (String(content[marketRange]), String(content[buildRange]))
 }
 
-func isLegacyByMacOSDeployment(_ pbxPath: String) -> Bool {
-  var content = ""
-  do { content = try String(contentsOfFile: pbxPath, encoding: .utf8) } catch { return false }
-  // 找出所有 MACOSX_DEPLOYMENT_TARGET 的出現，並選擇最小值（最低部署版本）
-  let regex = try? NSRegularExpression(
-    pattern: "MACOSX_DEPLOYMENT_TARGET = ([0-9]+\\.[0-9]+);",
-    options: []
-  )
-  var minVer: (Int, Int)?
-  if let rx = regex {
-    let ms = rx.matches(
-      in: content,
-      options: [],
-      range: NSRange(content.startIndex..., in: content)
-    )
-    for m in ms {
-      if let r = Range(m.range(at: 1), in: content) {
-        let v = String(content[r])
-        let comps = v.split(separator: ".").map { Int($0) ?? 0 }
-        if comps.count >= 2 {
-          let major = comps[0]
-          let minor = comps[1]
-          if minVer == nil || (major, minor) < minVer! { minVer = (major, minor) }
-        }
-      }
-    }
-  }
-  if let m = minVer { return (Double(m.0) + Double(m.1) / 100.0) < 10.15 }
-  return false
-}
-
 /// 檢查版本資訊是否確實寫入專案檔案（Xcode 專案 + 兩份 plist + 配置助手之 version.txt）。
 /// 只要有任何一處與期望值不符（或根本沒寫入），就回傳 false。
 func versionStampIsLanded(version: String, build: String) -> Bool {
@@ -450,15 +418,12 @@ func versionStampIsLanded(version: String, build: String) -> Bool {
 var useProjectVersion = false
 var currentVer = highestTag
 var currentBuild = "0"
-var projectIsLegacy = false
 if let pbx = locatePbxproj(at: repoPath) {
   if let (market, build) = parsePbxProjectVersionAndBuild(pbx) {
     useProjectVersion = true
     currentVer = market
     currentBuild = build
     print("Using project MARKETING_VERSION=\(market), CURRENT_PROJECT_VERSION=\(build) from \(pbx)")
-    projectIsLegacy = isLegacyByMacOSDeployment(pbx)
-    if projectIsLegacy { print("Detected legacy project (macOS deployment < 10.15)") }
   } else {
     print("Warning: Failed to parse project version from \(pbx). Falling back to highest tag.")
   }
@@ -466,37 +431,26 @@ if let pbx = locatePbxproj(at: repoPath) {
   print("Warning: No usable project.pbxproj found. Falling back to highest tag.")
 }
 
-func bumpTagFromProject(version: String, useLegacySuffix: Bool) -> (String, Bool) {
-  var tag = version
-  var isLegacy = useLegacySuffix
-  // 若版本字串包含 -legacy 後綴，則移除
-  if tag.hasSuffix("-legacy") {
-    isLegacy = true
-    tag = String(tag.dropLast(7))
-  }
+func bumpTagFromProject(version: String) -> String {
+  let tag = version.components(separatedBy: "-").first ?? version
   // 解析 semver: major.minor.patch
   let comps = tag.split(separator: ".").map { Int($0) ?? 0 }
   let major = comps.count > 0 ? comps[0] : 0
   let minor = comps.count > 1 ? comps[1] : 0
   var patch = comps.count > 2 ? comps[2] : 0
   patch += 1
-  let newTag = "\(major).\(minor).\(patch)" + (isLegacy ? "-legacy" : "")
-  return (newTag, isLegacy)
+  return "\(major).\(minor).\(patch)"
 }
 
 let newTag: String
-let isLegacy: Bool
 
 if let userVersion = targetVersion {
-  // Use the manually specified version; detect legacy suffix from the user input
-  newTag = userVersion
-  isLegacy = userVersion.hasSuffix("-legacy")
-  print("Using manually specified version: \(newTag) (legacy? \(isLegacy))")
+  // Use the manually specified version (any suffix is dropped; tags carry no suffix).
+  newTag = userVersion.components(separatedBy: "-").first ?? userVersion
+  print("Using manually specified version: \(newTag)")
 } else {
-  let (bumpedTag, bumpedLegacy) = bumpTagFromProject(version: currentVer, useLegacySuffix: projectIsLegacy)
-  newTag = bumpedTag
-  isLegacy = bumpedLegacy
-  print("New tag: \(newTag) (legacy? \(isLegacy))")
+  newTag = bumpTagFromProject(version: currentVer)
+  print("New tag: \(newTag)")
 }
 
 // 4) 計算 build number: major*1000 + minor*100 + patch*10

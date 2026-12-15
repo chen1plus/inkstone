@@ -1,7 +1,5 @@
 // 本檔為 SwiftUI 專屬（`@Observable` 與 `EnvironmentValues` 皆為 SwiftUI／`Observation` 之物），
-// legacy 倉庫無對位模組可繼承；依「SwiftUI 之任何內容不得裸露於 5.10 可編的路徑上」整段圈進 compiler
 // condition，<6.2 分支不提供替代實作。
-#if compiler(>=6.2)
 
   import SwiftUI
 
@@ -130,4 +128,3 @@
     }
   }
 
-#endif

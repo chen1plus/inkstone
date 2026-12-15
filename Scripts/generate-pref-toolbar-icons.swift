@@ -36,11 +36,6 @@ let designSize = NSSize(width: 16, height: 16)
 let resources = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
   .appendingPathComponent("Packages/Inkstone_SettingsUI/Sources/SettingsUI/Resources")
 
-guard #available(macOS 11.0, *) else {
-  FileHandle.standardError.write(Data("此腳本需 macOS 11 以上之 SF Symbols。\n".utf8))
-  exit(1)
-}
-
 guard FileManager.default.fileExists(atPath: resources.path) else {
   FileHandle.standardError.write(Data("找不到資源目錄：\(resources.path)\n".utf8))
   exit(1)

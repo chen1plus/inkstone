@@ -152,18 +152,10 @@ extension SettingsPanesCocoa {
         alert.beginSheetModal(at: CtlSettingsCocoa.shared?.window)
         return
       }
-      guard #available(macOS 10.13, *) else {
-        exportPrefsAsJSONToFileDump(jsonString)
-        return
-      }
       let dlgSave = NSSavePanel()
       dlgSave.title = "i18n:DevZone.JSONPrefsExchange.Export".i18n
       dlgSave.nameFieldStringValue = "Inkstone_Preferences.json"
-      if #available(macOS 11, *) {
-        dlgSave.allowedContentTypes = [.json]
-      } else {
-        dlgSave.allowedFileTypes = ["json"]
-      }
+      dlgSave.allowedContentTypes = [.json]
       let window = CtlSettingsCocoa.shared?.window
       dlgSave.beginSheetModal(at: window) { result in
         guard result == .OK, let url = dlgSave.url else { return }
@@ -182,17 +174,9 @@ extension SettingsPanesCocoa {
 
     @objc
     func importPrefsFromJSON(_: Any) {
-      guard #available(macOS 10.13, *) else {
-        SettingsPanesCocoa.warnAboutComDlg32Inavailability()
-        return
-      }
       let dlgOpen = NSOpenPanel()
       dlgOpen.title = "i18n:DevZone.JSONPrefsExchange.Import".i18n
-      if #available(macOS 11, *) {
-        dlgOpen.allowedContentTypes = [.json]
-      } else {
-        dlgOpen.allowedFileTypes = ["json"]
-      }
+      dlgOpen.allowedContentTypes = [.json]
       dlgOpen.allowsMultipleSelection = false
       let window = CtlSettingsCocoa.shared?.window
       dlgOpen.beginSheetModal(at: window) { [weak self] result in
@@ -271,10 +255,7 @@ extension SettingsPanesCocoa {
 }
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.DevZone()
   }
-#endif

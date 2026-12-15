@@ -130,7 +130,6 @@ extension SessionProtocol {
     nullResponse = nullResponse || prefs.kanjiConversionPreferences != 0
     guard !nullResponse else { return nil }
     guard !host.isAccentColorCustomized() else { return nil }
-    if #unavailable(macOS 10.14) { return nil }
     // 使用現成的 clientBundleIdentifier（已在 performServerActivation 期間記載）。
     return host.findAccentColor(clientBundleIdentifier)
   }

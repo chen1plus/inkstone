@@ -241,10 +241,6 @@ extension SettingsPanesCocoa {
 
     @IBAction
     func importKeyKeyUserDictionaryDataAction(_: NSButton) {
-      guard #available(macOS 10.13, *) else {
-        SettingsPanesCocoa.warnAboutComDlg32Inavailability()
-        return
-      }
       let dlgOpenFile = NSOpenPanel()
       dlgOpenFile.title = "i18n:settings.importFromKimoTxt.label".i18n + ":"
       dlgOpenFile.showsResizeIndicator = true
@@ -253,12 +249,8 @@ extension SettingsPanesCocoa {
       dlgOpenFile.allowsMultipleSelection = false
       dlgOpenFile.canChooseDirectories = false
       let allowedExtensions: [String] = ["txt", "db"]
-      if #unavailable(macOS 11) {
-        dlgOpenFile.allowedFileTypes = allowedExtensions
-      } else {
-        dlgOpenFile.allowedContentTypes = allowedExtensions.compactMap {
-          .init(filenameExtension: $0)
-        }
+      dlgOpenFile.allowedContentTypes = allowedExtensions.compactMap {
+        .init(filenameExtension: $0)
       }
 
       let window = CtlSettingsCocoa.shared?.window
@@ -347,10 +339,6 @@ extension SettingsPanesCocoa.Dictionary: NSPathControlDelegate {
       NSWorkspace.shared.activateFileViewerSelecting([url])
       return
     }
-    guard #available(macOS 10.13, *) else {
-      SettingsPanesCocoa.warnAboutComDlg32Inavailability()
-      return
-    }
     let dlgOpenPath = NSOpenPanel()
     dlgOpenPath.title = "i18n:Settings.ChooseUserDataFolder".i18n
     dlgOpenPath.showsResizeIndicator = true
@@ -436,10 +424,7 @@ extension SettingsPanesCocoa.Dictionary: NSPathControlDelegate {
 // MARK: - Preview
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 600, height: 768)) {
     SettingsPanesCocoa.Dictionary()
   }
-#endif

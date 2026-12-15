@@ -154,15 +154,8 @@ public enum LXAssembly {
   ///   主執行緒只負責最後的「把解析結果套進語言模組」——那一步在本回呼裡做。
   /// 讀檔失敗時只印日誌；若有提供 `onFailure`，則同樣在 MainActor 上回呼之。
   ///
-  /// 本 API 以 compiler flag 分隔為兩套寫法，係因 closure 參數的 actor 標註兩側互斥：
-  ///
-  /// - **Swift 6.2 以上**：`completion` 須標 `@MainActor`——呼叫端的閉包本體會觸及 MainActor
-  ///   狀態，少了該標註即無法通過該側的隔離檢查。
-  /// - **Swift 6.2 以下**：採 `vChewing-OSX-Legacy` 的寫法（closure 參數不帶 actor 標註）。
-  ///   5.10 對「自非隔離閉包內呼叫 MainActor 閉包參數」一律報
-  ///   `call to main actor-isolated parameter … in a synchronous nonisolated context`，而本側
-  ///   沒有 `defaultIsolation`，該標註在此反而無從滿足。
-  #if compiler(>=6.2)
+  /// `completion` 標 `@MainActor`——呼叫端的閉包本體會觸及 MainActor 狀態，
+  /// 少了該標註即無法通過本側的隔離檢查。
     public static func readFileContentAsync(
       path: String,
       shouldConsolidate: Bool,
@@ -187,32 +180,6 @@ public enum LXAssembly {
         }
       }
     }
-  #else
-    public static func readFileContentAsync(
-      path: String,
-      shouldConsolidate: Bool,
-      using locator: any UserDataLocator = Self.userDataLocator,
-      completion: @escaping @Sendable (String) -> (),
-      onFailure: (@Sendable () -> ())? = nil
-    ) {
-      withUserDataWriteQueueAsync {
-        do {
-          if shouldConsolidate {
-            LXConsolidator.fixEOF(path: path, using: locator)
-            LXConsolidator.consolidate(path: path, pragma: true, using: locator)
-          }
-          let rawStrData = try readText(path: path, using: locator)
-          asyncOnMain { completion(rawStrData) }
-        } catch {
-          let detail = "\(error)"
-          asyncOnMain {
-            vCLMLog("readFileContentAsync failed at: \(path). Details: \(detail)")
-            if let onFailure { onFailure() }
-          }
-        }
-      }
-    }
-  #endif
 
   // MARK: Internal
 

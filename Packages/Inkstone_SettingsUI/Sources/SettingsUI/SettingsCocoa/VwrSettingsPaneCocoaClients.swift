@@ -84,9 +84,7 @@ extension SettingsPanesCocoa {
 
       let narrowSysFont = NSFont.narrowedFont(size: 15)
 
-      if #available(macOS 11.0, *) {
-        tblClients.style = .inset
-      }
+      tblClients.style = .inset
       tblClients.addTableColumn(tableColumn1)
       tblClients.addTableColumn(tableColumn2)
       tblClients.headerView = nil
@@ -106,7 +104,7 @@ extension SettingsPanesCocoa {
       tblClients.dataSource = self
       tblClients.action = #selector(onItemClicked(_:))
       tblClients.target = self
-      if #available(macOS 11.0, *) { tblClients.style = .fullWidth }
+      tblClients.style = .fullWidth
 
       tableColumn1.identifier = NSUserInterfaceItemIdentifier("colPCBEnabled")
       tableColumn1.maxWidth = 20
@@ -286,22 +284,11 @@ extension SettingsPanesCocoa.Clients {
             self?.applyNewValue($0, highMitigation: result == .alertFirstButtonReturn)
           }
         if result == .alertFirstButtonReturn { break }
-        if #unavailable(macOS 10.13) {
-          window
-            .callAlert(
-              title: "i18n:ClientManager.DragAppsInstruction".i18n
-            )
-          break resultCheck
-        }
         let dlgOpenPath = NSOpenPanel()
         dlgOpenPath.title = "i18n:Settings.ChooseTargetAppBundle".i18n
         dlgOpenPath.showsResizeIndicator = true
         dlgOpenPath.allowsMultipleSelection = true
-        if #available(macOS 11.0, *) {
-          dlgOpenPath.allowedContentTypes = [.applicationBundle]
-        } else {
-          dlgOpenPath.allowedFileTypes = ["app"]
-        }
+        dlgOpenPath.allowedContentTypes = [.applicationBundle]
         dlgOpenPath.allowsOtherFileTypes = false
         dlgOpenPath.showsHiddenFiles = true
         dlgOpenPath.canChooseFiles = true
@@ -414,10 +401,7 @@ extension SettingsPanesCocoa.Clients: NSTableViewDelegate, NSTableViewDataSource
 // MARK: - Preview.
 
 // `#Preview` 是 SwiftUI 的巨集，展開需要 6.2 以上的巨集外掛（`@available` 擋不住展開）；
-// 5.10 側編不到它，故整段圈進 compiler condition。
-#if compiler(>=6.2)
   @available(macOS 14.0, *)
   #Preview(traits: .fixedLayout(width: 614, height: 768)) {
     SettingsPanesCocoa.Clients()
   }
-#endif

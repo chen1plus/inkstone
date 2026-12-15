@@ -123,15 +123,9 @@
 
   /// Isolated cache for NSAttributedString dimension measurements.
   ///
-  /// 底下兩個型別以 compiler flag 分隔為兩套寫法：
-  ///
-  /// - **Swift 6.2 以上**：本快取的成員由非隔離的 `cacheQueue` 閉包讀寫，型別本身須標 `nonisolated`
-  ///   方能脫離 `defaultIsolation(MainActor.self)`。
-  /// - **Swift 6.2 以下**：採 `vChewing-OSX-Legacy` 的寫法（標頭不帶 `nonisolated`）。5.10 拒收
-  ///   型別級 `nonisolated`（`'nonisolated' modifier cannot be applied to this declaration`），
-  ///   而本側沒有 `defaultIsolation`，該標註在此亦無從依附。
+  /// 本快取的成員由非隔離的 `cacheQueue` 閉包讀寫，型別本身須標 `nonisolated`
+  /// 方能脫離 `defaultIsolation(MainActor.self)`。
   private enum AttributedStringMeasurementCache {
-    #if compiler(>=6.2)
       nonisolated enum MeasurementPath: Hashable, Sendable { case fastSingleLine, textKitFallback }
 
       nonisolated struct CacheKey: Hashable, Sendable {
@@ -139,15 +133,6 @@
         nonisolated let attributesHash: Int
         nonisolated let path: MeasurementPath
       }
-    #else
-      enum MeasurementPath: Hashable, Sendable { case fastSingleLine, textKitFallback }
-
-      struct CacheKey: Hashable, Sendable {
-        let stringHash: Int
-        let attributesHash: Int
-        let path: MeasurementPath
-      }
-    #endif
 
     nonisolated static let cachedSizes: NSMutex<[CacheKey: CGSize]> = .init([:])
 
@@ -264,9 +249,7 @@
             }
           case let attachment as NSTextAttachment:
             hasher.combine(ObjectIdentifier(attachment))
-            if #available(macOS 10.11, *) {
-              hasher.combine(NSStringFromRect(attachment.bounds))
-            }
+            hasher.combine(NSStringFromRect(attachment.bounds))
             if let cell = attachment.attachmentCell {
               hasher.combine(String(describing: type(of: cell)))
               let cellSize = cell.cellSize()
@@ -378,18 +361,10 @@
       task.standardOutput = pipe
       task.standardError = pipe
       task.arguments = args
-      if #available(macOS 10.13, *) {
-        task.executableURL = URL(fileURLWithPath: executable)
-      } else {
-        task.launchPath = executable
-      }
+      task.executableURL = URL(fileURLWithPath: executable)
       task.standardInput = nil
 
-      if #available(macOS 10.13, *) {
-        try task.run()
-      } else {
-        task.launch()
-      }
+      try task.run()
 
       var output = ""
       do {
@@ -411,8 +386,7 @@
       // "NSApp" can be nil during SPM unit tests.
       // Therefore, the method dedicated for macOS 10.15 and later is not considered stable anymore.
       // Fortunately, the method for macOS 10.14 works well on later macOS releases.
-      if #available(macOS 10.14, *),
-         let strAIS = OSUtils.defaultsStore.string(forKey: "AppleInterfaceStyle") {
+      if let strAIS = OSUtils.defaultsStore.string(forKey: "AppleInterfaceStyle") {
         return strAIS.lowercased().contains("dark")
       } else {
         return false
@@ -509,8 +483,7 @@
 
   extension NSColor {
     public static var accentColor: NSColor {
-      guard #unavailable(macOS 10.14) else { return .controlAccentColor }
-      return .alternateSelectedControlColor
+      return .controlAccentColor
     }
   }
 
@@ -522,7 +495,6 @@
           "NSAccentColorName"
         ] as? String
       guard let queryPhrase = queryPhrase, !queryPhrase.isEmpty else { return defaultResult }
-      guard #available(macOS 10.13, *) else { return defaultResult }
       return NSColor(named: queryPhrase, bundle: self) ?? defaultResult
     }
   }
@@ -605,37 +577,14 @@
     /// - 系統無可用的 Metal GPU device（GPU 驅動缺失或硬體完全不支援）。
     /// - 執行於 Hypervisor / 虛擬機環境（`kern.hv_vmm_present` 為 1）。
     public static let isVideoHardwareAccelerationSufficient: Bool = {
-      if #available(macOS 10.11, *) {
-        // ---------------------------------------------------------
-        // 1️⃣ macOS 10.11+ 使用 Metal
-        // ---------------------------------------------------------
-        #if canImport(Metal)
-          guard MTLCreateSystemDefaultDevice() != nil else {
-            return false
-          }
-        #endif
-      } else {
-        // -------------------------------------------------------
-        // 2️⃣ macOS 10.9–10.10：檢查是否存在 IOAccelerator
-        // -------------------------------------------------------
-        let matching = IOServiceMatching("IOAccelerator")
-        var iterator: io_iterator_t = 0
-        let result = IOServiceGetMatchingServices(kIOMasterPortDefault, matching, &iterator)
-
-        if result != KERN_SUCCESS {
+      // ---------------------------------------------------------
+      // 1️⃣ macOS 10.11+ 使用 Metal
+      // ---------------------------------------------------------
+      #if canImport(Metal)
+        guard MTLCreateSystemDefaultDevice() != nil else {
           return false
         }
-
-        let service = IOIteratorNext(iterator)
-        IOObjectRelease(iterator)
-
-        if service == 0 {
-          // 沒有 GPU accelerator
-          return false
-        }
-
-        IOObjectRelease(service)
-      }
+      #endif
 
       // ---------------------------------------------------------
       // 3️⃣ 虛擬機檢查

@@ -18,7 +18,7 @@ import ResourceLocator
 /// 解析失敗的行一律跳過，不使輸入法崩潰。
 ///
 /// **查找一律走 `ResourceLocator`，不以 SwiftPM 自動生成的 `Bundle.module` 為入口**：
-/// 後者於 Swift 5.10 產出的 accessor 只探「`Bundle.main.bundleURL` ＋ 資源 bundle 名」
+/// 後者產出的 accessor 只探「`Bundle.main.bundleURL` ＋ 資源 bundle 名」
 /// 與建置機上那條絕對路徑，而資源 bundle 實際住在 `.app/Contents/Resources/`——在別台
 /// 機器上這兩條皆落空，且該 accessor 落空時是 `fatalError` 而非回 `nil`。查找落空時
 /// 本型別回傳空表（標點由原廠核心辭典獨自供應）；宿主可經

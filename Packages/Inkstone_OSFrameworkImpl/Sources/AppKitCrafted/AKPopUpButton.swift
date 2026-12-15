@@ -337,10 +337,6 @@ public final class AKPopUpButton: NSControl, AKAccessibleControl, NSMenuDelegate
   }
 
   private func refreshAccessibilityRole() {
-    if #unavailable(macOS 10.10) {
-      return
-    } else {
-      applyAccessibilityRole(.popUpButton, value: selectedTitle ?? placeholder, enabled: isEnabled)
-    }
+    applyAccessibilityRole(.popUpButton, value: selectedTitle ?? placeholder, enabled: isEnabled)
   }
 }

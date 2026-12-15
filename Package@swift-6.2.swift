@@ -13,7 +13,7 @@ import PackageDescription
 // toolchain 取本檔、6.3 toolchain 取 `Package@swift-6.3.swift`，6.4 以上才取 `Package.swift`），
 // 而 `#error` 於 manifest 編譯期即中止載入。
 //
-// 可用的路：Swift 6.4 以上（見 `Package.swift`）。本 manifest 不在 Swift 5.10 側（無 5.10 對位版）。
+// 可用的路：Swift 6.4 以上（見 `Package.swift`）。
 #error(
   """
   InkstoneIME 不支援 Swift 6.2 / 6.3 toolchain：Swift 6.x 僅支援 6.4+。

@@ -119,13 +119,11 @@ public final class DualpinSchemaEditorCocoa: NSView, NSTextFieldDelegate {
   )
 
   private var labelColor: NSColor {
-    if #available(macOS 10.10, *) { return .labelColor }
-    return .textColor
+    return .labelColor
   }
 
   private var secondaryLabelColor: NSColor {
-    if #available(macOS 10.10, *) { return .secondaryLabelColor }
-    return .gray
+    return .secondaryLabelColor
   }
 
   // MARK: 控制項之組態
@@ -698,19 +696,10 @@ public final class DualpinSchemaEditorCocoa: NSView, NSTextFieldDelegate {
       setStatus(DualpinEditorText.exportFailedText(reason: ""))
       return
     }
-    guard #available(macOS 10.13, *) else {
-      // macOS 10.12 與更早版本（ComDlg32 不可用）：不開面板，改走路徑傾印。
-      exportSchemaToFileDump(text)
-      return
-    }
     let dlgSave = NSSavePanel()
     dlgSave.title = DualpinEditorText.export
     dlgSave.nameFieldStringValue = DualpinEditorText.suggestedFileName(rawTitle: draft.rawTitle)
-    if #unavailable(macOS 11) {
-      dlgSave.allowedFileTypes = ["json"]
-    } else {
-      dlgSave.allowedContentTypes = [.json]
-    }
+    dlgSave.allowedContentTypes = [.json]
     let window = CtlSettingsCocoa.shared?.window
     dlgSave.beginSheetModal(at: window) { [weak self] result in
       guard let self else { return }
@@ -807,13 +796,11 @@ internal final class DualpinEditorKeyboardGridCocoa: NSView {
   }
 
   private var labelColor: NSColor {
-    if #available(macOS 10.10, *) { return .labelColor }
-    return .textColor
+    return .labelColor
   }
 
   private var secondaryLabelColor: NSColor {
-    if #available(macOS 10.10, *) { return .secondaryLabelColor }
-    return .gray
+    return .secondaryLabelColor
   }
 
   private func drawCell(

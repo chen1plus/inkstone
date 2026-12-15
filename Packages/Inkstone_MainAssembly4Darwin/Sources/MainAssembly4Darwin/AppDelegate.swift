@@ -5,7 +5,6 @@ import AppKit
 
 // MARK: - AppDelegate + UNUserNotificationCenterDelegate
 
-@available(macOS 10.14, *)
 extension AppDelegate: UNUserNotificationCenterDelegate {}
 
 // MARK: - AppDelegate + NSUserNotificationCenterDelegate
@@ -30,7 +29,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
   public static let shared = AppDelegate()
 
   public static var updateInfoSourceURL: URL? {
-    let key = Self.shared.isLegacyDistro ? "UpdateInfoEndpointLegacy" : "UpdateInfoEndpoint"
+    let key = "UpdateInfoEndpoint"
     guard let urlText = Bundle.main.infoDictionary?[key] as? String else {
       vCLog(
         forced: true,
@@ -40,9 +39,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     return .init(string: urlText)
   }
-
-  /// 由 `MainSputnik4IME.runNSApp(isLegacyDistro:)` 明示填入；此處僅為合法初值。
-  public var isLegacyDistro = false
 
   public func checkUpdate(forced: Bool, shouldBypass: @escaping () -> Bool) {
     guard let url = Self.updateInfoSourceURL else { return }
@@ -99,15 +95,11 @@ extension AppDelegate {
 
 extension AppDelegate {
   public func applicationWillFinishLaunching(_: Notification) {
-    if #available(macOS 10.14, *) {
-      UNUserNotificationCenter.current().delegate = self
-      UNUserNotificationCenter.current().requestAuthorization(
-        options: [.alert, .sound, .badge],
-        completionHandler: { _, _ in }
-      )
-    } else {
-      NSUserNotificationCenter.default.delegate = self
-    }
+    UNUserNotificationCenter.current().delegate = self
+    UNUserNotificationCenter.current().requestAuthorization(
+      options: [.alert, .sound, .badge],
+      completionHandler: { _, _ in }
+    )
 
     // 偏好糾偏與舊鍵遷移必須早於下方之辭典載入（`connectCoreDB`）：
     // `aftermarketCoreLexiconPath()` 依賴 `useAftermarketCoreLexicon`，舊鍵未搬移即誤判為關閉。
@@ -135,26 +127,16 @@ extension AppDelegate {
       PrefMgr.shared.failureFlagForPOMObservation = false
       asyncOnMain {
         LXMgr.relocateWreckedPOMData()
-        if #available(macOS 10.14, *) {
-          let msgPackage = UNMutableNotificationContent()
-          msgPackage.title = "i18n:Common.Inkstone".i18n
-          msgPackage
-            .body =
-            "i18n:InfoMessage.POMDataCleaned".i18n
-          msgPackage.sound = .defaultCritical
-          UNUserNotificationCenter.current().add(
-            .init(identifier: "Inkstone.notification.pomCrash", content: msgPackage, trigger: nil),
-            withCompletionHandler: nil
-          )
-        } else {
-          let userNotification = NSUserNotification()
-          userNotification.title = "i18n:Common.Inkstone".i18n
-          userNotification
-            .informativeText =
-            "i18n:InfoMessage.POMDataCleaned".i18n
-          userNotification.soundName = NSUserNotificationDefaultSoundName
-          NSUserNotificationCenter.default.deliver(userNotification)
-        }
+        let msgPackage = UNMutableNotificationContent()
+        msgPackage.title = "i18n:Common.Inkstone".i18n
+        msgPackage
+          .body =
+          "i18n:InfoMessage.POMDataCleaned".i18n
+        msgPackage.sound = .defaultCritical
+        UNUserNotificationCenter.current().add(
+          .init(identifier: "Inkstone.notification.pomCrash", content: msgPackage, trigger: nil),
+          withCompletionHandler: nil
+        )
       }
     }
 
@@ -207,10 +189,8 @@ extension AppDelegate {
     alert.messageText = "i18n:Uninstaller.Title".i18n
     alert.informativeText = content
     alert.addButton(withTitle: "i18n:Common.OK".i18n)
-    if #available(macOS 11, *) {
-      alert.buttons.forEach { button in
-        button.hasDestructiveAction = true
-      }
+    alert.buttons.forEach { button in
+      button.hasDestructiveAction = true
     }
     alert.addButton(withTitle: "i18n:Common.NotNow".i18n)
     let result = alert.runModal()
@@ -265,23 +245,16 @@ extension AppDelegate {
     let title = "i18n:Common.Inkstone".i18n
     let body =
       "i18n:InfoMessage.MemoryExcessiveReboot".i18n
-    if #available(macOS 10.14, *) {
-      let msgPackage = UNMutableNotificationContent()
-      msgPackage.title = title
-      msgPackage.body = body
-      UNUserNotificationCenter.current().add(
-        .init(
-          identifier: "Inkstone.notification.memoryExcessiveUsage",
-          content: msgPackage, trigger: nil
-        ),
-        withCompletionHandler: nil
-      )
-    } else {
-      let userNotification = NSUserNotification()
-      userNotification.title = title
-      userNotification.informativeText = body
-      NSUserNotificationCenter.default.deliver(userNotification)
-    }
+    let msgPackage = UNMutableNotificationContent()
+    msgPackage.title = title
+    msgPackage.body = body
+    UNUserNotificationCenter.current().add(
+      .init(
+        identifier: "Inkstone.notification.memoryExcessiveUsage",
+        content: msgPackage, trigger: nil
+      ),
+      withCompletionHandler: nil
+    )
     asyncOnMain(after: 0.3) {
       NSApp.terminate(self)
     }

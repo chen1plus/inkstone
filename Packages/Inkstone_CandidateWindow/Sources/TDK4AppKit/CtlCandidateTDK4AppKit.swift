@@ -297,10 +297,7 @@ extension TDK4AppKit {
     // MARK: Private
 
     private static let shouldDisableVisualEffectView: Bool = {
-      if #available(macOS 10.13, *) {
-        return false
-      }
-      return true
+      return false
     }()
 
     private static let thePool: CandidatePool4AppKit = .init(candidates: [])
@@ -323,7 +320,7 @@ extension TDK4AppKit {
         let resultView = glassClass.init()
         return resultView
       }
-      if #available(macOS 10.10, *), NSApplication.uxLevel != .none {
+      if NSApplication.uxLevel != .none {
         let resultView = NSVisualEffectView()
         return resultView
       }
@@ -402,7 +399,7 @@ extension TDK4AppKit {
         // resultView.layer?.backgroundColor = bgTintColor.withAlphaComponent(0.1).cgColor
         return
       }
-      if #available(macOS 10.10, *), NSApplication.uxLevel != .none {
+      if NSApplication.uxLevel != .none {
         guard let resultView = visualEffectView as? NSVisualEffectView else { return }
         resultView.material = .titlebar
         resultView.blendingMode = .behindWindow

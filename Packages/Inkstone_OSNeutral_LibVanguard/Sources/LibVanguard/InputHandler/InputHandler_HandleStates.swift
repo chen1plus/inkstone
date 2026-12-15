@@ -1870,7 +1870,7 @@ extension InputHandlerProtocol {
     let locID = Bundle.main.preferredLocalizations.first ?? "en"
     var newTooltip = ContiguousArray<String>()
     newTooltip.insert("　" + tooltipPayload.value, at: 0)
-    if #available(macOS 10.13, *), isContextVertical(), locID != "en" {
+    if isContextVertical(), locID != "en" {
       newTooltip.insert(
         (tooltipPayload.current + 1).i18n(loc: locID)
           + "・" + tooltipPayload.total.i18n(loc: locID),
