@@ -13,12 +13,12 @@
   // MARK: - LXAssembly.ProcessRerankBackend
 
   extension LXAssembly {
-    /// 以 stdio JSON lines 與外部模型溝通。所有阻塞 I/O 都在專用佇列上，
-    /// 不佔 `MainActor`；actor 本身負責序列化每一次 request。
-    public actor ProcessRerankBackend: RerankBackend {
+    /// 以 stdio MCP JSON-RPC 與外部模型溝通。所有阻塞 I/O 都在專用佇列上，
+    /// 不佔主執行緒；內部以鎖序列化每一次 request。
+    public final class ProcessRerankBackend: RerankBackend, @unchecked Sendable {
       // MARK: Lifecycle
 
-      public init(
+      nonisolated public init(
         manifestURL: URL,
         expectedLexiconCRC32: String?,
         requireSignature: Bool = true,
@@ -45,28 +45,46 @@
 
       public let manifest: RerankManifest
 
-      public private(set) var isDisabled = false
-      public private(set) var consecutiveFailureCount = 0
-      public private(set) var isPrepared = false
+      nonisolated public var isDisabled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return _isDisabled
+      }
 
-      public func prepare() async throws {
-        guard !isDisabled else { throw RerankBackendError.disabled }
-        guard !isPrepared else { return }
+      nonisolated public var consecutiveFailureCount: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return _consecutiveFailureCount
+      }
+
+      nonisolated public var isPrepared: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return _isPrepared
+      }
+
+      nonisolated public func prepare() throws {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !_isDisabled else { throw RerankBackendError.disabled }
+        guard !_isPrepared else { return }
         do {
           try startIfNeeded()
-          isPrepared = true
+          _isPrepared = true
         } catch {
-          isPrepared = false
+          _isPrepared = false
           throw error
         }
       }
 
-      public func take(
+      nonisolated public func take(
         _ request: Homa.RerankRequest,
         generation: Int
-      ) async throws
+      ) throws
         -> RerankJob {
-        guard isPrepared, !isDisabled else { throw RerankBackendError.notPrepared }
+        lock.lock()
+        defer { lock.unlock() }
+        guard _isPrepared, !_isDisabled else { throw RerankBackendError.notPrepared }
         guard request.candidates.count <= manifest.maxCandidates else {
           throw RerankBackendError.tooManyCandidates(
             max: manifest.maxCandidates,
@@ -90,25 +108,29 @@
         return RerankJob(request: truncated, generation: generation)
       }
 
-      public func run(_ job: RerankJob) async throws -> RerankResult {
-        guard isPrepared, !isDisabled else { throw RerankBackendError.notPrepared }
+      nonisolated public func run(_ job: RerankJob) throws -> RerankResult {
+        lock.lock()
+        defer { lock.unlock() }
+        guard _isPrepared, !_isDisabled else { throw RerankBackendError.notPrepared }
         do {
           try startIfNeeded()
-          let payload = try JSONEncoder.rerankEncoder.encode(
-            WireRequest(
-              generation: job.generation,
-              context: job.request.context,
-              readingChain: job.request.readingChain,
-              candidates: job.request.candidates.map {
-                WireCandidate(text: $0.text, score: $0.score, readingKeys: $0.readingKeys)
-              }
-            )
+          let response = try sendRequest(
+            method: "tools/call",
+            params: [
+              "name": "rerank",
+              "arguments": try encodeArguments(job),
+            ],
+            timeout: timeout
           )
-          let data = try transact(payload, timeout: timeout)
-          guard let response = try? JSONDecoder().decode(WireResponse.self, from: data) else {
+          guard let result = response["result"] as? [String: Any],
+                (result["isError"] as? Bool) != true,
+                let object = Self.toolPayload(from: result)
+          else {
             throw RerankBackendError.invalidOutput
           }
-          guard let generation = response.generation, let order = response.order else {
+          guard let generation = object["generation"] as? Int,
+                let order = object["order"] as? [Int]
+          else {
             throw RerankBackendError.invalidOutput
           }
           guard generation == job.generation else {
@@ -117,73 +139,46 @@
               actual: generation
             )
           }
-          let decision = try job.request.validatedDecision(
-            Homa.RerankDecision(order: order, confidence: response.confidence)
-          )
-          consecutiveFailureCount = 0
-          return RerankResult(
-            generation: generation,
-            order: decision.order,
-            confidence: decision.confidence
-          )
+          let validated = try job.request.validatedOrder(order)
+          _consecutiveFailureCount = 0
+          return RerankResult(generation: generation, order: validated)
         } catch {
           recordFailure()
           throw error
         }
       }
 
-      public func apply(_ result: RerankResult, to job: RerankJob) async throws -> [Int] {
-        guard !isDisabled else { throw RerankBackendError.disabled }
+      nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> [Int] {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !_isDisabled else { throw RerankBackendError.disabled }
         guard result.generation == job.generation else {
           throw RerankBackendError.generationMismatch(
             expected: job.generation,
             actual: result.generation
           )
         }
-        return try job.request.validatedDecision(
-          Homa.RerankDecision(order: result.order, confidence: result.confidence)
-        ).order
+        return try job.request.validatedOrder(result.order)
       }
 
-      public func cancel() async {
+      nonisolated public func cancel() {
+        lock.lock()
+        defer { lock.unlock() }
         terminate()
-        isPrepared = false
+        _isPrepared = false
       }
 
-      public func free() async {
-        await cancel()
+      nonisolated public func free() {
+        cancel()
       }
 
       // MARK: Private
 
-      private struct WireRequest: Codable {
-        var command = "rerank"
-        let generation: Int
-        let context: String
-        let readingChain: [String]
-        let candidates: [WireCandidate]
-      }
-
-      private struct WireCandidate: Codable {
-        let text: String
-        let score: Double
-        /// 逐 gram 的讀音鍵；保留音節邊界，避免模型只看到攤平後的鏈。
-        let readingKeys: [[String]]
-      }
-
-      private struct WireResponse: Codable {
-        let generation: Int?
-        let order: [Int]?
-        let confidence: [Double]?
-      }
-
-      private struct PingRequest: Codable {
-        var command = "ping"
-      }
-
       private final class IOBox: @unchecked Sendable {
-        var result: Result<Data, Error>?
+        nonisolated(unsafe) var result: Result<Data, Error>?
       }
+
+      nonisolated private static let mcpProtocolVersion = "2025-06-18"
 
       private let rootURL: URL
       private let entrypointURL: URL
@@ -191,11 +186,16 @@
       private let warmupTimeout: TimeInterval
       private let maxConsecutiveFailures: Int
       private let ioQueue = DispatchQueue(label: "org.inkstone.rerank.process.io")
-      private var process: Process?
-      private var inputHandle: FileHandle?
-      private var outputHandle: FileHandle?
+      private let lock = NSLock()
+      nonisolated(unsafe) private var _isDisabled = false
+      nonisolated(unsafe) private var _consecutiveFailureCount = 0
+      nonisolated(unsafe) private var _isPrepared = false
+      nonisolated(unsafe) private var nextRequestID = 0
+      nonisolated(unsafe) private var process: Process?
+      nonisolated(unsafe) private var inputHandle: FileHandle?
+      nonisolated(unsafe) private var outputHandle: FileHandle?
 
-      private static func verifyCodeSignature(_ url: URL) throws {
+      nonisolated private static func verifyCodeSignature(_ url: URL) throws {
         #if canImport(Security)
           var code: SecStaticCode?
           let createStatus = SecStaticCodeCreateWithPath(url as CFURL, [], &code)
@@ -211,45 +211,135 @@
         #endif
       }
 
-      private func startIfNeeded() throws {
-        guard !isDisabled else { throw RerankBackendError.disabled }
+      nonisolated private static func intValue(_ value: Any?) -> Int? {
+        if let value = value as? Int { return value }
+        if let value = value as? NSNumber { return value.intValue }
+        return nil
+      }
+
+      nonisolated private static func toolPayload(from result: [String: Any]) -> [String: Any]? {
+        if let structured = result["structuredContent"] as? [String: Any] {
+          return structured
+        }
+        guard let content = result["content"] as? [[String: Any]],
+              let text = content.first(where: { ($0["type"] as? String) == "text" })?["text"] as? String,
+              let data = text.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return object
+      }
+
+      nonisolated private func encodeArguments(_ job: RerankJob) throws -> [String: Any] {
+        let candidates: [[String: Any]] = job.request.candidates.map {
+          [
+            "text": $0.text,
+            "score": $0.score,
+          ]
+        }
+        return [
+          "generation": job.generation,
+          "context": job.request.context,
+          "readingChain": job.request.readingChain,
+          "candidates": candidates,
+        ]
+      }
+
+      nonisolated private func sendRequest(
+        method: String,
+        params: [String: Any]? = nil,
+        timeout: TimeInterval
+      ) throws
+        -> [String: Any] {
+        nextRequestID += 1
+        let requestID = nextRequestID
+        var object: [String: Any] = [
+          "jsonrpc": "2.0",
+          "id": requestID,
+          "method": method,
+        ]
+        if let params { object["params"] = params }
+        let payload = try JSONSerialization.data(withJSONObject: object)
+        guard let data = try dispatch(payload, timeout: timeout, expectingResponseID: requestID),
+              let response = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else {
+          throw RerankBackendError.invalidOutput
+        }
+        if let error = response["error"], !(error is NSNull) {
+          throw RerankBackendError.invalidOutput
+        }
+        return response
+      }
+
+      nonisolated private func sendNotification(method: String, timeout: TimeInterval) throws {
+        let object: [String: Any] = [
+          "jsonrpc": "2.0",
+          "method": method,
+        ]
+        let payload = try JSONSerialization.data(withJSONObject: object)
+        _ = try dispatch(payload, timeout: timeout, expectingResponseID: nil)
+      }
+
+      nonisolated private func startIfNeeded() throws {
+        guard !_isDisabled else { throw RerankBackendError.disabled }
         if let process, process.isRunning { return }
         terminate()
 
         let process = Process()
-        process.executableURL = entrypointURL
-        process.currentDirectoryURL = rootURL
+        process.launchPath = entrypointURL.path
+        process.currentDirectoryPath = rootURL.path
         let stdinPipe = Pipe()
         let stdoutPipe = Pipe()
         process.standardInput = stdinPipe
         process.standardOutput = stdoutPipe
-        process.standardError = FileHandle.nullDevice
-        do {
-          try process.run()
-        } catch {
-          consecutiveFailureCount += 1
-          if consecutiveFailureCount >= maxConsecutiveFailures { isDisabled = true }
+        if let nullDevice = FileHandle(forWritingAtPath: "/dev/null") {
+          process.standardError = nullDevice
+        }
+        process.launch()
+        guard process.isRunning else {
+          _consecutiveFailureCount += 1
+          if _consecutiveFailureCount >= maxConsecutiveFailures { _isDisabled = true }
           throw RerankBackendError.processFailedToStart
         }
         self.process = process
         inputHandle = stdinPipe.fileHandleForWriting
         outputHandle = stdoutPipe.fileHandleForReading
+        nextRequestID = 0
 
         do {
-          let ping = try JSONEncoder().encode(PingRequest())
-          let data = try transact(ping, timeout: warmupTimeout)
-          guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                object["ready"] as? Bool == true
-          else { throw RerankBackendError.invalidOutput }
+          let initialize = try sendRequest(
+            method: "initialize",
+            params: [
+              "protocolVersion": Self.mcpProtocolVersion,
+              "capabilities": [String: Any](),
+              "clientInfo": [
+                "name": "Inkstone",
+                "version": "1",
+              ],
+            ],
+            timeout: warmupTimeout
+          )
+          guard let initializeResult = initialize["result"] as? [String: Any],
+                initializeResult["protocolVersion"] is String
+          else {
+            throw RerankBackendError.invalidOutput
+          }
+          try sendNotification(method: "notifications/initialized", timeout: warmupTimeout)
+          let listing = try sendRequest(method: "tools/list", timeout: warmupTimeout)
+          guard let result = listing["result"] as? [String: Any],
+                let tools = result["tools"] as? [[String: Any]],
+                tools.contains(where: { ($0["name"] as? String) == "rerank" })
+          else {
+            throw RerankBackendError.invalidOutput
+          }
         } catch {
           terminate()
-          consecutiveFailureCount += 1
-          if consecutiveFailureCount >= maxConsecutiveFailures { isDisabled = true }
+          _consecutiveFailureCount += 1
+          if _consecutiveFailureCount >= maxConsecutiveFailures { _isDisabled = true }
           throw error
         }
       }
 
-      private func terminate() {
+      nonisolated private func terminate() {
         inputHandle?.closeFile()
         outputHandle?.closeFile()
         if let process, process.isRunning { process.terminate() }
@@ -258,13 +348,21 @@
         process = nil
       }
 
-      private func recordFailure() {
-        consecutiveFailureCount += 1
+      nonisolated private func recordFailure() {
+        _consecutiveFailureCount += 1
         terminate()
-        if consecutiveFailureCount >= maxConsecutiveFailures { isDisabled = true; isPrepared = false }
+        if _consecutiveFailureCount >= maxConsecutiveFailures {
+          _isDisabled = true
+          _isPrepared = false
+        }
       }
 
-      private func transact(_ payload: Data, timeout: TimeInterval) throws -> Data {
+      nonisolated private func dispatch(
+        _ payload: Data,
+        timeout: TimeInterval,
+        expectingResponseID: Int?
+      ) throws
+        -> Data? {
         guard let inputHandle, let outputHandle else {
           throw RerankBackendError.processFailedToStart
         }
@@ -272,37 +370,49 @@
         let semaphore = DispatchSemaphore(value: 0)
         ioQueue.async {
           do {
-            try inputHandle.write(contentsOf: payload + Data([0x0A]))
-            var data = Data()
-            while true {
-              guard let chunk = try outputHandle.read(upToCount: 1), !chunk.isEmpty else {
-                throw RerankBackendError.processExited
-              }
-              if chunk.first == 0x0A { break }
-              data.append(chunk)
-              if data.count > 1_048_576 { throw RerankBackendError.invalidOutput }
+            inputHandle.write(payload + Data([0x0A]))
+            guard let expectingResponseID else {
+              box.result = .success(Data())
+              semaphore.signal()
+              return
             }
-            box.result = .success(data)
+            while true {
+              var data = Data()
+              while true {
+                let chunk = outputHandle.readData(ofLength: 1)
+                guard !chunk.isEmpty else {
+                  throw RerankBackendError.processExited
+                }
+                if chunk.first == 0x0A { break }
+                data.append(chunk)
+                if data.count > 1_048_576 { throw RerankBackendError.invalidOutput }
+              }
+              guard !data.isEmpty else { continue }
+              guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                    object["jsonrpc"] as? String == "2.0"
+              else {
+                throw RerankBackendError.invalidOutput
+              }
+              guard Self.intValue(object["id"]) == expectingResponseID else {
+                continue
+              }
+              box.result = .success(data)
+              semaphore.signal()
+              return
+            }
           } catch {
             box.result = .failure(error)
+            semaphore.signal()
           }
-          semaphore.signal()
         }
         if semaphore.wait(timeout: .now() + timeout) == .timedOut {
           terminate()
           throw RerankBackendError.timeout
         }
         guard let result = box.result else { throw RerankBackendError.invalidOutput }
-        return try result.get()
+        let data = try result.get()
+        return expectingResponseID == nil ? nil : data
       }
-    }
-  }
-
-  extension JSONEncoder {
-    fileprivate nonisolated static var rerankEncoder: JSONEncoder {
-      let encoder = JSONEncoder()
-      encoder.outputFormatting = [.sortedKeys]
-      return encoder
     }
   }
 #endif

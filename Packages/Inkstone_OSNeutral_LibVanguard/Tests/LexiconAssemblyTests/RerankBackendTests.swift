@@ -78,14 +78,14 @@
     @Test("CRC32 matches the standard check value")
     func testCRC32CheckValue() throws {
       let url = FileManager.default.temporaryDirectory
-        .appendingPathComponent("inkstone-crc32-\(UUID().uuidString)")
+        .appendingPathComponent("vchewing-crc32-\(UUID().uuidString)")
       try Data("123456789".utf8).write(to: url)
       defer { try? FileManager.default.removeItem(at: url) }
       #expect(try LXAssembly.RerankManifest.crc32(of: url) == "cbf43926")
     }
 
     @Test("Process backend runs a valid rerank transaction")
-    func testProcessValidRerank() async throws {
+    func testProcessValidRerank() throws {
       let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
@@ -93,16 +93,16 @@
         requireSignature: false,
         timeout: 0.5
       )
-      try await backend.prepare()
-      let job = try await backend.take(Fixture.request, generation: 7)
-      let result = try await backend.run(job)
+      try backend.prepare()
+      let job = try backend.take(Fixture.request, generation: 7)
+      let result = try backend.run(job)
       #expect(result.order == [2, 0, 1])
-      #expect(try await backend.apply(result, to: job) == [2, 0, 1])
-      await backend.free()
+      #expect(try backend.apply(result, to: job) == [2, 0, 1])
+      backend.free()
     }
 
     @Test("Process backend latency stays under budget")
-    func testProcessLatency() async throws {
+    func testProcessLatency() throws {
       let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
@@ -110,12 +110,12 @@
         requireSignature: false,
         timeout: 0.5
       )
-      try await backend.prepare()
+      try backend.prepare()
       var samples: [Double] = []
       for _ in 0 ..< 60 {
-        let job = try await backend.take(Fixture.request, generation: 7)
+        let job = try backend.take(Fixture.request, generation: 7)
         let start = Date()
-        _ = try await backend.run(job)
+        _ = try backend.run(job)
         samples.append(Date().timeIntervalSince(start))
       }
       samples.sort()
@@ -127,11 +127,11 @@
         let budget = ProcessInfo.processInfo.environment["CI"] == nil ? 0.1 : 0.5
         #expect(p95 < budget)
       #endif
-      await backend.free()
+      backend.free()
     }
 
     @Test("Process backend rejects stale generation")
-    func testProcessStaleGeneration() async throws {
+    func testProcessStaleGeneration() throws {
       let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
@@ -139,19 +139,19 @@
         requireSignature: false,
         timeout: 0.5
       )
-      try await backend.prepare()
-      let job = try await backend.take(Fixture.request, generation: 8)
-      await #expect(throws: LXAssembly.RerankBackendError.generationMismatch(
+      try backend.prepare()
+      let job = try backend.take(Fixture.request, generation: 8)
+      #expect(throws: LXAssembly.RerankBackendError.generationMismatch(
         expected: 8,
         actual: 7
       )) {
-        try await backend.run(job)
+        try backend.run(job)
       }
-      await backend.free()
+      backend.free()
     }
 
     @Test("Process backend maps invalid output to invalidOutput")
-    func testProcessInvalidOutput() async throws {
+    func testProcessInvalidOutput() throws {
       let fixture = try Fixture(script: Fixture.invalidScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
@@ -159,16 +159,16 @@
         requireSignature: false,
         timeout: 0.5
       )
-      try await backend.prepare()
-      let job = try await backend.take(Fixture.request, generation: 7)
-      await #expect(throws: LXAssembly.RerankBackendError.invalidOutput) {
-        try await backend.run(job)
+      try backend.prepare()
+      let job = try backend.take(Fixture.request, generation: 7)
+      #expect(throws: LXAssembly.RerankBackendError.invalidOutput) {
+        try backend.run(job)
       }
-      await backend.free()
+      backend.free()
     }
 
     @Test("Process backend maps crash to processExited")
-    func testProcessCrash() async throws {
+    func testProcessCrash() throws {
       let fixture = try Fixture(script: Fixture.crashScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
@@ -176,16 +176,31 @@
         requireSignature: false,
         timeout: 0.5
       )
-      try await backend.prepare()
-      let job = try await backend.take(Fixture.request, generation: 7)
-      await #expect(throws: LXAssembly.RerankBackendError.processExited) {
-        try await backend.run(job)
+      try backend.prepare()
+      let job = try backend.take(Fixture.request, generation: 7)
+      #expect(throws: LXAssembly.RerankBackendError.processExited) {
+        try backend.run(job)
       }
-      await backend.free()
+      backend.free()
+    }
+
+    @Test("Process backend rejects a server that does not advertise the rerank tool")
+    func testProcessMissingTool() throws {
+      let fixture = try Fixture(script: Fixture.missingToolScript)
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        expectedLexiconCRC32: fixture.lexiconCRC32,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      #expect(throws: LXAssembly.RerankBackendError.invalidOutput) {
+        try backend.prepare()
+      }
+      backend.free()
     }
 
     @Test("Process backend times out and disables after consecutive failures")
-    func testProcessTimeoutDisables() async throws {
+    func testProcessTimeoutDisables() throws {
       let fixture = try Fixture(script: Fixture.timeoutScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
@@ -194,18 +209,18 @@
         timeout: 0.05,
         maxConsecutiveFailures: 3
       )
-      try await backend.prepare()
+      try backend.prepare()
       for _ in 0 ..< 3 {
-        let job = try await backend.take(Fixture.request, generation: 7)
-        await #expect(throws: LXAssembly.RerankBackendError.timeout) {
-          try await backend.run(job)
+        let job = try backend.take(Fixture.request, generation: 7)
+        #expect(throws: LXAssembly.RerankBackendError.timeout) {
+          try backend.run(job)
         }
       }
-      #expect(await backend.isDisabled)
-      await #expect(throws: LXAssembly.RerankBackendError.notPrepared) {
-        _ = try await backend.take(Fixture.request, generation: 7)
+      #expect(backend.isDisabled)
+      #expect(throws: LXAssembly.RerankBackendError.notPrepared) {
+        _ = try backend.take(Fixture.request, generation: 7)
       }
-      await backend.free()
+      backend.free()
     }
   }
 
@@ -217,7 +232,7 @@
     init(script: String, scoreBase: String = "log10") throws {
       self.lexiconCRC32 = Self.lexiconCRC32
       self.root = FileManager.default.temporaryDirectory
-        .appendingPathComponent("inkstone-rerank-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("vchewing-rerank-\(UUID().uuidString)", isDirectory: true)
       try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
       self.modelURL = root.appendingPathComponent("model.bin")
       try Data("model-bytes".utf8).write(to: modelURL)
@@ -265,35 +280,56 @@
       )
     }()
 
-    static let invalidScript = """
+    static let invalidScript = #"""
     #!/bin/sh
     while IFS= read -r line; do
+      line=$(printf '%s' "$line" | sed 's#\\/#/#g')
+      id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
       case "$line" in
-        *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
-        *'"command":"rerank"'*) printf 'not-json\\n' ;;
+        *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fixture","version":"1"}}}\n' "$id" ;;
+        *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"rerank","description":"fixture","inputSchema":{"type":"object"}}]}}\n' "$id" ;;
+        *'"method":"tools/call"'*) printf 'not-json\n' ;;
       esac
     done
-    """
+    """#
 
-    static let crashScript = """
+    static let crashScript = #"""
     #!/bin/sh
     while IFS= read -r line; do
+      line=$(printf '%s' "$line" | sed 's#\\/#/#g')
+      id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
       case "$line" in
-        *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
-        *'"command":"rerank"'*) exit 0 ;;
+        *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fixture","version":"1"}}}\n' "$id" ;;
+        *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"rerank","description":"fixture","inputSchema":{"type":"object"}}]}}\n' "$id" ;;
+        *'"method":"tools/call"'*) exit 0 ;;
       esac
     done
-    """
+    """#
 
-    static let timeoutScript = """
+    static let timeoutScript = #"""
     #!/bin/sh
     while IFS= read -r line; do
+      line=$(printf '%s' "$line" | sed 's#\\/#/#g')
+      id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
       case "$line" in
-        *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
-        *'"command":"rerank"'*) sleep 1 ;;
+        *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fixture","version":"1"}}}\n' "$id" ;;
+        *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"rerank","description":"fixture","inputSchema":{"type":"object"}}]}}\n' "$id" ;;
+        *'"method":"tools/call"'*) sleep 1 ;;
       esac
     done
-    """
+    """#
+
+    static let missingToolScript = #"""
+    #!/bin/sh
+    while IFS= read -r line; do
+      line=$(printf '%s' "$line" | sed 's#\\/#/#g')
+      id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
+      case "$line" in
+        *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fixture","version":"1"}}}\n' "$id" ;;
+        *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[]}}\n' "$id" ;;
+      esac
+    done
+    """#
 
     let root: URL
     let manifestURL: URL
@@ -301,15 +337,21 @@
     let lexiconCRC32: String
 
     static func identityScript(generation: Int) -> String {
-      """
+      let payload = #"{"generation":\#(generation),"order":[2,0,1]}"#
+      let response =
+        #"{"jsonrpc":"2.0","id":%s,"result":{"content":[],"structuredContent":\#(payload),"isError":false}}\n"#
+      return #"""
       #!/bin/sh
       while IFS= read -r line; do
+        line=$(printf '%s' "$line" | sed 's#\\/#/#g')
+      id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
         case "$line" in
-          *'"command":"ping"'*) printf '{"ready":true}\\n' ;;
-          *'"command":"rerank"'*) printf '{"generation":\(generation),"order":[2,0,1]}\\n' ;;
+          *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"fixture","version":"1"}}}\n' "$id" ;;
+          *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"rerank","description":"fixture","inputSchema":{"type":"object"}}]}}\n' "$id" ;;
+          *'"method":"tools/call"'*) printf '\#(response)' "$id" ;;
         esac
       done
-      """
+      """#
     }
   }
 #endif

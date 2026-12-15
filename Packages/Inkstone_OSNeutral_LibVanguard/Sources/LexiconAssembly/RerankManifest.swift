@@ -8,10 +8,10 @@ import SwiftExtension
 
 extension LXAssembly {
   /// 外部 reranker 的能力宣告。沒有這份 manifest 就不載入模型。
-  public nonisolated struct RerankManifest: Codable, Hashable, Sendable {
+  public struct RerankManifest: Codable, Hashable, Sendable {
     // MARK: Lifecycle
 
-    public init(
+    nonisolated public init(
       schema: String,
       weight: Double,
       margin: Double,
@@ -45,27 +45,46 @@ extension LXAssembly {
       self.modelVersion = modelVersion
     }
 
+    nonisolated public init(from decoder: Decoder) throws {
+      let container = try decoder.container(keyedBy: CodingKeys.self)
+      self.schema = try container.decode(String.self, forKey: .schema)
+      self.weight = try container.decode(Double.self, forKey: .weight)
+      self.margin = try container.decode(Double.self, forKey: .margin)
+      self.tau = try container.decode(Double.self, forKey: .tau)
+      self.contextRunes = try container.decode(Int.self, forKey: .contextRunes)
+      self.maxCandidates = try container.decode(Int.self, forKey: .maxCandidates)
+      self.minSyllables = try container.decode(Int.self, forKey: .minSyllables)
+      self.maxSyllables = try container.decode(Int.self, forKey: .maxSyllables)
+      self.scoreBase = try container.decode(String.self, forKey: .scoreBase)
+      self.lexiconCRC32 = try container.decode(String.self, forKey: .lexiconCRC32)
+      self.identifier = try container.decode(String.self, forKey: .identifier)
+      self.entrypoint = try container.decode(String.self, forKey: .entrypoint)
+      self.model = try container.decode(String.self, forKey: .model)
+      self.modelCRC32 = try container.decode(String.self, forKey: .modelCRC32)
+      self.modelVersion = try container.decode(String.self, forKey: .modelVersion)
+    }
+
     // MARK: Public
 
-    public static let schemaName = "inkstone-rerank-v1"
+    nonisolated public static var schemaName: String { "vchewing-rerank-v1" }
 
-    public let schema: String
-    public let weight: Double
-    public let margin: Double
-    public let tau: Double
-    public let contextRunes: Int
-    public let maxCandidates: Int
-    public let minSyllables: Int
-    public let maxSyllables: Int
-    public let scoreBase: String
-    public let lexiconCRC32: String
-    public let identifier: String
-    public let entrypoint: String
-    public let model: String
-    public let modelCRC32: String
-    public let modelVersion: String
+    nonisolated public let schema: String
+    nonisolated public let weight: Double
+    nonisolated public let margin: Double
+    nonisolated public let tau: Double
+    nonisolated public let contextRunes: Int
+    nonisolated public let maxCandidates: Int
+    nonisolated public let minSyllables: Int
+    nonisolated public let maxSyllables: Int
+    nonisolated public let scoreBase: String
+    nonisolated public let lexiconCRC32: String
+    nonisolated public let identifier: String
+    nonisolated public let entrypoint: String
+    nonisolated public let model: String
+    nonisolated public let modelCRC32: String
+    nonisolated public let modelVersion: String
 
-    public var lnBase: Double? {
+    nonisolated public var lnBase: Double? {
       switch scoreBase.lowercased() {
       case "log10": log(10.0)
       case "e", "ln": 1.0
@@ -74,12 +93,12 @@ extension LXAssembly {
       }
     }
 
-    public var effectiveWeight: Double? {
+    nonisolated public var effectiveWeight: Double? {
       guard let lnBase else { return nil }
       return weight * (log(10.0) / lnBase)
     }
 
-    public static func load(from url: URL) throws -> Self {
+    nonisolated public static func load(from url: URL) throws -> Self {
       let data = try Data(contentsOf: url)
       do {
         return try JSONDecoder().decode(Self.self, from: data)
@@ -88,13 +107,31 @@ extension LXAssembly {
       }
     }
 
-    public static func crc32(of url: URL) throws -> String {
+    nonisolated public static func crc32(of url: URL) throws -> String {
       let data = try Data(contentsOf: url)
       return String(format: "%08x", CRC32.checksum(data: data))
     }
 
+    nonisolated public static func == (lhs: Self, rhs: Self) -> Bool {
+      lhs.schema == rhs.schema
+        && lhs.weight == rhs.weight
+        && lhs.margin == rhs.margin
+        && lhs.tau == rhs.tau
+        && lhs.contextRunes == rhs.contextRunes
+        && lhs.maxCandidates == rhs.maxCandidates
+        && lhs.minSyllables == rhs.minSyllables
+        && lhs.maxSyllables == rhs.maxSyllables
+        && lhs.scoreBase == rhs.scoreBase
+        && lhs.lexiconCRC32 == rhs.lexiconCRC32
+        && lhs.identifier == rhs.identifier
+        && lhs.entrypoint == rhs.entrypoint
+        && lhs.model == rhs.model
+        && lhs.modelCRC32 == rhs.modelCRC32
+        && lhs.modelVersion == rhs.modelVersion
+    }
+
     /// 驗證 manifest 與實際檔案；`rootURL` 是 manifest 所在資料夾。
-    public func validate(rootURL: URL, expectedLexiconCRC32: String?) throws {
+    nonisolated public func validate(rootURL: URL, expectedLexiconCRC32: String?) throws {
       guard schema == Self.schemaName else {
         throw RerankManifestError.unsupportedSchema(schema)
       }
@@ -145,6 +182,43 @@ extension LXAssembly {
       }
     }
 
+    nonisolated public func encode(to encoder: Encoder) throws {
+      var container = encoder.container(keyedBy: CodingKeys.self)
+      try container.encode(schema, forKey: .schema)
+      try container.encode(weight, forKey: .weight)
+      try container.encode(margin, forKey: .margin)
+      try container.encode(tau, forKey: .tau)
+      try container.encode(contextRunes, forKey: .contextRunes)
+      try container.encode(maxCandidates, forKey: .maxCandidates)
+      try container.encode(minSyllables, forKey: .minSyllables)
+      try container.encode(maxSyllables, forKey: .maxSyllables)
+      try container.encode(scoreBase, forKey: .scoreBase)
+      try container.encode(lexiconCRC32, forKey: .lexiconCRC32)
+      try container.encode(identifier, forKey: .identifier)
+      try container.encode(entrypoint, forKey: .entrypoint)
+      try container.encode(model, forKey: .model)
+      try container.encode(modelCRC32, forKey: .modelCRC32)
+      try container.encode(modelVersion, forKey: .modelVersion)
+    }
+
+    nonisolated public func hash(into hasher: inout Hasher) {
+      hasher.combine(schema)
+      hasher.combine(weight)
+      hasher.combine(margin)
+      hasher.combine(tau)
+      hasher.combine(contextRunes)
+      hasher.combine(maxCandidates)
+      hasher.combine(minSyllables)
+      hasher.combine(maxSyllables)
+      hasher.combine(scoreBase)
+      hasher.combine(lexiconCRC32)
+      hasher.combine(identifier)
+      hasher.combine(entrypoint)
+      hasher.combine(model)
+      hasher.combine(modelCRC32)
+      hasher.combine(modelVersion)
+    }
+
     // MARK: Private
 
     private enum CodingKeys: String, CodingKey {
@@ -166,7 +240,7 @@ extension LXAssembly {
     }
   }
 
-  public nonisolated enum RerankManifestError: Error, Equatable, Sendable {
+  public enum RerankManifestError: Error, Equatable, Sendable {
     case malformedJSON
     case unsupportedSchema(String)
     case invalidWeight
