@@ -37,8 +37,7 @@ extension LXAssembly {
     /// 排程一次；同一時間只有最後一次排程會存活。
     public func schedule(
       _ assembler: Homa.Assembler,
-      context: String,
-      tau: Double = 0
+      context: String
     ) {
       scheduledCount += 1
       scheduleToken &+= 1
@@ -52,7 +51,7 @@ extension LXAssembly {
             self.staleDropCount += 1
             return
           }
-          self.session.rerank(assembler, context: context, tau: tau) { [weak self] outcome in
+          self.session.rerank(assembler, context: context) { [weak self] outcome in
             mainSync {
               guard let self, self.scheduleToken == token else { return }
               guard assembler.rerankGeneration == generation else {
