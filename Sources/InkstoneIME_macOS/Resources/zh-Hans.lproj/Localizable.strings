@@ -95,8 +95,8 @@
 "i18n:IME.RAMUsedLabelHeader" = "[私有记忆体占用量]";
 "i18n:InfoMessage.AlreadyLatestVersion" = "您正在使用目前最新的发行版。";
 "i18n:InfoMessage.AlreadyLatestVersionInkstone" = "目前使用的已经是最新版本。";
-"i18n:InfoMessage.DefaultsWriteCassettePath" = "defaults write com.ajarment.inkstone CassettePath -string \"~/不带尾部斜杠的档案路径\"";
-"i18n:InfoMessage.DefaultsWriteUserDataFolder" = "defaults write com.ajarment.inkstone UserDataFolderSpecified -string \"~/带尾部斜杠的资料夹路径/\"";
+"i18n:InfoMessage.DefaultsWriteCassettePath" = "defaults write com.ajarment.inputmethod.inkstone CassettePath -string \"~/不带尾部斜杠的档案路径\"";
+"i18n:InfoMessage.DefaultsWriteUserDataFolder" = "defaults write com.ajarment.inputmethod.inkstone UserDataFolderSpecified -string \"~/带尾部斜杠的资料夹路径/\"";
 "i18n:InfoMessage.DeleteKeyNote" = "注意：Mac 键盘的「Delete ⌫」键在此被称作「BackSpace 退格键 ⌫」以与 PC 键盘的真正的「Delete ⌦」键彼此区分开。若您想在没有数字小键盘的 Mac 电脑上使用真正的「Delete ⌦」按键的话，请改用「Fn+⌫」。";
 "i18n:InfoMessage.DragTargetInstruction" = "请将您想要的目标从 Finder 拽到您刚才按下的按钮或路径栏位上。";
 "i18n:InfoMessage.EndOfIMKCandidatesExplanation" = "1) 只有 macOS 才有 IMKCandidates 可用。该元件依赖特制的 ObjC Bridging Header 才能工作，这妨碍了墨砚输入法的跨平台模组化。\n\n2) IMKCandidates 浑身是 Bug，且 Apple 不太可能修复之。甚至 InputMethodKit 的开发人员们都不被允许与任何非 Apple 员工讨论这些内容。于是 IMKCandidates 基本上用不下去了，更遑论 IMKCandidates 未来可能发生的会导致相容性问题的内部改动。这很可能也是 Apple 官方 InputMethodKit 示范专案当中没有用到 IMKCandidates 的原因之一（截至 2023 年 8 月）。";
@@ -663,7 +663,7 @@
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.3" = "直接递交小写字母，除非组字区不为空";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.4" = "直接递交大写字母，除非组字区不为空";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.shortTitle" = "Shift+字母键:";
-"i18n:UserDef.kUseAftermarketCoreLexicon.description" = "启用后，会优先使用部署于应用程式支援资料夹的副厂核心辞典；输入法内建的原厂核心辞典仍会载入，仅在副厂核心辞典缺少该类词表时补位。\n副厂核心辞典可由 vChewing-VanguardLexicon 之 make install 部署，或其他输入法辞典提供者所建置的 TextMap 手动置于： `~/Library/Containers/com.ajarment.inkstone/Data/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行编译输入法且关闭 App Sandbox，该目录为 `~/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap`。";
+"i18n:UserDef.kUseAftermarketCoreLexicon.description" = "启用后，会优先使用部署于应用程式支援资料夹的副厂核心辞典；输入法内建的原厂核心辞典仍会载入，仅在副厂核心辞典缺少该类词表时补位。\n副厂核心辞典可由 vChewing-VanguardLexicon 之 make install 部署，或其他输入法辞典提供者所建置的 TextMap 手动置于： `~/Library/Containers/com.ajarment.inputmethod.inkstone/Data/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap`。\n另：若您自行编译输入法且关闭 App Sandbox，该目录为 `~/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap`。";
 "i18n:UserDef.kUseAftermarketCoreLexicon.shortTitle" = "尽量使用副厂核心辞典";
 "i18n:UserDef.kUseDynamicCandidateWindowOrigin.shortTitle" = "根据当前位置的字词长度，自动调整选字窗的位置";
 "i18n:UserDef.kUseExternalReranker.description" = "启用后，输入法会在选字前，把当前候选字词与游标前文（可能包含宿主文件中并非由本输入法产生的文字）交给使用者自行指定的本机外部重排程式，由该程式重排或择优候选。墨砚不内建或下载模型，也不经网络传送资料；模型、manifest 与程式须由使用者自行提供。使用者自行对接的 MCP 服务或外部程式之资讯安全与隐私政策，不属于墨砚输入法的管理范围。关闭时的行为与未启用完全相同。此功能预设关闭。";

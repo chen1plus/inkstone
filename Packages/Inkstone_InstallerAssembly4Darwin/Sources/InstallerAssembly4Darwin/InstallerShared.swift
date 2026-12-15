@@ -8,7 +8,7 @@ let kTargetBinPhraseEditor = "InkstonePhraseEditor"
 let kTargetType = "app"
 let kTargetBundle = "Inkstone.app"
 let kTargetBundleWithComponents = "Library/Input%20Methods/Inkstone.app"
-let kTISInputSourceID = "com.ajarment.inkstone"
+let kTISInputSourceID = "com.ajarment.inputmethod.inkstone"
 
 let imeURLInstalled = realHomeDir.appendingPathComponent("Library/Input Methods/Inkstone.app")
 

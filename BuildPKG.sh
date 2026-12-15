@@ -45,11 +45,9 @@ KEYLAYOUT_RESOURCES="Sources/InkstoneIME_macOS/Resources"
 ASSETS_DIR="ValueAdd/PKGInstallerAssets"
 OUTPUT_DIR="Build"
 
-# Allow command-line overrides: BuildPKG.sh [--sign [TEAM_ID] | --self-sign [IDENTITY]]
+# Allow command-line overrides: BuildPKG.sh [--sign [TEAM_ID]]
 # Version information is always read from Release-Version.plist.
 SIGN_PRODUCT=0
-SELF_SIGN_PRODUCT=0
-SELF_SIGN_IDENTITY="${INKSTONE_SELF_SIGN_IDENTITY:-InkstoneSelfSign}"
 # Default Team ID for Inkstone release builds. Override with --sign <TEAM_ID>
 # or by setting the VCHEWING_TEAM_ID environment variable.
 DEFAULT_TEAM_ID="WEY3MS268C"
@@ -64,30 +62,15 @@ while [ $# -gt 0 ]; do
                 shift
             fi
             ;;
-        --self-sign)
-            # 本機自簽：以鑰匙圈裡的自簽憑證簽章，不送 notarization、vendor 不蓋 Team ID。
-            # 只適合自己這台機器使用；別台機器下載仍會被 Gatekeeper 擋下。
-            SELF_SIGN_PRODUCT=1
-            if [ -n "$2" ] && [ "${2#--}" = "$2" ]; then
-                SELF_SIGN_IDENTITY="$2"
-                shift
-            fi
-            ;;
         --help|-h)
             cat <<EOF
-Usage: $0 [--sign [TEAM_ID] | --self-sign [IDENTITY]]
+Usage: $0 [--sign [TEAM_ID]]
 
 Options:
   --sign [TEAM_ID]  Sign the app bundle and product archive, submit the
                     package for notarization, and staple the ticket.
                     TEAM_ID defaults to WEY3MS268C (or the
                     VCHEWING_TEAM_ID environment variable if set).
-  --self-sign [IDENTITY]
-                    Sign the app bundle with a local self-signed identity
-                    (keychain certificate name, default "InkstoneSelfSign",
-                    overridable via INKSTONE_SELF_SIGN_IDENTITY). No notarization and
-                    no staple; for this machine only. The package itself
-                    is still left unsigned.
   --help, -h        Show this help message.
 
 Notarization uses the notarytool keychain profile named AC_PASSWORD.
@@ -102,11 +85,6 @@ EOF
     esac
     shift
 done
-
-if [ "${SIGN_PRODUCT}" -eq 1 ] && [ "${SELF_SIGN_PRODUCT}" -eq 1 ]; then
-    echo "Error: --sign and --self-sign are mutually exclusive." >&2
-    exit 1
-fi
 
 if [ "${SIGN_PRODUCT}" -eq 1 ] && [ -z "${TEAM_ID}" ]; then
     echo "Error: --sign requires a Team ID." >&2
@@ -125,8 +103,6 @@ esac
 
 if [ "${SIGN_PRODUCT}" -eq 1 ]; then
     PKG_NAME="${TARGET}-macOS-${MARKETING_VERSION}-signed.pkg"
-elif [ "${SELF_SIGN_PRODUCT}" -eq 1 ]; then
-    PKG_NAME="${TARGET}-macOS-${MARKETING_VERSION}-selfsigned.pkg"
 else
     PKG_NAME="${TARGET}-macOS-${MARKETING_VERSION}-unsigned.pkg"
 fi
@@ -217,7 +193,7 @@ if [ "${SIGN_PRODUCT}" -eq 1 ]; then
         # set of entitlements strips the app sandbox and breaks runtime behaviour.
         ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/Inkstone.entitlements"
         if [ -f "${ENTITLEMENTS_SRC}" ]; then
-            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.ajarment.inkstone/g' \
+            sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.ajarment.inputmethod.inkstone/g' \
                 "${ENTITLEMENTS_SRC}" > "${ENTITLEMENTS_STAGING}"
             /usr/libexec/PlistBuddy -c 'Add :com.apple.security.app-sandbox bool true' \
                 "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
@@ -235,36 +211,6 @@ if [ "${SIGN_PRODUCT}" -eq 1 ]; then
         codesign --verify --verbose=1 \
             "${STAGING_ROOT}/Library/Input Methods/${TARGET}.app" || true
     fi
-
-elif [ "${SELF_SIGN_PRODUCT}" -eq 1 ]; then
-    # 本機自簽路徑：不蓋 lexicon vendor（無 Team ID，維持 VANGUARDLEXICON）、
-    # 不送公證。entitlements 的拼裝與 --sign 路徑相同，差別只在簽名身分與
-    # 不加 --timestamp（自簽憑證沒有時間戳服務，重簽時只需要本機鑰匙圈）。
-    echo "Signing app bundle with local self-signed identity ${SELF_SIGN_IDENTITY}..."
-    ENTITLEMENTS_SRC="Sources/InkstoneIME_macOS/Resources/Inkstone.entitlements"
-    ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/Inkstone.entitlements"
-    if [ -f "${ENTITLEMENTS_SRC}" ]; then
-        sed -e 's/\$(PRODUCT_BUNDLE_IDENTIFIER)/com.ajarment.inkstone/g' \
-            "${ENTITLEMENTS_SRC}" > "${ENTITLEMENTS_STAGING}"
-        /usr/libexec/PlistBuddy -c 'Add :com.apple.security.app-sandbox bool true' \
-            "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
-        /usr/libexec/PlistBuddy -c 'Add :com.apple.security.network.client bool true' \
-            "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
-        /usr/libexec/PlistBuddy -c 'Add :com.apple.security.files.user-selected.read-write bool true' \
-            "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
-        # 自簽憑證沒有 Team ID，與 adhoc 相同需要 library validation 的放寬，
-        # 否則同 bundle 內的 dylib 會被 hardened runtime 拒載。正式 Team ID
-        # 簽名走上面的 --sign 路徑，不需要這一條。
-        /usr/libexec/PlistBuddy -c 'Add :com.apple.security.cs.disable-library-validation bool true' \
-            "${ENTITLEMENTS_STAGING}" 2>/dev/null || true
-    fi
-
-    codesign --force --deep --sign "${SELF_SIGN_IDENTITY}" \
-        --entitlements "${ENTITLEMENTS_STAGING}" \
-        --options runtime \
-        "${STAGING_ROOT}/Library/Input Methods/${TARGET}.app"
-    codesign --verify --verbose=1 \
-        "${STAGING_ROOT}/Library/Input Methods/${TARGET}.app" || true
 
 fi
 

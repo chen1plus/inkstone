@@ -128,7 +128,7 @@
 	<key>TISIconIsTemplate</key>
 	<true/>
 	<key>TISInputSourceID</key>
-	<string>com.ajarment.inkstone</string>
+	<string>com.ajarment.inputmethod.inkstone</string>
 	<key>TISParticipatesInTouchBar</key>
 	<false/>
 	<key>UIDesignRequiresCompatibility</key>

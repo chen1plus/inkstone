@@ -21,10 +21,13 @@ rm ~/Library/Receipts/com.ajarment.inkstone.pkg.plist
 # Also user phrase folder:
 # 原廠預設的使用者片語辭典目錄不自動刪除了，讓使用者自己刪：
 # rm -rf ~/Library/Application\ Support/Inkstone/
+# rm -rf ~/Library/Containers/com.ajarment.inputmethod.inkstone/Data/Library/Application\ Support/Inkstone/
 # rm -rf ~/Library/Containers/com.ajarment.inkstone/Data/Library/Application\ Support/Inkstone/
 
 # Also the IME configuration file:
 # 輸入法偏好設定檔案：
+rm -rf ~/Library/Preferences/com.ajarment.inputmethod.inkstone.plist
+# 舊 bundle 識別碼留下的偏好設定檔。
 rm -rf ~/Library/Preferences/com.ajarment.inkstone.plist
 
 # If it is not properly installed, you also check the following possible paths to remove:

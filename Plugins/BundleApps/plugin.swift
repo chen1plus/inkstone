@@ -7,8 +7,6 @@
 //   swift package --allow-writing-to-package-directory bundle-apps
 //   swift package --allow-writing-to-package-directory bundle-apps -- --debug
 //   swift package --allow-writing-to-package-directory bundle-apps -- --archive
-//   swift package --allow-writing-to-package-directory bundle-apps -- \
-//     --sign-identity "InkstoneSelfSign"   # 本機自簽（鑰匙圈憑證名稱），取代 adhoc
 //
 // For universal (arm64 + x86_64) builds, build externally first:
 //   (Do not use both archs on one command which causes lexicon build failures.)
@@ -39,16 +37,6 @@ struct BundleAppsPlugin: CommandPlugin {
     let externalBuildDir: String? = {
       guard let idx = arguments.firstIndex(of: "--build-dir"),
             idx + 1 < arguments.count else { return nil }
-      return arguments[idx + 1]
-    }()
-
-    // --sign-identity <identity>: 以本機簽名身分（例如鑰匙圈裡的自簽憑證名稱、
-    // 或 "Developer ID Application: ... (TEAMID)"）簽章，取代預設的 adhoc（"-"）。
-    // 自簽憑證沒有 Team ID，lexicon vendor 維持 VANGUARDLEXICON 不變；
-    // 正式發佈的 Team ID 蓋章仍由 BuildPKG.sh --sign／notarize-app-installers.sh 負責。
-    let signIdentity: String = {
-      guard let idx = arguments.firstIndex(of: "--sign-identity"),
-            idx + 1 < arguments.count else { return "-" }
       return arguments[idx + 1]
     }()
 
@@ -140,8 +128,7 @@ struct BundleAppsPlugin: CommandPlugin {
       marketingVersion: marketingVersion,
       buildVersion: buildVersion,
       deploymentTarget: deploymentTarget,
-      buildMetadata: buildMetadata,
-      signIdentity: signIdentity
+      buildMetadata: buildMetadata
     )
     print("  ✓ Inkstone.app assembled.")
 
@@ -156,8 +143,7 @@ struct BundleAppsPlugin: CommandPlugin {
       marketingVersion: marketingVersion,
       buildVersion: buildVersion,
       deploymentTarget: deploymentTarget,
-      buildMetadata: buildMetadata,
-      signIdentity: signIdentity
+      buildMetadata: buildMetadata
     )
     print("  ✓ InkstoneInstaller.app assembled.")
 
@@ -191,8 +177,7 @@ extension BundleAppsPlugin {
     marketingVersion: String,
     buildVersion: String,
     deploymentTarget: String,
-    buildMetadata: [String: Any],
-    signIdentity: String = "-"
+    buildMetadata: [String: Any]
   ) throws {
     let fm = FileManager.default
     let contents = appDir.appending(path: "Contents")
@@ -220,7 +205,7 @@ extension BundleAppsPlugin {
       source: srcRes.appending(path: "Info.plist"),
       destination: contents.appending(path: "Info.plist"),
       substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inkstone",
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inputmethod.inkstone",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
         "${EXECUTABLE_NAME}": "Inkstone",
@@ -359,13 +344,10 @@ extension BundleAppsPlugin {
     }
     let processedEntitlements = try processEntitlements(
       source: srcRes.appending(path: "Inkstone.entitlements"),
-      bundleIdentifier: "com.ajarment.inkstone",
+      bundleIdentifier: "com.ajarment.inputmethod.inkstone",
       additionalEntitlements: additionalEntitlements
     )
-    try codesign(
-      at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs,
-      signIdentity: signIdentity
-    )
+    try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
   }
 
   /// Stamps `_COMMIT_HASH` (the pinned lexicon tag's SHA) and `_VENDOR` in the factory TextMap
@@ -403,8 +385,7 @@ extension BundleAppsPlugin {
     marketingVersion: String,
     buildVersion: String,
     deploymentTarget: String,
-    buildMetadata: [String: Any],
-    signIdentity: String = "-"
+    buildMetadata: [String: Any]
   ) throws {
     let fm = FileManager.default
     let contents = appDir.appending(path: "Contents")
@@ -481,10 +462,7 @@ extension BundleAppsPlugin {
       bundleIdentifier: "com.ajarment.inkstone.installer",
       additionalEntitlements: additionalEntitlements
     )
-    try codesign(
-      at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs,
-      signIdentity: signIdentity
-    )
+    try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
   }
 }
 
@@ -798,20 +776,11 @@ extension BundleAppsPlugin {
     }
   }
 
-  private func codesign(
-    at target: URL,
-    entitlements: URL? = nil,
-    nestedCode: [URL] = [],
-    signIdentity: String = "-"
-  ) throws {
+  private func codesign(at target: URL, entitlements: URL? = nil, nestedCode: [URL] = []) throws {
     for nested in nestedCode {
-      try codesign(at: nested, signIdentity: signIdentity)
+      try codesign(at: nested)
     }
-    // 非 adhoc 身分（自簽憑證或 Developer ID）簽出的程式沒有 Team ID 問題時，
-    // library validation 仍受 hardened runtime 把關：本機自簽同 Team（無 Team）自簽，
-    // 資格一道與 adhoc 相同，都需要 disable-library-validation（呼叫端只在有 dylib
-    // 嵌入時注入）；正式 Team ID 簽名走 BuildPKG.sh 重簽路徑，不經此處。
-    var arguments = ["--sign", signIdentity, "--options", "runtime", "--force"]
+    var arguments = ["--sign", "-", "--options", "runtime", "--force"]
     if let entitlements {
       arguments += ["--entitlements", entitlements.path]
     }

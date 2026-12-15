@@ -23,7 +23,9 @@ public enum IMKHelper {
   ///
   /// - Note: 不以 `Bundle.main` 代勞：`IMKHelper` 亦被安裝器行程連結，而那裡的主 bundle 是
   ///   安裝器、不是輸入法。此值與 entitlement／連線名所用者一致。
-  public static let inputMethodBundleIdentifier = "com.ajarment.inkstone"
+  /// - Important: 必須保留中間的 `.inputmethod.` 元件；macOS 26/27 的 TIS 掃描器會
+  ///   默默略過不含此元件的輸入法 bundle。模式識別碼仍沿用舊前綴，見 `Shared.InputMode`。
+  public static let inputMethodBundleIdentifier = "com.ajarment.inputmethod.inkstone"
 
   /// 基礎鍵盤佈局選單之值域：私有佈局優先，其次為 Apple 之注音佈局與舊識別碼（僅作遷移後備）。
   ///

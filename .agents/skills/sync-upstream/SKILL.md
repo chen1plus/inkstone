@@ -28,7 +28,7 @@ Inkstone forks `vChewing/vChewing-macOS`. Track only this repo's `origin/upstrea
 The 9 post-base fork commits define the divergence; never bypass them with a wholesale merge.
 
 1. **Naming** (`782ff211`): `vChewing` → `Inkstone`, `唯音` → `墨硯`; `Packages/vChewing_X/` → `Inkstone_X/`, `Sources/vChewingIME_macOS/` → `InkstoneIME_macOS/`, `vChewingDebuggable` → `InkstoneDebuggable`, `vChewing.xcodeproj` → `Inkstone.xcodeproj`; `HangarRash_*`/`Jad_*` unchanged. Never rename: `vChewing-VanguardLexicon` dependency, `Licenses/` archive, DevLogs paths.
-2. **Bundle IDs** (`fd53b7a2`): only `com.ajarment.inkstone` (+`.installer`/`.debuggable`); map upstream changes by hand.
+2. **Bundle IDs** (`fd53b7a2`): the IME is `com.ajarment.inputmethod.inkstone` (must keep the inner `.inputmethod.` component for macOS 26/27 TIS discovery); `com.ajarment.inkstone.installer` / `.debuggable` stay unchanged. Map upstream changes by hand.
 3. **Licensing** (`35c75b66`, `43b2d5ea`): root `LICENSE.txt` governs; strip per-file MulanPSL banners from applied files. `LibVanguard`/`VanguardSwiftExtension` own licenses unchanged.
 4. **Deleted stays deleted** (`0cdfc289`, `d6607067`, `abd08d8c`): `.gitee/`, `FUNDING.yml`, CHS README, README memorial header, `Package@swift-5.10.swift`, `BundleAppsLegacy`, `LegacyZone/`, `build510` makefiles. New upstream packages: only `Package.swift` + `Package@swift-6.0/6.1/6.2/6.3.swift`.
 5. **Legacy guards** (`d6607067`): modern side only — `#if compiler(>=6.2)` unwrapped, no macOS 10.x/11 `#available`, no `isLegacyDistro`. Exception: `SwiftFoundationImpl` `FileHandle` guard stays.

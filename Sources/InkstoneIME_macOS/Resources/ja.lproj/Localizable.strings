@@ -95,8 +95,8 @@
 "i18n:IME.RAMUsedLabelHeader" = "[プライベートメモリ使用量]";
 "i18n:InfoMessage.AlreadyLatestVersion" = "現在稼働中のは最新バージョンである。";
 "i18n:InfoMessage.AlreadyLatestVersionInkstone" = "今の墨硯はすでに最新版だと報告します。";
-"i18n:InfoMessage.DefaultsWriteCassettePath" = "defaults write com.ajarment.inkstone CassettePath -string \"~/FilePathEndedWithoutTrailingSlash\"";
-"i18n:InfoMessage.DefaultsWriteUserDataFolder" = "defaults write com.ajarment.inkstone UserDataFolderSpecified -string \"~/FolderPathEndedWithTrailingSlash/\"";
+"i18n:InfoMessage.DefaultsWriteCassettePath" = "defaults write com.ajarment.inputmethod.inkstone CassettePath -string \"~/FilePathEndedWithoutTrailingSlash\"";
+"i18n:InfoMessage.DefaultsWriteUserDataFolder" = "defaults write com.ajarment.inputmethod.inkstone UserDataFolderSpecified -string \"~/FolderPathEndedWithTrailingSlash/\"";
 "i18n:InfoMessage.DeleteKeyNote" = "ご注意：Mac キーボードの「Delete ⌫」キーはここで「BackSpace ⌫」と呼ばれ、それはパソコンの常識としての本物の「Delete ⌦」と区別するためである。もし、テンキーの付いていない Mac キーボードで本物の「Delete ⌦」を使いたければ、代わりに「Fn+⌫」をご使用ください。";
 "i18n:InfoMessage.DragTargetInstruction" = "ご指定したいものは、先ほど押したボタンまたはパス欄へ Finder から直接にドラッグしてください。";
 "i18n:InfoMessage.EndOfIMKCandidatesExplanation" = "1) IMKCandidates は macOS だけで利用可能のシステム構成部品であり、ObjC Bridging Header にて特殊の内部 API を使う必要があるため、本アプリの「他のシステムへの移植計画」に妨げています。\n\n2) IMKCandidates には数多くのバグがあり、そして Apple 社に修復される可能性はほぼゼロだと見込めます。さらに、Apple 社の IMKCandidates 開発参与者たちはそれについての一切内容を Apple 社以外の人と話すのは、会社の規則によって禁則事項です。従って、IMKCandidates をこのまま使い続くのは、本当にうんざりです。況してや、これからも、Apple 社が IMKCandidates に何か内部変化を導入して、新たなる互換性支障が生ずる恐れがあると見込めます。Apple の公式の InputMethodKit サンプルプロジェクトに、IMKCandidates が使われていなかった理由はこれこそだと推測できます（2023年8月までの話）。";
@@ -663,7 +663,7 @@
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.3" = "入力緩衝列がからっぽの時、ローマ字（小文字）を直接出力";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.4" = "入力緩衝列がからっぽの時、ローマ字（大文字）を直接出力";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.shortTitle" = "Shift+文字キー:";
-"i18n:UserDef.kUseAftermarketCoreLexicon.description" = "有効にすると、アプリケーションサポート内に配置された外部供給の核心辞書を優先して用いる。内蔵核心辞書も引き続き読み込まれ、外部供給側に無い種別の語彙表だけを補う。\n外部供給の核心辞書は vChewing-VanguardLexicon の make install で配置するか、他の入力メソッドの辞書提供者がビルドした TextMap を次のパスに手動で置く： `~/Library/Containers/com.ajarment.inkstone/Data/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap`。\nなお、入力メソッドを自分用にビルドし、App Sandbox を無効にしている場合、そのディレクトリは `~/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap` となる。";
+"i18n:UserDef.kUseAftermarketCoreLexicon.description" = "有効にすると、アプリケーションサポート内に配置された外部供給の核心辞書を優先して用いる。内蔵核心辞書も引き続き読み込まれ、外部供給側に無い種別の語彙表だけを補う。\n外部供給の核心辞書は vChewing-VanguardLexicon の make install で配置するか、他の入力メソッドの辞書提供者がビルドした TextMap を次のパスに手動で置く： `~/Library/Containers/com.ajarment.inputmethod.inkstone/Data/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap`。\nなお、入力メソッドを自分用にビルドし、App Sandbox を無効にしている場合、そのディレクトリは `~/Library/Application Support/InkstoneFactoryData/VanguardFactoryDict4Typing.txtMap` となる。";
 "i18n:UserDef.kUseAftermarketCoreLexicon.shortTitle" = "なるべく外部供給の核心辞書を利用";
 "i18n:UserDef.kUseDynamicCandidateWindowOrigin.shortTitle" = "カーソル所在位置の単語の長さによって候補陳列ウィンドウの位置を調整";
 "i18n:UserDef.kUseExternalReranker.description" = "有効にすると、入力メソッドは候補選択の前に、現在の変換候補とカーソルより前の文脈（この入力メソッドが生成したものではない、書類内の既存の文字を含むことがあります）を、利用者が用意したローカルの外部再ランクプログラムへ渡し、そのプログラムに候補の並べ替えや選択を行わせます。Inkstone はモデルを同梱・ダウンロードせず、ネットワーク経由でデータを送信しません。モデル、manifest、プログラムは利用者が用意する必要があります。利用者が接続した MCP サービスや外部プログラムの情報セキュリティおよびプライバシー方針は、Inkstone の管理範囲外です。無効時の挙動は再ランク未導入時と完全に同じです。本機能は既定で無効です。";

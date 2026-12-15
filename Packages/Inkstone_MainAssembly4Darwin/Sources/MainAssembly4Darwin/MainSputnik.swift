@@ -366,7 +366,7 @@ public final class MainSputnik4IME {
   private static func handleIMKConnection() -> IMKServer? {
     let kConnectionName = Bundle.main
       .infoDictionary?["InputMethodConnectionName"] as? String ??
-      "com.ajarment.inkstone_Connection"
+      "com.ajarment.inputmethod.inkstone_Connection"
 
     guard let bundleID = Bundle.main.bundleIdentifier else { return nil }
     SessionControllerSputnik.injectPostConstructionHandler()
