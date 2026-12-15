@@ -133,15 +133,28 @@
           else {
             throw RerankBackendError.invalidOutput
           }
+          var confidence: [Double]?
+          if let rawConfidence = object["confidence"], !(rawConfidence is NSNull) {
+            guard let numbers = rawConfidence as? [NSNumber] else {
+              throw RerankBackendError.invalidOutput
+            }
+            confidence = numbers.map(\.doubleValue)
+          }
           guard generation == job.generation else {
             throw RerankBackendError.generationMismatch(
               expected: job.generation,
               actual: generation
             )
           }
-          let validated = try job.request.validatedOrder(order)
+          let decision = try job.request.validatedDecision(
+            Homa.RerankDecision(order: order, confidence: confidence)
+          )
           _consecutiveFailureCount = 0
-          return RerankResult(generation: generation, order: validated)
+          return RerankResult(
+            generation: generation,
+            order: decision.order,
+            confidence: decision.confidence
+          )
         } catch {
           recordFailure()
           throw error
@@ -158,7 +171,9 @@
             actual: result.generation
           )
         }
-        return try job.request.validatedOrder(result.order)
+        return try job.request.validatedDecision(
+          Homa.RerankDecision(order: result.order, confidence: result.confidence)
+        ).order
       }
 
       nonisolated public func cancel() {
@@ -234,6 +249,7 @@
           [
             "text": $0.text,
             "score": $0.score,
+            "readingKeys": $0.readingKeys,
           ]
         }
         return [

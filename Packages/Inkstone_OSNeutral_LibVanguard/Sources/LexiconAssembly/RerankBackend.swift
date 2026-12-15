@@ -24,15 +24,18 @@ extension LXAssembly {
   public struct RerankResult: Sendable {
     // MARK: Lifecycle
 
-    nonisolated public init(generation: Int, order: [Int]) {
+    nonisolated public init(generation: Int, order: [Int], confidence: [Double]? = nil) {
       self.generation = generation
       self.order = order
+      self.confidence = confidence
     }
 
     // MARK: Public
 
     nonisolated public let generation: Int
     nonisolated public let order: [Int]
+    /// 逐候選的原始索引對位信心分數；模型未提供時為 `nil`。
+    nonisolated public let confidence: [Double]?
   }
 
   /// `prepare → take → run → apply → free`。

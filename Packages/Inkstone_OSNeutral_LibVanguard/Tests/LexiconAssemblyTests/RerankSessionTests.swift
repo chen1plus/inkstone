@@ -16,7 +16,7 @@ struct RerankSessionTests {
   // MARK: Internal
 
   @Test("Disabled session never calls the lazy backend factory")
-  func disabledIsLazy() async throws {
+  func disabledIsLazy() throws {
     let counter = Counter()
     let prefs = PrefMgr(store: InMemoryDefaultsStore())
     let session = LXAssembly.RerankSession(
@@ -28,7 +28,7 @@ struct RerankSessionTests {
     )
     let assembler = try makeAssembler()
 
-    let outcome = await session.rerank(assembler, context: "")
+    let outcome = session.rerank(assembler, context: "")
 
     #expect(outcome == .disabled)
     #expect(counter.value == 0)
@@ -37,7 +37,7 @@ struct RerankSessionTests {
   }
 
   @Test("First enabled rerank prepares once and applies the model order")
-  func preparesOnceAndApplies() async throws {
+  func preparesOnceAndApplies() throws {
     let backend = FakeRerankBackend(mode: .order([1, 0], confidence: nil))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
@@ -46,18 +46,18 @@ struct RerankSessionTests {
     try #require(paths.count >= 2)
     #expect(paths[1].text == "丁甲乙丁")
 
-    let first = await session.rerank(assembler, context: "前文")
+    let first = session.rerank(assembler, context: "前文")
     #expect(first == .applied(order: [1, 0]))
     #expect(assembler.assembledSentence.values.joined() == "丁甲乙丁")
-    #expect(await backend.prepareCount == 1)
+    #expect(backend.prepareCount == 1)
 
-    let second = await session.rerank(assembler, context: "前文")
+    let second = session.rerank(assembler, context: "前文")
     #expect(second == .applied(order: [1, 0]))
-    #expect(await backend.prepareCount == 1)
+    #expect(backend.prepareCount == 1)
   }
 
   @Test("Low confidence is skipped and leaves the sentence untouched")
-  func lowConfidenceSkips() async throws {
+  func lowConfidenceSkips() throws {
     // confidence 以候選原始索引對位：候選 0 較高，模型卻把候選 1 排前 ⇒ 差值為負。
     let backend = FakeRerankBackend(mode: .order([1, 0], confidence: [0.9, 0.1]))
     let prefs = makeEnabledPrefs()
@@ -65,7 +65,7 @@ struct RerankSessionTests {
     let assembler = try makeAssembler()
     let before = assembler.assembledSentence
 
-    let outcome = await session.rerank(assembler, context: "", tau: 0.5)
+    let outcome = session.rerank(assembler, context: "", tau: 0.5)
 
     guard case let .skippedLowConfidence(margin) = outcome else {
       Issue.record("expected skippedLowConfidence, got \(outcome)")
@@ -76,57 +76,57 @@ struct RerankSessionTests {
   }
 
   @Test("Confidence above tau is applied")
-  func highConfidenceApplies() async throws {
+  func highConfidenceApplies() throws {
     let backend = FakeRerankBackend(mode: .order([1, 0], confidence: [0.1, 0.9]))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
 
-    let outcome = await session.rerank(assembler, context: "", tau: 0.5)
+    let outcome = session.rerank(assembler, context: "", tau: 0.5)
 
     #expect(outcome == .applied(order: [1, 0]))
     #expect(assembler.assembledSentence.values.joined() == "丁甲乙丁")
   }
 
   @Test("Backend timeout fails open")
-  func timeoutFailsOpen() async throws {
+  func timeoutFailsOpen() throws {
     let backend = FakeRerankBackend(mode: .failure(.timeout))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
     let before = assembler.assembledSentence
 
-    let outcome = await session.rerank(assembler, context: "")
+    let outcome = session.rerank(assembler, context: "")
 
     #expect(outcome == .failed(.timeout))
     #expect(assembler.assembledSentence == before)
   }
 
   @Test("Malformed confidence is rejected without changing the sentence")
-  func malformedConfidenceRejected() async throws {
+  func malformedConfidenceRejected() throws {
     let backend = FakeRerankBackend(mode: .order([1, 0], confidence: [0.5]))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
     let before = assembler.assembledSentence
 
-    let outcome = await session.rerank(assembler, context: "")
+    let outcome = session.rerank(assembler, context: "")
 
     #expect(outcome == .failed(.rejected))
     #expect(assembler.assembledSentence == before)
   }
 
   @Test("No eligible candidates short-circuits before preparing")
-  func noEligibleShortCircuits() async throws {
+  func noEligibleShortCircuits() throws {
     let backend = FakeRerankBackend(mode: .order([1, 0], confidence: nil))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = Homa.Assembler(gramQuerier: { _ in [] })
 
-    let outcome = await session.rerank(assembler, context: "")
+    let outcome = session.rerank(assembler, context: "")
 
     #expect(outcome == .noEligibleCandidates)
-    #expect(await backend.prepareCount == 0)
+    #expect(backend.prepareCount == 0)
   }
 
   // MARK: Private
@@ -155,10 +155,10 @@ struct RerankSessionTests {
 
 // MARK: - FakeRerankBackend
 
-actor FakeRerankBackend: LXAssembly.RerankBackend {
+final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
   // MARK: Lifecycle
 
-  init(mode: Mode) {
+  nonisolated init(mode: Mode) {
     self.mode = mode
   }
 
@@ -169,19 +169,36 @@ actor FakeRerankBackend: LXAssembly.RerankBackend {
     case failure(LXAssembly.RerankBackendError)
   }
 
-  private(set) var prepareCount = 0
-  private(set) var runCount = 0
-
-  func prepare() async throws {
-    prepareCount += 1
+  nonisolated var prepareCount: Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return prepareCountStorage
   }
 
-  func take(_ request: Homa.RerankRequest, generation: Int) async throws -> LXAssembly.RerankJob {
+  nonisolated var runCount: Int {
+    lock.lock()
+    defer { lock.unlock() }
+    return runCountStorage
+  }
+
+  nonisolated func prepare() throws {
+    lock.lock()
+    defer { lock.unlock() }
+    prepareCountStorage += 1
+  }
+
+  nonisolated func take(
+    _ request: Homa.RerankRequest,
+    generation: Int
+  ) throws
+    -> LXAssembly.RerankJob {
     LXAssembly.RerankJob(request: request, generation: generation)
   }
 
-  func run(_ job: LXAssembly.RerankJob) async throws -> LXAssembly.RerankResult {
-    runCount += 1
+  nonisolated func run(_ job: LXAssembly.RerankJob) throws -> LXAssembly.RerankResult {
+    lock.lock()
+    defer { lock.unlock() }
+    runCountStorage += 1
     switch mode {
     case let .failure(error): throw error
     case let .order(order, confidence):
@@ -193,16 +210,23 @@ actor FakeRerankBackend: LXAssembly.RerankBackend {
     }
   }
 
-  func apply(_ result: LXAssembly.RerankResult, to job: LXAssembly.RerankJob) async throws -> [Int] {
+  nonisolated func apply(
+    _ result: LXAssembly.RerankResult,
+    to job: LXAssembly.RerankJob
+  ) throws
+    -> [Int] {
     try job.request.validatedOrder(result.order)
   }
 
-  func cancel() async {}
-  func free() async {}
+  nonisolated func cancel() {}
+  nonisolated func free() {}
 
   // MARK: Private
 
-  private let mode: Mode
+  nonisolated private let mode: Mode
+  private let lock = NSLock()
+  nonisolated(unsafe) private var prepareCountStorage = 0
+  nonisolated(unsafe) private var runCountStorage = 0
 }
 
 // MARK: - Counter
