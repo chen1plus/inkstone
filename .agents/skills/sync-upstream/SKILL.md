@@ -1,6 +1,12 @@
 ---
 name: sync-upstream
-description: Sync new commits from origin/upstream (mirroring vChewing/vChewing-macOS) since the tracked commit into Inkstone: apply helpful, compatible changes (rename/fork-adapted), skip deliberate divergences, update the tracking file after verification. Use on "sync upstream"/"同步上游"/"跟上游更新", upstream update checks, or bringing upstream changes into the fork.
+description: >-
+  Sync new commits from origin/upstream (mirroring vChewing/vChewing-macOS)
+  since the tracked commit into Inkstone: apply helpful, compatible changes
+  (rename/fork-adapted), skip deliberate divergences, update the tracking file
+  after verification. Use on "sync upstream"/"同步上游"/"跟上游更新", upstream
+  update checks, or bringing upstream changes into the fork.
+disable-model-invocation: true
 ---
 
 # Sync upstream
