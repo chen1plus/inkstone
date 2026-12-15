@@ -1,0 +1,31 @@
+{
+  "upstream_repository": "origin — chen1plus/inkstone (upstream branch mirrors vChewing/vChewing-macOS main)",
+  "upstream_branch": "upstream",
+  "synced_upstream_commit": "a8d449fb7e84b81c546e4ef05df5db2c416b0c2a",
+  "synced_upstream_subject": "LexiconAssembly // Rerank: Add a debounced coordinator skeleton.",
+  "synced_upstream_date": "2026-12-13",
+  "fork_base_commit": "a8d449fb7e84b81c546e4ef05df5db2c416b0c2a",
+  "last_checked_upstream_commit": "55bbfa1db5ee50c327630156f3a9d2aa18e8657d",
+  "last_checked_date": "2026-12-15",
+  "pending_note": "origin/upstream now mirrors upstream proper at 55bbfa1d (force-updated from a8d449fb). Batch to triage on next sync (rewritten-history path, SKILL.md section 2): rebased rerank series (subject-equivalent tip 667ac18c), MockRerankerSputnik package bca68dfa (11 files incl. a Package@swift-5.10.swift to drop), localization/WebConfig updates, rerank revisions + tests, bench/string/metadata tweaks. synced_upstream_commit stays a8d449fb until that triage completes.",
+  "sync_log": [
+    {
+      "date": "2026-12-14",
+      "upstream_commit": "a8d449fb7e84b81c546e4ef05df5db2c416b0c2a",
+      "action": "fork-created",
+      "detail": "Fork base. Divergence starts at rename 782ff211: license move, banner removal, .gitee/FUNDING/CHS deletion, bundle-ID migration, Swift 5.10 legacy removal, AGENTS.md consolidation."
+    },
+    {
+      "date": "2026-12-15",
+      "upstream_commit": "a8d449fb7e84b81c546e4ef05df5db2c416b0c2a",
+      "action": "tracking-ref-changed",
+      "detail": "Track origin/upstream only (no extra remote, no direct fetch of vChewing). last_checked reset to a8d449fb; the 55bbfa1d batch in pending_note applies once mirrored."
+    },
+    {
+      "date": "2026-12-15",
+      "upstream_commit": "55bbfa1db5ee50c327630156f3a9d2aa18e8657d",
+      "action": "upstream-mirrored",
+      "detail": "origin/upstream force-updated a8d449fb -> 55bbfa1d (mirrors vChewing proper). last_checked advanced; synced stays a8d449fb pending triage."
+    }
+  ]
+}
