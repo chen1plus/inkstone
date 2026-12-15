@@ -44,7 +44,7 @@ if arguments.contains("--help") || arguments.contains("-h") {
     MockRerankerSputnik
       以目前工作目錄的 mock-model.json 讀取規則，stdin/stdout 逐行處理 MCP JSON-RPC。
 
-    MockRerankerSputnik --write-manifest <dir> --lexicon-crc32 <8-hex> [options]
+    MockRerankerSputnik --write-manifest <dir> [options]
       --entrypoint <name>         manifest 內的 entrypoint 檔名（預設 MockRerankerSputnik）
       --preferred-text <text>     可重複；命中候選時優先選它
       建立 mock-model.json 與 manifest.json，並把目前的執行檔複製到 <dir>。
@@ -55,9 +55,6 @@ if arguments.contains("--help") || arguments.contains("-h") {
 // MARK: - Manifest generation
 
 if let directoryPath = value(for: "--write-manifest", in: arguments) {
-  guard let lexiconCRC32 = value(for: "--lexicon-crc32", in: arguments) else {
-    fail("--lexicon-crc32 is required with --write-manifest", code: 2)
-  }
   let entrypoint = value(for: "--entrypoint", in: arguments) ?? "MockRerankerSputnik"
   let preferredTexts = values(for: "--preferred-text", in: arguments)
   let directory = URL(fileURLWithPath: directoryPath)
@@ -65,7 +62,6 @@ if let directoryPath = value(for: "--write-manifest", in: arguments) {
     let result = try MockRerankerManifestBuilder.write(
       directory: directory,
       entrypoint: entrypoint,
-      lexiconCRC32: lexiconCRC32,
       preferredTexts: preferredTexts
     )
     let destination = directory.appendingPathComponent(entrypoint)

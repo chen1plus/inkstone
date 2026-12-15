@@ -15,7 +15,6 @@ swift build -c release --package-path Packages/Inkstone_MockRerankerSputnik
 ```sh
 BIN=Packages/Inkstone_MockRerankerSputnik/.build/release/MockRerankerSputnik
 "$BIN" --write-manifest /tmp/inkstone-mock \
-  --lexicon-crc32 <8-hex> \
   --preferred-text 乙
 ```
 
@@ -26,8 +25,7 @@ BIN=Packages/Inkstone_MockRerankerSputnik/.build/release/MockRerankerSputnik
 3. 複製目前的執行檔為 `<dir>/MockRerankerSputnik`（可用 `--entrypoint` 改名）；
 4. 寫出 `manifest.json`（`vchewing-rerank-v1`，所有欄位皆為靜態預設值）。
 
-`lexicon_crc32` 請填入宿主詞庫的 CRC-32 小寫十六進位值；`ProcessRerankBackend` 的
-`expectedLexiconCRC32` 需與它一致。本機 ad-hoc 簽章的執行檔可通過 `SecStaticCodeCheckValidity`；
+本機 ad-hoc 簽章的執行檔可通過 `SecStaticCodeCheckValidity`；
 若環境要求特定 Team ID，請於宿主改用 `executableValidator` 檢查。
 
 ## 執行
@@ -53,9 +51,9 @@ cd /tmp/inkstone-mock && ./MockRerankerSputnik
 ```
 
 成功時 `result.structuredContent`（也在 `content[0].text` 以 JSON 字串重複）為
-`{"generation":7,"order":[1,0],"confidence":[0.01,0.99]}`，`isError` 為 `false`；工具參數錯誤時
-`isError` 為 `true`。`confidence` 依**候選原始索引**對位（與 `Homa.RerankDecision` 相同）。若未命中
-`mock-model.json` 的 preference，回傳 identity 排列且省略 `confidence`。
+`{"generation":7,"selected":1}`，`isError` 為 `false`；工具參數錯誤時 `isError` 為 `true`。
+`selected` 是候選陣列中的**原始索引**（`0` 代表維持統計首選）。若未命中 `mock-model.json`
+的 preference，回傳 `selected: 0`。
 
 `mock-model.json` 範例：
 
@@ -63,9 +61,9 @@ cd /tmp/inkstone-mock && ./MockRerankerSputnik
 {
   "version": 1,
   "preferences": [
-    {"text": "乙", "context_contains": "測試", "confidence": 0.9}
+    {"text": "乙", "context_contains": "測試"}
   ]
 }
 ```
 
-`context_contains` 可省略；命中時該候選會被排到第一位，其餘候選照原順序補齊。
+`context_contains` 可省略；命中時回傳該候選的原始索引，未命中時回傳 `0`。

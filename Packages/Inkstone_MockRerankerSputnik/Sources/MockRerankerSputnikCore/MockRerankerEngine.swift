@@ -3,7 +3,7 @@ import Foundation
 // MARK: - MockRerankerPolicy
 
 /// 示範用模型檔格式。真正的模型不長這樣；這裡只提供 deterministic 的規則，
-/// 用來驗證 stdio 介面、manifest、generation 與 confidence 的往返。
+/// 用來驗證 stdio 介面、manifest、generation 與選定索引的往返。
 public struct MockRerankerPolicy: Codable, Sendable {
   // MARK: Lifecycle
 
@@ -21,24 +21,21 @@ public struct MockRerankerPolicy: Codable, Sendable {
   public struct Preference: Codable, Sendable {
     // MARK: Lifecycle
 
-    public init(text: String, contextContains: String? = nil, confidence: Double? = nil) {
+    public init(text: String, contextContains: String? = nil) {
       self.text = text
       self.contextContains = contextContains
-      self.confidence = confidence
     }
 
     // MARK: Public
 
     public let text: String
     public let contextContains: String?
-    public let confidence: Double?
 
     // MARK: Internal
 
     enum CodingKeys: String, CodingKey {
       case text
       case contextContains = "context_contains"
-      case confidence
     }
   }
 
@@ -114,7 +111,7 @@ public struct MockRerankerEngine: Sendable {
         "result": [
           "tools": [[
             "name": "rerank",
-            "description": "Reorder existing candidate paths; offline demonstration only.",
+            "description": "Select one existing candidate path by original index; offline demonstration only.",
             "inputSchema": Self.rerankToolSchema(),
           ]],
         ],
@@ -214,27 +211,19 @@ public struct MockRerankerEngine: Sendable {
       return ["error": "candidate text missing"]
     }
     let context = object["context"] as? String ?? ""
-    let indices = Array(candidates.indices)
-
     for preference in policy.preferences {
       if let contextContains = preference.contextContains,
          !context.contains(contextContains) { continue }
       guard let index = texts.firstIndex(of: preference.text) else { continue }
-      let order = [index] + indices.filter { $0 != index }
-      let top = preference.confidence ?? 0.99
-      let remaining = Double(max(1, candidates.count - 1))
-      let rest = max(0, 1 - top) / remaining
-      let confidence = indices.map { $0 == index ? top : rest }
       return [
         "generation": generation,
-        "order": order,
-        "confidence": confidence,
+        "selected": index,
       ]
     }
 
     return [
       "generation": generation,
-      "order": indices,
+      "selected": 0,
     ]
   }
 }
@@ -245,7 +234,7 @@ public enum MockRerankerManifestBuilder {
   public static let modelFileName = "mock-model.json"
 
   public static func modelData(preferredTexts: [String]) throws -> Data {
-    let preferences = preferredTexts.map { ["text": $0, "confidence": 0.99] as [String: Any] }
+    let preferences = preferredTexts.map { ["text": $0] as [String: Any] }
     let object: [String: Any] = [
       "version": 1,
       "preferences": preferences,
@@ -255,7 +244,6 @@ public enum MockRerankerManifestBuilder {
 
   public static func manifestData(
     entrypoint: String,
-    lexiconCRC32: String,
     modelCRC32: String
   ) throws
     -> Data {
@@ -269,7 +257,6 @@ public enum MockRerankerManifestBuilder {
       "min_syllables": 1,
       "max_syllables": 64,
       "score_base": "log10",
-      "lexicon_crc32": lexiconCRC32.lowercased(),
       "identifier": "org.inkstone.rerank.mock",
       "entrypoint": entrypoint,
       "model": modelFileName,
@@ -283,7 +270,6 @@ public enum MockRerankerManifestBuilder {
   public static func write(
     directory: URL,
     entrypoint: String,
-    lexiconCRC32: String,
     preferredTexts: [String]
   ) throws
     -> (modelURL: URL, manifestURL: URL) {
@@ -296,7 +282,6 @@ public enum MockRerankerManifestBuilder {
     try modelData.write(to: modelURL)
     let manifestData = try manifestData(
       entrypoint: entrypoint,
-      lexiconCRC32: lexiconCRC32,
       modelCRC32: MockCRC32.hexString(modelData)
     )
     let manifestURL = directory.appendingPathComponent("manifest.json")

@@ -88,25 +88,20 @@ struct MockRerankerEngineTests {
     let response = try decodeResponse(engine.responseLine(for: line))
     let payload = try toolPayload(response)
     #expect(payload["generation"] as? Int == 7)
-    #expect(payload["order"] as? [Int] == [0, 1])
-    #expect(payload["confidence"] == nil)
+    #expect(payload["selected"] as? Int == 0)
   }
 
   @Test("preferred candidate")
   func testPreferredCandidate() throws {
     let policy = MockRerankerPolicy(preferences: [
-      .init(text: "乙", contextContains: "測試", confidence: 0.9),
+      .init(text: "乙", contextContains: "測試"),
     ])
     let engine = MockRerankerEngine(policy: policy)
     let line = rerankLine(generation: 3, context: "測試前文")
     let response = try decodeResponse(engine.responseLine(for: line))
     let payload = try toolPayload(response)
     #expect(payload["generation"] as? Int == 3)
-    #expect(payload["order"] as? [Int] == [1, 0])
-    let confidence = try #require(payload["confidence"] as? [Double])
-    #expect(confidence.count == 2)
-    #expect(confidence[1] == 0.9)
-    #expect(abs(confidence[0] - 0.1) < 1e-9)
+    #expect(payload["selected"] as? Int == 1)
   }
 
   @Test("context mismatch keeps identity")
@@ -118,7 +113,7 @@ struct MockRerankerEngineTests {
     let line = rerankLine(generation: 1, context: "測試", readingChain: [])
     let response = try decodeResponse(engine.responseLine(for: line))
     let payload = try toolPayload(response)
-    #expect(payload["order"] as? [Int] == [0, 1])
+    #expect(payload["selected"] as? Int == 0)
   }
 
   @Test("malformed request")
@@ -173,14 +168,12 @@ struct MockRerankerEngineTests {
     let result = try MockRerankerManifestBuilder.write(
       directory: directory,
       entrypoint: "MockRerankerSputnik",
-      lexiconCRC32: "ABCDEF01",
       preferredTexts: ["乙"]
     )
     let manifest = try #require(
       JSONSerialization.jsonObject(with: Data(contentsOf: result.manifestURL)) as? [String: Any]
     )
     #expect(manifest["schema"] as? String == "vchewing-rerank-v1")
-    #expect(manifest["lexicon_crc32"] as? String == "abcdef01")
     #expect(manifest["entrypoint"] as? String == "MockRerankerSputnik")
     #expect(manifest["model"] as? String == "mock-model.json")
     #expect(manifest["model_crc32"] as? String == MockCRC32.hexString(
