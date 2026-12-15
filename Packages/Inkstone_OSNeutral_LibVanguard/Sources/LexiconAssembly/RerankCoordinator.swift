@@ -2,7 +2,9 @@
 // ====================
 // This code is released under the SPDX-License-Identifier: `LGPL-3.0-or-later`.
 
+import Foundation
 import Homa
+import SwiftExtension
 
 extension LXAssembly {
   /// P405 的接線骨架：把「按鍵後排程」與「真正 rerank」之間的非同步邊界固定下來。
@@ -10,7 +12,6 @@ extension LXAssembly {
   /// 這一層刻意不接生產路徑：沒有 `InputSession`、沒有偏好觀察、沒有 UI。
   /// 它只保證三件事——debounce、generation 守門、fail-open；真正的 backend 仍由
   /// `RerankSession` 注入。若日後接線，commit 端只讀 `assembler.assembledSentence`。
-  @MainActor
   public final class RerankCoordinator {
     // MARK: Lifecycle
 
@@ -40,35 +41,40 @@ extension LXAssembly {
       tau: Double = 0
     ) {
       scheduledCount += 1
+      scheduleToken &+= 1
+      let token = scheduleToken
       let generation = assembler.rerankGeneration
-      task?.cancel()
-      task = Task { @MainActor [weak self] in
-        guard let self else { return }
-        try? await Task.sleep(nanoseconds: self.debounceNanoseconds)
-        guard !Task.isCancelled else { return }
-        guard assembler.rerankGeneration == generation else {
-          self.staleDropCount += 1
-          return
+      let delay = Double(debounceNanoseconds) / 1_000_000_000
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+        mainSync {
+          guard let self, self.scheduleToken == token else { return }
+          guard assembler.rerankGeneration == generation else {
+            self.staleDropCount += 1
+            return
+          }
+          self.session.rerank(assembler, context: context, tau: tau) { [weak self] outcome in
+            mainSync {
+              guard let self, self.scheduleToken == token else { return }
+              guard assembler.rerankGeneration == generation else {
+                self.staleDropCount += 1
+                return
+              }
+              self.lastOutcome = outcome
+              self.completedCount += 1
+            }
+          }
         }
-        let outcome = await self.session.rerank(assembler, context: context, tau: tau)
-        guard assembler.rerankGeneration == generation else {
-          self.staleDropCount += 1
-          return
-        }
-        self.lastOutcome = outcome
-        self.completedCount += 1
       }
     }
 
     public func cancel() {
-      task?.cancel()
-      task = nil
+      scheduleToken &+= 1
     }
 
     // MARK: Private
 
     private let session: RerankSession
     private let debounceNanoseconds: UInt64
-    private var task: Task<(), Never>?
+    private var scheduleToken = 0
   }
 }

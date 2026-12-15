@@ -12,7 +12,6 @@ import Testing
 
 // MARK: - RerankCoordinatorTests
 
-@MainActor
 struct RerankCoordinatorTests {
   // MARK: Internal
 
@@ -34,7 +33,7 @@ struct RerankCoordinatorTests {
     #expect(coordinator.scheduledCount == 3)
     #expect(coordinator.completedCount == 1)
     #expect(coordinator.staleDropCount == 0)
-    #expect(await backend.runCount == 1)
+    #expect(backend.runCount == 1)
     #expect(coordinator.lastOutcome == .applied(order: [1, 0]))
     #expect(assembler.assembledSentence.values.joined() == "丁甲乙丁")
   }
@@ -55,7 +54,7 @@ struct RerankCoordinatorTests {
 
     #expect(coordinator.staleDropCount == 1)
     #expect(coordinator.completedCount == 0)
-    #expect(await backend.runCount == 0)
+    #expect(backend.runCount == 0)
     #expect(coordinator.lastOutcome == nil)
   }
 
@@ -77,7 +76,7 @@ struct RerankCoordinatorTests {
 
     #expect(coordinator.lastOutcome == .disabled)
     #expect(coordinator.completedCount == 1)
-    #expect(await backend.runCount == 0)
+    #expect(backend.runCount == 0)
   }
 
   @Test("Backend failure is surfaced as a fail-open outcome")
@@ -101,8 +100,9 @@ struct RerankCoordinatorTests {
   // MARK: Private
 
   private func waitUntil(
-    timeout: TimeInterval = 3,
-    _ condition: @MainActor () -> Bool
+    // CI 的 debug Linux runner 與其他主執行緒測試共用主執行緒，3 秒曾在 P405 之後的 CI 轉紅；放寬到 30 秒。
+    timeout: TimeInterval = 30,
+    _ condition: () -> Bool
   ) async throws {
     let deadline = Date().addingTimeInterval(timeout)
     while !condition(), Date() < deadline {
