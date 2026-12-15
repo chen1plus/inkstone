@@ -30,6 +30,6 @@
 
 ## 其餘施工規範：
 
-請洽敝倉庫的 `CLAUDE.md` `AGENTS.md` `algorithm.md` `.github/copilot-instructions.md`。
+請洽敝倉庫的 `AGENTS.md` `algorithm.md`。
 
 $ EOF.
