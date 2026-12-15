@@ -20,7 +20,6 @@
 
       nonisolated public init(
         manifestURL: URL,
-        expectedLexiconCRC32: String?,
         requireSignature: Bool = true,
         timeout: TimeInterval = 0.1,
         warmupTimeout: TimeInterval = 2.0,
@@ -29,7 +28,7 @@
       ) throws {
         let manifest = try RerankManifest.load(from: manifestURL)
         let rootURL = manifestURL.deletingLastPathComponent()
-        try manifest.validate(rootURL: rootURL, expectedLexiconCRC32: expectedLexiconCRC32)
+        try manifest.validate(rootURL: rootURL)
         let entrypointURL = rootURL.appendingPathComponent(manifest.entrypoint)
         if requireSignature { try Self.verifyCodeSignature(entrypointURL) }
         if let executableValidator { try executableValidator(entrypointURL) }

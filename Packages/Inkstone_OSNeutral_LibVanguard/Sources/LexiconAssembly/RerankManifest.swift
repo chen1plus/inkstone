@@ -21,7 +21,6 @@ extension LXAssembly {
       minSyllables: Int,
       maxSyllables: Int,
       scoreBase: String,
-      lexiconCRC32: String,
       identifier: String,
       entrypoint: String,
       model: String,
@@ -37,7 +36,6 @@ extension LXAssembly {
       self.minSyllables = minSyllables
       self.maxSyllables = maxSyllables
       self.scoreBase = scoreBase
-      self.lexiconCRC32 = lexiconCRC32
       self.identifier = identifier
       self.entrypoint = entrypoint
       self.model = model
@@ -56,7 +54,6 @@ extension LXAssembly {
       self.minSyllables = try container.decode(Int.self, forKey: .minSyllables)
       self.maxSyllables = try container.decode(Int.self, forKey: .maxSyllables)
       self.scoreBase = try container.decode(String.self, forKey: .scoreBase)
-      self.lexiconCRC32 = try container.decode(String.self, forKey: .lexiconCRC32)
       self.identifier = try container.decode(String.self, forKey: .identifier)
       self.entrypoint = try container.decode(String.self, forKey: .entrypoint)
       self.model = try container.decode(String.self, forKey: .model)
@@ -77,7 +74,6 @@ extension LXAssembly {
     nonisolated public let minSyllables: Int
     nonisolated public let maxSyllables: Int
     nonisolated public let scoreBase: String
-    nonisolated public let lexiconCRC32: String
     nonisolated public let identifier: String
     nonisolated public let entrypoint: String
     nonisolated public let model: String
@@ -122,7 +118,6 @@ extension LXAssembly {
         && lhs.minSyllables == rhs.minSyllables
         && lhs.maxSyllables == rhs.maxSyllables
         && lhs.scoreBase == rhs.scoreBase
-        && lhs.lexiconCRC32 == rhs.lexiconCRC32
         && lhs.identifier == rhs.identifier
         && lhs.entrypoint == rhs.entrypoint
         && lhs.model == rhs.model
@@ -131,7 +126,7 @@ extension LXAssembly {
     }
 
     /// 驗證 manifest 與實際檔案；`rootURL` 是 manifest 所在資料夾。
-    nonisolated public func validate(rootURL: URL, expectedLexiconCRC32: String?) throws {
+    nonisolated public func validate(rootURL: URL) throws {
       guard schema == Self.schemaName else {
         throw RerankManifestError.unsupportedSchema(schema)
       }
@@ -157,14 +152,6 @@ extension LXAssembly {
       guard !modelCRC32.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         throw RerankManifestError.invalidModelCRC
       }
-      if let expectedLexiconCRC32 {
-        let expected = expectedLexiconCRC32.lowercased()
-        let actual = lexiconCRC32.lowercased()
-        guard expected == actual else {
-          throw RerankManifestError.lexiconMismatch(expected: expected, actual: actual)
-        }
-      }
-
       let entrypointURL = rootURL.appendingPathComponent(entrypoint)
       let modelURL = rootURL.appendingPathComponent(model)
       guard FileManager.default.isExecutableFile(atPath: entrypointURL.path) else {
@@ -193,7 +180,6 @@ extension LXAssembly {
       try container.encode(minSyllables, forKey: .minSyllables)
       try container.encode(maxSyllables, forKey: .maxSyllables)
       try container.encode(scoreBase, forKey: .scoreBase)
-      try container.encode(lexiconCRC32, forKey: .lexiconCRC32)
       try container.encode(identifier, forKey: .identifier)
       try container.encode(entrypoint, forKey: .entrypoint)
       try container.encode(model, forKey: .model)
@@ -211,7 +197,6 @@ extension LXAssembly {
       hasher.combine(minSyllables)
       hasher.combine(maxSyllables)
       hasher.combine(scoreBase)
-      hasher.combine(lexiconCRC32)
       hasher.combine(identifier)
       hasher.combine(entrypoint)
       hasher.combine(model)
@@ -231,7 +216,6 @@ extension LXAssembly {
       case minSyllables = "min_syllables"
       case maxSyllables = "max_syllables"
       case scoreBase = "score_base"
-      case lexiconCRC32 = "lexicon_crc32"
       case identifier
       case entrypoint
       case model
@@ -253,7 +237,6 @@ extension LXAssembly {
     case invalidIdentifier
     case invalidModelVersion
     case invalidModelCRC
-    case lexiconMismatch(expected: String, actual: String)
     case entrypointNotExecutable(String)
     case modelNotFound(String)
     case modelCRCMismatch(expected: String, actual: String)

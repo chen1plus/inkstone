@@ -49,19 +49,7 @@
       )
       let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
       #expect(throws: LXAssembly.RerankManifestError.unsupportedScoreBase("log3")) {
-        try manifest.validate(rootURL: fixture.root, expectedLexiconCRC32: fixture.lexiconCRC32)
-      }
-    }
-
-    @Test("Manifest rejects lexicon mismatch")
-    func testManifestLexiconMismatch() throws {
-      let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
-      let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
-      #expect(throws: LXAssembly.RerankManifestError.lexiconMismatch(
-        expected: "deadbeef",
-        actual: fixture.lexiconCRC32
-      )) {
-        try manifest.validate(rootURL: fixture.root, expectedLexiconCRC32: "deadbeef")
+        try manifest.validate(rootURL: fixture.root)
       }
     }
 
@@ -71,7 +59,7 @@
       try Data("tampered".utf8).write(to: fixture.modelURL)
       let manifest = try LXAssembly.RerankManifest.load(from: fixture.manifestURL)
       #expect(throws: LXAssembly.RerankManifestError.self) {
-        try manifest.validate(rootURL: fixture.root, expectedLexiconCRC32: fixture.lexiconCRC32)
+        try manifest.validate(rootURL: fixture.root)
       }
     }
 
@@ -89,7 +77,6 @@
       let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.5
       )
@@ -106,7 +93,6 @@
       let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.5
       )
@@ -135,7 +121,6 @@
       let fixture = try Fixture(script: Fixture.identityScript(generation: 7))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.5
       )
@@ -155,7 +140,6 @@
       let fixture = try Fixture(script: Fixture.invalidScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.5
       )
@@ -172,7 +156,6 @@
       let fixture = try Fixture(script: Fixture.crashScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.5
       )
@@ -189,7 +172,6 @@
       let fixture = try Fixture(script: Fixture.missingToolScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.5
       )
@@ -204,7 +186,6 @@
       let fixture = try Fixture(script: Fixture.timeoutScript)
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
-        expectedLexiconCRC32: fixture.lexiconCRC32,
         requireSignature: false,
         timeout: 0.05,
         maxConsecutiveFailures: 3
@@ -230,7 +211,6 @@
     // MARK: Lifecycle
 
     init(script: String, scoreBase: String = "log10") throws {
-      self.lexiconCRC32 = Self.lexiconCRC32
       self.root = FileManager.default.temporaryDirectory
         .appendingPathComponent("vchewing-rerank-\(UUID().uuidString)", isDirectory: true)
       try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -253,7 +233,6 @@
         "min_syllables": 1,
         "max_syllables": 32,
         "score_base": scoreBase,
-        "lexicon_crc32": lexiconCRC32,
         "identifier": "org.inkstone.rerank.test",
         "entrypoint": "rerank.sh",
         "model": "model.bin",
@@ -266,8 +245,6 @@
     }
 
     // MARK: Internal
-
-    static let lexiconCRC32 = "01234567"
 
     static let request: Homa.RerankRequest = {
       let candidates = (0 ..< 3).map { index in
@@ -334,7 +311,6 @@
     let root: URL
     let manifestURL: URL
     let modelURL: URL
-    let lexiconCRC32: String
 
     static func identityScript(generation: Int) -> String {
       let payload = #"{"generation":\#(generation),"order":[2,0,1]}"#
