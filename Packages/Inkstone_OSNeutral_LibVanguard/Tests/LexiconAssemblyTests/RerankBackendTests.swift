@@ -83,8 +83,24 @@
       try backend.prepare()
       let job = try backend.take(Fixture.request, generation: 7)
       let result = try backend.run(job)
-      #expect(result.order == [2, 0, 1])
-      #expect(try backend.apply(result, to: job) == [2, 0, 1])
+      #expect(result.selected == 2)
+      #expect(try backend.apply(result, to: job) == 2)
+      backend.free()
+    }
+
+    @Test("Process backend rejects an out-of-range selection")
+    func testProcessSelectionOutOfRange() throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7, selected: 9))
+      let backend = try LXAssembly.ProcessRerankBackend(
+        manifestURL: fixture.manifestURL,
+        requireSignature: false,
+        timeout: 0.5
+      )
+      try backend.prepare()
+      let job = try backend.take(Fixture.request, generation: 7)
+      #expect(throws: Homa.RerankValidationError.indexOutOfRange(9)) {
+        try backend.run(job)
+      }
       backend.free()
     }
 
@@ -312,8 +328,8 @@
     let manifestURL: URL
     let modelURL: URL
 
-    static func identityScript(generation: Int) -> String {
-      let payload = #"{"generation":\#(generation),"order":[2,0,1]}"#
+    static func identityScript(generation: Int, selected: Int = 2) -> String {
+      let payload = #"{"generation":\#(generation),"selected":\#(selected)}"#
       let response =
         #"{"jsonrpc":"2.0","id":%s,"result":{"content":[],"structuredContent":\#(payload),"isError":false}}\n"#
       return #"""

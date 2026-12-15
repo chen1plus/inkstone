@@ -128,16 +128,9 @@
             throw RerankBackendError.invalidOutput
           }
           guard let generation = object["generation"] as? Int,
-                let order = object["order"] as? [Int]
+                let selected = object["selected"] as? Int
           else {
             throw RerankBackendError.invalidOutput
-          }
-          var confidence: [Double]?
-          if let rawConfidence = object["confidence"], !(rawConfidence is NSNull) {
-            guard let numbers = rawConfidence as? [NSNumber] else {
-              throw RerankBackendError.invalidOutput
-            }
-            confidence = numbers.map(\.doubleValue)
           }
           guard generation == job.generation else {
             throw RerankBackendError.generationMismatch(
@@ -145,22 +138,16 @@
               actual: generation
             )
           }
-          let decision = try job.request.validatedDecision(
-            Homa.RerankDecision(order: order, confidence: confidence)
-          )
+          _ = try job.request.validatedSelection(selected)
           _consecutiveFailureCount = 0
-          return RerankResult(
-            generation: generation,
-            order: decision.order,
-            confidence: decision.confidence
-          )
+          return RerankResult(generation: generation, selected: selected)
         } catch {
           recordFailure()
           throw error
         }
       }
 
-      nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> [Int] {
+      nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> Int {
         lock.lock()
         defer { lock.unlock() }
         guard !_isDisabled else { throw RerankBackendError.disabled }
@@ -170,9 +157,7 @@
             actual: result.generation
           )
         }
-        return try job.request.validatedDecision(
-          Homa.RerankDecision(order: result.order, confidence: result.confidence)
-        ).order
+        return try job.request.validatedSelection(result.selected)
       }
 
       nonisolated public func cancel() {

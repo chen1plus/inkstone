@@ -14,10 +14,8 @@ extension LXAssembly {
     case disabled
     /// 沒有 eligible 的窗內 unigram 路徑，或候選不足。
     case noEligibleCandidates
-    /// 已套用；`order` 是模型回傳並通過驗證的完整排列。
-    case applied(order: [Int])
-    /// 模型有回排序，但信心差未達 `tau`，因此不改組字。
-    case skippedLowConfidence(margin: Double?)
+    /// 已套用；`selected` 是模型回傳並通過驗證的候選索引。
+    case applied(selected: Int)
     /// 任何一步失敗；組字器維持原狀。
     case failed(RerankFailure)
   }
@@ -72,12 +70,10 @@ extension LXAssembly {
 
     /// 回傳本次是否真的改動了組字，以及沒有改動的原因。
     ///
-    /// - Parameter tau: 信心差門檻；`<= 0` 代表不設門檻。信心分數的尺度由模型定義。
     @discardableResult
     public func rerank(
       _ assembler: Homa.Assembler,
-      context: String,
-      tau: Double = 0
+      context: String
     )
       -> RerankOutcome {
       guard isEnabled else { return .disabled }
@@ -94,8 +90,7 @@ extension LXAssembly {
         holder: holder,
         factory: backendFactory,
         request: request,
-        generation: generation,
-        tau: tau
+        generation: generation
       )
       return Self.finish(
         pending,
@@ -110,7 +105,6 @@ extension LXAssembly {
     public func rerank(
       _ assembler: Homa.Assembler,
       context: String,
-      tau: Double = 0,
       completion: @escaping (RerankOutcome) -> ()
     ) {
       guard isEnabled else { completion(.disabled); return }
@@ -133,8 +127,7 @@ extension LXAssembly {
           holder: holder,
           factory: factory,
           request: request,
-          generation: generation,
-          tau: tau
+          generation: generation
         )
         DispatchQueue.main.async {
           mainSync {
@@ -157,8 +150,7 @@ extension LXAssembly {
     // MARK: Private
 
     private enum PendingOutcome {
-      case applied(order: [Int], candidateIndex: Int)
-      case skippedLowConfidence(margin: Double?)
+      case applied(selected: Int)
       case failed(RerankFailure)
     }
 
@@ -236,23 +228,15 @@ extension LXAssembly {
       holder: BackendHolder,
       factory: BackendFactory,
       request: Homa.RerankRequest,
-      generation: Int,
-      tau: Double
+      generation: Int
     )
       -> PendingOutcome {
       do {
         let backend = try holder.preparedBackend(factory: factory)
         let job = try backend.take(request, generation: generation)
         let result = try backend.run(job)
-        let order = try backend.apply(result, to: job)
-        let decision = try request.validatedDecision(
-          Homa.RerankDecision(order: order, confidence: result.confidence)
-        )
-        guard decision.shouldApply(tau: tau) else {
-          return .skippedLowConfidence(margin: decision.margin)
-        }
-        guard let first = decision.order.first else { return .failed(.invalidOutput) }
-        return .applied(order: decision.order, candidateIndex: first)
+        let selected = try backend.apply(result, to: job)
+        return .applied(selected: selected)
       } catch {
         return .failed(failure(for: error))
       }
@@ -266,16 +250,14 @@ extension LXAssembly {
     )
       -> RerankOutcome {
       switch pending {
-      case let .applied(order, index):
-        guard candidates.indices.contains(index) else { return .failed(.invalidOutput) }
+      case let .applied(selected):
+        guard candidates.indices.contains(selected) else { return .failed(.invalidOutput) }
         do {
-          _ = try assembler.apply(path: candidates[index], generation: generation)
-          return .applied(order: order)
+          _ = try assembler.apply(path: candidates[selected], generation: generation)
+          return .applied(selected: selected)
         } catch {
           return .failed(failure(for: error))
         }
-      case let .skippedLowConfidence(margin):
-        return .skippedLowConfidence(margin: margin)
       case let .failed(failure):
         return .failed(failure)
       }

@@ -20,32 +20,30 @@ extension LXAssembly {
     nonisolated public let generation: Int
   }
 
-  /// 模型回傳的原始排序；`apply` 才負責驗證與採納。
+  /// 模型回傳的單一候選索引；`apply` 才負責驗證與採納。
   public struct RerankResult: Sendable {
     // MARK: Lifecycle
 
-    nonisolated public init(generation: Int, order: [Int], confidence: [Double]? = nil) {
+    nonisolated public init(generation: Int, selected: Int) {
       self.generation = generation
-      self.order = order
-      self.confidence = confidence
+      self.selected = selected
     }
 
     // MARK: Public
 
     nonisolated public let generation: Int
-    nonisolated public let order: [Int]
-    /// 逐候選的原始索引對位信心分數；模型未提供時為 `nil`。
-    nonisolated public let confidence: [Double]?
+    /// 以候選原始索引對位的選定項目；`0` 代表維持統計首選。
+    nonisolated public let selected: Int
   }
 
   /// `prepare → take → run → apply → free`。
   ///
-  /// `run` 只讀 job、只回 result；`apply` 自行驗 generation 與排列，失敗即整次丟棄。
+  /// `run` 只讀 job、只回 result；`apply` 自行驗 generation 與索引，失敗即整次丟棄。
   public protocol RerankBackend: AnyObject, Sendable {
     nonisolated func prepare() throws
     nonisolated func take(_ request: Homa.RerankRequest, generation: Int) throws -> RerankJob
     nonisolated func run(_ job: RerankJob) throws -> RerankResult
-    nonisolated func apply(_ result: RerankResult, to job: RerankJob) throws -> [Int]
+    nonisolated func apply(_ result: RerankResult, to job: RerankJob) throws -> Int
     nonisolated func cancel()
     nonisolated func free()
   }
@@ -73,9 +71,9 @@ extension LXAssembly {
 
     // MARK: Public
 
-    /// 回 identity permutation；不做任何評分。
-    nonisolated public func rank(_ request: Homa.RerankRequest) throws -> [Int] {
-      Array(request.candidates.indices)
+    /// 回選定索引 0（維持統計首選）；不做任何評分。
+    nonisolated public func rank(_ request: Homa.RerankRequest) throws -> Int {
+      0
     }
 
     nonisolated public func prepare() throws {}
@@ -89,17 +87,17 @@ extension LXAssembly {
     }
 
     nonisolated public func run(_ job: RerankJob) throws -> RerankResult {
-      RerankResult(generation: job.generation, order: Array(job.request.candidates.indices))
+      RerankResult(generation: job.generation, selected: 0)
     }
 
-    nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> [Int] {
+    nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> Int {
       guard result.generation == job.generation else {
         throw RerankBackendError.generationMismatch(
           expected: job.generation,
           actual: result.generation
         )
       }
-      return try job.request.validatedOrder(result.order)
+      return try job.request.validatedSelection(result.selected)
     }
 
     nonisolated public func cancel() {}

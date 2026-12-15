@@ -22,7 +22,7 @@ struct RerankSessionTests {
     let session = LXAssembly.RerankSession(
       backendFactory: {
         counter.increment()
-        return FakeRerankBackend(mode: .order([1, 0], confidence: nil))
+        return FakeRerankBackend(mode: .selected(1))
       },
       prefs: prefs
     )
@@ -38,7 +38,7 @@ struct RerankSessionTests {
 
   @Test("First enabled rerank prepares once and applies the model order")
   func preparesOnceAndApplies() throws {
-    let backend = FakeRerankBackend(mode: .order([1, 0], confidence: nil))
+    let backend = FakeRerankBackend(mode: .selected(1))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
@@ -47,45 +47,42 @@ struct RerankSessionTests {
     #expect(paths[1].text == "丁甲乙丁")
 
     let first = session.rerank(assembler, context: "前文")
-    #expect(first == .applied(order: [1, 0]))
+    #expect(first == .applied(selected: 1))
     #expect(assembler.assembledSentence.values.joined() == "丁甲乙丁")
     #expect(backend.prepareCount == 1)
 
     let second = session.rerank(assembler, context: "前文")
-    #expect(second == .applied(order: [1, 0]))
+    #expect(second == .applied(selected: 1))
     #expect(backend.prepareCount == 1)
   }
 
-  @Test("Low confidence is skipped and leaves the sentence untouched")
-  func lowConfidenceSkips() throws {
-    // confidence 以候選原始索引對位：候選 0 較高，模型卻把候選 1 排前 ⇒ 差值為負。
-    let backend = FakeRerankBackend(mode: .order([1, 0], confidence: [0.9, 0.1]))
+  @Test("Selection zero keeps the baseline path")
+  func zeroKeepsBaseline() throws {
+    let backend = FakeRerankBackend(mode: .selected(0))
+    let prefs = makeEnabledPrefs()
+    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
+    let assembler = try makeAssembler()
+    assembler.assemble()
+    let before = assembler.assembledSentence
+
+    let outcome = session.rerank(assembler, context: "")
+
+    #expect(outcome == .applied(selected: 0))
+    #expect(assembler.assembledSentence == before)
+  }
+
+  @Test("Out-of-range selection is rejected without changing the sentence")
+  func outOfRangeSelectionRejected() throws {
+    let backend = FakeRerankBackend(mode: .selected(99))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
     let before = assembler.assembledSentence
 
-    let outcome = session.rerank(assembler, context: "", tau: 0.5)
+    let outcome = session.rerank(assembler, context: "")
 
-    guard case let .skippedLowConfidence(margin) = outcome else {
-      Issue.record("expected skippedLowConfidence, got \(outcome)")
-      return
-    }
-    #expect(abs((margin ?? 0) - -0.8) < 1e-9)
+    #expect(outcome == .failed(.rejected))
     #expect(assembler.assembledSentence == before)
-  }
-
-  @Test("Confidence above tau is applied")
-  func highConfidenceApplies() throws {
-    let backend = FakeRerankBackend(mode: .order([1, 0], confidence: [0.1, 0.9]))
-    let prefs = makeEnabledPrefs()
-    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
-    let assembler = try makeAssembler()
-
-    let outcome = session.rerank(assembler, context: "", tau: 0.5)
-
-    #expect(outcome == .applied(order: [1, 0]))
-    #expect(assembler.assembledSentence.values.joined() == "丁甲乙丁")
   }
 
   @Test("Backend timeout fails open")
@@ -102,23 +99,9 @@ struct RerankSessionTests {
     #expect(assembler.assembledSentence == before)
   }
 
-  @Test("Malformed confidence is rejected without changing the sentence")
-  func malformedConfidenceRejected() throws {
-    let backend = FakeRerankBackend(mode: .order([1, 0], confidence: [0.5]))
-    let prefs = makeEnabledPrefs()
-    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
-    let assembler = try makeAssembler()
-    let before = assembler.assembledSentence
-
-    let outcome = session.rerank(assembler, context: "")
-
-    #expect(outcome == .failed(.rejected))
-    #expect(assembler.assembledSentence == before)
-  }
-
   @Test("No eligible candidates short-circuits before preparing")
   func noEligibleShortCircuits() throws {
-    let backend = FakeRerankBackend(mode: .order([1, 0], confidence: nil))
+    let backend = FakeRerankBackend(mode: .selected(1))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = Homa.Assembler(gramQuerier: { _ in [] })
@@ -165,7 +148,7 @@ final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
   // MARK: Internal
 
   enum Mode: Sendable {
-    case order([Int], confidence: [Double]?)
+    case selected(Int)
     case failure(LXAssembly.RerankBackendError)
   }
 
@@ -201,11 +184,10 @@ final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
     runCountStorage += 1
     switch mode {
     case let .failure(error): throw error
-    case let .order(order, confidence):
+    case let .selected(selected):
       return LXAssembly.RerankResult(
         generation: job.generation,
-        order: order,
-        confidence: confidence
+        selected: selected
       )
     }
   }
@@ -214,8 +196,8 @@ final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
     _ result: LXAssembly.RerankResult,
     to job: LXAssembly.RerankJob
   ) throws
-    -> [Int] {
-    try job.request.validatedOrder(result.order)
+    -> Int {
+    try job.request.validatedSelection(result.selected)
   }
 
   nonisolated func cancel() {}
