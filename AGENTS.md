@@ -94,10 +94,6 @@ Reference `algorithm.md` for the deep algorithm write-up (zh-Hant).
   in Japanese, English, or Simplified Chinese. Exceptions: the owner's words quoted verbatim,
   i18n strings and terminology tables, and code/paths/API names. Replies to the owner are
   zh-Hant-TW too; the language they write in is not a cue to switch.
-- **Never push**: commits are yours to make, pushes are the repository owner's. Several
-  repositories move together here and more than one remote is configured; report the commit
-  hashes and stop. Do not treat a push as having happened when judging whether `--amend`
-  or a history rewrite is safe.
 - **Reviews**: Highlight functional impact, state machine ramifications, and test coverage. Mention regression risk if tests are missing.
 - **Devlogs entry point**: `vChewing-DevLogs/KnowledgeMemo4LLM.md` is an *index* now — when it is reachable, read it together with `KnowledgeMemo_SubArticles/00-RuleIndex.md`, then read in full the sub-articles the index routes your task to. Reading the index alone is not enough.
 - **Dependencies**: Prefer SwiftPM-targeted adjustments. When external patches are unavoidable, document rationale in code comments and PR description.
