@@ -118,14 +118,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
   }
 
   /// 生成本次組字查詢要使用的讀音索引鍵。
-  ///
-  /// 若本次是拼音無調的確認組字，則會將單一讀音擴成同音節的聲調候選桶；
-  /// 否則維持既有的單一 full-match 索引鍵。
-  /// 雙拼模式下，同碼重碼詞幹之讀音亦一併併入（雙拼之一碼可能對應多條詞幹）。
-  /// - Parameters:
-  ///   - confirmCombination: 是否為用來確認組字的按鍵。
-  ///   - existedIntonation: 接收本拍按鍵之前，composer 內既有的聲調狀態。
-  ///   - prefs: 與讀音查詢相關的偏好設定。
   /// - Returns: 可供語言模組檢索的讀音索引鍵；若目前讀音尚不可查詢則回傳 nil。
   private func readingKeyForQuery(
     confirmCombination: Bool,
@@ -138,34 +130,7 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
     ) else {
       return nil
     }
-    guard shouldUseToneInsensitivePinyinLookup(
-      confirmCombination: confirmCombination,
-      existedIntonation: existedIntonation
-    ) else {
-      return [readingKey] + handler.dualpinSiblingReadingKeys(toneInsensitiveExpansion: false)
-    }
-    let toneInsensitiveKeys = Tekkon.makeToneInsensitiveVariants(of: readingKey)
-    let siblings = handler.dualpinSiblingReadingKeys(toneInsensitiveExpansion: true)
-    guard !siblings.isEmpty else { return toneInsensitiveKeys }
-    var seen = Set(toneInsensitiveKeys)
-    return toneInsensitiveKeys + siblings.filter { seen.insert($0).inserted }
-  }
-
-  /// 判斷本次是否應將無調拼音改以聲調候選桶查詢。
-  /// - Parameters:
-  ///   - confirmCombination: 是否為用來確認組字的按鍵。
-  ///   - existedIntonation: 接收本拍按鍵之前，composer 內既有的聲調狀態。
-  /// - Returns: 僅當本次為拼音模式下的無調確認組字時回傳 true。
-  private func shouldUseToneInsensitivePinyinLookup(
-    confirmCombination: Bool,
-    existedIntonation: Tekkon.Phonabet
-  )
-    -> Bool {
-    let composer = handler.composer
-    return confirmCombination
-      && composer.isPinyinMode
-      && composer.isPronounceable
-      && existedIntonation.isEmpty
+    return [readingKey]
   }
 
   private func consumeReadingInputIfNeeded(
@@ -187,13 +152,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
       ) {
         return (overrideHandled, keyConsumedByReading)
       }
-      if let autoChopHandled = performPinyinAutoChopIfNeeded(
-        inputText: inputText,
-        prefs: prefs,
-        session: session
-      ) {
-        return (autoChopHandled, true)
-      }
       // 注音狂打之自動切音節（判準住 `Tekkon`：`shouldAutoChopPhonabets`）。
       // 與拼音側互斥（依注拼槽之鍵盤家族），故兩者先後無妨。
       if let phonabetAutoChopHandled = performPhonabetAutoChopIfNeeded(
@@ -203,10 +161,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
       ) {
         return (phonabetAutoChopHandled, true)
       }
-      // 狂拼等多音節簡拼字母流可超過注拼槽的單音節長度上限（預設 6 碼、超出會
-      // 自動丟棄最早輸入的音頭），此處依當前打字模式即時設定旗子、讓注拼槽
-      // 完整保留字母流（「slliang」不得被截斷成「lliang」而丟失前導字母）。
-      handler.composer.allowsExtendedRomajiBuffer = handler.isPinyinFuriousTypingModeEffective
       handler.composer.receiveKey(fromString: confirmCombination ? " " : inputText)
       keyConsumedByReading = true
       narrateTheComposer(
@@ -220,82 +174,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
       }
     }
     return (nil, keyConsumedByReading)
-  }
-
-  private func performPinyinAutoChopIfNeeded(
-    inputText: String,
-    prefs: some PrefMgrProtocol,
-    session: Session
-  )
-    -> Bool? {
-    // 逐字選字模式（SCPC）下不啟用狂打特性：拼音連打之自動切音節屬狂打語義
-    // （其孿生 `performPhonabetAutoChopIfNeeded` 由狂打閘門把守；此處之拼音側
-    // 因歷史緣故無閘門，故顯式補上 SCPC 這一條）。磁帶模式不經本型別
-    // （`handleComposition` 之打字模式分派：`.cassette` → `CassetteTypewriter`），
-    // 故無須在此另設磁帶閘。
-    // SCPC 下之逐音節選字不受影響：讀音完成（聲調鍵／空白鍵）時仍走
-    // `composeReadingIfReady` → `handleTypewriterSCPCTasks()`。
-    guard !prefs.useSCPCTypingMode else { return nil }
-    guard let autoChop = handler.composer.pinyinAutoChopResult(appending: inputText) else {
-      // R3-a：完整音節自動 chop 不可行時，嘗試狂拼 α 自動套用——注拼槽整段為多音節
-      // 簡拼（如「ysxb」）且整詞簡拼查詢有明確勝出的頂級候選時，自動把其實際讀音
-      // 單鍵寫入組字器（本拍被消費、不再送入注拼槽）；模稜兩可時回傳 nil、維持
-      // 既有流程（按鍵送入注拼槽、copilot 窗繼續顯示候選）。
-      if handler.autoApplyFuriousAbbreviationIfClearWinner(appending: inputText) {
-        return true
-      }
-      return nil
-    }
-
-    let choppedReadingKeys = autoChop.committedReadings.map {
-      Tekkon.makeToneInsensitiveVariants(of: $0)
-    }
-    guard choppedReadingKeys.allSatisfy({ key in
-      key.contains(where: { handler.currentLM.lxQuerier.hasGrams(for: [$0]) })
-    }) else {
-      return nil
-    }
-
-    for readingKey in choppedReadingKeys {
-      guard (try? handler.assembler.insertKey(readingKey)) != nil else {
-        errorCallback(
-          "6C2CBEE8: Pinyin auto-chop generated an insertion key rejected by the assembler."
-        )
-        return true
-      }
-    }
-
-    // 狂拼模式：記錄本次自動 chop 提交的讀音鍵所對應的拼音字母 blob（trail）。
-    // 拼音專屬：trail 是拼音字母 blob，注音側不寫（§8.6 之 IH163）。
-    if handler.isPinyinFuriousTypingModeEffective {
-      let fullLetters = handler.composer.romajiBuffer + inputText
-      let consumedLetters = String(fullLetters.dropLast(autoChop.remainingRomaji.count))
-      let blobs = Array(
-        Tekkon.PinyinTrie.shared(parser: handler.composer.parser)
-          .chop(consumedLetters).prefix(autoChop.committedReadings.count)
-      )
-      // 重切段數與提交讀音數一致才記錄，避免 trail 與組字器鍵數脫鉤。
-      if blobs.count == autoChop.committedReadings.count {
-        handler.furiousTrail.append(contentsOf: blobs)
-      }
-    }
-
-    let textToCommit = handler.commitOverflownComposition
-    handler.retrievePOMSuggestions(apply: true)
-    handler.composer.replacePinyinBuffer(with: autoChop.remainingRomaji)
-    narrateTheComposer(
-      narrator: handler.narrator,
-      when: prefs.readingNarrationCoverage >= 2,
-      allowDuplicates: false
-    )
-
-    var inputting = handler.generateStateOfInputting()
-    inputting.textToCommit = textToCommit
-    session.switchState(inputting)
-    handler.handleTypewriterSCPCTasks()
-    // 狂拼模式：語言模型引導的重切分（僅在 trail 達標時起作用）。
-    handler.resegmentFuriousTrailIfNeeded()
-    return true
   }
 
   /// 注音狂打之自動切音節：本鍵是否應先把當前音節固化進組字器。
@@ -335,8 +213,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
     handler.composer.clear()
     // 清空注拼槽**然後才把本鍵送入**（§3.2）。本函式回傳 `true` 即代表本拍已消費，
     // 呼叫方不會再送鍵——故本鍵必須在此親手補回，否則它會憑空消失。
-    // （拼音側之 `performPinyinAutoChopIfNeeded` 不需此步：它自己以 `replacePinyinBuffer`
-    //  重建緩衝、把尾段字母留在槽內。）
     handler.composer.receiveKey(fromString: inputText)
     narrateTheComposer(
       narrator: handler.narrator,
@@ -403,8 +279,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
       errorCallback("22017F76: 不合規的按鍵輸入。")
       return true
     }
-    // 手動確認讀音為使用者顯式干涉：狂拼 trail 失效，避免重切動到已確認內容。
-    handler.invalidateFuriousTrail()
     if (try? handler.assembler.insertKey(readingKey)) == nil {
       errorCallback(
         "3CF278C9-A: 得檢查對應的語言模組的 hasUnigramsFor() 是否有誤判之情形。"
@@ -442,7 +316,7 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
     // 專門處理僅有聲調暫存的情況：嘗試將聲調作為讀音或提示使用。
     guard keyConsumedByReading else { return nil }
     if handler.composer.phonabetKeyForQuery(pronounceableOnly: false) == nil {
-      if !handler.composer.isPinyinMode, input.isSpace,
+      if input.isSpace,
          (try? handler.assembler.insertKey(existedIntonation.value)) != nil {
         var theInputting = handler.generateStateOfInputting()
         theInputting.textToCommit = handler.commitOverflownComposition
@@ -450,7 +324,7 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
         session.switchState(theInputting)
         return true
       }
-      if !handler.composer.isPinyinMode, input.isEnter, existedIntonation.isValid {
+      if input.isEnter, existedIntonation.isValid {
         handler.composer.clear()
         session.switchState(State.ofCommitting(textToCommit: existedIntonation.value))
         return true
@@ -521,18 +395,6 @@ extension BPMFFullMatchTypewriter {
       .phonabetKeyForQuery(pronounceableOnly: effectiveAcceptLeadingIntonations)
     else { return }
 
-    // 防禦性轉換：若內容含 ASCII 字母（可能是拼音殘留），嘗試轉為注音
-    if keyToNarrate.contains(where: { $0.isASCII && $0.isLetter }) {
-      let converted = Tekkon.cnvHanyuPinyinToPhona(targetJoined: keyToNarrate, newFirstTone: "")
-      if !converted.contains(where: { $0.isASCII && $0.isLetter }) {
-        keyToNarrate = converted
-      } else {
-        let fallback = composer.value.replacingOccurrences(of: " ", with: "")
-        guard !fallback.isEmpty else { return }
-        keyToNarrate = fallback
-      }
-    }
-
     // 若 key 本身無明確聲調記號，補上 ˉ（陰平）以便 TTS 正確朗讀
     let hasExplicitTone = keyToNarrate.unicodeScalars.last.map {
       ["ˊ", "ˇ", "ˋ", "˙"].contains($0.description)
@@ -586,7 +448,6 @@ extension BPMFFullMatchTypewriter {
     }
     switch overrideRearKey(with: overrideRequest) {
     case .success:
-      handler.invalidateFuriousTrail() // 聲調覆寫為使用者顯式干涉：狂拼 trail 失效。
       handler.retrievePOMSuggestions(apply: true)
       let textToCommit = handler.commitOverflownComposition
       let targetIndex = handler.assembler.cursor - 1

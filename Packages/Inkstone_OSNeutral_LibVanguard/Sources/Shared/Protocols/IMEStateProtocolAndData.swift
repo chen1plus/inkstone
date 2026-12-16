@@ -320,7 +320,7 @@ public struct IMEStateData {
   ///
   /// `switchState(_:caller:line:)` 對暫定狀態不寫入客體之組字區顯示，而留待本輪事件派送
   /// 結束時之結算（`settleProvisionalStateIfNeeded()`）一次寫足。同一輪事件內「先作廢、
-  /// 後落本鍵」之場合（見 `Typewriter_Dualpin.delegateToBPMF`），客體遂免於見到「組字
+  /// 後落本鍵」之場合，客體遂免於見到「組字
   /// 結束旋即重新開始」之閃爍。本標記係狀態自身之資料，故任何非暫定之新狀態皆自然將其
   /// 洗去；反之，被正規化為 `.ofEmpty()` 者須一併帶上本標記，否則客體將永遠留著殘影。
   public var isProvisional: Bool = false

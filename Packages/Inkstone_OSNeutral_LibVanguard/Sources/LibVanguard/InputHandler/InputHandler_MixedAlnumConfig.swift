@@ -97,7 +97,7 @@ extension InputHandlerProtocol {
   /// 運算式）。凡「某偏好值或某按鍵之語義在中英混打下必須另作解讀」者，皆應以本屬性為閘，
   /// 而**不得**在消費端各自拼湊同一份條件——那正是漂移之溫床。
   public var isMixedAlphanumericalLayerInEffect: Bool {
-    currentTypingMethod == .factory && typingMode != .cassette && !composer.isPinyinMode
+    currentTypingMethod == .factory && typingMode != .cassette
       && prefs.mixedAlphanumericalEnabled
   }
 
@@ -220,7 +220,7 @@ extension InputHandlerProtocol {
     var trialComposer = composer
     trialComposer.clear()
     trialComposer.enforceCSVTOrdering = prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    trialComposer.receiveSequence(buffer, isRomaji: false)
+    trialComposer.receiveSequence(buffer)
     let occupied = [
       trialComposer.consonant.value, trialComposer.semivowel.value, trialComposer.vowel.value,
     ].filter { !$0.isEmpty }.count
@@ -243,7 +243,7 @@ extension InputHandlerProtocol {
     var trialComposer = composer
     trialComposer.clear()
     trialComposer.enforceCSVTOrdering = prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    trialComposer.receiveSequence(buffer, isRomaji: false)
+    trialComposer.receiveSequence(buffer)
     guard trialComposer.isPronounceable, trialComposer.intonation.value.isEmpty else { return nil }
     let reading = trialComposer.consonant.value + trialComposer.semivowel.value
       + trialComposer.vowel.value

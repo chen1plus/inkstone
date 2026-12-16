@@ -174,9 +174,8 @@ extension SessionProtocol {
       return handledEmacVIM
     }
 
-    // 在非拼音系模式（注音鍵盤；拼音系含狂拼則不需翻譯）的情況下，強制將當前鍵盤佈局
-    // 翻譯為美規鍵盤（或指定的其它鍵盤佈局）。狂拼為拼音系，由 isPinyinFamilyTypingMode 涵蓋。
-    if !inputHandler.isPinyinFamilyTypingMode || host.isDynamicBasicKeyboardLayoutEnabled() {
+    // 注音鍵盤強制將當前鍵盤佈局翻譯為美規鍵盤（或指定的其它鍵盤佈局）。
+    do {
       var defaultLayout = LatinKeyboardMappings(rawValue: prefs.basicKeyboardLayout) ??
         .qwerty
       if let parser = KeyboardParser(rawValue: prefs.keyboardParser) {
@@ -262,7 +261,7 @@ extension SessionProtocol {
     // 狂拼 copilot 候選窗為唯讀顯示（選取走 Shift+選字鍵），其顯示中若套用
     // Emacs／JKHL 鍵重詮釋（Ctrl+字母→方向鍵、HL 翻行列），會把字母鍵轉成
     // 方向鍵、誤觸狂拼「觸發鍵固化」——提早把未完成讀音提交進組字器並開出
-    // 正常選字窗（實測：zh/ch/sh 的第二個 romaji「h」＋JKHL 行為＝打字中
+    // 正常選字窗（實測：注音狂打累積讀音時另按 JKHL 行為鍵＝打字中
     // copilot 窗顯示時被轉為 LeftArrow → 固化 → 正常選字窗誤開；P166）。
     if isFuriousCopilotCandidateWindowVisible { return nil }
     // 使 NSEvent 自翻譯，這樣可以讓 Emacs NSEvent 變成標準 NSEvent。

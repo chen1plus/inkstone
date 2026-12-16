@@ -48,7 +48,6 @@ public protocol InputHandlerProtocol: AnyObject {
   var calligrapher: String { get set } // 磁帶專用組筆區
   var mixedAlnumConfig: MixedAlnumConfig { get set } // 中英混打模式之執行期狀態
   var furiousConfig: FuriousTypingConfig { get set } // 狂拼模式之執行期狀態
-  var dualpinConfig: DualpinConfig? { get set } // 雙拼模式之執行期狀態（方案快取＋鍵序翻譯器）
   var composer: Tekkon.Composer { get set } // 注拼槽
   var assembler: Homa.Assembler { get set } // 組字器
 }
@@ -62,23 +61,12 @@ extension InputHandlerProtocol {
     set { mixedAlnumConfig.buffer = newValue }
   }
 
-  /// 狂拼 trail（`furiousConfig` 之薄存取器；維持既有呼叫端不變）。
-  public var furiousTrail: [String] {
-    get { furiousConfig.trail }
-    set { furiousConfig.trail = newValue }
-  }
-
   /// 狂拼 copilot 窗高亮候選（`furiousConfig` 之薄存取器；當拍消費）。
   public var furiousHighlightOverride: CandidateInState? {
     get { furiousConfig.highlightOverride }
     set { furiousConfig.highlightOverride = newValue }
   }
 
-  /// 狂拼 copilot 窗聯合重切 offers（`furiousConfig` 之薄存取器；生成時刷新）。
-  public var furiousCoSegmentedOffers: [FuriousCoSegmentedOffer] {
-    get { furiousConfig.coSegmentedOffers }
-    set { furiousConfig.coSegmentedOffers = newValue }
-  }
 }
 
 // MARK: - KeyDropContext
@@ -210,23 +198,6 @@ extension InputHandlerProtocol {
 
   public var isCompositorEmpty: Bool { assembler.isEmpty }
 
-  public var isComposerUsingPinyin: Bool { composer.isPinyinMode }
-
-  /// 鍵盤佈局翻譯守衛：當前打字模式是否為「拼音系」（拼音鍵盤或狂拼）。
-  ///
-  /// 拼音系（含狂拼）直接接收 ASCII 字母鍵，不需要將鍵盤佈局翻譯為美規鍵盤。
-  ///
-  /// - Important: **本旗子之語意恆為「注拼槽是否為拼音」，與狂打開關無關。** 原實作為
-  ///   `isComposerUsingPinyin || isFuriousTypingModeEffective`；該析取之所以多餘，是因
-  ///   `.pinyinFuriousTyping` 之成立本身即蘊含 `composer.isPinyinMode`。惟自狂打兩分起
-  ///   （P254），`isFuriousTypingModeEffective` 亦可能於**注音**注拼槽上成立
-  ///   （`.zhuyinFuriousTyping`）——若沿用原析取，注音狂打一開即令本旗子為真，鍵盤佈局
-  ///   翻譯被跳過、**注音完全打不出字**。故收緊為單一條件：此為**等價**變換（非放寬），
-  ///   且自此對新值免疫。
-  public var isPinyinFamilyTypingMode: Bool {
-    isComposerUsingPinyin
-  }
-
   public var moveCursorAfterSelectingCandidate: Bool {
     /// prefs.cursorPlacementAfterSelectingCandidate 的參數說明：
     /// 此設定用來指定候選字在選字窗內被確認後，游標應該位於何處。
@@ -255,7 +226,6 @@ extension InputHandlerProtocol {
     currentTypingMethod = .factory
     backupCursor = nil
     furiousConfig.resetAll() // 狀態重置：狂拼之整批執行期狀態（trail＋當拍狀態）一併失效。
-    dualpinConfig?.resetAll() // 狀態重置：雙拼之待配首鍵一併失效（方案快取不動）。
   }
 
   /// 解除中英混打之「閂滯於英打」狀態。
@@ -321,7 +291,6 @@ extension InputHandlerProtocol {
     skipObservation: Bool = false,
     explicitlyChosen: Bool = false
   ) {
-    invalidateFuriousTrail() // 選字為使用者顯式干涉：狂拼 trail 失效。
     let theCandidate: Homa.CandidatePair = .init(candidate)
     let preservedSentenceBeforeConsolidation = assembler.assembledSentence
     let preservedCursorPosition = actualNodeCursorPosition
@@ -491,15 +460,6 @@ extension InputHandlerProtocol {
     case .ofSeigyou: return .ofSeigyou
     case .ofStarlight: return .ofStarlight
     case .ofAlvinLiu: return .ofAlvinLiu
-    case .ofHanyuPinyin: return .ofHanyuPinyin
-    case .ofSecondaryPinyin: return .ofSecondaryPinyin
-    case .ofYalePinyin: return .ofYalePinyin
-    case .ofHualuoPinyin: return .ofHualuoPinyin
-    case .ofUniversalPinyin: return .ofUniversalPinyin
-    case .ofWadeGilesPinyin: return .ofWadeGilesPinyin
-    // 雙拼之組音區恆為漢語拼音：雙拼方案之選擇另由 `prefs.keyboardParser4Dualpin` 與
-    // `prefs.dualpinSchemaJSON` 承載（見 `currentKeyboardParserType`）。
-    case .ofDualpinCustom, .ofDualpinGBT17, .ofDualpinMSPY: return .ofHanyuPinyin
     }
   }
 
@@ -538,7 +498,7 @@ extension InputHandlerProtocol {
     // `us` 之投影成 ㄋㄧ、與 `su` 無從分辨），下游遂把非讀音之緩衝當成讀音素材。停用者
     // 回到舊制，該投影照舊以計數式消化、亂序之鍵就地吸納（聲韻並擊）。
     rebuiltComposer.enforceCSVTOrdering = prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    rebuiltComposer.receiveSequence(mixedAlphanumericalBuffer, isRomaji: false)
+    rebuiltComposer.receiveSequence(mixedAlphanumericalBuffer)
     if !rebuiltComposer.isPronounceable {
       rebuiltComposer.clear()
     }
@@ -597,44 +557,17 @@ extension InputHandlerProtocol {
   var isComposerOrCalligrapherEmpty: Bool {
     if !strCodePointBuffer.isEmpty { return false }
     if !mixedAlphanumericalBuffer.isEmpty { return false }
-    // 雙拼之待配首鍵雖不住注拼槽，仍是已經顯示於組字區的組字素材（同混打緩衝之理）。
-    if dualpinPendingDisplayText != nil { return false }
     return prefs.cassetteEnabled ? calligrapher.isEmpty : composer.isEmpty
   }
 
-  /// 獲取與當前注音排列或拼音輸入種類有關的標點索引鍵，以英數下畫線「_」結尾。
+  /// 獲取與當前注音排列有關的標點索引鍵，以英數下畫線「_」結尾。
   var currentKeyboardParser: String { currentKeyboardParserType.name + "_" }
-  /// 標點／符號查表所用之方案名前綴（通常與 `currentKeyboardParser` 同值）。
-  ///
-  /// ★ P309：雙拼雖有自己的方案槽，**其標點資料仍住漢語拼音方案之下**
-  /// （`_punct_HanyuPinyin_,`）：語言模型內既無 `_punct_DualpinMSPY_,`、
-  /// 亦無裸前綴之 `_punct_,` 可退（實測兩者 `hasUnigrams` 皆為 false，遂令雙拼狂打之
-  /// 標點鍵一律落於 `A9BFF20E` 之 error 退回、且素材不被消費）。事主 2026-10-14 裁定
-  /// 「雙拼的標點走漢語拼音標點處理方法」，故**雙拼狂打生效時**改報拼音槽之方案名。
-  ///
-  /// 非狂打之雙拼**不在**此列：彼時標點之查表本即落空，其後之 error 退回亦不觸發
-  /// （素材已於退位時消費），故本鍵逕交使用者端插入——正是 P302 之語意，不可奪之。
-  var punctuationQueryParser: String {
-    guard currentKeyboardParserType.isDualpin, isFuriousTypingModeEffective else {
-      return currentKeyboardParser
-    }
-    let parser = KeyboardParser(rawValue: prefs.keyboardParser) ?? .ofHanyuPinyin
-    return parser.name + "_"
-  }
+  /// 標點／符號查表所用之方案名前綴（與 `currentKeyboardParser` 同值）。
+  var punctuationQueryParser: String { currentKeyboardParser }
 
   /// 當前實際採用之注拼槽排列。
-  ///
-  /// 雙拼係**拼音打字之加掛模式**，不自成一種打字中樞：拼音側方案（`parser.isPinyin`）成立、
-  /// 且 `prefs.dualpinEnabledForPinyinTyping` 開啟時，實際佈局改由 `keyboardParser4Dualpin`
-  /// 承載；否則一概沿用 `prefs.keyboardParser`。如此一來，「拼音方案之選擇」與「雙拼方案之
-  /// 選擇」各自獨立、互不覆寫（詳見 `UserDef.kKeyboardParser4Dualpin`）。
   var currentKeyboardParserType: KeyboardParser {
-    let parser = KeyboardParser(rawValue: prefs.keyboardParser) ?? .ofStandard
-    guard parser.isPinyin, prefs.dualpinEnabledForPinyinTyping else { return parser }
-    guard let dualpin = KeyboardParser(rawValue: prefs.keyboardParser4Dualpin),
-          dualpin.isDualpin
-    else { return .ofDualpinMSPY }
-    return dualpin
+    KeyboardParser(rawValue: prefs.keyboardParser) ?? .ofStandard
   }
 
   /// 返回前一個游標位置的可解析的漢字筆畫。
@@ -672,47 +605,28 @@ extension InputHandlerProtocol {
 
   /// 游標最前方正在組裝的注音讀音預覽。供中英混打模式的 Tooltip 使用。
   ///
-  /// 呈現規則沿用 Tooltip 既有之讀音呈現：注音以教科書式呈現（輕聲前置）；
-  /// 僅當「以漢語拼音顯示組字區讀音」偏好啟用、且該 Tooltip 以橫排呈現時，才改以漢語拼音
-  /// 呈現——而該式即**組字區讀音欄那一式**（數字標調附於尾端、`ü` 作 `v`）。
-  ///
   /// - Important: **讀音之來源優先取混打緩衝之量測**（`mixedAlnumBufferPendingReading`）——
   ///   混打側之素材住 ASCII 緩衝區，而注拼槽只是其投影，且該投影於「整段未被詞庫採納」時
-  ///   即被打字機清空（實測 `su;`＝ㄋㄧㄤ 之投影已空、緩衝仍在）⇒ 只讀注拼槽者，凡多鍵之
-  ///   混打緩衝皆無讀音可示、Tooltip 遂整窗收起（P277 起「Tooltip 只承載讀音」即顯此病）。
+  ///   即被打字機清空，故只讀注拼槽者，凡多鍵之混打緩衝皆無讀音可示、Tooltip 遂整窗收起。
   ///   緩衝非讀音（殘段）時才退回注拼槽之內容（單鍵起頭者兩者同值）。
-  /// - Important: 轉換取「**未完成讀音**」專用之版本（`convertReadingForHanyuPinyinDisplay`，
-  ///   不補陰平記號、**不**轉教材式標調）：該讀音可能只是單聲母之前綴，補記會得 `m1`
-  ///   這類無母音可附調號之殘形。該選擇與選字窗頂端之「未完成讀音」pane 同源，兩處不得
-  ///   各養一份判準；標記狀態之完整讀音則另走 `IMEStateParsed.convertReadingForTooltip(_:)`。
   /// 與 `readingForDisplay` 之差別：本值不做「注拼槽為空時回退為混輸 ASCII 緩衝**原文**」
   /// 的處置——回退者僅及該緩衝之**讀音**量測。
   var inlineReadingPreview: String {
-    // 磁帶模式之讀音鍵不是注音、拼音模式之顯示來自羅馬字緩衝：兩者皆沿用組字區呈現。
-    guard !prefs.cassetteEnabled, !composer.isPinyinMode else {
+    // 磁帶模式之讀音鍵不是注音：沿用組字區呈現。
+    guard !prefs.cassetteEnabled else {
       return inlineReadingForCompositionBuffer
     }
-    let prefersHanyuPinyin = prefs.showHanyuPinyinInCompositionBuffer
-      && (prefs.alwaysShowTooltipTextsHorizontally || !InputSession.isVerticalTyping)
     if let pending = mixedAlnumBufferPendingReading {
-      return IMEStateParsed.convertReadingForHanyuPinyinDisplay(
-        pending,
-        isHanyuPinyin: prefersHanyuPinyin
-      )
+      return pending
     }
-    return IMEStateParsed.convertReadingForHanyuPinyinDisplay(
-      composer.getComposition(isHanyuPinyin: false),
-      isHanyuPinyin: prefersHanyuPinyin
-    )
+    return composer.getComposition()
   }
 
   /// 注拼槽（磁帶模式下為組筆區）當前內容之原始讀音，供組字區顯示使用。
   /// 不含 Tooltip 之教科書式標調轉換。
   private var inlineReadingForCompositionBuffer: String {
     if !prefs.cassetteEnabled {
-      return composer.getInlineCompositionForDisplay(
-        isHanyuPinyin: prefs.showHanyuPinyinInCompositionBuffer
-      )
+      return composer.getInlineCompositionForDisplay()
     }
     if !prefs.showTranslatedStrokesInCompositionBuffer { return calligrapher }
     return calligrapher.map(\.description).map {
@@ -1036,7 +950,7 @@ extension InputHandlerProtocol {
       assembledResult: assembler.assembledSentence,
       cursor: actualNodeCursorPosition,
       timestamp: Date().timeIntervalSince1970,
-      matchMode: isPinyinFuriousTypingModeEffective ? .toneInsensitivePrefix : .exact
+      matchMode: .exact
     )
     // 以組字器實際返回的候選字詞權重來過濾 POM 建議：
     // 若建議的分數比當前候選的最高權重還低，則忽略以避免覆寫。
@@ -1280,7 +1194,6 @@ extension InputHandlerProtocol {
           let session = session,
           session.clientMitigationLevel >= 2
     else { return "" }
-    invalidateFuriousTrail() // 溢出遞交涉及組字器結構變更：狂拼 trail 失效。
     // 回頭在這裡插上對 Steam 的 Client Identifier 的要求。
     var textToCommit = ""
     while assembler.length > compositorWidthLimit {

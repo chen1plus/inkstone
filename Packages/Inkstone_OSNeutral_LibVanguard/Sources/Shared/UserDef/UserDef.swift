@@ -54,15 +54,7 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   /// 停用外部 reranker 的用戶端 bundle identifier 清單。
   case kExternalRerankerDisabledClients = "ExternalRerankerDisabledClients"
   case kKanjiConversionPreferences = "KanjiConversionPreferences"
-  case kKeyboardParser4Pinyin = "KeyboardParser4Pinyin"
   case kKeyboardParser4Zhuyin = "KeyboardParser4Zhuyin"
-  /// 拼音打字時所採用之雙拼方案（值域 200…202，見 `KeyboardParser`）。
-  case kKeyboardParser4Dualpin = "KeyboardParser4Dualpin"
-  case kPinyinTypingEnabled = "PinyinTypingEnabled"
-  /// 拼音打字時是否啟用雙拼（將字母鍵序按雙拼方案翻譯成讀音）。
-  case kDualpinEnabledForPinyinTyping = "DualpinEnabledForPinyinTyping"
-  /// 使用者自訂雙拼方案之 JSON 原文（空字串表「尚未匯入」）。內建方案不經此槽。
-  case kDualpinSchemaJSON = "DualpinSchemaJSON"
   case kBasicKeyboardLayout = "BasicKeyboardLayout"
   case kAlphanumericalKeyboardLayout = "AlphanumericalKeyboardLayout"
   case kShowModeDescriptionOnActivatingServer = "ShowModeDescriptionOnActivatingServer"
@@ -88,7 +80,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kMixedAlphanumericalEnabled = "MixedAlphanumericalEnabled"
   case kMixedAlnumJudgeReadingsBySequentialRawKeyOrder = "MixedAlnumJudgeReadingsBySequentialRawKeyOrder"
   case kEnableLatchedAlnumStateInMixedAlnumMode = "EnableLatchedAlnumStateInMixedAlnumMode"
-  case kFuriousTypingEnabled4Pinyin = "FuriousTypingEnabled4Pinyin"
   case kFuriousTypingEnabled4Zhuyin = "FuriousTypingEnabled4Zhuyin"
   case kCNS11643Enabled = "CNS11643Enabled"
   case kSymbolInputEnabled = "SymbolInputEnabled"
@@ -112,8 +103,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kMaxCandidateLength = "MaxCandidateLength"
   case kBeepSoundPreference = "BeepSoundPreference"
   case kShouldNotFartInLieuOfBeep = "ShouldNotFartInLieuOfBeep"
-  case kShowHanyuPinyinInCompositionBuffer = "ShowHanyuPinyinInCompositionBuffer"
-  case kInlineDumpPinyinInLieuOfZhuyin = "InlineDumpPinyinInLieuOfZhuyin"
   case kFetchSuggestionsFromPerceptionOverrideModel = "FetchSuggestionsFromPerceptionOverrideModel"
   case kUseFixedCandidateOrderOnSelection = "UseFixedCandidateOrderOnSelection"
   case kAutoCorrectReadingCombination = "AutoCorrectReadingCombination"
@@ -162,7 +151,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kUsingHotKeyAssociates = "UsingHotKeyAssociates"
   case kUsingHotKeyCNS = "UsingHotKeyCNS"
   case kUsingHotKeyKanjiConversionMode = "UsingHotKeyKanjiConversionMode"
-  case kUsingHotKeyPinyinZhuyinTypingSwitch = "UsingHotKeyPinyinZhuyinTypingSwitch"
   case kUsingHotKeyHalfWidthPunctuation = "UsingHotKeyHalfWidthPunctuation"
   case kUsingHotKeyCurrencyNumerals = "UsingHotKeyCurrencyNumerals"
   case kUsingHotKeyCassette = "UsingHotKeyCassette"
@@ -618,13 +606,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
 extension UserDef {
   public var validNumeralValueRange: ClosedRange<Int>? {
     switch self {
-    case .kKeyboardParser4Pinyin:
-      // 拼音 parser 的值域：100…105 為原廠各拼音方案。雙拼方案族（200 起）另立一鍵，
-      // 故此處不得收 200 以上之值——否則「拼音槽混入雙拼值」會通過逐鍵驗證。
-      100 ... 105
-    case .kKeyboardParser4Dualpin:
-      // 雙拼 parser 的值域：200 為自訂案、201…202 為原廠兩案（見 `KeyboardParser`）。
-      200 ... 202
     case .kKeyboardParser4Zhuyin:
       // 注音 parser 的值域。
       0 ... 10
@@ -734,12 +715,7 @@ extension UserDef {
     case .kExternalRerankerManifestPath: return .string("")
     case .kExternalRerankerDisabledClients: return .arrayOfStrings([])
     case .kKanjiConversionPreferences: return .integer(0)
-    case .kKeyboardParser4Pinyin: return .integer(100)
-    case .kKeyboardParser4Dualpin: return .integer(201) // 微軟雙拼（`ofDualpinMSPY`）。
     case .kKeyboardParser4Zhuyin: return .integer(0)
-    case .kPinyinTypingEnabled: return .bool(false)
-    case .kDualpinEnabledForPinyinTyping: return .bool(false)
-    case .kDualpinSchemaJSON: return .string("")
     case .kBasicKeyboardLayout: return .string(Self.kDefaultBasicKeyboardLayout)
     case .kAlphanumericalKeyboardLayout: return .string(Self.kDefaultAlphanumericalKeyboardLayout)
     case .kShowModeDescriptionOnActivatingServer: return .bool(false)
@@ -765,7 +741,6 @@ extension UserDef {
     case .kMixedAlphanumericalEnabled: return .bool(false)
     case .kMixedAlnumJudgeReadingsBySequentialRawKeyOrder: return .bool(true)
     case .kEnableLatchedAlnumStateInMixedAlnumMode: return .bool(false)
-    case .kFuriousTypingEnabled4Pinyin: return .bool(true)
     case .kFuriousTypingEnabled4Zhuyin: return .bool(false)
     case .kCNS11643Enabled: return .bool(false)
     case .kSymbolInputEnabled: return .bool(true)
@@ -789,8 +764,6 @@ extension UserDef {
     case .kMaxCandidateLength: return .integer(10)
     case .kBeepSoundPreference: return .integer(2)
     case .kShouldNotFartInLieuOfBeep: return .bool(true)
-    case .kShowHanyuPinyinInCompositionBuffer: return .bool(false)
-    case .kInlineDumpPinyinInLieuOfZhuyin: return .bool(false)
     case .kFetchSuggestionsFromPerceptionOverrideModel: return .bool(true)
     case .kUseFixedCandidateOrderOnSelection: return .bool(false)
     case .kAutoCorrectReadingCombination: return .bool(true)
@@ -833,7 +806,6 @@ extension UserDef {
     case .kUsingHotKeyAssociates: return .bool(true)
     case .kUsingHotKeyCNS: return .bool(true)
     case .kUsingHotKeyKanjiConversionMode: return .bool(true)
-    case .kUsingHotKeyPinyinZhuyinTypingSwitch: return .bool(true)
     case .kUsingHotKeyHalfWidthPunctuation: return .bool(true)
     case .kUsingHotKeyCurrencyNumerals: return .bool(true)
     case .kUsingHotKeyCassette: return .bool(true)
@@ -943,30 +915,9 @@ extension UserDef {
           2: "i18n:KanjiConversionMode.JIS",
         ]
       )
-    case .kKeyboardParser4Pinyin: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kKeyboardParser4Pinyin.shortTitle",
-        description: "i18n:UserDef.kKeyboardParser4Pinyin.description"
-      )
     case .kKeyboardParser4Zhuyin: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kKeyboardParser4Zhuyin.shortTitle",
         description: "i18n:UserDef.kKeyboardParser4Zhuyin.description"
-      )
-    case .kKeyboardParser4Dualpin: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kKeyboardParser4Dualpin.shortTitle",
-        description: "i18n:UserDef.kKeyboardParser4Dualpin.description"
-      )
-    case .kPinyinTypingEnabled: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kPinyinTypingEnabled.shortTitle",
-        description: "i18n:UserDef.kPinyinTypingEnabled.description"
-      )
-    case .kDualpinEnabledForPinyinTyping: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kDualpinEnabledForPinyinTyping.shortTitle",
-        description: "i18n:UserDef.kDualpinEnabledForPinyinTyping.description"
-      )
-    case .kDualpinSchemaJSON: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kDualpinSchemaJSON.shortTitle",
-        description: "i18n:UserDef.kDualpinSchemaJSON.description",
-        minimumOS: 14
       )
     case .kBasicKeyboardLayout: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kBasicKeyboardLayout.shortTitle",
@@ -1120,10 +1071,6 @@ extension UserDef {
         shortTitle: "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.shortTitle",
         description: "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.description"
       )
-    case .kFuriousTypingEnabled4Pinyin: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kFuriousTypingEnabled4Pinyin.shortTitle",
-        description: "i18n:UserDef.kFuriousTypingEnabled4Pinyin.description"
-      )
     case .kFuriousTypingEnabled4Zhuyin: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kFuriousTypingEnabled4Zhuyin.shortTitle",
         description: "i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description"
@@ -1257,13 +1204,6 @@ extension UserDef {
         userDef: self,
         shortTitle: "i18n:UserDef.kShouldNotFartInLieuOfBeep.shortTitle",
         description: "i18n:UserDef.kShouldNotFartInLieuOfBeep.description"
-      )
-    case .kShowHanyuPinyinInCompositionBuffer: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kShowHanyuPinyinInCompositionBuffer.shortTitle"
-      )
-    case .kInlineDumpPinyinInLieuOfZhuyin: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kInlineDumpPinyinInLieuOfZhuyin.shortTitle",
-        description: "i18n:UserDef.kInlineDumpPinyinInLieuOfZhuyin.description"
       )
     case .kFetchSuggestionsFromPerceptionOverrideModel: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kFetchSuggestionsFromPerceptionOverrideModel.shortTitle",
@@ -1465,10 +1405,6 @@ extension UserDef {
         userDef: self,
         shortTitle: "i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle"
       )
-    case .kUsingHotKeyPinyinZhuyinTypingSwitch: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kUsingHotKeyPinyinZhuyinTypingSwitch.shortTitle"
-      )
     case .kUsingHotKeyHalfWidthPunctuation: return .init(
         userDef: self,
         shortTitle: "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle"
@@ -1539,9 +1475,7 @@ extension UserDef {
     #"Unihan: %s"# + "\t" + #"@WEB:https://www.unicode.org/cgi-bin/GetUnihanData.pl?codepoint=%s"#,
     #"Zi-Hi: %s"# + "\t" + #"@WEB:https://zi-hi.com/sp/uni/%s"#,
     #"HTML Ruby Zhuyin: %s"# + "\t" + #"@SEL:copyRubyHTMLZhuyinTextbookStyle:"#,
-    #"HTML Ruby Pinyin: %s"# + "\t" + #"@SEL:copyRubyHTMLHanyuPinyinTextbookStyle:"#,
     #"Zhuyin Annotation: %s"# + "\t" + #"@SEL:copyInlineZhuyinAnnotationTextbookStyle:"#,
-    #"Pinyin Annotation: %s"# + "\t" + #"@SEL:copyInlineHanyuPinyinAnnotationTextbookStyle:"#,
     #"Braille 1947: %s"# + "\t" + #"@SEL:copyBraille1947:"#,
     #"Braille 2018: %s"# + "\t" + #"@SEL:copyBraille2018:"#,
     #"Baidu: %s"# + "\t" + #"@WEB:https://www.baidu.com/s?wd=%s"#,

@@ -50,7 +50,7 @@ extension LXAssembly {
 
     var isLoaded: Bool { !entries.isEmpty }
 
-    internal static func cnvNGramKeyFromPinyinToPhona(target: String) -> String {
+    internal static func normalizedNGramKey(target: String) -> String {
       guard target.contains("("), target.contains(","), target.contains(")") else {
         return target
       }
@@ -122,7 +122,7 @@ extension LXAssembly {
           return true
         }
         guard let keyRange, valueCellCount > 0 else { return }
-        let convertedKey = Self.cnvNGramKeyFromPinyinToPhona(
+        let convertedKey = Self.normalizedNGramKey(
           target: String(decoding: rawData[keyRange], as: UTF8.self)
         )
         let lineRef = AssociatesLineRef(
@@ -202,7 +202,7 @@ extension LXAssembly {
 
     // MARK: Private
 
-    /// 轉換後 keys 的 UTF-8 位元組 blob（key 經 `cnvNGramKeyFromPinyinToPhona` 轉換，非原文子字串）。
+    /// 轉換後 keys 的 UTF-8 位元組 blob（key 經 `normalizedNGramKey` 轉換，非原文子字串）。
     private var keyData: [UInt8] = []
     /// 按 key bytes 排序的索引；同 key 多行時 refs 依行位置排列。
     private var entries: [AssociatesEntry] = []

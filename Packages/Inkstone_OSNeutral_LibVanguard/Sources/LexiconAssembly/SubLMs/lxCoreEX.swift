@@ -603,7 +603,7 @@ extension LXAssembly {
       var issue: String?
     }
 
-    /// 轉換後注音 keys 的 UTF-8 位元組 blob（key 經 `convertToPhonabets` 轉換，非原文子字串）。
+    /// 正規化後注音 keys 的 UTF-8 位元組 blob（key 經 `convertToPhonabets` 轉換，非原文子字串）。
     private var keyData: [UInt8] = []
     /// 按 key bytes 排序的行索引；同 key 的行依檔案行序排列。
     private var entries: [CoreEXEntry] = []

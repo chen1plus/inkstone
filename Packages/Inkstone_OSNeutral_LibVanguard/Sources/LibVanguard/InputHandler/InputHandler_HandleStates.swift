@@ -50,48 +50,18 @@ extension InputHandlerProtocol {
     // 前方讀音桶：拼音側須先由字母流反推可能之注音音節、再展開聲調；注音側之未完成
     // 音節本身即為讀音，逕行展開聲調變體即可（聲調已進注拼槽時即為唯一解）。
     let bucket: [String]
-    if composer.isPinyinMode {
-      // 拼音側：聲調一旦進入注拼槽，字母流之切分語義即不再單純
-      // （§3.2 條件 ②），故有聲調時不提供前方上下文。
-      guard composer.intonation.isEmpty else { return nil }
-      let romaji = composer.romajiBuffer
-      // 雙拼之首鍵尚未成碼時組音區為空，但該鍵所能開啟之諸碼已足以推算桶——狂打之
-      // copilot 窗於首鍵按下時即成立，不必等次鍵（事主 2026-10-13）。
-      var tonelessZhuyin: [String]
-      if romaji.isEmpty {
-        tonelessZhuyin = dualpinPendingPrefixReadingKeys()
-        guard !tonelessZhuyin.isEmpty else { return nil }
-      } else {
-        tonelessZhuyin = Tekkon.PinyinTrie.shared(parser: composer.parser)
-          .zhuyinReadings(forPinyinFragment: romaji)
-      }
-      bucket = tonelessZhuyin.flatMap { Tekkon.makeToneInsensitiveVariants(of: $0) }
+    // 注音側：未完成音節即讀音本體、無須反推；與顯示源共用同一判準。
+    guard let zhuyin = furiousFrontUnfinishedReading else { return nil }
+    if composer.intonation.isEmpty {
+      // 「未完成之合法前綴」（單聲母／單介音等）：以音節索引補全為以該前綴起首之全部完整讀音；
+      // 簡拼路徑（≥ 2 格）適用時不展開，整詞候選由簡拼查詢供給。
+      let index = Tekkon.SyllableIndex.shared(parser: composer.parser)
+      let expands = furiousZhuyinAbbreviationCells == nil
+        && !index.isComplete(zhuyin) && index.isPrefix(zhuyin)
+      let stems = expands ? index.completions(of: zhuyin) : [zhuyin]
+      bucket = stems.flatMap { Tekkon.makeToneInsensitiveVariants(of: $0) }
     } else {
-      // 注音側：未完成音節即讀音本體、無須反推；與顯示源共用同一判準（連聲調之有無
-      // 一併沿用），以免「窗開了、桶卻空著」或「桶由無讀音之聲調槽生成」。
-      guard let zhuyin = furiousFrontUnfinishedReading else { return nil }
-      if composer.intonation.isEmpty {
-        // 「未完成之合法前綴」（單聲母／單介音等，如今日之 16 條嚴格前綴）：其本身非任何
-        // 詞條之讀音 ⇒ 逕行展開聲調變體只會得到一批無效鍵（實測：注音 ㄎ 自成一拍時之窗內
-        // 僅有讀音回聲「ㄎ」，而拼音 k 之窗內有 376 筆真候選）。故**於簡拼路徑不適用時**
-        // 以排列中立之音節索引補全為「以該前綴起首之全部完整讀音」——與拼音側
-        // `zhuyinReadings(forPinyinFragment:)` 同構（實測同一拍之兩側桶同為 100 鍵：
-        // 20 讀音 × 5 聲調），桶內之鍵因而是真讀音、可命中詞條。
-        // - Important: **簡拼路徑（≥ 2 格）適用時不展開**：該情境下整詞候選由簡拼查詢供給、
-        //   尾端之讀音原字串回退值（`rawReadingFallbackWeight`）亦賴此桶（P262）；若一併展開，
-        //   該族之真候選會灌滿窗並埋掉整詞候選（實測：ㄎㄐ 之窗由 `["科技","科記","科際","ㄐ"]`
-        //   變為數百筆 ㄐ 族單字）。
-        // - Note: 此處之 `isComplete` 只判「是否還需要補全」，**不是**「可否提交」之依據
-        //   （見 `Tekkon.SyllableIndex.isComplete(_:)` 之警告）：完整音節照舊只展開自身之
-        //   聲調變體，前綴則補全——兩者之固化語義皆為「只插桶、不覆寫」。
-        let index = Tekkon.SyllableIndex.shared(parser: composer.parser)
-        let expands = furiousZhuyinAbbreviationCells == nil
-          && !index.isComplete(zhuyin) && index.isPrefix(zhuyin)
-        let stems = expands ? index.completions(of: zhuyin) : [zhuyin]
-        bucket = stems.flatMap { Tekkon.makeToneInsensitiveVariants(of: $0) }
-      } else {
-        bucket = [zhuyin]
-      }
+      bucket = [zhuyin]
     }
     guard !bucket.isEmpty else { return nil }
     // 以組字器副本（copilot）試算前方組句；不影響原組字器。
@@ -156,29 +126,6 @@ extension InputHandlerProtocol {
     return candidates
   }
 
-  /// 狂打模式的前方簡拼整詞上下文（R2-α）：注拼槽整段無法展開成單一音節桶時
-  /// （如「ysxb」），以 chop＋deduct 產生「每位置的 & 連接前綴候選」。
-  ///
-  /// 與 `furiousFrontContext` 互斥：單音節前綴走既有桶路徑，多音節簡拼走本路徑。
-  /// 回傳的 cells 可直接餵給 `LXQuerier.abbreviatedWordCandidates(keysChopped:)`。
-  /// 以注拼槽現況為準；R3-a 的自動套用需「含本拍字元」的版本，走 `furiousAbbreviatedCells(romaji:)`。
-  /// - Important: **本屬性為拼音專屬**（cells 由拼音字母流經 `PinyinTrie` 推得）；
-  ///   注音側之對位為 `furiousZhuyinAbbreviationCells`。
-  ///   該專屬性**由本閘門強制**（P319）：`composer.romajiBuffer` 於注音模式下亦非空——它只是
-  ///   聲介韻之拼音投影，而注音側之 `doBackSpace` 只清聲介韻調、**不回寫**該投影
-  ///   （`_needsRomajiUpdate` 亦未舉），故注音狂打打字後刪鍵即得**殘留之舊投影**
-  ///   （實測 ㄍㄠㄎㄜㄐㄧ 刪兩下後，注拼槽已空而投影仍為 `ji`）。該殘留值有兩個消費端，
-  ///   皆只對拼音有意義：①`generateStateOfInputting` 之 Tooltip 分支（會把它當 Tooltip
-  ///   內容顯示）；②簡拼整詞候選。
-  var furiousAbbreviatedCells: [String]? {
-    guard isFuriousTypingModeEffective, isPinyinFamilyTypingMode else { return nil }
-    guard composer.intonation.isEmpty else { return nil }
-    let romaji = composer.romajiBuffer
-    guard !romaji.isEmpty else { return nil }
-    guard assembler.isCursorAtAssemblerEdge(direction: .front) else { return nil }
-    return furiousAbbreviatedCells(romaji: romaji)
-  }
-
   /// 注音狂打之簡拼 cells（α 之**注音對位**）：逐位置之注音前綴，供整詞簡拼查詢。
   ///
   /// 取法：自組字器尾端起、向前收集**單注音鍵**（至多 3 個；遇非單注音鍵即停），
@@ -186,13 +133,12 @@ extension InputHandlerProtocol {
   /// 組字器尾段為 `["ㄍ","ㄋ"]`、注拼槽為「ㄋ」⇒ cells ＝ `["ㄍ","ㄋ","ㄋ"]`。
   ///
   /// - Note: **不新增任何狀態**——該序列本即完整存在於「組字器尾段 ＋ 注拼槽」，
-  ///   故 P255 之「注音不寫 `furiousTrail`」斷言照舊（trail 之語義仍為拼音字母 blob）。
   /// - Note: cells 少於 2 格時回傳 `nil`：單一格即「整個聲母家族」（實測 ㄍ 有 59 筆同族
   ///   讀音），作為簡拼查詢只會灌爆候選窗、無資訊量。
   var furiousZhuyinAbbreviationCells: [String]? {
     guard isZhuyinFuriousTypingModeEffective else { return nil }
     var cells: [String] = []
-    let pendingReading = composer.getComposition(isHanyuPinyin: false)
+    let pendingReading = composer.getComposition()
     if !pendingReading.isEmpty { cells.append(pendingReading) }
     for key in assembler.keys.reversed() {
       guard cells.count < Self.maxZhuyinAbbreviationCells else { break }
@@ -240,27 +186,6 @@ extension InputHandlerProtocol {
       supplyLimit: Self.copilotSupplementalSupplyLimit,
       perKeyEntryLimit: LXAssembly.FuriousCopilotLimits.perKeyEntryLimit
     )
-  }
-
-  /// 以給定拼音字母流計算簡拼整詞的 cells（前述閘門由呼叫方把守）。
-  /// 跨檔案 extension（`InputHandler_FuriousResegmentation` 的 α 自動套用）亦需使用，
-  /// 故不設為 private。
-  func furiousAbbreviatedCells(romaji: String) -> [String]? {
-    let trie = Tekkon.PinyinTrie.shared(parser: composer.parser)
-    let chopped = trie.chop(romaji)
-    guard chopped.count >= 2 else { return nil }
-    let cells = trie.deductChoppedPinyinToZhuyin(chopped)
-    guard cells.count >= 2, cells.allSatisfy({ !$0.isEmpty }) else { return nil }
-    return cells
-  }
-
-  /// 以整詞簡拼查詢（R2-α）生成前方候選。
-  ///
-  /// 依分數降冪排序（置頂為最佳整詞猜測），詞值去重已由語言模組完成。
-  func buildFuriousAbbreviatedCandidates(cells: [String]) -> [CandidateInState] {
-    currentLM.lxQuerier.abbreviatedWordCandidates(keysChopped: cells).map {
-      (keyArray: $0.keyArray, value: $0.current)
-    }
   }
 
   /// 依據已通過閘門的前方上下文生成候選清單。
@@ -423,15 +348,6 @@ extension InputHandlerProtocol {
         )
       }
     }
-    // trail＋注拼槽聯合重切候選——「fangan」連打時 copilot 窗即呈現「反感」
-    // （fan|gan）類替代切分整詞候選（與「fan gan」分開打的體驗一致）。
-    furiousCoSegmentedOffers = buildFuriousCoSegmentedOffers()
-    for offer in furiousCoSegmentedOffers {
-      guard seenValues.insert(offer.value).inserted else { continue }
-      ranked.append(
-        (keyArray: offer.keyArray, value: offer.value, weight: offer.weight, abbreviationOrder: nil)
-      )
-    }
     // 排序鍵之「段數」：`keyArray` 為前方讀音桶本身者（桶釘候選）代表**一個**位置、
     // 其 `keyArray.count` 是桶內諸多讀音而非段數——故一律折算為 1（P261）。
     func effectiveSegmentCount(_ keyArray: [String]) -> Int {
@@ -460,8 +376,7 @@ extension InputHandlerProtocol {
   ///
   /// 先清空注拼槽、把候選的讀音（或讀音桶）插入組字器，再對 anchor 起的新 span 覆寫
   /// 使用者指定的詞音配對。任一環節失敗時靜默退回，不更動既有狀態語義。
-  /// **注拼槽之清空與還原為兩側通用**（整體快照／還原，而非拼音專屬之 `replacePinyinBuffer`）
-  /// ——注音狂打亦有前方待確認音節，本函式不再假設注拼槽內是拼音字母流。
+  /// 注拼槽之清空與還原採整體快照／還原。
   /// 注意：僅當確認來自**使用者顯式選字**（Shift+選字鍵／滑鼠點選，`memorizePOM: true`）
   /// 時才收集 POM 觀察；Enter 固化高亮候選（`memorizePOM` 預設 false）不寫入——copilot 未經
   /// 使用者逐字確認的最佳猜測不應寫入漸退記憶模組（否則記憶的短詞會綁架長詞的組句，
@@ -474,54 +389,36 @@ extension InputHandlerProtocol {
     memorizePOM: Bool = false
   ) {
     // 閘門再驗：與預覽／候選清單共用同一套守衛。
-    guard hasFuriousFrontPending else { return }
-    // P164 補修：聯合重切候選（trail＋注拼槽替代切分）確認——執行切分替換、
-    // trail 更新為新切分、清注拼槽；不遞交、不寫 POM 觀察（讀音層變更）。
-    if applyFuriousCoSegmentedOfferIfAny(candidate: candidate) { return }
-    // α 路徑：注拼槽整段無法展開成單一音節桶（如「ysxb」）時，以簡拼整詞候選確認。
-    let furiousContext = furiousFrontContext
-    let abbreviatedCells = furiousContext == nil ? furiousAbbreviatedCells : nil
-    guard furiousContext != nil || abbreviatedCells != nil else { return }
-    invalidateFuriousTrail() // 就地選字為使用者顯式干涉：狂拼 trail 失效。
+    guard hasFuriousFrontPending, let furiousContext = furiousFrontContext else { return }
     furiousHighlightOverride = nil // 高亮覆寫僅供當拍消費。
-    let bucket = furiousContext?.bucket ?? []
+    let bucket = furiousContext.bucket
     guard !candidate.value.isEmpty else { return }
     let preservedSentenceBeforeConsolidation = assembler.assembledSentence
     let preservedCursorPosition = actualNodeCursorPosition
-    // 注拼槽暫存整體快照：拼音側為待切分之字母流、注音側為未完成之音節。
-    // 前方候選一旦套用，該暫存即被候選之讀音覆蓋，故先清空；失敗時整槽還原
-    // （比逐欄重建更忠實，且兩側共用同一段碼）。
+    // 注拼槽暫存整體快照：前方候選一旦套用，該暫存即被候選之讀音覆蓋，故先清空；
+    // 失敗時整槽還原。
     let composerBackup = composer
-    // 雙拼：該拍之「未完成讀音」即待配之首鍵（碼未成，故組音區尚空）。使用者既已顯式選字，
-    // 翻譯狀態機之該首鍵即告消耗——否則緊接之次鍵會與同一首鍵再次成碼（同一音節重複入庫）。
-    let consumesDualpinFirstKey = typingMode == .DualPin && composer.romajiBuffer.isEmpty
     composer.clear()
     // 中英混合輸入回退側：讀音素材住混打緩衝區。候選一旦套用，該緩衝即被候選之讀音
-    // 取代（與注拼槽同理）⇒ 一併清空；套用失敗時整段還原（與 `composerBackup` 同構）。
+    // 取代（與注拼槽同理）⇒ 一併清空；套用失敗時整段還原。
     let mixedAlnumBackup = mixedAlnumConfig.buffer
     let clearsMixedAlnumBuffer = mixedAlnumZhuyinFuriousInEffect
     if clearsMixedAlnumBuffer { mixedAlnumConfig.resetContent() }
-    // 三路徑套用（置頂無橫跨／跨邊界／前方單音節）共用於真實確認與高亮預覽。
     var pomObservation: Homa.PerceptionIntel?
     let outcome = applyFuriousFrontCandidate(
       candidate, to: assembler, bucket: bucket,
-      appendsPendingAbbreviation: abbreviatedCells != nil,
       perceptionHandler: memorizePOM ? { pomObservation = $0 } : nil
     )
     switch outcome {
     case .failed:
-      // 失敗防禦：復原注拼槽暫存（與混打緩衝），靜默退回。
       composer = composerBackup
       if clearsMixedAlnumBuffer { mixedAlnumConfig.buffer = mixedAlnumBackup }
       return
     case .inserted:
-      // 覆寫失敗：保留已插入讀音（組句結果與 copilot 預覽一致）。
-      if consumesDualpinFirstKey { dualpinFlushPending() }
       return
     case .overridden:
       break
     }
-    if consumesDualpinFirstKey { dualpinFlushPending() }
     // 僅使用者顯式選字（memorizePOM）才進入 POM 觀察；Enter 固化高亮候選不寫入。
     guard memorizePOM else { return }
     memorizeFuriousPOMObservation(
@@ -547,7 +444,6 @@ extension InputHandlerProtocol {
             $0.keyArray == candidate.keyArray && $0.value == candidate.value
           })
     else { return false }
-    invalidateFuriousTrail() // 使用者顯式選字：狂打狀態失效（與 copilot 之就地選字同義）。
     furiousHighlightOverride = nil // 高亮覆寫僅供當拍消費。
     let preservedSentenceBeforeConsolidation = assembler.assembledSentence
     let preservedCursorPosition = actualNodeCursorPosition
@@ -655,12 +551,9 @@ extension InputHandlerProtocol {
       guard prefs.mixedAlphanumericalEnabled, !mixedAlphanumericalBuffer.isEmpty else { return nil }
       return mixedAlphanumericalBuffer
     }()
-    // ★ 雙拼模式：待配之首鍵**原樣顯示**（雙拼使用者未必識得注音，故不作文音前綴之展開）。
-    // 此顯示只入組字區、不入注拼槽；`dualpinPendingDisplayText` 不觸發方案解析。
-    let dualpinReading = dualpinPendingDisplayText
     let reading: String = noReading
       ? ""
-      : (dualpinReading ?? mixedAlnumReading ?? furiousPreview ?? readingForDisplay)
+      : (mixedAlnumReading ?? furiousPreview ?? readingForDisplay)
     if !reading.isEmpty {
       var newDisplayTextSegments = [String]()
       var temporaryNode = ""
@@ -740,12 +633,6 @@ extension InputHandlerProtocol {
       let tailCandidates = buildFuriousFrontCandidates(from: furiousContext)
       if !tailCandidates.isEmpty { result.candidates = tailCandidates }
     }
-    /// 狂拼模式：注拼槽整段無法展開成單一音節桶（如「ysxb」）時，
-    /// 以整詞簡拼查詢（R2-α）生成候選，使簡拼整詞在 copilot 窗中可選。
-    if furiousContext == nil, let abbreviatedCells = furiousAbbreviatedCells {
-      let abbreviatedCandidates = buildFuriousAbbreviatedCandidates(cells: abbreviatedCells)
-      if !abbreviatedCandidates.isEmpty { result.candidates = abbreviatedCandidates }
-    }
     /// 讀音原文之落點：**copilot 候選窗在場時由該窗頂端之「未完成讀音」區域承載**
     /// （見 `unfinishedReading` 之資料源），Tooltip 讓位——兩者本即重疊於畫面同一處，
     /// 一併顯示即同一段原文說兩次。
@@ -763,8 +650,6 @@ extension InputHandlerProtocol {
     if result.tooltip.isEmpty, result.candidates.isEmpty {
       if prefs.mixedAlphanumericalEnabled, !mixedAlphanumericalBuffer.isEmpty {
         result.tooltip = inlineReadingPreview
-      } else if furiousPreview != nil || (furiousContext == nil && furiousAbbreviatedCells != nil) {
-        result.tooltip = composer.romajiBuffer
       }
       result.tooltipDuration = 0 // 設為 0 使 Tooltip 恆久顯示，直到該原文被確認或清除。
     }
@@ -863,7 +748,6 @@ extension InputHandlerProtocol {
 
   /// 生成「在有單獨的前置聲調符號輸入時」的工具提示。
   var tooltipForStandaloneIntonationMark: String {
-    guard !isComposerUsingPinyin else { return "" }
     guard composer.hasIntonation(withNothingElse: true) else { return "" }
     guard composer.intonation.value != " " else { return "" }
     var result = ContiguousArray<String>()
@@ -1347,7 +1231,6 @@ extension InputHandlerProtocol {
           // 此處刻意使用 Assembler 的 API（assembler.dropKey）以避免呼叫
           // InputHandler 的 dropKey 中所包含的 KeyDropContext 回補邏輯。
           try? assembler.dropKey(direction: .rear)
-          popFuriousTrail(1) // 注拼槽為空時刪除組字器尾鍵：狂拼 trail 精確同步。
           prevReading.1.map(\.description).forEach {
             composer.receiveKey(fromPhonabet: $0.unicodeScalars.first)
           }
@@ -1387,8 +1270,6 @@ extension InputHandlerProtocol {
           try? assembler.dropKey(direction: .rear)
         }
       }
-      // 注拼槽為空時刪除組字器尾鍵：狂拼 trail 精確同步（尾鍵必然為 trail 所對應）。
-      popFuriousTrail(actualSteps)
     } else {
       _ = input.commonKeyModifierFlags == .option
         ? clearComposerAndCalligrapher()
@@ -1469,9 +1350,6 @@ extension InputHandlerProtocol {
       }
     } else {
       clearComposerAndCalligrapher()
-      // ★ P309：雙拼之未完成素材（待配首鍵）住翻譯狀態機、而非注拼槽，故清組音區時須連帶消費，
-      // 否則該首鍵會以幽靈讀音留在顯示上（與 BkSp 之撤銷分支同一口徑）。
-      if typingMode == .DualPin { dualpinFlushPending() }
     }
 
     let inputting = generateStateOfInputting()
@@ -1503,7 +1381,6 @@ extension InputHandlerProtocol {
     guard let session = session else { return false }
     let state = session.state
     guard state.type == .ofInputting else { return false }
-    invalidateFuriousTrail() // 游標離開組字區最前端：狂拼 trail 失效。
 
     if !isComposerOrCalligrapherEmpty {
       errorCallback?("ABC44080")
@@ -1528,7 +1405,6 @@ extension InputHandlerProtocol {
     guard let session = session else { return false }
     let state = session.state
     guard state.type == .ofInputting else { return false }
-    invalidateFuriousTrail() // 游標離開組字區最前端：狂拼 trail 失效。
 
     if !isComposerOrCalligrapherEmpty {
       errorCallback?("9B69908D")
@@ -1617,7 +1493,6 @@ extension InputHandlerProtocol {
     // 狂打之「固化＋開窗＋導航」不一致（事主 2026-10-14 裁定）。
     // 非狂打之雙拼不在此列：彼時半碼雖待配，然非「狂拼之未完成讀音」，其語意另定於 P302。
     let hasPendingReadingMaterial = !composer.isEmpty
-      || (session.isFuriousCopilotCandidateWindowVisible && dualpinPendingDisplayText != nil)
     guard hasPendingReadingMaterial else { return nil }
     guard !input.isHoldingAny([.control, .option, .command]) else { return nil }
     if input.isShiftHeld {
@@ -1649,7 +1524,6 @@ extension InputHandlerProtocol {
     // 注拼槽有未完成拼裝的讀音時，不受理無修飾前後方向鍵的游標移動：
     // 狂拼 copilot 窗可見 → 固化＋開正常選字窗＋同一事件導航高亮；否則 error 退回。
     if let handled = handlePendingReadingCursorKeys(input) { return handled }
-    invalidateFuriousTrail() // 游標移動：狂拼 trail 失效。
 
     if !isComposerOrCalligrapherEmpty {
       errorCallback?("B3BA5257")
@@ -1724,7 +1598,6 @@ extension InputHandlerProtocol {
     // 注拼槽有未完成拼裝的讀音時，不受理無修飾前後方向鍵的游標移動：
     // 狂拼 copilot 窗可見 → 固化＋開正常選字窗＋同一事件導航高亮；否則 error 退回。
     if let handled = handlePendingReadingCursorKeys(input) { return handled }
-    invalidateFuriousTrail() // 游標移動：狂拼 trail 失效。
 
     if !isComposerOrCalligrapherEmpty {
       errorCallback?("6ED95318")
@@ -1797,7 +1670,6 @@ extension InputHandlerProtocol {
   func revolveCandidate(reverseOrder: Bool, softRevolve: Bool = false) -> Bool {
     guard let session = session else { return false }
     let state = session.state
-    invalidateFuriousTrail() // 輪替為使用者顯式干涉：狂拼 trail 失效。
     if isComposerOrCalligrapherEmpty,
        assembler.isEmpty || assembler.assembledSentence.isEmpty { return false }
     guard state.type == .ofInputting else {

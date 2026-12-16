@@ -53,12 +53,7 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _cassettePath.store = store
     _userDataFolderSpecified.store = store
     _appleLanguages.store = store
-    _keyboardParser4Pinyin.store = store
-    _keyboardParser4Dualpin.store = store
     _keyboardParser4Zhuyin.store = store
-    _pinyinTypingEnabled.store = store
-    _dualpinEnabledForPinyinTyping.store = store
-    _dualpinSchemaJSON.store = store
     _kanjiConversionPreferences.store = store
     _basicKeyboardLayout.store = store
     _alphanumericalKeyboardLayout.store = store
@@ -112,8 +107,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _maxCandidateLength.store = store
     _beepSoundPreference.store = store
     _shouldNotFartInLieuOfBeep.store = store
-    _showHanyuPinyinInCompositionBuffer.store = store
-    _inlineDumpPinyinInLieuOfZhuyin.store = store
     _filterNonCNSReadingsForCHTInput.store = store
     _filterFactoryKanjisOfNonCurrentInputMode.store = store
     _romanNumeralOutputFormat.store = store
@@ -135,7 +128,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _usingHotKeyAssociates.store = store
     _usingHotKeyCNS.store = store
     _usingHotKeyKanjiConversionMode.store = store
-    _usingHotKeyPinyinZhuyinTypingSwitch.store = store
     _usingHotKeyHalfWidthPunctuation.store = store
     _usingHotKeyCurrencyNumerals.store = store
     _usingHotKeyCassette.store = store
@@ -144,7 +136,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _mixedAlphanumericalEnabled.store = store
     _mixedAlnumJudgeReadingsBySequentialRawKeyOrder.store = store
     _enableLatchedAlnumStateInMixedAlnumMode.store = store
-    _furiousTypingEnabled4Pinyin.store = store
     _furiousTypingEnabled4Zhuyin.store = store
     _userPhrasesDatabaseBypassed.store = store
     _candidateListTextSize.store = store
@@ -269,23 +260,8 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kAppleLanguages)
   public var appleLanguages: [String]
 
-  @AppProperty(userDef: .kKeyboardParser4Pinyin)
-  public var keyboardParser4Pinyin: Int
-
-  @AppProperty(userDef: .kKeyboardParser4Dualpin)
-  public var keyboardParser4Dualpin: Int
-
   @AppProperty(userDef: .kKeyboardParser4Zhuyin)
   public var keyboardParser4Zhuyin: Int
-
-  @AppProperty(userDef: .kPinyinTypingEnabled)
-  public var pinyinTypingEnabled: Bool
-
-  @AppProperty(userDef: .kDualpinEnabledForPinyinTyping)
-  public var dualpinEnabledForPinyinTyping: Bool
-
-  @AppProperty(userDef: .kDualpinSchemaJSON)
-  public var dualpinSchemaJSON: String
 
   @AppProperty(userDef: .kKanjiConversionPreferences)
   public var kanjiConversionPreferences: Int
@@ -450,12 +426,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kShouldNotFartInLieuOfBeep)
   public var shouldNotFartInLieuOfBeep: Bool
 
-  @AppProperty(userDef: .kShowHanyuPinyinInCompositionBuffer)
-  public var showHanyuPinyinInCompositionBuffer: Bool
-
-  @AppProperty(userDef: .kInlineDumpPinyinInLieuOfZhuyin)
-  public var inlineDumpPinyinInLieuOfZhuyin: Bool
-
   @AppProperty(userDef: .kFilterNonCNSReadingsForCHTInput)
   public var filterNonCNSReadingsForCHTInput: Bool
 
@@ -523,9 +493,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kUsingHotKeyKanjiConversionMode)
   public var usingHotKeyKanjiConversionMode: Bool
 
-  @AppProperty(userDef: .kUsingHotKeyPinyinZhuyinTypingSwitch)
-  public var usingHotKeyPinyinZhuyinTypingSwitch: Bool
-
   @AppProperty(userDef: .kUsingHotKeyHalfWidthPunctuation)
   public var usingHotKeyHalfWidthPunctuation: Bool
 
@@ -550,38 +517,13 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kEnableLatchedAlnumStateInMixedAlnumMode)
   public var enableLatchedAlnumStateInMixedAlnumMode: Bool
 
-  @AppProperty(userDef: .kFuriousTypingEnabled4Pinyin)
-  public var furiousTypingEnabled4Pinyin: Bool
-
   @AppProperty(userDef: .kFuriousTypingEnabled4Zhuyin)
   public var furiousTypingEnabled4Zhuyin: Bool
 
-  /// 舊版單一注拼槽 parser 屬性的相容層：依當前打字模式（注音/拼音）讀寫各自的 parser 槽位。
-  ///
-  /// - getter：`pinyinTypingEnabled` 時讀 `keyboardParser4Pinyin`，否則讀 `keyboardParser4Zhuyin`。
-  /// - setter：依給定值的語系自動分流——拼音方案（100…105）寫入 `keyboardParser4Pinyin` 並開啟
-  ///   `pinyinTypingEnabled`；雙拼方案（200 起）寫入 `keyboardParser4Dualpin` 並開啟
-  ///   `pinyinTypingEnabled` 與 `dualpinEnabledForPinyinTyping`（雙拼係拼音打字之加掛模式，
-  ///   故兩閘皆須開，否則該值寫入後即無處生效）；注音方案（< 100）寫入 `keyboardParser4Zhuyin`
-  ///   並關閉 `pinyinTypingEnabled`。
-  ///
-  /// - Remark: getter 恆回拼音／注音方案，不回雙拼方案——雙拼之選擇以 `keyboardParser4Dualpin`
-  ///   為單一正本（見 `InputHandlerProtocol.currentKeyboardParserType`）。
+  /// 注音鍵盤排列偏好。
   public var keyboardParser: Int {
-    get { pinyinTypingEnabled ? keyboardParser4Pinyin : keyboardParser4Zhuyin }
-    set {
-      if KeyboardParser(rawValue: newValue)?.isDualpin == true {
-        keyboardParser4Dualpin = newValue
-        pinyinTypingEnabled = true
-        dualpinEnabledForPinyinTyping = true
-      } else if newValue >= 100 {
-        keyboardParser4Pinyin = newValue
-        pinyinTypingEnabled = true
-      } else {
-        keyboardParser4Zhuyin = newValue
-        pinyinTypingEnabled = false
-      }
-    }
+    get { keyboardParser4Zhuyin }
+    set { keyboardParser4Zhuyin = newValue }
   }
 
   @AppProperty(userDef: .kUserPhrasesDatabaseBypassed)
@@ -681,18 +623,10 @@ extension PrefMgr {
   public func fixOddPreferencesCore() {
     // 自動糾正選字鍵 (利用其 didSet 特性)
     candidateKeys = candidateKeys
-    // 注拼槽注音排列選項糾錯：注音／拼音／雙拼三槽各自檢查，非法值各自歸回預設。
-    // 三槽之值域互斥（注音 0…10、拼音 100…105、雙拼 200…202），故不得只驗「是否為合法 enum
-    // 值」——`KeyboardParser(rawValue:)` 對三族一律非 nil，混槽之值會就此矇混過關
-    // （例如拼音槽裡放了 201，逐鍵驗證與夾值皆須拒絕）。
-    if KeyboardParser(rawValue: keyboardParser4Zhuyin)?.isZhuyin != true {
+    // 注音排列選項糾錯：非法值歸回預設大千排列。
+    // 注音側之值域為 0…10，`KeyboardParser(rawValue:)` 對超出者回傳 nil。
+    if KeyboardParser(rawValue: keyboardParser4Zhuyin) == nil {
       keyboardParser4Zhuyin = 0
-    }
-    if KeyboardParser(rawValue: keyboardParser4Pinyin)?.isPinyin != true {
-      keyboardParser4Pinyin = 100
-    }
-    if KeyboardParser(rawValue: keyboardParser4Dualpin)?.isDualpin != true {
-      keyboardParser4Dualpin = KeyboardParser.ofDualpinMSPY.rawValue
     }
     // 漢字轉換（當代繁體/康熙/JIS）的枚舉值糾錯。
     if ![0, 1, 2].contains(kanjiConversionPreferences) {
@@ -776,16 +710,10 @@ extension PrefMgr {
       }
       defaults.removeObject(forKey: oldKey)
     }
-    // 遷移舊設定：單一 KeyboardParser → 注音/拼音雙槽位（P153）。
-    // 依舊值的語系分流：≥100（拼音系）寫入 4Pinyin 並開啟拼音模式；
-    // <100（注音系）寫入 4Zhuyin 並關閉拼音模式。遷移完畢後移除舊 key。
+    // 遷移舊設定：單一 KeyboardParser → 注音槽位。拼音已移除，舊拼音值忽略。
     if let oldParser = defaults.object(forKey: "KeyboardParser") as? Int {
-      if oldParser >= 100 {
-        keyboardParser4Pinyin = oldParser
-        pinyinTypingEnabled = true
-      } else {
+      if oldParser < 100 {
         keyboardParser4Zhuyin = oldParser
-        pinyinTypingEnabled = false
       }
       defaults.removeObject(forKey: "KeyboardParser")
     }
@@ -809,14 +737,17 @@ extension PrefMgr {
       usingHotKeyHalfWidthPunctuation = defaults.bool(forKey: "UsingHotKeyHalfWidthASCII")
       defaults.removeObject(forKey: "UsingHotKeyHalfWidthASCII")
     }
-    // 遷移舊設定：狂打 pref 更名並兩分
-    // （"FuriousTypingEnabled" → "FuriousTypingEnabled4Pinyin" ＋ 新增 "FuriousTypingEnabled4Zhuyin"）。
-    // 舊 key 之用戶設定值只搬移至**拼音**側；注音側維持其出廠預設（false）——該側在舊版並不存在，
-    // 任何「推測之值」都是捏造（§6.3 之要點 2）。以「舊 key 存在與否」為閘、處理完即刪，故冪等
-    // （§0.3 之約束 2：本函式於每次 `InputSession.activateServer()` 執行）。
-    if defaults.object(forKey: "FuriousTypingEnabled") != nil {
-      furiousTypingEnabled4Pinyin = defaults.bool(forKey: "FuriousTypingEnabled")
-      defaults.removeObject(forKey: "FuriousTypingEnabled")
+    // 狂打 pref 現僅保留注音側（`FuriousTypingEnabled4Zhuyin`）；清除舊版拼音狂打鍵。
+    defaults.removeObject(forKey: "FuriousTypingEnabled")
+    defaults.removeObject(forKey: "FuriousTypingEnabled4Pinyin")
+    // 清除已移除之拼音／雙拼設定鍵。
+    for removedKey in [
+      "KeyboardParser4Pinyin", "KeyboardParser4Dualpin", "PinyinTypingEnabled",
+      "DualpinEnabledForPinyinTyping", "DualpinSchemaJSON",
+      "ShowHanyuPinyinInCompositionBuffer", "InlineDumpPinyinInLieuOfZhuyin",
+      "UsingHotKeyPinyinZhuyinTypingSwitch",
+    ] {
+      defaults.removeObject(forKey: removedKey)
     }
     // 遷移舊設定：外置原廠辭典 → 副廠核心辭典（P379）。
     // 舊鍵存在即搬值並移除；兩鍵並存時以舊鍵為準（沿 `FuriousTypingEnabled` 等段之既有慣例）。

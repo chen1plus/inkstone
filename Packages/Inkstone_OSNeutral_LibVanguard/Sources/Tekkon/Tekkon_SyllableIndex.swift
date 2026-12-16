@@ -7,9 +7,9 @@ import Foundation
 // MARK: - Tekkon.SyllableIndex
 
 extension Tekkon {
-  /// 漢語音節之唯讀前綴索引。
+  /// 注音音節之唯讀前綴索引。
   ///
-  /// 由 `Tekkon.mapHanyuPinyin` 之注音詞幹（426 條）派生，含其全部非空前綴（442 條）。
+  /// 由 `Tekkon.allBopomofoStems` 之注音詞幹（426 條）派生，含其全部非空前綴（442 條）。
   /// 它只回答**一問**：「此串是否還可能延伸成某個合法讀音」——即前綴之成員資格。
   ///
   /// - Important: 本型別**不**回答「此串在辭典內有無詞條」。那是辭典（`LXFacade` 之查詢鏈）
@@ -63,8 +63,7 @@ extension Tekkon {
 
     /// 取得共用之索引。
     ///
-    /// 快取範式與 `Tekkon.PinyinTrie.shared(parser:)` 一致：`NSLock` ＋
-    /// `nonisolated(unsafe) private static var`（本模組不受
+    /// 快取範式：`NSLock` ＋ `nonisolated(unsafe) private static var`（本模組不受
     /// `defaultIsolation(MainActor.self)` 規範，故此處為 SE-0412 意義下之全域可變共享狀態，
     /// 必須明示其同步責任在本型別之 `sharedCacheLock`）。
     ///
@@ -119,15 +118,15 @@ extension Tekkon {
     // 全域可變共享狀態：必須以 `nonisolated(unsafe)` 明示其同步責任在本型別的 `sharedCacheLock`。
     nonisolated(unsafe) private static var sharedCache: Self?
 
-    /// 讀音詞幹之唯一來源：`mapHanyuPinyin` 之 value（注音），去重後升冪。
+    /// 讀音詞幹之唯一來源：`Tekkon.allBopomofoStems`（去重後升冪）。
     ///
     /// 之所以以它為正本：它是引擎既有之權威表，`MandarinParser.allPossibleReadings` 亦以它
-    /// 為注音側之來源。實測：動態排列測試資料之 422 條無調詞幹中，**421 條**為本表之成員，
+    /// 為來源。實測：動態排列測試資料之 422 條無調詞幹中，**421 條**為本表之成員，
     /// 餘下 1 條為 `ㄑ`——該表收錄它是因為五個動態排列皆能將它編成單鍵，且原廠辭典確有
     /// `ㄑ` 這個單符號詞條；惟它並非漢語音節，故**不在**本表之內。此即本型別之職責邊界
     /// （音節表 vs 辭典）在資料上之現形。
     private static var canonicalReadings: [String] {
-      Array(Set(Tekkon.mapHanyuPinyin.values)).sorted()
+      Array(Set(Tekkon.allBopomofoStems)).sorted()
     }
 
     /// 本索引被要求服務之排列（診斷用；今日不影響內容）。

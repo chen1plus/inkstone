@@ -434,31 +434,11 @@ extension LXAssembly {
       // 故兩支連線 API 由呼叫端傳入一份 `Config`（`makeCoreLexiconConfig(from:)` 即其取值處）；
       // 此處之鏡像供持有本實例 `config` 之側讀到同一值。
       config.coreLexiconMMAPEnabled = prefs.coreLexiconMMAPEnabled
-      // 注音文抑制：語意為「**狂打確實生效中**」。四個維度：
-      // ① 模式——磁帶與逐字選字（SCPC）下狂打**不生效**（`typingMode` 之定義即如此：
-      //    磁帶優先於一切、SCPC 使狂打退回 keyblock 模式）⇒ 該二模式下不得抑制。
-      //    （本函式所見之「打字方法」僅及於 factory 系；內碼／羅馬數字等
-      //    打字方法不看讀音鍵、與本旗標無涉，故無須在此設閘。）
-      // ② 當前打字方式所屬那一側——以 `pinyinTypingEnabled` 為依據、而非
-      //    `typingMode`／`composer.isPinyinMode`，理由有三：
-      //    (a) 打字方式之熱鍵動作即 `pinyinTypingEnabled.toggle()` 後接
-      //        `ensureKeyboardParser()`（`IMEMenuSputnik` 之選單項）⇒ 本偏好即
-      //        「使用者所宣告之打字方式」之真源，而注拼槽之鍵盤家族係由其**導出**；
-      //    (b) 兩顆鍵盤排列槽（`keyboardParser4Pinyin`／`4Zhuyin`）不受該熱鍵影響；
-      //    (c) 本函式於**每一次分診之頂端**被呼叫（`InputHandler_TriageInput.swift`）
-      //        ⇒ 熱鍵之效果必然在下一拍按鍵被處理之前反映進來。
-      // ③ 該側之狂打開關。兩側各自獨立判斷 ⇒ 非狂打側之開關不影響此處。
-      // ④ **注音側之中英混合輸入回退**（P265 立、P273 撤）：P265–P272 期間回退啟用即令
-      //    注音狂打不生效（`typingMode` 之注音臂如此判定）⇒ 本旗標同步為假。**P273 起該
-      //    否決撤除**：兩者並存時混打緩衝區即狂打之讀音素材（copilot 候選窗據以顯示），
-      //    故「狂打確實生效中」為真 ⇒ 注音文照常抑制（否則 copilot 窗會被注音文條目灌滿）。
-      //    **本維度必須與 `typingMode` 逐字同步**：本判斷即「狂打確實生效中」之就地複製品
-      //    （§8.8），漏一維即出現「模式非狂打、抑制卻仍開」之第五態——違反 P257 之四態裁定。
-      // 故本判斷無須改由 Handler 以 `typingMode` 推入（§8.8；模式閘已在此就地補齊）。
+      // 注音文抑制：語意為「注音狂打確實生效中」。
+      // 磁帶與逐字選字（SCPC）下狂打不生效（`typingMode` 之定義），故該二模式下不得抑制；
+      // 其餘以注音狂打開關為準（本函式於每一次分診之頂端被呼叫）。
       let furiousModeInEffect = !prefs.cassetteEnabled && !prefs.useSCPCTypingMode
-      let furiousSideEnabled = prefs.pinyinTypingEnabled
-        ? prefs.furiousTypingEnabled4Pinyin
-        : prefs.furiousTypingEnabled4Zhuyin
+      let furiousSideEnabled = prefs.furiousTypingEnabled4Zhuyin
       config.shouldSuppressFactoryZhuyinwenData = furiousModeInEffect && furiousSideEnabled
     }
 

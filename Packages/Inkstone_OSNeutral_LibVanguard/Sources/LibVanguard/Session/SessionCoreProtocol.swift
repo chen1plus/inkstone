@@ -153,8 +153,8 @@ extension SessionCoreProtocol {
   /// `switchState` 補寫客體之組字區顯示。
   ///
   /// 暫定狀態由 `ofAbortion(isProvisional:)` 一族生成（`switchState` 會將其正規化為帶標記之
-  /// `.ofEmpty()`），專供「同一輪事件內先作廢、後落本鍵」之場合——目前唯一生成處為
-  /// `Typewriter_Dualpin.delegateToBPMF`。各宿主之事件入口應於派送結束時呼叫本函式：
+  /// `.ofEmpty()`），專供「同一輪事件內先作廢、後落本鍵」之場合。各宿主之事件入口
+  /// 應於派送結束時呼叫本函式：
   /// 不結算的話，暫定狀態雖無害，客體卻會停在上一輪之顯示而不知所終。
   public func settleProvisionalStateIfNeeded() {
     guard state.data.isProvisional else { return }

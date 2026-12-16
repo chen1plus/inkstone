@@ -49,24 +49,6 @@ extension InputHandlerProtocol {
     if assembler.isEmpty {
       displayedText = readingForDisplay
     }
-    if !prefs.cassetteEnabled {
-      if prefs.inlineDumpPinyinInLieuOfZhuyin {
-        if !assembler.isEmpty {
-          var arrDisplayedTextElements = [String]()
-          assembler.actualKeys.forEach { key in
-            arrDisplayedTextElements.append(Tekkon.restoreFirstToneInPhona(target: key)) // 恢復陰平標記
-          }
-          displayedText = arrDisplayedTextElements.joined(separator: "\t")
-        }
-        displayedText = Tekkon.cnvPhonaToHanyuPinyin(targetJoined: displayedText) // 注音轉拼音
-      }
-      if prefs.showHanyuPinyinInCompositionBuffer {
-        if assembler.isEmpty {
-          displayedText = displayedText.replacingOccurrences(of: "1", with: "")
-        }
-      }
-    }
-
     displayedText = displayedText.replacingOccurrences(of: "\t", with: isShiftPressed ? "-" : " ")
     return displayedText
   }
@@ -115,15 +97,7 @@ extension InputHandlerProtocol {
     assembler.assembledSentence.smashedPairs.forEach { key, value in
       var key = key
       if !prefs.cassetteEnabled {
-        key =
-          prefs.inlineDumpPinyinInLieuOfZhuyin
-            ? Tekkon.restoreFirstToneInPhona(target: key) // 恢復陰平標記
-            : Tekkon.cnvPhonaToTextbookStyle(target: key) // 恢復陰平標記
-
-        if prefs.inlineDumpPinyinInLieuOfZhuyin {
-          key = Tekkon.cnvPhonaToHanyuPinyin(targetJoined: key) // 注音轉拼音
-          key = Tekkon.cnvHanyuPinyinToTextbookStyle(targetJoined: key) // 轉教科書式標調
-        }
+        key = Tekkon.cnvPhonaToTextbookStyle(target: key)
       }
       key = key.replacingOccurrences(of: "\t", with: " ")
       switch behavior {

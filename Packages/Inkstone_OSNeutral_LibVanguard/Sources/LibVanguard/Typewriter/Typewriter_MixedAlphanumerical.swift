@@ -20,12 +20,6 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
 
   public func handle(_ input: some InputSignalProtocol) -> Bool? {
     guard let session = handler.session else { return nil }
-    guard !handler.composer.isPinyinMode else {
-      var typewriter = BPMFFullMatchTypewriter(handler)
-      typewriter.isToneOverrideEnabled = { false }
-      typewriter.isLeadingIntonationAccepted = { false }
-      return typewriter.handle(input)
-    }
     // 閂滯於英打時：可列印 ASCII 一律即刻遞交，不進緩衝、亦不經任何判定管線。
     // 本分支置於中文標點查詢之前，故 `matchesCJKPunctuation` 在此狀態下不會被求值。
     if handler.mixedAlnumConfig.isLatchedToAlnum {
@@ -133,7 +127,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
         guard prefix.range(of: "[A-Za-z]", options: .regularExpression) != nil else { return false }
         var trialComposer = handler.composer
         trialComposer.clear()
-        trialComposer.receiveSequence(prefix, isRomaji: false)
+        trialComposer.receiveSequence(prefix)
         guard let readingKey = trialComposer.phonabetKeyForQuery(pronounceableOnly: true) else {
           return false
         }
@@ -169,7 +163,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
         }
         var trialComposer = handler.composer
         trialComposer.clear()
-        trialComposer.receiveSequence(buffer, isRomaji: false)
+        trialComposer.receiveSequence(buffer)
         guard trialComposer.isPronounceable else { return false }
         // 「鍵數 == 佔用槽數」即「無冗餘鍵」：靜態注音排列之一鍵一槽前提成立；停用槽序檢定時，
         // 動態排列（大千26 除外）亦回到此式。此式比引擎層之槽序檢定略嚴（另含同鍵之重寫），
@@ -429,7 +423,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
        fullInput.count <= maxSingleSyllableKeyCount {
       var trialComposer = handler.composer
       trialComposer.clear()
-      trialComposer.receiveSequence(fullInput, isRomaji: false)
+      trialComposer.receiveSequence(fullInput)
 
       // Mixed mode 永遠不接受聲調前置鍵入。
       // 若 fullInput 以獨立聲調鍵起頭，跳過整段注音路徑。
@@ -931,7 +925,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
       // 證據一：鍵序無以成讀音。
       if isNotSequentiallyTypedReading(fullInput) { return true }
       // 證據二預設「一鍵一槽」，僅靜態注音排列適用。
-      guard !handler.composer.parser.isDynamic, !handler.composer.isPinyinMode else { return false }
+      guard !handler.composer.parser.isDynamic else { return false }
     }
     guard fullInput.count >= 3 else { return false }
     var trialComposer = handler.composer
@@ -1069,8 +1063,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
   }
 
   private func inferredLatinKeyboardLayout() -> LatinKeyboardMappings {
-    // 非拼音路徑統一視為 QWERTY，避免額外讀取 keyboardParser（UserDefaults）。
-    if !handler.composer.isPinyinMode { return .qwerty }
-    return LatinKeyboardMappings(rawValue: handler.prefs.basicKeyboardLayout) ?? .qwerty
+    // 注音路徑統一視為 QWERTY，避免額外讀取 keyboardParser（UserDefaults）。
+    .qwerty
   }
 }

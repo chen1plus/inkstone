@@ -37,24 +37,6 @@ extension Tekkon {
 
     // MARK: Public
 
-    /// 描述連續拼音輸入在當前拍次應如何自動 chop 的結果。
-    public struct PinyinAutoChopResult: Codable, Hashable, Sendable {
-      // MARK: Lifecycle
-
-      public init(committedReadings: [String], remainingRomaji: String) {
-        self.committedReadings = committedReadings
-        self.remainingRomaji = remainingRomaji
-      }
-
-      // MARK: Public
-
-      /// 已確認可先行送交組字器的前段注音讀音鍵。
-      public let committedReadings: [String]
-
-      /// 保留在拼音組音區內、等待後續輸入的尾段羅馬字串。
-      public let remainingRomaji: String
-    }
-
     /// 聲母。
     public internal(set) var consonant: Phonabet = .init()
 
@@ -66,9 +48,6 @@ extension Tekkon {
 
     /// 聲調。
     public internal(set) var intonation: Phonabet = .init()
-
-    /// 拼音組音區。
-    public internal(set) var romajiBuffer: String = .init()
 
     /// 注音排列種類。預設情況下是大千排列（Windows / macOS 預設注音排列）。
     public internal(set) var parser: MandarinParser = .ofDachen
@@ -82,15 +61,6 @@ extension Tekkon {
     /// 此特性僅供部分特殊場合使用，等同於停用並擊特性。
     public var enforceCSVTOrdering = false
 
-    /// 是否允許 romajiBuffer 超過單音節長度上限（多音節簡拼字母流需要）。
-    ///
-    /// 預設 false：維持既有 FIFO 音頭丟棄防呆——正常拼音單音節最長 6 碼
-    /// （Wade-Giles 7 碼），超出時自動丟棄最早輸入的音頭、防止 buffer 無限增長。
-    /// 設為 true 時不做音頭丟棄：呼叫端負責在固化／提交／auto-chop 時
-    /// 清空或重建注拼槽，使多音節簡拼字母流（如「slliang」）完整保留、
-    /// 不會被截斷成「lliang」而丟失前導字母。
-    public var allowsExtendedRomajiBuffer = false
-
     /// 內容值，會直接按照正確的順序拼裝自己的聲介韻調內容、再回傳。
     /// 注意：直接取這個參數的內容的話，陰平聲調會成為一個空白字元。
     /// 如果是要取不帶空白字元的注音的話，請使用「.getComposition()」而非「.value」。
@@ -98,13 +68,9 @@ extension Tekkon {
       consonant.value + semivowel.value + vowel.value + intonation.value
     }
 
-    /// 當前注拼槽是否處於拼音模式。
-    public var isPinyinMode: Bool { parser.rawValue >= 100 }
-
     /// 注拼槽內容是否為空。
     public var isEmpty: Bool {
-      guard !isPinyinMode else { return intonation.isEmpty && romajiBuffer.isEmpty }
-      return intonation.isEmpty && vowel.isEmpty && semivowel.isEmpty && consonant.isEmpty
+      intonation.isEmpty && vowel.isEmpty && semivowel.isEmpty && consonant.isEmpty
     }
 
     /// 注拼槽內容是否可唸。
@@ -122,43 +88,17 @@ extension Tekkon {
         .reduce((withIntonation && intonation.isValid) ? 1 : 0) { $0 + ($1 ? 1 : 0) }
     }
 
-    /// 與 value 類似，這個函式就是用來決定輸入法組字區內顯示的注音/拼音內容，
-    /// 但可以指定是否輸出教科書格式（拼音的調號在字母上方、注音的輕聲寫在左側）。
-    /// - Parameters:
-    ///   - isHanyuPinyin: 是否將輸出結果轉成漢語拼音。
-    ///   - isTextBookStyle: 是否將輸出的注音/拼音結果轉成教科書排版格式。
-    public func getComposition(
-      isHanyuPinyin: Bool = false,
-      isTextBookStyle: Bool = false
-    )
-      -> String {
-      switch isHanyuPinyin {
-      case false: // 注音輸出的場合
-        let valReturnZhuyin = value.swapping(" ", with: "")
-        return isTextBookStyle ? cnvPhonaToTextbookStyle(target: valReturnZhuyin) : valReturnZhuyin
-      case true: // 拼音輸出的場合
-        let valReturnPinyin = Tekkon.cnvPhonaToHanyuPinyin(targetJoined: value)
-        return isTextBookStyle ? Tekkon
-          .cnvHanyuPinyinToTextbookStyle(targetJoined: valReturnPinyin) : valReturnPinyin
-      }
+    /// 與 value 類似，這個函式就是用來決定輸入法組字區內顯示的注音內容，
+    /// 但可以指定是否輸出教科書格式（注音的輕聲寫在左側）。
+    /// - Parameter isTextBookStyle: 是否將輸出的注音結果轉成教科書排版格式。
+    public func getComposition(isTextBookStyle: Bool = false) -> String {
+      let valReturnZhuyin = value.swapping(" ", with: "")
+      return isTextBookStyle ? cnvPhonaToTextbookStyle(target: valReturnZhuyin) : valReturnZhuyin
     }
 
     // 該函式僅用來獲取給 macOS InputMethod Kit 的內文組字區使用的顯示字串。
-    /// - Parameters:
-    ///   - isHanyuPinyin: 是否將輸出結果轉成漢語拼音。
-    public mutating func getInlineCompositionForDisplay(isHanyuPinyin: Bool = false) -> String {
-      _refreshRomajiBufferIfNeeded()
-      guard isPinyinMode else { return getComposition(isHanyuPinyin: isHanyuPinyin) }
-      var toneReturned = ""
-      switch intonation.value {
-      case " ": toneReturned = "1"
-      case "ˊ": toneReturned = "2"
-      case "ˇ": toneReturned = "3"
-      case "ˋ": toneReturned = "4"
-      case "˙": toneReturned = "5"
-      default: break
-      }
-      return romajiBuffer.swapping("v", with: "ü") + toneReturned
+    public func getInlineCompositionForDisplay() -> String {
+      getComposition()
     }
 
     /// 清除自身的內容，就是將聲介韻調全部清空。
@@ -168,8 +108,6 @@ extension Tekkon {
       semivowel.clear()
       vowel.clear()
       intonation.clear()
-      romajiBuffer = ""
-      _needsRomajiUpdate = false
     }
 
     // MARK: - Public Functions
@@ -214,10 +152,6 @@ extension Tekkon {
         return Tekkon.mapStarlightStaticKeys[scalar] != nil
       case .ofAlvinLiu:
         return Tekkon.mapAlvinLiuStaticKeys[scalar] != nil
-      case .ofWadeGilesPinyin:
-        return Tekkon.mapWadeGilesPinyinKeys.unicodeScalars.contains(scalar)
-      case .ofHanyuPinyin, .ofHualuoPinyin, .ofSecondaryPinyin, .ofUniversalPinyin, .ofYalePinyin:
-        return Tekkon.mapArayuruPinyin.unicodeScalars.contains(scalar)
       }
     }
 
@@ -242,74 +176,7 @@ extension Tekkon {
     @discardableResult
     public mutating func receiveKey(fromScalar input: Unicode.Scalar?) -> Bool {
       guard let input else { return false }
-      guard isPinyinMode else {
-        return receiveKey(fromPhonabet: translate(key: input))
-      }
-      if let theTone = mapArayuruPinyinIntonation[input] {
-        intonation = Phonabet(theTone)
-      } else {
-        // 為了防止 romajiBuffer 越敲越長帶來算力負擔，這裡讓它在要溢出時自動丟掉最早輸入的音頭。
-        // 多音節簡拼字母流可超過單音節長度上限，此時由 `allowsExtendedRomajiBuffer`
-        // 關閉音頭丟棄、改由呼叫端負責在固化／提交時清空注拼槽——否則「slliang」類
-        // 輸入會被截斷成「lliang」、丟失前導字母。
-        _refreshRomajiBufferIfNeeded()
-        if !allowsExtendedRomajiBuffer {
-          let maxCount: Int = (parser == .ofWadeGilesPinyin) ? 7 : 6
-          if romajiBuffer.count > maxCount - 1 {
-            romajiBuffer = String(romajiBuffer.dropFirst())
-          }
-        }
-        let romajiBufferBackup = romajiBuffer + String(Character(input))
-        receiveSequence(romajiBufferBackup, isRomaji: true)
-        romajiBuffer = romajiBufferBackup
-        _needsRomajiUpdate = false
-      }
-      return true
-    }
-
-    /// 在拼音模式下試算「當前 buffer 加上新字元」是否應自動 chop 前段有效讀音。
-    ///
-    /// 僅當整體延伸後已不再是單一可唸讀音、但 chop 後除最後一段以外都能對應成完整拼音時，
-    /// 才會回傳可提交的前段注音讀音與應保留的尾段拼音 buffer。
-    /// - Parameter input: 本拍欲追加的單一拼音字元。
-    /// - Returns: 自動 chop 的結果；若本拍不應觸發自動 chop 則回傳 nil。
-    public func pinyinAutoChopResult(appending input: String) -> PinyinAutoChopResult? {
-      guard isPinyinMode, intonation.isEmpty else { return nil }
-      guard let scalar = input.unicodeScalars.first else { return nil }
-      guard inputValidityCheck(charStr: input) else { return nil }
-      guard Tekkon.mapArayuruPinyinIntonation[scalar] == nil else { return nil }
-      guard let readingMap = parser.mapZhuyinPinyin else { return nil }
-
-      let appended = romajiBuffer + scalar.description
-      var validationComposer = self
-      validationComposer.clear()
-      validationComposer.receiveSequence(appended, isRomaji: true)
-      guard !validationComposer.isPronounceable else { return nil }
-
-      let chopped = Tekkon.PinyinTrie.shared(parser: parser).chop(appended)
-      guard chopped.count >= 2, let remainingRomaji = chopped.last else { return nil }
-
-      let leadingSlices = chopped.dropLast()
-      guard !leadingSlices.isEmpty else { return nil }
-
-      let committedReadings = leadingSlices.compactMap { readingMap[$0] }
-      guard committedReadings.count == leadingSlices.count else { return nil }
-
-      return .init(
-        committedReadings: committedReadings,
-        remainingRomaji: remainingRomaji
-      )
-    }
-
-    /// 以指定的拼音字串重建拼音組音區內容。
-    /// - Parameter romaji: 欲保留在拼音組音區內的羅馬字串。
-    public mutating func replacePinyinBuffer(with romaji: String) {
-      guard isPinyinMode else { return }
-      clear()
-      guard !romaji.isEmpty else { return }
-      receiveSequence(romaji, isRomaji: true)
-      romajiBuffer = romaji
-      _needsRomajiUpdate = false
+      return receiveKey(fromPhonabet: translate(key: input))
     }
 
     /// 接受傳入的按鍵訊號時的處理，處理對象為 UniChar。
@@ -386,47 +253,19 @@ extension Tekkon {
       case .intonation: intonation = thePhone
       default: break
       }
-      updateRomajiBuffer()
       return true
     }
 
     /// 處理一連串的按鍵輸入。
-    /// - Remark: 注意：對各種拼音而言，該函式無法處理聲調。
-    /// - Parameters:
-    ///   - givenSequence: 傳入的 String 內容，用以處理一整串擊鍵輸入。
-    ///   - isRomaji: 如果輸入的字串是諸如漢語拼音這樣的西文字母拼音的話，請啟用此選項。
+    /// - Parameter givenSequence: 傳入的 String 內容，用以處理一整串擊鍵輸入。
     /// - Returns: 處理之後的結果。
     @discardableResult
-    public mutating func receiveSequence(
-      _ givenSequence: String = "",
-      isRomaji: Bool = false
-    )
-      -> String {
+    public mutating func receiveSequence(_ givenSequence: String = "") -> String {
       clear()
-      guard isRomaji else {
-        // 使用 for 迴圈而非 forEach，以利 enforceCSVTOrdering 拒絕時提前終止。
-        for char in givenSequence {
-          if !receiveKey(fromString: char.description) { break }
-        }
-        return value
+      // 使用 for 迴圈而非 forEach，以利 enforceCSVTOrdering 拒絕時提前終止。
+      for char in givenSequence {
+        if !receiveKey(fromString: char.description) { break }
       }
-      var dictResult: String?
-      switch parser {
-      case .ofHanyuPinyin:
-        dictResult = mapHanyuPinyin[givenSequence]
-      case .ofSecondaryPinyin:
-        dictResult = mapSecondaryPinyin[givenSequence]
-      case .ofYalePinyin:
-        dictResult = mapYalePinyin[givenSequence]
-      case .ofHualuoPinyin:
-        dictResult = mapHualuoPinyin[givenSequence]
-      case .ofUniversalPinyin:
-        dictResult = mapUniversalPinyin[givenSequence]
-      case .ofWadeGilesPinyin:
-        dictResult = mapWadeGilesPinyin[givenSequence]
-      default: break
-      }
-      dictResult?.unicodeScalars.forEach { receiveKey(fromPhonabet: $0) }
       return value
     }
 
@@ -435,20 +274,7 @@ extension Tekkon {
     ///
     /// 基本上就是按順序從游標前方開始往後刪。
     public mutating func doBackSpace() {
-      _refreshRomajiBufferIfNeeded()
-      if isPinyinMode, !romajiBuffer.isEmpty {
-        if !intonation.isEmpty {
-          intonation.clear()
-        } else {
-          // 刪除拼音字元後，必須以縮短後的緩衝重新推導聲介韻槽位；否則 phonabet
-          // 欄位殘留已刪除的讀音（isPronounceable 誤判為真），後續的聲調鍵／空白鍵
-          // 會把已刪除的讀音重新組回（receiveSequence 會清空 romajiBuffer，故
-          // 事後須復原）。
-          let shortened = String(romajiBuffer.dropLast())
-          _ = receiveSequence(shortened, isRomaji: true)
-          romajiBuffer = shortened
-        }
-      } else if !intonation.isEmpty {
+      if !intonation.isEmpty {
         intonation.clear()
       } else if !vowel.isEmpty {
         vowel.clear()
@@ -487,9 +313,9 @@ extension Tekkon {
     ///
     /// 本函式僅為引擎層之結構檢定；讀音是否真實存在於辭典，屬 Lexicon 之權責、不在檢定範圍。
     /// - Parameters:
-    ///   - input: 傳入的按鍵序列（如大千排列之「cl」、漢語拼音之「suan3」）。
+    ///   - input: 傳入的按鍵序列（如大千排列之「cl」）。
     ///   - suffixOnly: 傳入 true 時放寬條件五（容忍覆寫修正），供「只檢定尾段（後綴）」之呼叫端使用。
-    ///     條件五本就僅適用於靜態注音排列（一鍵一注音者）；動態排列與拼音排列皆不在其限。
+    ///     條件五本就僅適用於靜態注音排列（一鍵一注音者）；動態排列皆不在其限。
     /// - Returns: 是否符合上述條件。
     public func isSequentiallyTypedRawKeyOrder(
       _ input: some StringProtocol,
@@ -507,8 +333,8 @@ extension Tekkon {
       var lastWritingKeyBySlot: [String?] = .init(repeating: nil, count: 4)
       // 條件五僅於靜態注音排列、且非 suffixOnly 模式下生效：動態排列之合法編碼本即由引擎
       // 跳鍵改寫槽值（如倚天26 之「ge」＝ㄐㄧ：鍵「g」先寫ㄓ、鍵「e」再觸發糾正為ㄐ），
-      // 拼音排列之組音區亦本就逐鍵清除重建——該二類情形下「以另一鍵覆寫修正」無以定義。
-      let enforcesNoOverwriteCorrection = !suffixOnly && !parser.isDynamic && !parser.isPinyin
+      // 該情形下「以另一鍵覆寫修正」無以定義。
+      let enforcesNoOverwriteCorrection = !suffixOnly && !parser.isDynamic
       var toneEverTyped = false
       var keyOrder = 0
       for scalar in input.unicodeScalars {
@@ -559,31 +385,12 @@ extension Tekkon {
     }
 
     /// 拿取用來進行索引檢索用的注音字串。
-    ///
-    /// 如果輸入法的辭典索引是漢語拼音的話，你可能用不上這個函式。
     /// - Remark: 該字串結果不能為空，否則組字引擎會炸。
     /// - Parameter pronounceableOnly: 是否可以唸出。
     /// - Returns: 可用的查詢用注音字串，或者 nil。
     public func phonabetKeyForQuery(pronounceableOnly: Bool) -> String? {
       let readingKey = getComposition()
-      var validKeyAvailable = false
-      let isPinyinMode = isPinyinMode
-      switch (isPinyinMode, pronounceableOnly) {
-      case (false, true): validKeyAvailable = isPronounceable
-      case (false, false): validKeyAvailable = !readingKey.isEmpty
-      case (true, _): validKeyAvailable = isPronounceable
-      }
-
-      switch isPinyinMode {
-      case false:
-        switch pronounceableOnly {
-        case false:
-          validKeyAvailable = !readingKey.isEmpty
-        case true:
-          validKeyAvailable = isPronounceable
-        }
-      case true: validKeyAvailable = isPronounceable
-      }
+      let validKeyAvailable = pronounceableOnly ? isPronounceable : !readingKey.isEmpty
       return validKeyAvailable ? readingKey : nil
     }
 
@@ -599,7 +406,6 @@ extension Tekkon {
     /// - Parameters:
     ///   - key: 傳入的 String 訊號。
     internal mutating func translate(key: Unicode.Scalar) -> Unicode.Scalar? {
-      guard !isPinyinMode else { return nil }
       switch parser {
       case .ofDachen:
         return Tekkon.mapQwertyDachen[key]
@@ -934,11 +740,6 @@ extension Tekkon {
       return strReturn
     }
 
-    /// 按需更新拼音組音區的內容顯示（延遲計算）。
-    internal mutating func updateRomajiBuffer() {
-      _needsRomajiUpdate = true
-    }
-
     /// 自我變換單個注音資料值。
     /// - Parameters:
     ///   - strOf: 要取代的內容。
@@ -956,21 +757,6 @@ extension Tekkon {
       receiveKey(fromPhonabet: strWith)
     }
 
-    // MARK: Private
-
-    // Lazy romaji buffer.
-    /// 追蹤 romajiBuffer 是否需要從聲介韻重建。
-    /// 當 phonabet 槽位變更時設為 true，讀取 romajiBuffer 前若為 true 則先重建。
-    private var _needsRomajiUpdate = true
-
-    /// 若 romajiBuffer 需要重建（phonabet 槽位已變更但尚未反映到 romajiBuffer），
-    /// 則從當前的聲介韻重新計算並寫入 romajiBuffer。
-    private mutating func _refreshRomajiBufferIfNeeded() {
-      guard _needsRomajiUpdate else { return }
-      romajiBuffer = Tekkon
-        .cnvPhonaToHanyuPinyin(targetJoined: consonant.value + semivowel.value + vowel.value)
-      _needsRomajiUpdate = false
-    }
   }
 }
 

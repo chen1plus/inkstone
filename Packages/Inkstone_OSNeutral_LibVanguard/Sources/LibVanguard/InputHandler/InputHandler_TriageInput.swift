@@ -30,8 +30,7 @@ extension InputHandlerProtocol {
     // ★ P260：**注音側之空白鍵不屬固化觸發集合**。注音之五個聲調鍵為 `3`／`4`／`6`／`7`
     // 與**空白鍵**（陰平）——若把空白鍵挪作「固化前方讀音」之用，陰平即無從指定（實測：
     // 狂打下按空白鍵所得者為**無調讀音桶**、由語言模型自行挑調，故陰平候選恆被高分之上聲／
-    // 去聲候選擠下）。拼音側之空白鍵本即「無調確認組字」之鍵（`shouldUseToneInsensitivePinyinLookup`），
-    // 語義不變。固化另有 Tab／Enter／標點三條路（見 `handlePunctuation` 與同檔之 kTab 分支、
+    // 去聲候選擠下）。固化另有 Tab／Enter／標點三條路（見 `handlePunctuation` 與同檔之 kTab 分支、
     // 以及 `Typewriter_BPMFFullMatch` 之 Enter 分支）。
     // ★ P273：**回退與注音狂打並存時，空白鍵重歸注音語義**——惟其理據與純注音狂打不同。
     // 注音之空白鍵在此情境下並非「陰平鍵」：讀音素材住混打緩衝區，聲調一律經數字鍵進入
@@ -39,13 +38,7 @@ extension InputHandlerProtocol {
     // 將落入混打之「整段緩衝 ＋ 半形空白字元」而令該讀音被當英文遞交（正是 P258 之病灶）。
     // 其歸屬（陰平確認抑或 Shift 之 ASCII 逃生口）一律由 `MixedAlnumSpaceDuty` 判定；
     // 凡該層已接管本鍵者，本固化塊即整塊讓位（見下）。
-    // ★ P309：雙拼之待配首鍵亦屬未完成之讀音 ⇒ 空白鍵於該拍比照拼音側固化前方讀音
-    // （事主 2026-10-14 裁定「雙拼的非碼鍵全部按照漢語拼音（非雙拼）的處理方式」）。
-    // 已成碼者（讀音已入注拼槽）不在此列：彼時之空白鍵仍為「無調確認組字」，與
-    // `isPinyinFuriousTypingModeEffective` 排除雙拼之原議一致。
-    let spaceSolidifiesFuriousFront = isPinyinFuriousTypingModeEffective
-      || mixedAlnumZhuyinFuriousInEffect
-      || (typingMode == .DualPin && dualpinPendingDisplayText != nil)
+    let spaceSolidifiesFuriousFront = mixedAlnumZhuyinFuriousInEffect
     // ★ P280：並存態下之空白鍵**兩種歸屬皆屬混打層**——不帶修飾鍵者為陰平確認鍵、帶 Shift 者
     // 為「整段 ASCII ＋ 半形空白字元」之逃生口（見 `MixedAlnumSpaceDuty`）。故凡混打層已接管本鍵者
     // （`isOwnedByMixedAlnumLayer`），本塊**整塊讓位**：既不固化其讀音、亦不早退，逕交下方之
@@ -72,8 +65,7 @@ extension InputHandlerProtocol {
       // 固化成功之判讀依素材之住處分流：拼音側之素材即注拼槽內之字母流 ⇒ 固化成功即令其
       // 清空；中英混打側之素材住緩衝區 ⇒ 固化成功即令**緩衝清空**。不可互換：混打側之
       // `hasFuriousFrontPending` 讀的正是該緩衝，故固化後仍為真。
-      let mixedAlnumConsumedThisBeat = !isPinyinFuriousTypingModeEffective
-        && mixedAlnumZhuyinFuriousInEffect
+      let mixedAlnumConsumedThisBeat = mixedAlnumZhuyinFuriousInEffect
       let solidifiedThisBeat = mixedAlnumConsumedThisBeat
         ? solidified && mixedAlphanumericalBuffer.isEmpty
         : solidified && !hasFuriousFrontPending
@@ -190,7 +182,6 @@ extension InputHandlerProtocol {
           // `MixedAlphanumericalTypewriter`（其空白鍵分支會再判一次「整段緩衝 ＋ 半形空白字元」）。
           // 空白鍵輪替守衛：注拼槽尚有未完成讀音時，停用空白鍵輪替——未完成讀音存在時，
           // 空白鍵語義為「把讀音插入組字器」、不兼任候選輪替。
-          // （拼音模式下 composer.isEmpty 涵蓋 romajiBuffer；注音模式涵蓋聲介韻調。）
           let spaceRevolutionBanned = !composer.isEmpty
           // 臉書等網站會攔截 Tab 鍵，所以用 Shift+Command+Space 對候選字詞做正向/反向輪替。
           // Space 鍵就地輪替候選字（對應 spaceKeyBehaviorAgainstICB == 2）。

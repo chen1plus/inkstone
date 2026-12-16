@@ -35,12 +35,7 @@ public protocol PrefMgrProtocol {
   var userDataFolderSpecified: String { get set }
   var appleLanguages: [String] { get set }
   var keyboardParser: Int { get set }
-  var keyboardParser4Pinyin: Int { get set }
   var keyboardParser4Zhuyin: Int { get set }
-  var keyboardParser4Dualpin: Int { get set }
-  var pinyinTypingEnabled: Bool { get set }
-  var dualpinEnabledForPinyinTyping: Bool { get set }
-  var dualpinSchemaJSON: String { get set }
   var kanjiConversionPreferences: Int { get set }
   var basicKeyboardLayout: String { get set }
   var alphanumericalKeyboardLayout: String { get set }
@@ -91,8 +86,6 @@ public protocol PrefMgrProtocol {
   var maxCandidateLength: Int { get set }
   var beepSoundPreference: Int { get set }
   var shouldNotFartInLieuOfBeep: Bool { get set }
-  var showHanyuPinyinInCompositionBuffer: Bool { get set }
-  var inlineDumpPinyinInLieuOfZhuyin: Bool { get set }
   var showTranslatedStrokesInCompositionBuffer: Bool { get set }
   var forceCassetteChineseConversion: Int { get set }
   var showReverseLookupInCandidateUI: Bool { get set }
@@ -109,7 +102,6 @@ public protocol PrefMgrProtocol {
   var mixedAlphanumericalEnabled: Bool { get set }
   var mixedAlnumJudgeReadingsBySequentialRawKeyOrder: Bool { get set }
   var enableLatchedAlnumStateInMixedAlnumMode: Bool { get set }
-  var furiousTypingEnabled4Pinyin: Bool { get set }
   var furiousTypingEnabled4Zhuyin: Bool { get set }
   var symbolInputEnabled: Bool { get set }
   var suppressFactoryUnigramsOfKanaSyllables: Bool { get set }
@@ -135,7 +127,6 @@ public protocol PrefMgrProtocol {
   var usingHotKeyAssociates: Bool { get set }
   var usingHotKeyCNS: Bool { get set }
   var usingHotKeyKanjiConversionMode: Bool { get set }
-  var usingHotKeyPinyinZhuyinTypingSwitch: Bool { get set }
   var usingHotKeyHalfWidthPunctuation: Bool { get set }
   var usingHotKeyCurrencyNumerals: Bool { get set }
   var usingHotKeyCassette: Bool { get set }
