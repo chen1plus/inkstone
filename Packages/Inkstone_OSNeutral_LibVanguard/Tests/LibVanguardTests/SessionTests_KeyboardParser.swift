@@ -18,7 +18,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// 故注拼槽不會自行得知改動；於 `performServerActivation` 對帳，令切回客體即生效。
   @Test("SS-KeyboardParser-001 Activation reconciles a stale composer parser")
   func test_SS_KeyboardParser_001_ActivationReconciles() {
-    testSession.prefs.pinyinTypingEnabled = false
     testSession.prefs.keyboardParser4Zhuyin = KeyboardParser.ofStandard.rawValue
     testSession.inputHandler?.ensureKeyboardParser()
     #expect(testSession.inputHandler?.composer.parser == .ofDachen)

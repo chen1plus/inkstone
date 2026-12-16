@@ -59,9 +59,6 @@ struct TekkonTestsSequentialValidation {
       (.ofDachen26, "uuu", true, true),
       (.ofDachen26, "mm", true, true),
       (.ofETen26, "ge", true, true), // ㄓ→ㄐ：引擎自身之跨鍵糾正（動態排列之編碼路徑；條件五不在其限）
-      (.ofHanyuPinyin, "su3", true, true),
-      (.ofHanyuPinyin, "suan", true, true),
-      (.ofHanyuPinyin, "3su", false, false),
     ]
     for (parser, input, expectedStrict, expectedSuffixOnly) in cases {
       let composer = Tekkon.Composer(arrange: parser)
@@ -122,40 +119,6 @@ struct TekkonTestsSequentialValidation {
       #expect(
         rejected.isEmpty,
         "\(parser.nameTag) 有 \(rejected.count) 筆合法編碼未被接受：\(rejected.prefix(8))"
-      )
-    }
-  }
-
-  @Test("[Tekkon] RawKeyOrder_PinyinLayouts")
-  func testPinyinLayouts() async throws {
-    let cases: [(Tekkon.MandarinParser, String, Bool)] = [
-      (.ofHanyuPinyin, "su3", true),
-      (.ofHanyuPinyin, "suan", true),
-      (.ofHanyuPinyin, "suan3", true),
-      (.ofHanyuPinyin, "su", true),
-      (.ofHanyuPinyin, "su ", true),
-      (.ofHanyuPinyin, "zhong", true),
-      (.ofHanyuPinyin, "shi", true),
-      (.ofHanyuPinyin, "nv", true),
-      (.ofHanyuPinyin, "3su", false), // 聲調前置、為引擎所丟棄
-      (.ofHanyuPinyin, "s u", false), // 聲調夾於字中、同遭丟棄
-      (.ofHanyuPinyin, "sh", false), // 未成音節
-      (.ofHanyuPinyin, "S", false), // 大寫非該排列之按鍵
-      (.ofHanyuPinyin, "hello", false),
-      (.ofHanyuPinyin, "us", false),
-      (.ofSecondaryPinyin, "chiung2", true),
-      (.ofSecondaryPinyin, "zhong", false),
-      (.ofYalePinyin, "jung", true),
-      (.ofYalePinyin, "suan", false),
-      (.ofHualuoPinyin, "suan", true),
-      (.ofUniversalPinyin, "suan", true),
-      (.ofWadeGilesPinyin, "jung", true),
-    ]
-    for (parser, input, expected) in cases {
-      let composer = Tekkon.Composer(arrange: parser)
-      #expect(
-        composer.isSequentiallyTypedRawKeyOrder(input) == expected,
-        "\(parser.nameTag) \"\(input)\" 應為 \(expected)"
       )
     }
   }

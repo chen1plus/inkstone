@@ -141,44 +141,40 @@ struct LXCoreEXTests {
     #expect(ke == ["顆"])
   }
 
-  /// 手術（Phase 230）：`convertToPhonabets()` 對純注音字串（含以半形減號作分隔者）早退。
-  /// 本測釘死「早退不改變結果」——拼音轉換與空白字元替換皆須照舊生效。
+  /// `convertToPhonabets()` 只正規化空白分隔：注音鍵的空白移除或代以指定陰平記號，
+  /// 不含空白的字串與任何非注音（含舊羅馬字）字串皆原樣保留。
   @Test
-  func testConvertToPhonabetsFastPathParity() throws {
-    // 純注音（含半形減號分隔）：早退，結果不變。
+  func testConvertToPhonabetsNormalizesSpacingOnly() throws {
+    // 純注音（含半形減號分隔）：無空白，結果不變。
     var pureBopomofo = "ㄅㄚ-ㄕ"
     pureBopomofo.convertToPhonabets()
     #expect(pureBopomofo == "ㄅㄚ-ㄕ")
 
-    // 拼音（含半形減號分隔）：照舊轉換。
-    var pinyinWithDash = "ba-shi"
-    pinyinWithDash.convertToPhonabets()
-    #expect(pinyinWithDash == "ㄅㄚ-ㄕ")
+    // 舊非注音字串不再轉為注音：原樣保留。
+    var legacyRomanized = "ba-shi"
+    legacyRomanized.convertToPhonabets()
+    #expect(legacyRomanized == "ba-shi")
 
-    var pinyinWithTone = "shi4-jie4"
-    pinyinWithTone.convertToPhonabets()
-    #expect(pinyinWithTone == "ㄕˋ-ㄐㄧㄝˋ")
+    var legacyToned = "shi4-jie4"
+    legacyToned.convertToPhonabets()
+    #expect(legacyToned == "shi4-jie4")
 
-    // 純英數：第一道守衛照舊擋下（不轉換）——早退守衛不得放行這類字串。
-    var pureAlnumToned = "shi4jie4"
-    pureAlnumToned.convertToPhonabets()
-    #expect(pureAlnumToned == "shi4jie4")
-
-    var pureAlnum = "ba"
+    // 純英數原樣保留。
+    var pureAlnum = "shi4jie4"
     pureAlnum.convertToPhonabets()
-    #expect(pureAlnum == "ba")
+    #expect(pureAlnum == "shi4jie4")
 
-    // 空白字元替換：newFirstTone 為空時刪除空白字元。
-    var spacedPinyin = "ba shi"
-    spacedPinyin.convertToPhonabets()
-    #expect(spacedPinyin == "ㄅㄚㄕ")
+    // newFirstTone 為空時移除空白。
+    var spaced = "ㄅㄚ ㄕ"
+    spaced.convertToPhonabets()
+    #expect(spaced == "ㄅㄚㄕ")
 
-    // 空白字元替換：newFirstTone 非空時替換——即使字串為純注音亦須生效。
-    var spacedBopomofo = "ㄅㄚ ㄕ"
-    spacedBopomofo.convertToPhonabets(newFirstTone: "-")
-    #expect(spacedBopomofo == "ㄅㄚ-ㄕ")
+    // newFirstTone 非空時以之取代空白。
+    var spacedWithMarker = "ㄅㄚ ㄕ"
+    spacedWithMarker.convertToPhonabets(newFirstTone: "-")
+    #expect(spacedWithMarker == "ㄅㄚ-ㄕ")
 
-    // 下劃線鍵（如 NumPad）：照舊早退。
+    // 下劃線鍵（如 NumPad）：無空白，照舊不變。
     var underscored = "_NumPad_1"
     underscored.convertToPhonabets()
     #expect(underscored == "_NumPad_1")

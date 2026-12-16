@@ -249,10 +249,8 @@ extension LibVanguardTestsRoot {
         if let readingsToKeep, !readingsToKeep.isEmpty {
           guard readingsToKeep.contains(cells[0].description) else { return }
         }
-        let readingChainPinyin = cells[0]
-        let readingArray: [String] = Tekkon.cnvHanyuPinyinToPhona(
-          targetJoined: readingChainPinyin.description
-        ).split(separator: "-").map(\.description)
+        let readingArray: [String] = LegacyRomanizedReadingTable.convert(cells[0].description)
+          .split(separator: "-").map(\.description)
         let cellScoreStr = cells[2].description
         guard let cellScore = Double(cellScoreStr) else { return }
         let unigram = Homa.Gram(

@@ -64,7 +64,6 @@ public final class MockInputHandler: @MainActor InputHandlerProtocol {
   public var calligrapher = ""
   public var mixedAlnumConfig = MixedAlnumConfig()
   public var furiousConfig = FuriousTypingConfig() // 狂拼模式之執行期狀態
-  public var dualpinConfig: DualpinConfig? // 雙拼模式之執行期狀態（方案快取＋鍵序翻譯器）
   public var composer: Tekkon.Composer = .init()
   public var assembler: Homa.Assembler
   public var isJISKeyboard: (() -> Bool)? = { false }
@@ -126,7 +125,6 @@ public final class MockSession: @MainActor SessionCoreProtocol {
     // 與生產端 InputSession_Delegates 逐字對應：狂打 copilot 窗的未完成讀音
     // （頂部 pane 資料源）。素材取得與其顯示字串之組裝一律委由 handler 分流，
     // 本處不自行判讀注拼槽或混打緩衝，以免 mock 與生產之判準各自演化。
-    // 雙拼之待配首鍵亦屬「未完成讀音」（見 `furiousFrontUnfinishedReading` 之 `.DualPin` 臂）。
     guard isFuriousCopilotCandidateWindowVisible else { return nil }
     return inputHandler?.furiousFrontUnfinishedReadingForDisplay
   }

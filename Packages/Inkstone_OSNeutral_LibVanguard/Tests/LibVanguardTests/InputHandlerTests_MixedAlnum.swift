@@ -538,7 +538,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     // 先推算 3su（聲調前置）的 reading key
     var composerNi3 = testHandler.composer
     composerNi3.clear()
-    composerNi3.receiveSequence("3su", isRomaji: false)
+    composerNi3.receiveSequence("3su")
     #expect(composerNi3.isPronounceable)
     #expect(composerNi3.hasIntonation())
     guard let readingKeyNi3 = composerNi3.phonabetKeyForQuery(pronounceableOnly: true) else {
@@ -2887,7 +2887,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     -> Homa.Gram? {
     var composer = handler.composer
     composer.clear()
-    composer.receiveSequence(rawSequence, isRomaji: false)
+    composer.receiveSequence(rawSequence)
     guard composer.isPronounceable, composer.hasIntonation() else { return nil }
     guard let key = composer.phonabetKeyForQuery(
       pronounceableOnly: handler.prefs.acceptLeadingIntonations

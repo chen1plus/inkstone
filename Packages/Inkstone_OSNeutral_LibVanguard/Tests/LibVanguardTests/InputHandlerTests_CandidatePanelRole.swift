@@ -27,17 +27,19 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
 
     clearTestPOM()
-    let originalFurious = testHandler.prefs.furiousTypingEnabled4Pinyin
+    let originalFurious = testHandler.prefs.furiousTypingEnabled4Zhuyin
     defer {
-      testHandler.prefs.furiousTypingEnabled4Pinyin = originalFurious
-      deactivateDualpin()
+      testHandler.prefs.furiousTypingEnabled4Zhuyin = originalFurious
+      testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
+      testHandler.ensureKeyboardParser()
     }
     testSession.resetInputHandler(forceComposerCleanup: true)
-    activateDualpin(keyboardParserRawValue: KeyboardParser.ofDualpinMSPY.rawValue)
-    testHandler.prefs.furiousTypingEnabled4Pinyin = true
+    testHandler.prefs.furiousTypingEnabled4Zhuyin = true
+    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
+    testHandler.ensureKeyboardParser()
 
-    // 首鍵：雙拼之音節恆為兩鍵，故半截之碼即「未完成之讀音」⇒ 本窗即 copilot 窗。
-    typeSentence("v")
+    // `el`＝ㄍㄠ：未完成音節即狂注之讀音素材 ⇒ 本窗即 copilot 窗。
+    typeSentence("el")
     #expect(testSession.state.type == .ofInputting)
     #expect(!testSession.state.candidates.isEmpty)
     #expect(testSession.isFuriousCopilotCandidateWindowVisible)
@@ -47,11 +49,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testSession.state.candidatePanelRole.showsTopCaptionPane)
     // 頂部 pane 之在場與否改由角色之契約把關（MockSession 亦只做轉發）。
     #expect(testSession.unfinishedReading != nil)
-
-    // 次鍵成碼後仍在 copilot 窗；角色不因候選內容改易而漂移。
-    typeSentence("s")
-    #expect(testSession.candidatePanelRole == .ofFuriousCopilot)
-    #expect(!testSession.state.candidates.isEmpty)
 
     // 固化前方讀音後重建選字窗（方向鍵路徑之兩步即此）：角色改由候選狀態承載，
     // 其間不經第三角色。

@@ -218,8 +218,8 @@ extension HomaTestsRoot {
       // 生成複雜的擬真語言模型資料。
       var mockData = HomaTests.strLXSampleDataTrailblazing
 
-      // 建立真實的中文拼音輸入模式 - 使用與 Mock 資料對應的拼音讀音
-      let knownPinyin = [
+      // 建立測試用讀音鍵序列，與 Mock 資料對應。
+      let knownKeys = [
         "suo3", "wei4", "kai1", "tuo4", "jiu4", "shi4",
         "yan2", "zhe5", "qian2", "ren2", "wei4", "jin4",
         "de5", "dao4", "lu4", "zou3", "chu1", "geng1",
@@ -228,18 +228,18 @@ extension HomaTestsRoot {
       ]
 
       // 建立一些雙元圖組合
-      for i in 0 ..< min(knownPinyin.count, 10) {
-        for j in 0 ..< min(knownPinyin.count, 10) {
-          let bigram = "\(knownPinyin[i])-\(knownPinyin[j])"
+      for i in 0 ..< min(knownKeys.count, 10) {
+        for j in 0 ..< min(knownKeys.count, 10) {
+          let bigram = "\(knownKeys[i])-\(knownKeys[j])"
           let weight = -7.0 - Double.random(in: 0 ... 2)
           mockData += "\n\(bigram) 測試\(i)\(j) \(weight)"
         }
       }
 
-      // 生成測試用讀音鍵值，以模擬長句輸入。只使用已知存在的讀音。
+      // 生成測試用鍵序列，以模擬長句輸入。只使用已知存在的鍵。
       var keys: [String] = []
       for _ in 0 ..< 15 { // Longer input sequence
-        keys.append(knownPinyin.randomElement()!)
+        keys.append(knownKeys.randomElement()!)
       }
 
       return (keys: keys, mockData: mockData)

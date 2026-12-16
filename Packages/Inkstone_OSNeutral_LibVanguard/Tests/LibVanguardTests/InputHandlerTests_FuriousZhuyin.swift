@@ -312,19 +312,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     )
   }
 
-  /// 注音狂打**不**寫 `furiousTrail`——trail 是拼音字母 blob，注音鍵流無此概念。
-  @Test("IH-FuriousZhuyin-009 Zhuyin furious does not record trail")
-  func test_IH_FuriousZhuyin_009_ZhuyinFuriousDoesNotRecordTrail() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    defer { testSession.resetInputHandler(forceComposerCleanup: true) }
-
-    _ = typeZhuyinAndCollectReadingKeys("elej/", zhuyinFurious: true)
-    #expect(testHandler.furiousTrail.isEmpty, "實得：\(testHandler.furiousTrail)")
-  }
-
   /// 註音狂打**關閉**時，行為須與今日完全一致：連打兩音節不會自動切音節。
   @Test("IH-FuriousZhuyin-010 Behaviour unchanged when zhuyin furious is off")
   func test_IH_FuriousZhuyin_010_BehaviourUnchangedWhenZhuyinFuriousIsOff() throws {
@@ -340,41 +327,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(keys.isEmpty, "實得：\(keys)")
     // 且注拼槽停在最後一組按鍵之內容（ㄍ 被覆寫為 ㄍ、韻母由 ㄠ 變 ㄥ）。
     #expect(testHandler.composer.getComposition() == "ㄍㄨㄥ", "實得：\(testHandler.composer.getComposition())")
-  }
-
-  /// 拼音狂拼之 `hasFuriousFrontPending` 語意**不得**因注音側之分流而改變。
-  @Test("IH-FuriousZhuyin-011 Pinyin furious pending semantics unchanged")
-  func test_IH_FuriousZhuyin_011_PinyinFuriousPendingSemanticsUnchanged() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    defer { leaveFuriousTestEnvironment() }
-    enterPinyinFuriousTestEnvironment()
-    #expect(testHandler.typingMode == .pinyinFuriousTyping)
-
-    // 狂拼停用時：字母流非空亦不得視為「前方待確認讀音」（沿用舊語意）。
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
-    typeSentence("gao")
-    #expect(testHandler.composer.romajiBuffer == "gao")
-    #expect(testHandler.furiousFrontUnfinishedReading == nil)
-    #expect(!testHandler.hasFuriousFrontPending)
-    testSession.resetInputHandler(forceComposerCleanup: true)
-
-    // 狂拼啟用時：字母流即顯示源。
-    testHandler.prefs.furiousTypingEnabled4Pinyin = true
-    #expect(testHandler.furiousFrontUnfinishedReading == nil)
-    typeSentence("gao")
-    #expect(testHandler.composer.romajiBuffer == "gao")
-    #expect(testHandler.furiousFrontUnfinishedReading == "gao")
-    #expect(testHandler.hasFuriousFrontPending)
-    #expect(testSession.unfinishedReading == "gao")
-
-    // 固化後（空白字元）旗子落回。
-    typeSentence(" ")
-    #expect(testHandler.composer.romajiBuffer.isEmpty)
-    #expect(!testHandler.hasFuriousFrontPending)
-    #expect(testSession.unfinishedReading == nil)
   }
 
   /// 注音簡拼之 cells ＝「組字器尾段之單注音鍵（至多 3）＋ 注拼槽之當前讀音」。
@@ -488,8 +440,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// ② 讀音素材之住處分流（`mixedAlnumZhuyinFuriousInEffect` 與 `isZhuyinFuriousTypingModeEffective` 互斥）；
   /// ③ **行為層**：回退須真的活著——ASCII 序列依序累積於緩衝、空白鍵遞交原文（行為即
   ///   「按鍵確實改走 `MixedAlphanumericalTypewriter`」之鐵證，勝於斷言型別）；
-  /// ④ 撤除可逆：關掉回退後狂打即刻恢復「讀音素材住注拼槽」之形態；
-  /// ⑤ **拼音側不受牽連**：回退本即注音鍵盤專屬，故 `4Pinyin` 與之無涉。
+  /// ④ 撤除可逆：關掉回退後狂打即刻恢復「讀音素材住注拼槽」之形態。
   @Test("IH-FuriousZhuyin-014 Mixed alnum coexists with zhuyin furious")
   func test_IH_FuriousZhuyin_014_MixedAlnumCoexistsWithZhuyinFurious() throws {
     guard let testHandler, let testSession else {
@@ -508,7 +459,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.isFuriousTypingModeEffective)
     #expect(testHandler.isZhuyinFuriousTypingModeEffective)
     #expect(!testHandler.mixedAlnumZhuyinFuriousInEffect)
-    #expect(!testHandler.isPinyinFuriousTypingModeEffective)
     #expect(testHandler.isFuriousCopilotEligible)
 
     // ② 啟用回退 ⇒ 狂打之模式判定**不動**；素材之住處改為混打緩衝；
@@ -563,26 +513,16 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     )
     #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
 
-    // ⑤ 拼音側不受牽連：回退啟用下，拼音狂打仍成立且素材住 romajiBuffer。
-    enterPinyinFuriousTestEnvironment()
-    testHandler.prefs.mixedAlphanumericalEnabled = true
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    #expect(testHandler.typingMode == .pinyinFuriousTyping, "實得：\(testHandler.typingMode)")
-    #expect(testHandler.isFuriousTypingModeEffective)
-    #expect(testHandler.isPinyinFuriousTypingModeEffective)
-    #expect(!testHandler.isZhuyinFuriousTypingModeEffective)
-    #expect(!testHandler.mixedAlnumZhuyinFuriousInEffect, "回退本即注音鍵盤專屬。")
   }
 
   /// 簡拼整詞候選**不得長於**當前 furious reading 所配對之格數（上界；P262）。
   ///
   /// 事主 2026-09-28 之實機：使用者語彙資料內有「科技獎 ㄎㄜ-ㄐㄧˋ-ㄐㄧㄤˇ」時，
-  /// 注音狂打之 `ㄎㄐ`（大千 `dr`）與拼音狂打之 `kj` 皆為**兩格**，而 copilot 窗會出現
-  /// **三音節**之「科技獎」——注音側居首（排序鍵為段數降冪）、拼音側居末（α 路徑照
-  /// 語言模組序）。根因在使用者片語側之多位置前綴掃描忽略多出的段：簡拼查詢之兩分區
+  /// 注音狂打之 `ㄎㄐ`（大千 `dr`）為**兩格**，而 copilot 窗會出現**三音節**之「科技獎」。
+  /// 根因在使用者片語側之多位置前綴掃描忽略多出的段：簡拼查詢之兩分區
   /// 本應受同一上界約束（原廠側之 trie 查詢恆為等段）。
   ///
-  /// 本測試目標四臂：兩模式 × （兩格＝不得出現／三格＝須出現），並以就地選字證明三格者確實
+  /// 本測試目標兩臂（兩格＝不得出現／三格＝須出現），並以就地選字證明三格者確實
   /// 可套用（兩格情境下若仍顯示，選中即會寫入使用者從未敲下之音節）。
   @Test("IH-FuriousZhuyin-015 Abbreviation candidates stay within paired segment count")
   func test_IH_FuriousZhuyin_015_AbbreviationCandidatesStayWithinPairedSegmentCount() throws {
@@ -595,8 +535,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       leaveFuriousTestEnvironment()
     }
     clearTestPOM()
-    // 三音節者（＝事主所見之洩漏源）＋兩音節者（等段之正對照）＋近分競爭者
-    // （後者令拼音側之 α 自動套用因「非明確勝出」而不觸發，窗與注拼槽得以留存）。
+    // 三音節者（＝事主所見之洩漏源）＋兩音節者（等段之正對照）＋近分競爭者。
     [
       Homa.Gram(keyArray: ["ㄎㄜ", "ㄐㄧˋ", "ㄐㄧㄤˇ"], value: "科技獎", score: -6.0),
       Homa.Gram(keyArray: ["ㄎㄜ", "ㄐㄧˋ", "ㄐㄧㄤ"], value: "科技江", score: -6.5),
@@ -635,37 +574,15 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(generateDisplayedText() == "科技獎", "實得：\(generateDisplayedText())")
     #expect(testHandler.composer.isEmpty)
 
-    // ③ 拼音狂打 `kj`（兩格）：同上之界線（α 路徑之窗）。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("kj")
-    #expect(
-      testHandler.furiousAbbreviatedCells == ["ㄎ", "ㄐ"],
-      "實得：\(testHandler.furiousAbbreviatedCells ?? [])"
-    )
-    values = testSession.state.candidates.map(\.value)
-    #expect(values.contains("科記"), "實得：\(values)")
-    #expect(!values.contains("科技獎"), "實得：\(values)")
-
-    // ④ 拼音狂打 `kjj`（三格）：三音節者入窗（近分競爭者使之不觸發 α 自動套用）。
-    typeSentence("j")
-    #expect(
-      testHandler.furiousAbbreviatedCells == ["ㄎ", "ㄐ", "ㄐ"],
-      "實得：\(testHandler.furiousAbbreviatedCells ?? [])"
-    )
-    values = testSession.state.candidates.map(\.value)
-    #expect(values.contains("科技獎"), "實得：\(values)")
-    #expect(!values.contains("科記"), "實得：\(values)")
   }
 
-  /// 簡拼整詞候選之順序與拼音 α 窗一致；該序即**分數序**（跨原廠與使用者片語兩來源合併）。
+  /// 簡拼整詞候選之順序即**分數序**（跨原廠與使用者片語兩來源合併）。
   ///
   /// 窗內同段數時：**語境候選**（由已提交鍵／待確認音節推得者）先於**簡拼整詞候選**；
   /// 簡拼整詞候選為一個區塊、其內依**語言模組回傳之分數序**——查詢已跨來源合併排序，
   /// 故分數更高之使用者片語命中得越過分數較低之原廠命中（事主 2026-09-28 之裁定）。
-  /// 本測試目標以同一組語料驅動兩模式、比對共同候選之相對順序；拼音側（α 路徑＝單一來源）即基準。
-  @Test("IH-FuriousZhuyin-016 Abbreviation candidate order matches pinyin alpha window")
-  func test_IH_FuriousZhuyin_016_AbbreviationCandidateOrderMatchesPinyinAlphaWindow() throws {
+  @Test("IH-FuriousZhuyin-016 Abbreviation candidate order is score-based")
+  func test_IH_FuriousZhuyin_016_AbbreviationCandidateOrderIsScoreBased() throws {
     guard let testHandler, let testSession else {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
@@ -682,22 +599,13 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Homa.Gram(keyArray: ["ㄎㄜ", "ㄐㄧˋ"], value: "科記", score: -6.2),
     ].forEach { testHandler.currentLM.insertTemporaryData(unigram: $0, isFiltering: false) }
 
-    // ① 拼音狂打 `kj`（α 路徑）：分數序——科記（−6.2，使用者片語）越過科際（−6.237，原廠）。
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("kj")
-    let pinyinValues = testSession.state.candidates.map(\.value)
-    #expect(pinyinValues == ["科技", "科記", "科際"], "實得：\(pinyinValues)")
-
-    // ② 注音狂打 `ㄎㄐ`：共同候選之相對順序須與拼音側逐項相同；待確認音節之讀音原字串
-    //    回退值（桶釘候選）仍沉於同段數之真詞之後（P261 之裁定不變）。
-    testSession.resetInputHandler(forceComposerCleanup: true)
+    // 注音狂打 `ㄎㄐ`：分數序——科技（−3.311，原廠）→ 科記（−6.2，使用者片語）→ 科際
+    // （−6.237，原廠）；待確認音節之讀音原字串回退值（桶釘候選）仍沉於同段數之真詞之後
+    // （P261 之裁定不變）。
     enterZhuyinFuriousTestEnvironment()
     typeSentence("dr")
     let zhuyinValues = testSession.state.candidates.map(\.value)
     #expect(zhuyinValues == ["科技", "科記", "科際", "ㄐ"], "實得：\(zhuyinValues)")
-    let pinyinSet = Set(pinyinValues)
-    let commonInZhuyin = zhuyinValues.filter { pinyinSet.contains($0) }
-    #expect(commonInZhuyin == pinyinValues, "注音：\(commonInZhuyin)；拼音：\(pinyinValues)")
   }
 
   /// 控頻：**雷同之詞音配對**（同值同讀音）之權重以使用者辭典者為最優先——狂打 copilot 窗隨之改序。
@@ -734,17 +642,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return testSession.state.candidates.map(\.value)
     }
 
-    /// 以拼音狂打 `kj` 取得 α 窗之詞值序（副作用：切環境、打字、再切回注音）。
-    func pinyinWindowValues() -> [String] {
-      testSession.resetInputHandler(forceComposerCleanup: true)
-      enterPinyinFuriousTestEnvironment()
-      typeSentence("kj")
-      let result = testSession.state.candidates.map(\.value)
-      testSession.resetInputHandler(forceComposerCleanup: true)
-      enterZhuyinFuriousTestEnvironment()
-      return result
-    }
-
     /// 以整詞簡拼查詢取得該詞之權重。
     func weight(of value: String) -> Double? {
       testHandler.currentLM.lxQuerier.abbreviatedWordCandidates(keysChopped: ["ㄎ", "ㄐ"])
@@ -763,11 +660,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     let boostedJi = weight(of: "科際")
     let boostedKe = weight(of: "科技")
     let boostedZhuyin = zhuyinWindowValues()
-    let boostedPinyin = pinyinWindowValues()
     #expect(boostedJi == -0.5, "實得：\(boostedJi as Any)")
     #expect(boostedKe == -3.311, "非雷同者不受牽連；實得：\(boostedKe as Any)")
     #expect(boostedZhuyin == ["科際", "科紀", "科技", "ㄐ"], "實得：\(boostedZhuyin)")
-    #expect(boostedPinyin == ["科際", "科紀", "科技"], "實得：\(boostedPinyin)")
 
     // ② 降頻：改把「科技」壓至 −12.0 ⇒ 沉於「科際」（−6.237）之下（覆寫為雙向）。
     testHandler.currentLM.clearTemporaryData(isFiltering: false)
@@ -778,64 +673,10 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     let demotedKe = weight(of: "科技")
     let untouchedJi = weight(of: "科際")
     let demotedZhuyin = zhuyinWindowValues()
-    let demotedPinyin = pinyinWindowValues()
     #expect(demotedKe == -12.0, "實得：\(demotedKe as Any)")
     #expect(untouchedJi == -6.237, "實得：\(untouchedJi as Any)")
     // 降頻之核心斷言：科技（−12.0）沉於科紀（−6.5）之後——分區陳列已不再遮蔽分數序。
     #expect(demotedZhuyin == ["科際", "科紀", "科技", "ㄐ"], "實得：\(demotedZhuyin)")
-    #expect(demotedPinyin == ["科際", "科紀", "科技"], "實得：\(demotedPinyin)")
-  }
-
-  /// 「名次」一律**按分數取**，不看清單位置——α 固化（空白鍵／Tab）與 R3-a 自動套用皆然。
-  ///
-  /// 名次即分數；本測試目標以「使用者專有詞（原廠無此詞）之分數高於所有原廠命中、且其讀音與
-  /// 原廠命中互異」之構造，令兩者之判別成為可觀測之別（窗內首位即該詞，固化亦取之）：
-  /// ① **固化**（空白字元）：取分數最高者之讀音 ⇒ 顯示該使用者詞；取清單首筆則會插入原廠命中
-  ///    之讀音、顯示成原廠詞（修前實錄）；
-  /// ② **自動套用**（明確勝出）：頂級候選按分數取——即使該使用者詞在清單末位。
-  @Test("IH-FuriousZhuyin-018 Abbreviation rank is score-based")
-  func test_IH_FuriousZhuyin_018_AbbreviationRankIsScoreBased() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    defer {
-      testHandler.currentLM.clearTemporaryData(isFiltering: false)
-      leaveFuriousTestEnvironment()
-    }
-    clearTestPOM()
-    enterPinyinFuriousTestEnvironment()
-
-    // ① 固化：使用者專有詞「科吉」（ㄎㄜ-ㄐㄧˊ，−0.5）之分數高於兩筆原廠命中，惟其位置
-    //    在清單末（分區制）；且與次高者（科技 −3.311）之差 < 3.0 ⇒ 不觸發自動套用、留待空白鍵固化。
-    testHandler.currentLM.insertTemporaryData(
-      unigram: .init(keyArray: ["ㄎㄜ", "ㄐㄧˊ"], value: "科吉", score: -0.5),
-      isFiltering: false
-    )
-    typeSentence("kj")
-    let windowBeforeSolidify = testSession.state.candidates.map(\.value)
-    typeSentence(" ")
-    let keysAfterSolidify = testHandler.assembler.actualKeys
-    let displayAfterSolidify = generateDisplayedText()
-    #expect(windowBeforeSolidify == ["科吉", "科技", "科際"], "實得：\(windowBeforeSolidify)")
-    #expect(keysAfterSolidify == ["ㄎㄜ", "ㄐㄧˊ"], "實得：\(keysAfterSolidify)")
-    #expect(displayAfterSolidify == "科吉", "實得：\(displayAfterSolidify)")
-
-    // ② 自動套用：把兩筆原廠命中降頻以撐開差距（−8.0／−8.5），使用者詞（−0.5）因而「明確勝出」
-    //    ⇒ 末鍵即自動套用該詞之讀音（即使它在清單末位）。
-    testHandler.currentLM.clearTemporaryData(isFiltering: false)
-    [
-      Homa.Gram(keyArray: ["ㄎㄜ", "ㄐㄧˊ"], value: "科吉", score: -0.5),
-      Homa.Gram(keyArray: ["ㄎㄜ", "ㄐㄧˋ"], value: "科技", score: -8.0),
-      Homa.Gram(keyArray: ["ㄎㄜ", "ㄐㄧˋ"], value: "科際", score: -8.5),
-    ].forEach { testHandler.currentLM.insertTemporaryData(unigram: $0, isFiltering: false) }
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    typeSentence("kj")
-    let keysAfterAutoApply = testHandler.assembler.actualKeys
-    let displayAfterAutoApply = generateDisplayedText()
-    #expect(testHandler.composer.romajiBuffer.isEmpty, "自動套用應清空注拼槽。")
-    #expect(keysAfterAutoApply == ["ㄎㄜ", "ㄐㄧˊ"], "實得：\(keysAfterAutoApply)")
-    #expect(displayAfterAutoApply == "科吉", "實得：\(displayAfterAutoApply)")
   }
 
   /// 注音狂打：copilot 交棒至標準選字窗之後，整詞候選仍須可見且可就地選字。
@@ -910,85 +751,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.composer.isEmpty)
   }
 
-  // MARK: - 控頻配對與自動套用（P266）
-
-  /// 狂打：**控頻之雷同配對不得自動套用**——copilot 窗改由使用者定奪。
-  ///
-  /// R3-a 之自動套用（明確勝出即於末鍵套用該詞之讀音、清空注拼槽）在 P262～P264 收斂簡拼
-  /// 查詢之後出現了 regression：使用者辭典內與原廠**同值同讀音**之條目（控頻用）經 P263 之
-  /// 權重覆寫與 P264 之分數排序升為首選，其與次高者之差距動輒超過 3.0 ⇒ 自動套用連 copilot
-  /// 窗都來不及開。故新增閘門：該配對兩倉皆有（＝控頻對象）時不自動套用，改為開窗待選。
-  ///
-  /// 本測試目標釘三事：① 該配對確為控頻對象（兩倉皆有）；② 其為首選且差距遠超門檻時仍**不**自動
-  /// 套用——copilot 窗在列、組字器鍵鏈不動；③ **對照組**：使用者專有詞（原廠無此讀音）之
-  /// 自動套用語義不變（此閘門只管雷同配對，不得變成全域停用）。
-  @Test("IH-FuriousZhuyin-020 Frequency controlled pair skips auto apply")
-  func test_IH_FuriousZhuyin_020_FrequencyControlledPairSkipsAutoApply() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    let factoryTypeID: Int32 = testHandler.currentLM.isCHS ? 5 : 6
-    let textMap = makeTypingTextMap([
-      ("ㄎㄜ-ㄐㄧˋ-ㄐㄧㄤˇ", [("科技獎", -6.0, factoryTypeID)]),
-      ("ㄎㄜ-ㄐㄧˋ-ㄐㄧㄤ", [("科技江", -6.5, factoryTypeID)]),
-    ])
-    defer {
-      testHandler.currentLM.clearTemporaryData(isFiltering: false)
-      testLX?.disconnectFactoryDictionary()
-      #expect(testLX?.connectToTestFactoryDictionary(textMapData: LXATestsData.textMapTestCoreLXData) == true)
-      leaveFuriousTestEnvironment()
-    }
-    clearTestPOM()
-    testLX?.disconnectFactoryDictionary()
-    #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
-    enterPinyinFuriousTestEnvironment()
-
-    // ① 控頻配對：同值同讀音、兩倉皆有（使用者側權重遠高於原廠側）。
-    let controlledPair: (keyArray: [String], value: String) = (
-      keyArray: ["ㄎㄜ", "ㄐㄧˋ", "ㄐㄧㄤˇ"], value: "科技獎"
-    )
-    testHandler.currentLM.insertTemporaryData(
-      unigram: .init(keyArray: controlledPair.keyArray, value: controlledPair.value, score: -0.5),
-      isFiltering: false
-    )
-    #expect(
-      testHandler.currentLM.isFrequencyControlledPair(controlledPair),
-      "同值同讀音且兩倉皆有者即控頻配對。"
-    )
-
-    // ② 末鍵之自動套用：首選（−0.5）與次高者（−6.0）差距 5.5 > 3.0，惟該配對為控頻對象
-    //    ⇒ 不套用：注拼槽保留原文、組字器鍵鏈不動、copilot 窗照常開出。
-    typeSentence("kjj")
-    let windowAfterTyping = testSession.state.candidates.map(\.value)
-    #expect(windowAfterTyping == ["科技獎", "科技江"], "實得：\(windowAfterTyping)")
-    #expect(testHandler.assembler.actualKeys.isEmpty, "實得：\(testHandler.assembler.actualKeys)")
-    #expect(testHandler.composer.romajiBuffer == "kjj", "實得：\(testHandler.composer.romajiBuffer)")
-    #expect(generateDisplayedText().isEmpty, "實得：\(generateDisplayedText())")
-
-    // ③ 對照組：使用者專有詞（讀音 ㄎㄜ-ㄐㄧˋ-ㄐㄧㄤˋ，原廠無此條目）仍走自動套用。
-    testHandler.currentLM.clearTemporaryData(isFiltering: false)
-    let userOnlyPair: (keyArray: [String], value: String) = (
-      keyArray: ["ㄎㄜ", "ㄐㄧˋ", "ㄐㄧㄤˋ"], value: "科記獎"
-    )
-    testHandler.currentLM.insertTemporaryData(
-      unigram: .init(keyArray: userOnlyPair.keyArray, value: userOnlyPair.value, score: -0.5),
-      isFiltering: false
-    )
-    #expect(
-      !testHandler.currentLM.isFrequencyControlledPair(userOnlyPair),
-      "原廠無此配對者不是控頻對象。"
-    )
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    typeSentence("kjj")
-    #expect(
-      testHandler.assembler.actualKeys == userOnlyPair.keyArray,
-      "實得：\(testHandler.assembler.actualKeys)"
-    )
-    #expect(generateDisplayedText() == "科記獎", "實得：\(generateDisplayedText())")
-    #expect(testHandler.composer.romajiBuffer.isEmpty, "自動套用應清空注拼槽。")
-  }
-
   /// 注音狂打：**對齊不成立時**之交棒仍只併入聲調變體桶（P266 之退回語義）。
   ///
   /// IH-FuriousZhuyin-019 ② 之交棒固化取「窗內整詞簡拼候選之首」而入庫；若該首選之讀音數與格鏈鍵數不
@@ -1026,16 +788,14 @@ extension LibVanguardTestsRoot.InputHandlerTests {
 
   // MARK: - 未完成前綴之讀音桶展開（P267）
 
-  /// 注音狂打：**單聲母（未完成之合法前綴）之窗與拼音側同構**。
+  /// 注音狂打：**單聲母（未完成之合法前綴）之窗展開為該聲母家族之真候選**。
   ///
-  /// 拼音側敲單字母時，桶由字母流反推之可能音節構成（`zhuyinReadings(forPinyinFragment:)`）⇒
-  /// 窗內是「以該聲母起首之全部完整讀音」的真候選；注音側原逕行展開未完成音節之聲調變體，
-  /// 而單聲母本身不是任何詞條之讀音 ⇒ 桶內全屬無效鍵、窗內只剩讀音回聲（實測：注音 ㄎ 之窗
-  /// 僅一筆「ㄎ」，拼音 `k` 則有 376 筆）。本測試目標釘三事：① 注音單聲母之窗不再只有回聲、並含
-  /// 真候選；② 兩側之候選集**同一**（同一桶、同一語言模組）、首選亦同；③ **完整音節不展開**
-  /// （ㄎㄜ 之窗不得出現 ㄎㄞ 等更長讀音之字）。
-  @Test("IH-FuriousZhuyin-022 Incomplete prefix bucket matches pinyin side")
-  func test_IH_FuriousZhuyin_022_IncompletePrefixBucketMatchesPinyinSide() throws {
+  /// 注音側原逕行展開未完成音節之聲調變體，而單聲母本身不是任何詞條之讀音 ⇒ 桶內全屬
+  /// 無效鍵、窗內只剩讀音回聲（實測：注音 ㄎ 之窗僅一筆「ㄎ」）。本測試目標釘兩事：
+  /// ① 注音單聲母之窗不再只有回聲、並含真候選；② **完整音節不展開**（ㄎㄜ 之窗不得出現
+  /// ㄎㄞ 等更長讀音之字）。
+  @Test("IH-FuriousZhuyin-022 Incomplete prefix bucket expands the consonant family")
+  func test_IH_FuriousZhuyin_022_IncompletePrefixBucketExpandsTheConsonantFamily() throws {
     guard testHandler != nil, let testSession else {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
@@ -1043,23 +803,15 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     defer { leaveFuriousTestEnvironment() }
     clearTestPOM()
 
-    // ① 拼音側之基準（`k`）。
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("k")
-    let pinyinValues = testSession.state.candidates.map(\.value)
-    #expect(pinyinValues.count > 100, "實得：\(pinyinValues.count)")
-    #expect(pinyinValues.contains("科"), "實得：\(pinyinValues.prefix(8))")
-
-    // ② 注音側之單聲母（大千 `d` ＝ ㄎ）：候選集與首選皆與拼音側一致。
+    // ① 注音側之單聲母（大千 `d` ＝ ㄎ）：展開為聲母家族之真候選。
     enterZhuyinFuriousTestEnvironment()
     typeSentence("d")
     let zhuyinValues = testSession.state.candidates.map(\.value)
     #expect(zhuyinValues.count > 100, "實得：\(zhuyinValues.count)")
     #expect(zhuyinValues != ["ㄎ"], "單聲母不得只給讀音回聲。")
-    #expect(Set(zhuyinValues) == Set(pinyinValues), "兩側之候選集須同一。")
-    #expect(zhuyinValues.first == pinyinValues.first, "實得：\(zhuyinValues.first ?? "nil")")
+    #expect(zhuyinValues.contains("科"), "實得：\(zhuyinValues.prefix(8))")
 
-    // ③ 完整音節不展開：ㄎㄜ（大千 `dk`）之窗不含 ㄎㄞ 等更長讀音之字。
+    // ② 完整音節不展開：ㄎㄜ（大千 `dk`）之窗不含 ㄎㄞ 等更長讀音之字。
     testSession.resetInputHandler(forceComposerCleanup: true)
     typeSentence("dk")
     let completeValues = testSession.state.candidates.map(\.value)
@@ -1068,13 +820,13 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(!completeValues.contains("顆顆"), "完整音節不得展開為更長之讀音。")
   }
 
-  /// 注音狂打：**單聲母之固化與拼音側同構**——仍可提交，且結果同一。
+  /// 注音狂打：**單聲母之固化**仍可提交，且結果為該聲母家族之真讀音。
   ///
   /// 桶展開之後，單聲母之固化不再是「插入一批無效鍵」而是「插入該聲母家族之真讀音鍵」⇒
   /// `Tekkon.SyllableIndex.isComplete(_:)` 之紅線（**不得**以之為「可否提交」之依據）由此測試目標
-  /// 守住：注音 ㄎ＋方向鍵（交棒固化）與拼音 `k`＋空白鍵（無調確認組字）必須得到同一結果。
-  @Test("IH-FuriousZhuyin-023 Incomplete prefix solidify matches pinyin side")
-  func test_IH_FuriousZhuyin_023_IncompletePrefixSolidifyMatchesPinyinSide() throws {
+  /// 守住。
+  @Test("IH-FuriousZhuyin-023 Incomplete prefix solidify inserts a real reading")
+  func test_IH_FuriousZhuyin_023_IncompletePrefixSolidifyInsertsARealReading() throws {
     guard let testHandler, let testSession else {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
@@ -1082,14 +834,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     defer { leaveFuriousTestEnvironment() }
     clearTestPOM()
 
-    // ① 拼音側之基準：`k` ＋ 空白鍵（無調確認組字）。
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("k")
-    typeSentence(" ")
-    let pinyinKeys = testHandler.assembler.actualKeys
-    let pinyinDisplay = generateDisplayedText()
-
-    // ② 注音側：ㄎ ＋ 無修飾方向鍵（交棒固化）。
+    // 注音側：ㄎ ＋ 無修飾方向鍵（交棒固化）。
     enterZhuyinFuriousTestEnvironment()
     typeSentence("d")
     _ = testHandler.triageInput(event: KBEvent.KeyEventData.dataArrowLeft.asEvent)
@@ -1098,8 +843,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testSession.state.isCandidateContainer, "實得：\(testSession.state.type)")
     #expect(zhuyinKeys == ["ㄎㄜ"], "實得：\(zhuyinKeys)")
     #expect(zhuyinDisplay != "ㄎ", "固化不得停留在讀音原文。")
-    #expect(zhuyinKeys == pinyinKeys, "實得：\(zhuyinKeys) vs \(pinyinKeys)")
-    #expect(zhuyinDisplay == pinyinDisplay, "實得：\(zhuyinDisplay) vs \(pinyinDisplay)")
   }
 
   // MARK: - 中英混合輸入回退之 copilot 候選窗（P273）
@@ -1411,17 +1154,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       "原文（`s`）連同其讀音改由該窗頂端之 pane 承載，實得：\(testSession.unfinishedReading ?? "nil")"
     )
 
-    // 群三：拼音狂打之讀音來源仍是注拼槽（混打緩衝為空），故該側語義不變。
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("gao")
-    let pinyinState = testHandler.generateStateOfInputting()
-    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty, "拼音側之素材住 romajiBuffer、不住混打緩衝")
-    #expect(
-      pinyinState.displayedText == "高",
-      "拼音側之組字區仍由 copilot 之預覽接管（與混打側之「讀音欄顯示原文」有別），實得：\(pinyinState.displayedText)"
-    )
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
   }
 
   /// 混打＋注音狂打之空白鍵＝**陰平聲調確認鍵**（與純注音狂打看齊，`P258`／`P260`）。
@@ -1732,16 +1464,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       "實得：\(testSession.unfinishedReading ?? "nil")"
     )
 
-    // 群三：純拼音狂拼——字母流原樣顯示、不得出現箭頭。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("gao")
-    #expect(
-      testSession.unfinishedReading == "gao",
-      "實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-
     // 群四：僅中英混合輸入回退（狂打關）——窗不開，pane 一併無資料；
     // 該原文仍見於組字區之讀音欄（Tooltip 自 P277 起只承載讀音、不再重述原文）。
     testSession.resetInputHandler(forceComposerCleanup: true)
@@ -1765,207 +1487,29 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testSession.unfinishedReading == nil, "實得：\(testSession.unfinishedReading ?? "nil")")
   }
 
-  // MARK: - 「拼音並擊」對未完成讀音之呈現（P277）
-
-  /// 窗頂 pane 之讀音呈現須隨「拼音並擊（組字區內顯示漢語拼音）」偏好：啟用時，注音素材
-  /// 改以**組字區讀音欄那一式**之漢語拼音呈現（數字標調附於尾端、`ü` 作 `v`、無調者不附）；
-  /// 該偏好停用、或素材本即拼音字母流時一律照舊。
-  ///
-  /// - Important: 該 pane 恆由選字窗以單一橫排文字繪製（不隨直排輸入而轉向），故其轉換
-  ///   **不問呈現方向**——此與 Tooltip 之規則（另須問方向）刻意不同。
-  ///   判準屬性（`furiousFrontUnfinishedReading`）一字不動，只有顯示改。
-  /// - Important: 採組字區讀音欄之式，**不**轉教材式標調、**不**補陰平記號：注音素材可能是
-  ///   **前綴**（單聲母），補記即得 `g1` 這類無母音可附調號之殘形；教材式另會把 `nv3` 寫成
-  ///   `nǚ`、與組字區所見不一致（事主 2026-09-29 明示）。
-  @Test("IH-FuriousZhuyin-038 Pane reading follows Hanyu pinyin preference")
-  func test_IH_FuriousZhuyin_038_PaneReadingFollowsHanyuPinyinPreference() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    let originalPinyinDisplay = testHandler.prefs.showHanyuPinyinInCompositionBuffer
-    defer {
-      testHandler.prefs.showHanyuPinyinInCompositionBuffer = originalPinyinDisplay
-      leaveMixedAlnumTestEnvironment()
-    }
-
-    // 群一：純注音狂打（大千：ㄍ＝`e`、ㄠ＝`l`）。
-    enterZhuyinFuriousTestEnvironment()
-    clearTestPOM()
-    typeSentence("e")
-    #expect(testSession.unfinishedReading == "ㄍ", "實得：\(testSession.unfinishedReading ?? "nil")")
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = true
-    #expect(
-      testSession.unfinishedReading == "g",
-      "單聲母之前綴不得補陰平記號，實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-    #expect(
-      testHandler.furiousFrontUnfinishedReading == "ㄍ",
-      "判準屬性不得隨顯示偏好變動，實得：\(testHandler.furiousFrontUnfinishedReading ?? "nil")"
-    )
-    typeSentence("l")
-    #expect(
-      testHandler.furiousFrontUnfinishedReading == "ㄍㄠ",
-      "實得：\(testHandler.furiousFrontUnfinishedReading ?? "nil")"
-    )
-    #expect(
-      testSession.unfinishedReading == "gao",
-      "無調記之讀音與組字區讀音欄同式（皆不補陰平記號），實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-    // 帶聲調者：聲調附於尾端、`ü` 作 `v`（仍與組字區讀音欄逐字同式，非教材式標調）。
-    // 註：注音狂打之「聲調鍵」本即音節確認鍵（讀音固化進組字器、注拼槽清空），
-    //     故帶調之未完成讀音無從以打字取得——此處直驅注拼槽（與 `SS-TooltipAndMarking-002` 同法）。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
-    var composer = testHandler.composer
-    composer.clear()
-    composer.receiveSequence("ai3", isRomaji: false)
-    #expect(composer.getComposition(isHanyuPinyin: false) == "ㄇㄛˇ")
-    #expect(
-      composer.getComposition(isHanyuPinyin: true) == "mo3",
-      "本測試目標之前提：組字區讀音欄即此式"
-    )
-    testHandler.composer = composer
-    testSession.switchState(testHandler.generateStateOfInputting())
-    #expect(
-      testHandler.furiousFrontUnfinishedReading == "ㄇㄛˇ",
-      "實得：\(testHandler.furiousFrontUnfinishedReading ?? "nil")"
-    )
-    #expect(
-      testSession.unfinishedReading == "mo3",
-      "實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-    // ㄩ 一族：`v` 拼法與尾端聲調（教材式會作 `nǚ`，本 phase 不採）。
-    composer = testHandler.composer
-    composer.clear()
-    for scalar in "ㄋㄩˇ".unicodeScalars { composer.receiveKey(fromPhonabet: scalar) }
-    #expect(
-      composer.getComposition(isHanyuPinyin: true) == "nv3",
-      "本測試目標之前提：組字區讀音欄即此式"
-    )
-    testHandler.composer = composer
-    testSession.switchState(testHandler.generateStateOfInputting())
-    #expect(
-      testSession.unfinishedReading == "nv3",
-      "實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-
-    // 群二：並存態——箭頭前之原文不受轉換，箭頭後之讀音方以漢語拼音呈現。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
-    enterMixedAlnumZhuyinFuriousTestEnvironment()
-    clearTestPOM()
-    typeSentence("s")
-    #expect(
-      testSession.unfinishedReading == "s → n",
-      "實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-    typeSentence("u")
-    #expect(
-      testSession.unfinishedReading == "su → ni",
-      "續鍵後原文與讀音一併延長，實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-
-    // 群三：純拼音狂拼——素材本即拼音字母流，不得再經注音→拼音之轉換。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
-    testHandler.prefs.mixedAlphanumericalEnabled = false
-    enterPinyinFuriousTestEnvironment()
-    typeSentence("gao")
-    #expect(
-      testSession.unfinishedReading == "gao",
-      "拼音素材仍須原樣顯示（不得多添陰平記號），實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-
-    // 群四：偏好停用時，注音素材照舊以注音呈現。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = false
-    // 群三已把鍵盤排列切成漢語拼音，故須顯式切回大千（`enterZhuyinFuriousTestEnvironment`
-    // 只換注拼槽之 parser、不動 `prefs.keyboardParser`）。
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-    testHandler.ensureKeyboardParser()
-    enterZhuyinFuriousTestEnvironment()
-    typeSentence("el")
-    #expect(
-      testSession.unfinishedReading == "ㄍㄠ",
-      "實得：\(testSession.unfinishedReading ?? "nil")"
-    )
-  }
-
-  /// 中英混打之 Tooltip 讀音亦隨「拼音並擊」偏好：啟用且橫排時改以漢語拼音呈現（**組字區
-  /// 讀音欄那一式**：數字標調附於尾端、`ü` 作 `v`）；直排時退回注音。轉換與窗頂 pane 同源
-  /// ——不轉教材式標調、不補陰平記號，故單聲母前綴得 `m`、而非 `m1`。
-  @Test("IH-FuriousZhuyin-039 Mixed tooltip reading follows Hanyu pinyin preference")
-  func test_IH_FuriousZhuyin_039_MixedTooltipReadingFollowsHanyuPinyinPreference() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    let originalPinyinDisplay = testHandler.prefs.showHanyuPinyinInCompositionBuffer
-    let originalAlwaysHorizontal = testHandler.prefs.alwaysShowTooltipTextsHorizontally
-    defer {
-      testHandler.prefs.showHanyuPinyinInCompositionBuffer = originalPinyinDisplay
-      testHandler.prefs.alwaysShowTooltipTextsHorizontally = originalAlwaysHorizontal
-      leaveMixedAlnumTestEnvironment()
-    }
-    enterMixedAlnumOnlyTestEnvironment()
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = true
-    // Tooltip 之方向判定走 `InputSession.isVerticalTyping`；本檔之會話為 mock、無從綁定
-    // `InputSession.current`，故逕以「強制橫排」鎖定橫排那一態（方向規則本身由 `SS-TooltipAndMarking-002` 釘住）。
-    testHandler.prefs.alwaysShowTooltipTextsHorizontally = true
-
-    // 單聲母前綴（大千：`a`＝ㄇ）：不得補陰平記號而得 `m1`。
-    typeSentence("a")
-    let prefixState = testHandler.generateStateOfInputting()
-    #expect(prefixState.tooltip == "m", "實得：\(prefixState.tooltip)")
-
-    // 直驅注拼槽至「ㄇㄛˇ」，避開混輸 auto-split 對鍵序之依賴（與 `SS-TooltipAndMarking-002` 同法）。
-    testHandler.clear()
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    var composer = testHandler.composer
-    composer.clear()
-    composer.receiveSequence("ai3", isRomaji: false)
-    #expect(composer.getComposition(isHanyuPinyin: false) == "ㄇㄛˇ")
-    #expect(composer.getComposition(isHanyuPinyin: true) == "mo3")
-    testHandler.composer = composer
-    testHandler.mixedAlphanumericalBuffer = "ai3"
-    let tonedState = testHandler.generateStateOfInputting()
-    #expect(tonedState.tooltip == "mo3", "實得：\(tonedState.tooltip)")
-    #expect(
-      tonedState.displayedText.contains("ai3"),
-      "混打原文應由組字區讀音欄承載，實得：\(tonedState.displayedText)"
-    )
-  }
-
   /// 混打 Tooltip 之讀音來源須為**緩衝區之量測**、非注拼槽之投影。
   ///
   /// - Important: 注拼槽只是混打緩衝之投影，而該投影於「整段未被詞庫採納」時即被打字機
   ///   清空（大千：`su;`＝ㄋㄧㄤ 之投影已空、緩衝仍在；對照 `1u,`＝ㄅㄧㄝ 之投影倖存）。
   ///   只讀注拼槽者，凡多鍵之混打緩衝皆無讀音可示 ⇒ P277 起「Tooltip 只承載讀音」之語義
-  ///   退化成「整窗收起」（事主 2026-09-29 回報：`su;` 之 Tooltip 為空、應示 `niang`）。
+  ///   退化成「整窗收起」（事主 2026-09-29 回報：`su;` 之 Tooltip 為空、應示 `ㄋㄧㄤ`）。
   @Test("IH-FuriousZhuyin-040 Mixed tooltip reading comes from buffer")
   func test_IH_FuriousZhuyin_040_MixedTooltipReadingComesFromBuffer() throws {
     guard let testHandler, let testSession else {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
     }
-    let originalPinyinDisplay = testHandler.prefs.showHanyuPinyinInCompositionBuffer
-    defer {
-      testHandler.prefs.showHanyuPinyinInCompositionBuffer = originalPinyinDisplay
-      leaveMixedAlnumTestEnvironment()
-    }
+    defer { leaveMixedAlnumTestEnvironment() }
 
-    // 群一：僅中英混合輸入回退（狂打關）＋「拼音並擊」啟用。
+    // 群一：僅中英混合輸入回退（狂打關）。
     enterMixedAlnumOnlyTestEnvironment()
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = true
     typeSentence("su;")
     #expect(
       testHandler.mixedAlphanumericalBuffer == "su;",
       "實得：\(testHandler.mixedAlphanumericalBuffer)"
     )
     #expect(
-      testHandler.composer.getComposition(isHanyuPinyin: false).isEmpty,
+      testHandler.composer.getComposition().isEmpty,
       "本測試目標之前提：該緩衝之注拼槽投影已被打字機清空"
     )
     #expect(
@@ -1977,7 +1521,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       "緩衝側之量測不拘狂打開關，實得：\(testHandler.mixedAlnumBufferPendingReading ?? "nil")"
     )
     let longState = testHandler.generateStateOfInputting()
-    #expect(longState.tooltip == "niang", "實得：\(longState.tooltip)")
+    #expect(longState.tooltip == "ㄋㄧㄤ", "實得：\(longState.tooltip)")
     #expect(
       longState.displayedText == "su;",
       "混打原文仍由組字區讀音欄承載，實得：\(longState.displayedText)"
@@ -1992,18 +1536,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       "非讀音之緩衝不得充作讀音"
     )
 
-    // 群二：同一情境但「拼音並擊」停用 ⇒ 該讀音以注音呈現。
+    // 群二：兩者並存 ⇒ 窗在場（Tooltip 讓位）、原文與讀音由窗頂 pane 承載。
     testSession.resetInputHandler(forceComposerCleanup: true)
     testHandler.clear()
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = false
-    typeSentence("su;")
-    let zhuyinState = testHandler.generateStateOfInputting()
-    #expect(zhuyinState.tooltip == "ㄋㄧㄤ", "實得：\(zhuyinState.tooltip)")
-
-    // 群三：兩者並存 ⇒ 窗在場（Tooltip 讓位）、原文與讀音由窗頂 pane 承載。
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testHandler.clear()
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = true
     enterMixedAlnumZhuyinFuriousTestEnvironment()
     clearTestPOM()
     typeSentence("su;")
@@ -2019,7 +1554,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       "窗在場時 Tooltip 讓位，實得：\(copilotState.tooltip)"
     )
     #expect(
-      testSession.unfinishedReading == "su; → niang",
+      testSession.unfinishedReading == "su; → ㄋㄧㄤ",
       "實得：\(testSession.unfinishedReading ?? "nil")"
     )
   }
@@ -2146,16 +1681,11 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   // MARK: - 刪鍵後之 Tooltip（P319）
 
   /// 注音狂打下把**尚未完成拼寫**的讀音刪光（注拼槽回空、組字器仍有前方讀音鍵）時，
-  /// Tooltip 不得冒出該讀音的漢語拼音投影。
+  /// Tooltip 不得冒出該讀音之殘影。
   ///
   /// 實測序列（大千）：`eldkru` ＝ ㄍㄠ ㄎㄜ ㄐㄧ，再摁兩下 BackSpace 刪掉 ㄐㄧ。
-  /// 病灶是「拼音專屬之簡拼 cells 於注音側亦成立」（`furiousAbbreviatedCells`）：
-  /// `composer.romajiBuffer` 於注音模式下亦非空——它只是聲介韻之拼音投影，而注音側之
-  /// `doBackSpace` 只清聲介韻調、**不回寫**該投影（`_needsRomajiUpdate` 亦未舉），故刪鍵後
-  /// 投影仍停在舊值（此處刪兩下後仍為 `ji`）。`generateStateOfInputting` 之 Tooltip 分支恰以
-  /// `composer.romajiBuffer` 填 Tooltip ⇒ 使用者見到與現況無關之 `ji`。
   ///
-  /// - Note: 注音側之讀音另有住處（組字區讀音欄、copilot 窗頂端 pane），皆不經該投影；
+  /// - Note: 注音側之讀音另有住處（組字區讀音欄、copilot 窗頂端 pane）；
   ///   故注音側一旦無待確認讀音，Tooltip 即應為空。
   @Test("IH-FuriousZhuyin-043 Tooltip stays empty after deleting the pending zhuyin reading")
   func test_IH_FuriousZhuyin_043_TooltipStaysEmptyAfterDeletingPendingReading() throws {
@@ -2165,8 +1695,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
     defer { leaveFuriousTestEnvironment() }
     enterZhuyinFuriousTestEnvironment()
-    // 報告情境：組字區讀音（連帶 Tooltip）以漢語拼音呈現。
-    testHandler.prefs.showHanyuPinyinInCompositionBuffer = true
     let backspace = KBEvent.KeyEventData.backspace.asEvent
 
     typeSentence("eldkru") // ㄍㄠ ㄎㄜ ㄐㄧ
@@ -2197,10 +1725,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       "BackSpace 不得動到前方讀音鍵，實得：\(testHandler.assembler.actualKeys)"
     )
     #expect(!testHandler.hasFuriousFrontPending, "待確認讀音已散。")
-    #expect(
-      testHandler.furiousAbbreviatedCells == nil,
-      "拼音專屬之簡拼 cells 不得於注音側成立，實得：\(testHandler.furiousAbbreviatedCells ?? [])"
-    )
     #expect(
       testSession.state.tooltip.isEmpty,
       "注音側無待確認讀音時 Tooltip 應為空，實得 `\(testSession.state.tooltip)`。"
@@ -2276,43 +1800,27 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     guard let testHandler, let testSession else { return }
     testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false // 免 POM 擾動置頂序。
     testHandler.composer.ensureParser(arrange: parser)
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
 
-  /// 把測試環境切成拼音狂拼（其餘輸入法一律關閉），並重置組字狀態。
-  private func enterPinyinFuriousTestEnvironment() {
-    guard let testHandler, let testSession else { return }
-    testHandler.prefs.cassetteEnabled = false
-    testHandler.prefs.useSCPCTypingMode = false
-    testHandler.prefs.keyboardParser = KeyboardParser.ofHanyuPinyin.rawValue
-    testHandler.prefs.furiousTypingEnabled4Pinyin = true
-    testHandler.prefs.furiousTypingEnabled4Zhuyin = false
-    testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.ensureKeyboardParser()
-    testSession.resetInputHandler(forceComposerCleanup: true)
-  }
-
-  /// 還原環境：兩側狂打開關歸零、鍵盤排列回標準注音。
+  /// 還原環境：狂打開關歸零、鍵盤排列回標準注音。
   private func leaveFuriousTestEnvironment() {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
 
-  /// 進入「中英混合輸入回退 ＋ 注音狂打」之測試環境：兩顆偏好皆開、狂拼關、POM 關
+  /// 進入「中英混合輸入回退 ＋ 注音狂打」之測試環境：兩顆偏好皆開、POM 關
   /// （免置頂序被擾動）、鍵盤排列為大千，並重置組字狀態。
   private func enterMixedAlnumZhuyinFuriousTestEnvironment() {
     guard let testHandler, let testSession else { return }
     testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.mixedAlphanumericalEnabled = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
@@ -2321,7 +1829,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
 
-  /// 進入「**僅**中英混合輸入回退」之測試環境：回退開、兩側狂打皆關、POM 關、排列為大千。
+  /// 進入「**僅**中英混合輸入回退」之測試環境：回退開、狂打關、POM 關、排列為大千。
   ///
   /// 與 `enterMixedAlnumZhuyinFuriousTestEnvironment` 成對：本檔驗混打之顯示語義時，
   /// 須能單獨取「狂打關」那一態（`InputHandlerTests_MixedAlnum` 之同名環境為 fileprivate）。
@@ -2329,7 +1837,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     guard let testHandler, let testSession else { return }
     testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     testHandler.prefs.mixedAlphanumericalEnabled = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
@@ -2363,7 +1870,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     return { handler.currentLM.clearTemporaryData(isFiltering: false) }
   }
 
-  /// 還原：回退關、兩側狂打關、排列回標準注音、POM 回出廠。
+  /// 還原：回退關、狂打關、排列回標準注音、POM 回出廠。
   private func leaveMixedAlnumTestEnvironment() {
     guard let testHandler, testSession != nil else { return }
     testHandler.prefs.mixedAlphanumericalEnabled = false
@@ -2386,7 +1893,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     guard let testHandler, let testSession else { return [] }
     testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
     testHandler.composer.ensureParser(arrange: parser)
     testSession.resetInputHandler(forceComposerCleanup: true)

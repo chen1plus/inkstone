@@ -118,46 +118,6 @@ public struct TrieKitTests: TrieKitTestSuite {
     #expect(actualkeysJoined == "ㄧㄡ ㄉㄧㄝˊ ㄋㄥˊ ㄌㄧㄡˊ ㄧˋ ㄌㄩˇ ㄈㄤ")
   }
 
-  /// 利用 PinyinTrie 工具處理不完整的拼音輸入串、再藉由護摩組字引擎交給 VanguardTrie 處理。
-  ///
-  /// 這會完整模擬一款簡拼輸入法「僅依賴使用者的不完全拼音輸入字串進行組字」的完整流程、
-  /// 且組字時使用以注音索引的後端辭典資料。
-  @Test("[TrieKit] Test Chopped Pinyin Handling (with PinyinTrie)")
-  func testTekkonPinyinTrieTogetherAgainstChoppedPinyin() async throws {
-    let pinyinTrie = Tekkon.PinyinTrie(parser: .ofHanyuPinyin)
-    let rawPinyin = "yodienliylvf"
-    let rawPinyinChopped = pinyinTrie.chop(rawPinyin)
-    #expect(rawPinyinChopped == ["yo", "die", "n", "li", "y", "lv", "f"])
-    let keys2Add = pinyinTrie.deductChoppedPinyinToZhuyin(rawPinyinChopped)
-    #expect(keys2Add == ["ㄧㄛ&ㄧㄡ&ㄩㄥ", "ㄉㄧㄝ", "ㄋ", "ㄌㄧ", "ㄧ&ㄩ", "ㄌㄩ&ㄌㄩㄝ&ㄌㄩㄢ", "ㄈ"])
-    let mockLX = try prepareTrieLX().lx
-    let hasResults = mockLX.hasGrams(["ㄧ&ㄩ"], partiallyMatch: true)
-    #expect(hasResults)
-    let queried = mockLX.queryGrams(["ㄧ&ㄩ"], partiallyMatch: true)
-    #expect(!queried.isEmpty)
-    let assembler = Homa.Assembler(
-      gramQuerier: { mockLX.queryGrams($0, partiallyMatch: true) }, // 會回傳包含 Bigram 的結果。
-    )
-    try keys2Add.forEach {
-      try assembler.insertKey($0.description)
-    }
-    var assembledSentence = assembler.assemble().compactMap(\.value)
-    #expect(assembledSentence == ["幽蝶", "能", "留意", "呂方"])
-    // 測試覆寫「留」以試圖打斷「留意」。
-    try assembler.overrideCandidate(
-      .init(keyArray: ["ㄌㄧㄡˊ"], value: "留"), at: 3, type: .withSpecified
-    )
-    // 測試覆寫「一縷」以打斷「留意」與「呂方」。這也便於最後一個位置的 Bigram 測試。
-    // （因為是有了「一縷」這個前提才會去找對應的 Bigram。）
-    try assembler.overrideCandidate(
-      .init(keyArray: ["ㄧˋ", "ㄌㄩˇ"], value: "一縷"), at: 4, type: .withSpecified
-    )
-    assembledSentence = assembler.assemble().compactMap(\.value)
-    #expect(assembledSentence == ["幽蝶", "能", "留", "一縷", "芳"])
-    let actualkeysJoined = assembler.actualKeys.joined(separator: " ")
-    #expect(actualkeysJoined == "ㄧㄡ ㄉㄧㄝˊ ㄋㄥˊ ㄌㄧㄡˊ ㄧˋ ㄌㄩˇ ㄈㄤ")
-  }
-
   /// 檢查對關聯詞語的檢索能力。
   @Test("[TrieKit] Trie Associated Phrases Query Test")
   func testTrieQueryingAssociatedPhrases() async throws {

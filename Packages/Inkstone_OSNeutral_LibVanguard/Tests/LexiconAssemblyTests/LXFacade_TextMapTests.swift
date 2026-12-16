@@ -779,7 +779,7 @@ struct LXFacadeTextMapTests {
       config.filterNonCNSReadings = false
       config.partialMatchEnabled = false
     }
-    // 使用者片語鍵不可含半形英數（PinyinPhonaConverter 會將其轉成注音/聲調記號）。
+    // 使用者片語鍵不可含半形英數（詞條鍵以注音記號為準，半形英數不視為合法讀音鍵）。
     // 注意：lxUserPhrases 以 reverse:true 建構，檔案行格式為「詞語 讀音 分數」。
     instance.injectTestData(
       userPhrases: { $0.replaceData(textData: "使用者命中 ㄚㄚ-ㄅㄅ -8\n另一條 ㄚㄚ-ㄅㄒ -8\n") }

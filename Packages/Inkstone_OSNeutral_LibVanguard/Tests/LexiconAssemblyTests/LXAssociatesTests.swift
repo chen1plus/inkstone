@@ -28,7 +28,7 @@ struct LXAssociatesTests {
     let lxTest = makeLoadedLX()
     #expect(lxTest.isLoaded)
     // 唯一 key：芳、(fang,芳)、草；註解行與無值行不建 entry。
-    // 註：純英數 pinyin（如 fang）不會被 cnvNGramKeyFromPinyinToPhona 轉換，key 原樣保留。
+    // 註：純英數 key（如 fang）不經注音轉換，原樣保留。
     #expect(lxTest.count == 3)
     let pair = Homa.CandidatePair(keyArray: ["ㄈㄤ"], value: "芳")
     #expect(lxTest.hasValuesFor(pair: pair))
@@ -70,11 +70,13 @@ struct LXAssociatesTests {
   }
 
   @Test
-  func testCnvNGramKeyGuardPassthrough() throws {
-    // 不具備括號與逗號結構的 key 原樣返回；純英數 pinyin 不觸發轉換。
-    #expect(LXAssembly.LXAssociates.cnvNGramKeyFromPinyinToPhona(target: "芳") == "芳")
-    #expect(LXAssembly.LXAssociates.cnvNGramKeyFromPinyinToPhona(target: "(fang,芳)") == "(fang,芳)")
-    #expect(LXAssembly.LXAssociates.cnvNGramKeyFromPinyinToPhona(target: "(a,b,c)") == "(a,b,c)")
+  func testNormalizedNGramKeyGuardPassthrough() throws {
+    // 不具備括號與逗號結構的 key 原樣返回；純英數 key 不觸發轉換。
+    #expect(LXAssembly.LXAssociates.normalizedNGramKey(target: "芳") == "芳")
+    #expect(LXAssembly.LXAssociates.normalizedNGramKey(target: "(fang,芳)") == "(fang,芳)")
+    #expect(LXAssembly.LXAssociates.normalizedNGramKey(target: "(a,b,c)") == "(a,b,c)")
+    // 鍵內空白經正規化移除（供空白分隔之注音 n-gram 鍵）。
+    #expect(LXAssembly.LXAssociates.normalizedNGramKey(target: "(ㄅㄚ ㄕ,芳)") == "(ㄅㄚㄕ,芳)")
   }
 
   @Test

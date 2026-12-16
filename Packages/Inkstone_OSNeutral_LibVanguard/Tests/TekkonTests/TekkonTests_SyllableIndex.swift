@@ -17,12 +17,12 @@ import Testing
 struct TekkonTestsSyllableIndex {
   // MARK: 資料規模
 
-  @Test("完整讀音集即 mapHanyuPinyin 之 value 集")
-  func canonicalReadingsMatchThePinyinMap() {
+  @Test("完整讀音集即 allBopomofoStems 之集合")
+  func canonicalReadingsMatchTheBopomofoStems() {
     let index = Tekkon.SyllableIndex.shared(parser: .ofDachen)
     #expect(index.readings.count == 426)
     #expect(Tekkon.SyllableIndex.allReadings == index.readings)
-    #expect(Set(index.readings) == Set(Tekkon.mapHanyuPinyin.values))
+    #expect(Set(index.readings) == Set(Tekkon.allBopomofoStems))
     // 升冪、且無重複。
     #expect(index.readings == index.readings.sorted())
     #expect(Set(index.readings).count == index.readings.count)
@@ -112,24 +112,10 @@ struct TekkonTestsSyllableIndex {
       ].sorted()
     )
     // 嚴格單符號則為 14 條：其餘 14 個聲母——**含 `ㄑ`**。`ㄑ` 不是獨立音節（`ㄑㄧ` 才是），
-    // 故它只以「`ㄑ` 一族之嚴格前綴」之身分存在。此點曾因 `mapHanyuPinyin` 收有單字母條目
-    // `"q": "ㄑ"` 而失真；該條目已自表中刪去。
+    // 故它只以「`ㄑ` 一族之嚴格前綴」之身分存在。
     #expect(!index.isComplete("ㄑ"))
     #expect(index.isPrefix("ㄑ"))
     #expect(!index.completions(of: "ㄑ").isEmpty)
-    #expect(
-      Tekkon.mapHanyuPinyin["qi"] == "ㄑㄧ"
-    )
-    #expect(Tekkon.mapHanyuPinyin["b"] == nil)
-    #expect(Tekkon.mapHanyuPinyin["p"] == nil)
-    // **單字母條目僅餘三條真音節**：`a`／`e`／`o` 皆為合法之漢語拼音音節。
-    let singleLetterKeys = Tekkon.mapHanyuPinyin.keys.filter { $0.count == 1 }.sorted()
-    #expect(singleLetterKeys == ["a", "e", "o"], "實得：\(singleLetterKeys)")
-    #expect(Tekkon.mapHanyuPinyin["a"] == "ㄚ")
-    #expect(Tekkon.mapHanyuPinyin["e"] == "ㄜ")
-    #expect(Tekkon.mapHanyuPinyin["o"] == "ㄛ")
-    #expect(Tekkon.mapHanyuPinyin["q"] == nil)
-    #expect(Tekkon.mapHanyuPinyin.count == 426)
   }
 
   // MARK: 成員資格
@@ -201,7 +187,7 @@ struct TekkonTestsSyllableIndex {
   @Test("共用索引與排列無關")
   func sharedIndexIsParserNeutral() {
     let parsers: [Tekkon.MandarinParser] = [
-      .ofDachen, .ofDachen26, .ofETen, .ofHanyuPinyin, .ofWadeGilesPinyin,
+      .ofDachen, .ofDachen26, .ofETen, .ofHsu, .ofStarlight,
     ]
     let readings = parsers.map { Tekkon.SyllableIndex.shared(parser: $0).readings }
     #expect(Set(readings.map { $0.count }) == [426])

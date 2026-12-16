@@ -104,7 +104,7 @@ struct POMNGramSourceTests {
   }
 
   /// 聲調桶（`[Homa.PossibleKey]` alternatives）路徑：跨調記憶仍容錯注入——桶查詢本就不能釘定聲調
-  /// （狂拼 trail／拼音無調擴桶依賴），由 alternatives 路徑顯式以去聲調等值進行、與單鍵嚴格並行。
+  /// （注音無調擴桶依賴），由 alternatives 路徑顯式以去聲調等值進行、與單鍵嚴格並行。
   @Test
   func testNGramSource_BucketAlternativesKeepsCrossToneTolerance() {
     defer { LXAssembly.LXFacade.disconnectFactoryDictionary() }

@@ -432,57 +432,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(testClientProxy.markedTexts.last?.isEmpty == true)
   }
 
-  /// 雙拼（非狂打）之待配首鍵遇非碼鍵時，其收尾切態係暫定者：該狀態必於本輪派送結束時
-  /// 被結算，且客體所見之空筆只會居於末位——不復有「組字結束旋即重新開始」之閃爍。
-  @Test("SS-Lifecycle-015 Dualpin retirement settles its provisional state by the end of the dispatch")
-  func test_SS_Lifecycle_015() throws {
-    let originalParser = testHandler.prefs.keyboardParser
-    let originalParser4Dualpin = testHandler.prefs.keyboardParser4Dualpin
-    let originalDualpinEnabled = testHandler.prefs.dualpinEnabledForPinyinTyping
-    let originalDualpinSchema = testHandler.prefs.dualpinSchemaJSON
-    let originalFurious = testHandler.prefs.furiousTypingEnabled4Pinyin
-    defer {
-      testHandler.prefs.keyboardParser = originalParser
-      testHandler.prefs.keyboardParser4Dualpin = originalParser4Dualpin
-      testHandler.prefs.dualpinEnabledForPinyinTyping = originalDualpinEnabled
-      testHandler.prefs.dualpinSchemaJSON = originalDualpinSchema
-      testHandler.prefs.furiousTypingEnabled4Pinyin = originalFurious
-      testHandler.ensureKeyboardParser()
-      testHandler.currentLM.syncPrefs()
-      testSession.resetInputHandler(forceComposerCleanup: true)
-    }
-
-    testHandler.prefs.keyboardParser = KeyboardParser.ofHanyuPinyin.rawValue
-    testHandler.prefs.keyboardParser4Dualpin = KeyboardParser.ofDualpinMSPY.rawValue
-    testHandler.prefs.dualpinEnabledForPinyinTyping = true
-    testHandler.prefs.dualpinSchemaJSON = ""
-    testHandler.prefs.furiousTypingEnabled4Pinyin = false
-    testHandler.ensureKeyboardParser()
-    testHandler.currentLM.syncPrefs()
-
-    InputSession.current = testSession
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testSession.performServerActivation()
-    testClientProxy.clear()
-
-    // 待配首鍵（微軟雙拼之 `s`）。
-    press(KBEvent.KeyEventData(chars: "s"))
-    #expect(!testSession.state.data.displayedText.isEmpty)
-
-    // 非碼鍵（逗號）觸發退位作廢：本鍵交予客體去落。
-    press(KBEvent.KeyEventData(chars: ","), shouldHandle: false)
-
-    // 收尾之切態係暫定者，已於本輪派送結束時被結算（否則此記猶在）。
-    #expect(testSession.state.type == .ofEmpty)
-    #expect(!testSession.state.data.isProvisional, "暫定狀態須於本輪派送結束時結算。")
-
-    // 空筆只居末位：客體不會先見「組字結束」再見「組字開始」。
-    let emptyOffsets = testClientProxy.markedTexts.enumerated()
-      .filter { $0.element.isEmpty }.map(\.offset)
-    #expect(!emptyOffsets.isEmpty)
-    #expect(emptyOffsets.allSatisfy { $0 == testClientProxy.markedTexts.count - 1 })
-  }
-
   /// 回歸：客體綁定被抽走後，任一條帶 controller 位址之回呼即把它拉回觸發者。
   ///
   /// 病灶之原形見 P317：`inputControllerAssignedAddr` 原只在 `activateServer` 寫，

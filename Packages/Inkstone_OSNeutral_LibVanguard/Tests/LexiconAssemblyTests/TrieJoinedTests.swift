@@ -66,12 +66,8 @@ extension TrieJoinedTestSuite {
         textMapData: LXATestsData.textMapTestCoreLXData
       )
     )
-    let pinyinTrie = Tekkon.PinyinTrie(parser: .ofHanyuPinyin)
-    let rawPinyin = "yodienliylvf"
-    let rawPinyinChopped = pinyinTrie.chop(rawPinyin)
-    #expect(rawPinyinChopped == ["yo", "die", "n", "li", "y", "lv", "f"])
-    let keys2Add = pinyinTrie.deductChoppedPinyinToZhuyin(rawPinyinChopped)
-    #expect(keys2Add == ["ㄧㄛ&ㄧㄡ&ㄩㄥ", "ㄉㄧㄝ", "ㄋ", "ㄌㄧ", "ㄧ&ㄩ", "ㄌㄩ&ㄌㄩㄝ&ㄌㄩㄢ", "ㄈ"])
+    // 注音簡拼查詢之多重前綴鍵（以 & 連接各候選前綴）。
+    let keys2Add = ["ㄧㄛ&ㄧㄡ&ㄩㄥ", "ㄉㄧㄝ", "ㄋ", "ㄌㄧ", "ㄧ&ㄩ", "ㄌㄩ&ㄌㄩㄝ&ㄌㄩㄢ", "ㄈ"]
     let instance = LXAssembly.LXFacade(isCHS: false)
     instance.setOptions { config in
       config.partialMatchEnabled = true

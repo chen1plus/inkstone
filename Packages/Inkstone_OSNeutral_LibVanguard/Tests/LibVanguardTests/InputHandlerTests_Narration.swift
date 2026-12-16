@@ -13,44 +13,43 @@ import HomaSharedTestComponents
 @testable import LibVanguard
 @testable import Tekkon
 
-// 朗讀（旁白）之行為層測試：防禦性注音轉換、實際按鍵、後置聲調覆寫。
+// 朗讀（旁白）之行為層測試：注音朗讀、實際按鍵、後置聲調覆寫。
 
 // MARK: - IH.Narration
 
 extension LibVanguardTestsRoot.InputHandlerTests {
   // MARK: A) 防禦性注音轉換
 
-  @Test("IH-Narration-001 Narration defensive pinyin to bopomofo")
-  func test_IH_Narration_001_NarrationDefensivePinyinToBopomofo() throws {
+  @Test("IH-Narration-001 Narration reads Zhuyin and supplies first tone")
+  func test_IH_Narration_001_NarrationReadsZhuyinAndSuppliesFirstTone() throws {
     guard let testHandler else {
       Issue.record("Test handler or session is nil.")
       return
     }
-    testHandler.composer.ensureParser(arrange: .ofHanyuPinyin)
     let narrator = MockSpeechNarrator()
     narrator.reset()
     testHandler.narrator = narrator
 
     let typewriter = BPMFFullMatchTypewriter(testHandler)
-    // 直接傳入拼音，驗證被轉換為注音
+    // 已帶聲調之注音原樣朗讀。
     typewriter.narrateTheComposer(
       narrator: narrator,
-      with: "nian2",
+      with: "ㄋㄧㄢˊ",
       when: true
     )
     #expect(narrator.lastNarratedText == "ㄋㄧㄢˊ")
 
     narrator.reset()
-    // 傳入無調拼音，驗證被轉換為注音且補上陰平記號
+    // 無調注音補上陰平記號 ˉ 以便 TTS 正確朗讀。
     typewriter.narrateTheComposer(
       narrator: narrator,
-      with: "ni",
+      with: "ㄋㄧ",
       when: true
     )
     #expect(narrator.lastNarratedText == "ㄋㄧˉ")
 
     narrator.reset()
-    // 傳入注音，驗證不變
+    // 傳入完整注音，驗證不變。
     typewriter.narrateTheComposer(
       narrator: narrator,
       with: "ㄋㄧㄢˊ",
@@ -68,13 +67,13 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.clear()
-    testHandler.composer.ensureParser(arrange: .ofHanyuPinyin)
+    testHandler.composer.ensureParser(arrange: .ofDachen)
     let narrator = MockSpeechNarrator()
     narrator.reset()
     testHandler.narrator = narrator
     testHandler.prefs.readingNarrationCoverage = 1
 
-    // 插入臨時語料，使「ni3」能成功組字
+    // 插入臨時語料，使「su3」能成功組字
     testHandler.currentLM.insertTemporaryData(
       unigram: Homa.Gram(keyArray: ["ㄋㄧˇ"], value: "你測", score: -1.0),
       isFiltering: false
@@ -83,8 +82,8 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testHandler.currentLM.clearTemporaryData(isFiltering: false)
     }
 
-    // 輸入 "ni3"（ㄋㄧˇ）
-    typeSentence("ni3")
+    // 輸入 "su3"（ㄋㄧˇ）
+    typeSentence("su3")
 
     // 驗證組字器有內容
     #expect(!testHandler.assembler.isEmpty)
@@ -106,7 +105,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.clear()
-    testHandler.composer.ensureParser(arrange: .ofHanyuPinyin)
+    testHandler.composer.ensureParser(arrange: .ofDachen)
     let narrator = MockSpeechNarrator()
     narrator.reset()
     testHandler.narrator = narrator
@@ -125,8 +124,8 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testHandler.currentLM.clearTemporaryData(isFiltering: false)
     }
 
-    // 先輸入 "ni3"（ㄋㄧˇ -> 你測）
-    typeSentence("ni3")
+    // 先輸入 "su3"（ㄋㄧˇ -> 你測）
+    typeSentence("su3")
     #expect(!testHandler.assembler.isEmpty)
     let originalReading = testHandler.assembler.actualKeys.last
     #expect(originalReading?.contains("ㄋㄧ") == true)
@@ -170,8 +169,8 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     /// 重置組字器、回到「已組好一個字、注拼槽已空」的狀態。
     func prepareOverrideScenario() {
       testHandler.clear()
-      testHandler.composer.ensureParser(arrange: .ofHanyuPinyin)
-      typeSentence("ni3")
+      testHandler.composer.ensureParser(arrange: .ofDachen)
+      typeSentence("su3")
       #expect(testHandler.assembler.actualKeys.last?.contains("ㄋㄧ") == true)
     }
 
@@ -225,13 +224,13 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testHandler.prefs.specifyIntonationKeyBehavior = originalToneBehavior
     }
 
-    /// 先鍵入 `ni3`（ㄋㄧˇ）建出「已組好一個字、注拼槽已空」之局，再鍵入聲調鍵觸發覆寫。
+    /// 先鍵入 `su3`（ㄋㄧˇ）建出「已組好一個字、注拼槽已空」之局，再鍵入聲調鍵觸發覆寫。
     /// - Parameter overrideKey: 漢語拼音之聲調鍵。
     /// - Returns: 覆寫後之提示字串。
     func tooltipAfterTyping(overrideKey: String) -> String {
       testHandler.clear()
-      testHandler.composer.ensureParser(arrange: .ofHanyuPinyin)
-      typeSentence("ni3")
+      testHandler.composer.ensureParser(arrange: .ofDachen)
+      typeSentence("su3")
       #expect(testHandler.assembler.actualKeys.last?.contains("ㄋㄧ") == true)
       typeSentence(overrideKey)
       return testSession.state.tooltip
@@ -239,8 +238,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
 
     // 陰平於引擎內係以空白字元儲存，提示字串內改以 `ˉ`（U+02C9）呈現；
     // 其餘四聲之注音本身即為其所對應之聲調記號。
+    // 陰平於注音以空白鍵表示、空白鍵於空注拼槽時屬確認鍵，故不列為後置覆寫之測項。
     let expectations: [(overrideKey: String, toneMark: String)] = [
-      ("1", "ˉ"), ("2", "ˊ"), ("3", "ˇ"), ("4", "ˋ"), ("5", "˙"),
+      ("6", "ˊ"), ("3", "ˇ"), ("4", "ˋ"), ("7", "˙"),
     ]
     expectations.forEach { overrideKey, toneMark in
       #expect(

@@ -967,7 +967,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.consolidateContextOnCandidateSelection = true
-    testHandler.prefs.keyboardParser = KeyboardParser.ofHanyuPinyin.rawValue
+    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
     defer {
       testHandler.currentLM.clearTemporaryData(isFiltering: false)
@@ -988,7 +988,8 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
     testSession.resetInputHandler(forceComposerCleanup: true)
 
-    typeSentence("zhou1jie2lun2")
+    // 大千鍵序：ㄓㄡ＝`5. `、ㄐㄧㄝˊ＝`ru,6`、ㄌㄨㄣˊ＝`xjp6`。
+    typeSentence("5. ru,6xjp6")
     #expect(generateDisplayedText() == "周節輪", "未鞏固時之自動組句；實得：\(generateDisplayedText())")
 
     // 於選字窗手動選定「周杰倫」：該節點自此為顯式覆寫（鞏固之對象）。
