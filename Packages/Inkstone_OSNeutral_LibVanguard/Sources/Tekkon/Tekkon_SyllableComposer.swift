@@ -429,8 +429,6 @@ extension Tekkon {
         return handleStarlight(key: key)
       case .ofAlvinLiu:
         return handleAlvinLiu(key: key)
-      default:
-        return nil
       }
     }
 

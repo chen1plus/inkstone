@@ -301,25 +301,19 @@ enum EngineHarness {
 
   /// 套用掛具專用之偏好（只寫本 debug app 之隔離 defaults 容器）。
   /// - Parameters:
-  ///   - parser: 排列編號；同時寫入拼音與注音兩槽，令後續會話落在該排列。
-  ///   - furious: `zhuyin`／`pinyin`／`off`；未給則不動。
+  ///   - parser: 注音排列編號；寫入注音槽位，令後續會話落在該排列。
+  ///   - furious: `zhuyin`／`off`；未給則不動。
   static func applyHarnessPreferences(parser: String?, furious: String?) {
     let store = OSUtils.defaultsStore
     if let parser, let value = Int(parser) {
-      store.set(value, forKey: "KeyboardParser4Pinyin")
       store.set(value, forKey: "KeyboardParser4Zhuyin")
     }
     guard let furious = furious?.lowercased() else { return }
     switch furious {
     case "zhuyin":
       store.set(true, forKey: "FuriousTypingEnabled4Zhuyin")
-      store.set(false, forKey: "FuriousTypingEnabled4Pinyin")
-    case "pinyin":
-      store.set(false, forKey: "FuriousTypingEnabled4Zhuyin")
-      store.set(true, forKey: "FuriousTypingEnabled4Pinyin")
     case "none", "off":
       store.set(false, forKey: "FuriousTypingEnabled4Zhuyin")
-      store.set(false, forKey: "FuriousTypingEnabled4Pinyin")
     default:
       break
     }

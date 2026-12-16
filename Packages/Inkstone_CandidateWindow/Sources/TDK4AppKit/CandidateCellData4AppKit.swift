@@ -341,7 +341,7 @@ extension TDK4AppKit {
     /// 3) Run "make install-release" (or build the pkg with "make pkg" and open it). It will
     ///    install the input method into "~/Library/Input Methods/". Remember to ENABLE BOTH "Inkstone-CHS"
     ///    and "Inkstone-CHT" input sources in System Preferences / Settings.
-    /// 4) Type Zhuyin "ej3" (ㄍㄨˇ) (or "gu3" in Pinyin if you enabled Pinyin typing in Inkstone Preferences.)
+    /// 4) Type Zhuyin "ej3" (ㄍㄨˇ).
     ///    using both "Inkstone-CHS" and "Inkstone-CHT", and check the candidate window by pressing SPACE key.
     /// 5) Do NOT enable either KangXi conversion mode nor JIS conversion mode. They are disabled by default.
     /// 6) Expecting the glyph differences of the candidate "骨" between PingFang SC and PingFang TC when rendering

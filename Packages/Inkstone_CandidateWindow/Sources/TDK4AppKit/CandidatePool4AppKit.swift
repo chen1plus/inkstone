@@ -119,7 +119,6 @@ extension TDK4AppKit {
 
     /// 注音讀音轉換為拼音顯示用的 nullable converter。
     /// 由組字引擎層（具備 Tekkon 能力的一側）指派；nil 時維持注音讀音原樣。
-    var phonabetPinyinConverter: ((String) -> String)?
 
     // MARK: - GSI Scroll Model
 
@@ -1660,7 +1659,7 @@ extension TDK4AppKit.CandidatePool4AppKit {
 
     if rule1 || rule2 {
       let readingString = currentKeyArray.map { key in
-        key.hasPrefix("_") ? "??" : (phonabetPinyinConverter?(key) ?? key)
+        key.hasPrefix("_") ? "??" : key
       }.joined(separator: "-")
       readingDisambiguationResult = readingString
     }
