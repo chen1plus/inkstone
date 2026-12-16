@@ -1,13 +1,13 @@
 {
   "upstream_repository": "origin — chen1plus/inkstone (upstream branch mirrors vChewing/vChewing-macOS main)",
   "upstream_branch": "upstream",
-  "synced_upstream_commit": "7ec5da49b03ddfb96989acd605b037d684e4b7f1",
+  "synced_upstream_commit": "6e1311d9602acbe3d522292ad17262b45d6a63f5",
   "synced_upstream_subject": "SettingsUI // Rerank: Guard legacy file dialogs and collapse duplicate separators.",
   "synced_upstream_date": "2026-12-15",
-  "fork_base_commit": "1474d7dd6a6703ecc678bf56aa79857e92e76ac5",
-  "last_checked_upstream_commit": "7ec5da49b03ddfb96989acd605b037d684e4b7f1",
-  "last_checked_date": "2026-12-15",
-  "pending_note": "None. origin/upstream at 7ec5da49 fully triaged via the rewritten-history path (cherry vs c2160056 + pair diffs; user approved adopting upstream's single-index API). Next sync: normal ancestor range from 7ec5da49 unless upstream rewrites again.",
+  "fork_base_commit": "1a85e40cdf874054723db062506adcfda47553a3",
+  "last_checked_upstream_commit": "6e1311d9602acbe3d522292ad17262b45d6a63f5",
+  "last_checked_date": "2026-12-16",
+  "pending_note": "None. origin/upstream rewritten again 7ec5da49 -> 6e1311d9 (force-update, same tip subject/date); merge-base with fork remains 0488a3de. Fully triaged via rewritten-history path (cherry vs 1474d7dd/main + old-tree..new-tree pair diff; user approved adopting upstream scores API, reversing the previously adopted single-index API). Net new content is only the 14-file scores delta; all other '+' commits net already equivalent. Next sync: normal ancestor range from 6e1311d9 unless upstream rewrites again.",
   "sync_log": [
     {
       "date": "2026-12-14",
@@ -38,6 +38,12 @@
       "upstream_commit": "7ec5da49b03ddfb96989acd605b037d684e4b7f1",
       "action": "synced",
       "detail": "Rewritten-history batch triaged (user approved full adoption of upstream new API on branch sync/upstream-20261215-2; sync/upstream-20261215 name already occupied by the landed worktree at ab1d7051). Synced 55bbfa1d no longer an ancestor of origin/upstream; merge-base with fork_base c2160056 is 0488a3de. Cherry vs c2160056: 5 '-' equivalents no-op (174b2cba, 40122e32, aed96e42, 346decac, acbf3448), plus 2a986aa8 net already equivalent. Rewritten '+' equivalents with net deltas adopted as adapted commits keeping upstream subjects: 64590c6b->a8a57f79 (drop lexicon_crc32/expectedLexiconCRC32 from manifest+process backend), 20b4f6ed->078aed6a (single selected index replaces order+confidence/RerankDecision/tau; readingKeys carried; ResourceProvisionTests VanguardBench guard already in fork), fc7168cd->4f7cc077 (coordinator tau removal), ec3eff95->ade5be04 (Mock selected payload, no lexicon_crc32; 5.10 manifest/makefile dropped, banners stripped, vchewing-rerank-v1 schema kept, org.inkstone.rerank.mock). 5e9834b1/08550b40 equivalents already landed as 52e4ae11/c2160056 (rename/zh-Hans-TW adapted) - no-op. New commits adapted: d15d4dda->057a50d0 (manifest path + disabled clients prefs; legacy guards reverted), dcccf213->6d55a357 (zh-Hans in zh-Hans-TW vocab), 0df50b36->b9c26114 (SettingsUI reranker section; banners stripped, legacy unwrapped, scanned count 116), 0fb1456c->aa4adb26 (metadata 134/surface 119), 7ec5da49->1474d7dd (drag-fallback buttons + separator grouping; macOS 10.13 panel guard omitted on modern-only fork). Verified: rename-mapped files identical to origin/upstream except banners/legacy-unwraps/zh-Hans-TW/5.10-README-drop; no new vChewing_ hits, 5.10 manifests, .gitee or banners; LibVanguard swift test exit 0, MockRerankerSputnik 11 tests pass, SettingsUI full 54 tests pass, WebConfigAssistant make test 96 pass. fork_base_commit points at sync-branch tip 1474d7dd; fix to the landed equivalent after merge."
+    },
+    {
+      "date": "2026-12-16",
+      "upstream_commit": "6e1311d9602acbe3d522292ad17262b45d6a63f5",
+      "action": "synced",
+      "detail": "Rewritten-history batch triaged (user approved adopting upstream scores API on branch sync/upstream-20261216). origin/upstream force-updated 7ec5da49 -> 6e1311d9; synced 7ec5da49 no longer an ancestor, merge-base still 0488a3de. Cherry vs fork_base 1474d7dd (identical vs main): 5 '-' equivalents no-op (174b2cba, 40122e32, aed96e42, abc7fdac, 81063a03); first 4 upstream SHAs identical, subjects identical except 20b4f6ed 'Select one candidate index...' -> dbf020d2 'Score candidates...'. Old-tree..new-tree diff is exactly 14 files: single-index selected API replaced by scores API (Homa.Reranker.score -> [Double], validatedScores/scoreCountMismatch/nonFiniteScore, RerankResult.scores/JSON scores, RerankBackend.policy + RerankPolicy weight/margin/tau fusion with shouldSkipByTau/selectedIndex, RerankSession.skippedByTau + holder prepare thread-safety, RerankManifest effectiveWeight lnBase/ln10 fix, Mock scores payload). Applied as bundled adapted commits (intermediate order API in ae90bdae never existed in fork, so inseparable): dbf020d2+ae90bdae+1f32f611 -> 7fe9f1aa (11 LibVanguard files; GCD labels org.inkstone.rerank.* kept; rebased onto origin/main a739469a, pre-rebase a08150e3), f370f8f4 -> 1a85e40c (Mock 3 files; banners stripped, org.inkstone.rerank.mock, 5.10/build510 dropped; pre-rebase 288049c0). Remaining '+' commits (3730799e, 83395559, 182e40f8, 9558f063, 0ee44546, c15f1702, e53a2f83, 6e1311d9, 2a986aa8) net already equivalent in fork - no-op. Verified: rename-mapped files identical to origin/upstream except fork adaptations (GCD labels, clientInfo name, identifier org.inkstone.*, banner strips, README build510 drop); no new vChewing_ hits, 5.10 manifests, .gitee or banners; LibVanguard full swift test exit 0, MockRerankerSputnik 11 tests pass, no downstream refs to old API outside changed files. fork_base_commit points at rebased sync-branch tip 1a85e40c (landed equivalent of pre-rebase 288049c0); tracking commit records the sync, landing on main follows."
     }
   ]
 }
