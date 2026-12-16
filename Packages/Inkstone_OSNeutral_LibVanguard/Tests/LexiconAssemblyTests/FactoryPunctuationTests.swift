@@ -13,7 +13,10 @@ struct FactoryPunctuationTests {
   func sharedInstance() {
     let punctuation = LXAssembly.FactoryPunctuation.shared
     #expect(!punctuation.isEmpty)
-    #expect(punctuation.keyCount == 223)
+    // 拼音排列移除後，原屬漢語拼音排列的 10 個半形與 7 個全形標點鍵亦已自資料檔移除。
+    #expect(punctuation.keyCount == 206)
+    #expect(!punctuation.hasUnigramsFor(keyArray: ["_punct_HanyuPinyin_,"]))
+    #expect(!punctuation.hasUnigramsFor(keyArray: ["_half_punct_HanyuPinyin_,"]))
     #expect(punctuation.hasUnigramsFor(keyArray: ["_punct_["]))
     #expect(punctuation.unigramsFor(keyArray: ["_punct_["]).count == 13)
     #expect(punctuation.unigramsFor(keyArray: ["_punct_["]).contains { $0.current == "[" })

@@ -82,16 +82,6 @@ _half_punct_ETen_: : ;
 _half_punct_ETen_< , <
 _half_punct_ETen_> . >
 _half_punct_ETen_` `
-_half_punct_HanyuPinyin_" "
-_half_punct_HanyuPinyin_' '
-_half_punct_HanyuPinyin_, ,
-_half_punct_HanyuPinyin_- -
-_half_punct_HanyuPinyin_. .
-_half_punct_HanyuPinyin_: :
-_half_punct_HanyuPinyin_; ;
-_half_punct_HanyuPinyin_< <
-_half_punct_HanyuPinyin_> >
-_half_punct_HanyuPinyin__ _
 _half_punct_Hsu_" "
 _half_punct_Hsu_' '
 _half_punct_Hsu_, ,
@@ -183,13 +173,6 @@ _punct_ETen_" ；
 _punct_ETen_: ：
 _punct_ETen_< ，
 _punct_ETen_> 。 ．
-_punct_HanyuPinyin_, ，
-_punct_HanyuPinyin_. 。 ．
-_punct_HanyuPinyin_: ：
-_punct_HanyuPinyin_; ；
-_punct_HanyuPinyin_< 〈
-_punct_HanyuPinyin_> 〉
-_punct_HanyuPinyin__ ＿
 _punct_Hsu_, ，
 _punct_Hsu_. 。 ．
 _punct_Hsu_: ：

@@ -10,8 +10,10 @@ import Testing
 struct PunctuationDataTests {
   @Test("標點語料之鍵值數")
   func recordCounts() {
-    #expect(PunctuationData.records.count == 1_080)
-    #expect(PunctuationData.recordsByKey.count == 223)
+    // 已移除漢語拼音／雙拼排列專用的標點鍵（10 個半形、7 個全形）。
+    #expect(PunctuationData.records.count == 1_062)
+    #expect(PunctuationData.recordsByKey.count == 206)
+    #expect(!PunctuationData.recordsByKey.keys.contains { $0.contains("HanyuPinyin") })
     #expect(PunctuationData.recordsByKey["_punct_["]?.count == 12)
     #expect(PunctuationData.recordsByKey["_punct_list"]?.count == 442)
     #expect(PunctuationData.recordsByKey["_punct_["]?.contains { $0.value == "【" } == true)
