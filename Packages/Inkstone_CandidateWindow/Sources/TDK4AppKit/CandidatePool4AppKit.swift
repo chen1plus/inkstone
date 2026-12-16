@@ -117,9 +117,6 @@ extension TDK4AppKit {
     /// 何時提供由 data provider（Session／InputHandler 側）決定。
     var unfinishedReadingResult: String?
 
-    /// 注音讀音轉換為拼音顯示用的 nullable converter。
-    /// 由組字引擎層（具備 Tekkon 能力的一側）指派；nil 時維持注音讀音原樣。
-
     // MARK: - GSI Scroll Model
 
     /// 捲動偏移量（pixel）。0 = 第一行對齊 viewport 頂端。
@@ -1631,7 +1628,7 @@ extension TDK4AppKit.CandidatePool4AppKit {
   /// 規則：
   /// - 若角色之契約為不顯示（符號選單／服務選單）：不顯示。
   /// - 若任一讀音 cell 以 `_` 開頭：不顯示（標點／特殊鍵）。
-  /// - 若 segLength == 1：始終顯示（拼音免聲調模式下單字皆有潛在歧義）。
+  /// - 若 segLength == 1：始終顯示（單字讀音皆有潛在歧義）。
   /// - 若 segLength > 1：僅在候選池內存在同字不同音／不同幅節長度的其他 cell 時顯示。
   func updateReadingDisambiguation() {
     readingDisambiguationResult = nil
