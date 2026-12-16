@@ -67,10 +67,12 @@
 
 - `make update`：取得最新詞庫資源（使用遠端 Swift Package plugin）。
 - `make release`：建置通用二進制版本（arm64 + x86_64），輸出至 `Build/Products/Release/`。
-- `make archive`：建置通用版本並產生 `.xcarchive` 存檔（含 dSYM），存入 Xcode Archives 目錄。
 - `make debug`：快速偵錯組建（單一架構）。
+- `make pkg`：建置通用版本並產生給 macOS 內建 Installer 開啟的 `.pkg` 安裝包（`Build/Inkstone-macOS-<版號>-unsigned.pkg`）。
+- `make pkg-signed`：同 `make pkg`，但另行以 Developer ID 簽章、送 Apple 公證並 staple。
+- `make install-release`：等於 `make pkg` 後直接開啟該 `.pkg`。
 
-或者直接開啟 Xcode 專案，Product -> Scheme 選「InkstoneInstaller」，編譯即可。
+或者直接開啟 Xcode 專案，Product -> Scheme 選「Inkstone」，編譯即可。
 
 第一次安裝完之後，如有修改原廠辭典與程式碼的話，只要重覆上述流程重新安裝輸入法即可。
 
@@ -80,7 +82,7 @@
 
 `ValueAdd/WebConfigAssistant/` 是墨硯的配置助手：以 TypeScript 寫成，編譯後成為**單檔自足**的 `assistant.html`——一份在瀏覽器內運作的互動式設定向導，用來產生可匯入墨硯的「配置包」。該目錄自有[一份說明](ValueAdd/WebConfigAssistant/README.md)，此處只講它與本倉建置流程之關係。
 
-**它不是墨硯本體的建置相依**：不編它，`make debug`／`make release`／`make archive` 一概照常。兩者之關係是：
+**它不是墨硯本體的建置相依**：不編它，`make debug`／`make release`／`make pkg` 一概照常。兩者之關係是：
 
 - **偵測到 `tsc` 時**：上述各目標（以及 Xcode 專案）會順帶編譯助手，並把它收錄進 `Inkstone.app/Contents/Resources/assistant/assistant.html`。
 - **未偵測到 `tsc` 時**：只印一則警告，**不中斷輸入法之建置**，該資源亦不收錄。故若您發現 app 內沒有配置助手，請先確認 `tsc` 是否在 `PATH` 內。

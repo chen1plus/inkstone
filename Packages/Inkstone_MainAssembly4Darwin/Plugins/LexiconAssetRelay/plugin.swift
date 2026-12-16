@@ -78,7 +78,7 @@ struct LexiconAssetsUnavailableError: Error, CustomStringConvertible {
     Lexicon assets are missing from \(directory): \(names.joined(separator: ", ")).
     They are produced out of band so that a universal build compiles the factory lexicon only once.
     Run `make lexiconModern` in the repository root first (or `make debug` / `make release` /
-    `make archive`, which all depend on it).
+    `make pkg`, which all depend on it).
     """
   }
 }

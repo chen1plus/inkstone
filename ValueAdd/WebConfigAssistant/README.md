@@ -263,10 +263,10 @@ osascript -l JavaScript tools/host/run.js --tests
 
 **app bundle**：`tools/embed-into-bundle.sh` 把 `dist/assistant.html` 收錄到 `Inkstone.app` 之 `Contents/Resources/assistant/`。**只收 `assistant.html`**：它是單檔自足之物，`dist/index.html`（目錄入口之跳轉頁）在此情境無用。兩條建置路徑共用同一支腳本，且皆在**簽章之前**呼叫（資源受簽章封印，簽後追加會使簽章失效）：
 
-- SwiftPM 側：`Plugins/BundleApps/plugin.swift` 之 `embedAssistant`（`make debug`／`release`／`archive`）。
+- SwiftPM 側：`Plugins/BundleApps/plugin.swift` 之 `embedAssistant`（`make debug`／`release`／`pkg`）。
 - Xcode：`Inkstone.xcodeproj` 之 `Inkstone` 目標上的 Run Script phase「Run Script (Embed Configuration Assistant)」。
 
-**何以在 plugin 內呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做**：`--archive` 會在同一趟 plugin 執行內完成組裝與封存，事後補做會漏掉 `.xcarchive`；且上面兩條路徑皆恰好落在簽章之前——資源受簽章封印，簽後追加會使簽章失效（實測：收錄後 `codesign --verify --strict` 仍回 `valid on disk` 與 `satisfies its Designated Requirement`）。另：收錄進 IME 之後，安裝程式所內嵌之那份 `Inkstone.app` 亦一併帶著它（其組裝在 IME 之後）。
+**何以在 plugin 內呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做**：`bundle-apps` 會在同一趟 plugin 執行內完成組裝與簽章，事後補做會使簽章失效；而上面兩條路徑皆恰好落在簽章之前（實測：收錄後 `codesign --verify --strict` 仍回 `valid on disk` 與 `satisfies its Designated Requirement`）。
 
 **唯一的閘是 `tsc`**：當且僅當偵測到 `tsc` 時才編譯並收錄；未偵測到、或編譯失敗，一律只印警告、**絕不中斷輸入法之建置**（本步為選配）。
 

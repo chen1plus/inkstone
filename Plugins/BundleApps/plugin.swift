@@ -1,12 +1,11 @@
 // MARK: - BundleApps Command Plugin
 
-// Assembles macOS `.app` bundles for Inkstone and InkstoneInstaller,
-// replicating the output that `xcodebuild` produces from the xcodeproj.
+// Assembles the macOS `.app` bundle for Inkstone, replicating the output
+// that `xcodebuild` produces from the xcodeproj.
 //
 // Usage:
 //   swift package --allow-writing-to-package-directory bundle-apps
 //   swift package --allow-writing-to-package-directory bundle-apps -- --debug
-//   swift package --allow-writing-to-package-directory bundle-apps -- --archive
 //
 // For universal (arm64 + x86_64) builds, build externally first:
 //   (Do not use both archs on one command which causes lexicon build failures.)
@@ -25,7 +24,6 @@ struct BundleAppsPlugin: CommandPlugin {
   func performCommand(context: PluginContext, arguments: [String]) async throws {
     let packageDir = context.package.directoryURL
     let isDebug = arguments.contains("--debug")
-    let shouldArchive = arguments.contains("--archive")
     let configName = isDebug ? "Debug" : "Release"
     let outputDir = packageDir.appending(path: "Build/Products/\(configName)")
     let fm = FileManager.default
@@ -86,12 +84,8 @@ struct BundleAppsPlugin: CommandPlugin {
 
     // Locate built executables.
     let inkstoneExeURL = spmBuildDir.appending(path: "Inkstone")
-    let installerExeURL = spmBuildDir.appending(path: "InkstoneInstaller")
     guard fm.fileExists(atPath: inkstoneExeURL.path) else {
       throw PluginError("Inkstone executable not found at \(inkstoneExeURL.path)")
-    }
-    guard fm.fileExists(atPath: installerExeURL.path) else {
-      throw PluginError("InkstoneInstaller executable not found at \(installerExeURL.path)")
     }
 
     // Discover SPM resource bundles and dynamic libraries next to the built executables.
@@ -104,18 +98,18 @@ struct BundleAppsPlugin: CommandPlugin {
 
     // Prepare output directory.
     //
-    // Only the artifacts this plugin owns are removed.  The same
+    // Only the artifact this plugin owns is removed.  The same
     // `Build/Products/<Config>/` directory is also written by Xcode when the build
     // location is `<workspace>/Build/Products` (Xcode's `IDECustomBuildProductsPath`),
     // so removing the whole directory would destroy artifacts this plugin does not own
     // (`InkstoneDebuggable.app`, the per-target `.o`/`.swiftmodule` blobs, and Xcode's
-    // own `.app.dSYM` bundles).
+    // own `.app.dSYM` bundles). The former `InkstoneInstaller.app` is swept explicitly
+    // so stale copies from earlier builds do not linger.
     try fm.createDirectory(at: outputDir, withIntermediateDirectories: true)
     let inkstoneApp = outputDir.appending(path: "Inkstone.app")
-    let installerApp = outputDir.appending(path: "InkstoneInstaller.app")
-    for ownedApp in [inkstoneApp, installerApp] {
-      try? fm.removeItem(at: ownedApp)
-    }
+    let legacyInstallerApp = outputDir.appending(path: "InkstoneInstaller.app")
+    try? fm.removeItem(at: inkstoneApp)
+    try? fm.removeItem(at: legacyInstallerApp)
 
     // ── Step 2: Assemble Inkstone.app ──────────────────────────────────
     print("📦 Assembling Inkstone.app...")
@@ -131,35 +125,6 @@ struct BundleAppsPlugin: CommandPlugin {
       buildMetadata: buildMetadata
     )
     print("  ✓ Inkstone.app assembled.")
-
-    // ── Step 3: Assemble InkstoneInstaller.app ─────────────────────────
-    print("📦 Assembling InkstoneInstaller.app...")
-    try assembleInstallerApp(
-      appDir: installerApp,
-      packageDir: packageDir,
-      executableURL: installerExeURL,
-      embeddedMainIMEApp: inkstoneApp,
-      spmDylibs: spmDylibs,
-      marketingVersion: marketingVersion,
-      buildVersion: buildVersion,
-      deploymentTarget: deploymentTarget,
-      buildMetadata: buildMetadata
-    )
-    print("  ✓ InkstoneInstaller.app assembled.")
-
-    // ── Step 4 (optional): Create .xcarchive ──────────────────────────
-    if shouldArchive {
-      print("📁 Creating .xcarchive...")
-      let archivePath = try assembleXcarchive(
-        installerApp: installerApp,
-        inkstoneApp: inkstoneApp,
-        spmBuildDir: spmBuildDir,
-        packageDir: packageDir,
-        marketingVersion: marketingVersion,
-        buildVersion: buildVersion
-      )
-      print("  ✓ Archive created: \(archivePath.path)")
-    }
 
     print("✅ Done. Output: \(outputDir.path)")
   }
@@ -354,8 +319,8 @@ extension BundleAppsPlugin {
   /// inside the assembled app. Must run before signing, because the signature seals every resource.
   ///
   /// The vendor is set to the specified fallback here: the build has no signer yet (it signs
-  /// ad-hoc). `BuildPKG.sh` and `Scripts/notarize-app-installers.sh` upgrade it to the actual
-  /// Apple Developer Team ID right before they apply the distribution signature.
+  /// ad-hoc). `BuildPKG.sh --sign` upgrades it to the actual Apple Developer Team ID right
+  /// before it applies the distribution signature.
   private func stampLexiconMetadata(in appDir: URL, packageDir: URL) throws {
     let script = packageDir.appending(path: "Scripts/stamp-lexicon-metadata.sh")
     guard FileManager.default.fileExists(atPath: script.path) else {
@@ -370,208 +335,6 @@ extension BundleAppsPlugin {
         "--vendor", "VANGUARDLEXICON",
       ]
     )
-  }
-}
-
-// MARK: - InkstoneInstaller.app Assembly
-
-extension BundleAppsPlugin {
-  private func assembleInstallerApp(
-    appDir: URL,
-    packageDir: URL,
-    executableURL: URL,
-    embeddedMainIMEApp: URL,
-    spmDylibs: [URL],
-    marketingVersion: String,
-    buildVersion: String,
-    deploymentTarget: String,
-    buildMetadata: [String: Any]
-  ) throws {
-    let fm = FileManager.default
-    let contents = appDir.appending(path: "Contents")
-    let macOS = contents.appending(path: "MacOS")
-    let resources = contents.appending(path: "Resources")
-    let srcRes = packageDir.appending(path: "Sources/Installer_macOS/Resources")
-
-    try fm.createDirectory(at: macOS, withIntermediateDirectories: true)
-    try fm.createDirectory(at: resources, withIntermediateDirectories: true)
-
-    // ── Executable ──
-    let mainExecutable = macOS.appending(path: "InkstoneInstaller")
-    try fm.copyItem(at: executableURL, to: mainExecutable)
-
-    // ── Frameworks (SwiftPM dynamic products) ──
-    let embeddedDylibs = try embedLinkedDylibs(
-      of: mainExecutable, into: appDir, availableDylibs: spmDylibs
-    )
-
-    // ── PkgInfo ──
-    try Data("APPLMBIN".utf8).write(to: contents.appending(path: "PkgInfo"))
-
-    // ── Info.plist ──
-    try processInfoPlist(
-      source: srcRes.appending(path: "Info.plist"),
-      destination: contents.appending(path: "Info.plist"),
-      substitutions: [
-        "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inkstone.installer",
-        "$(MARKETING_VERSION)": marketingVersion,
-        "$(CURRENT_PROJECT_VERSION)": buildVersion,
-        "${EXECUTABLE_NAME}": "InkstoneInstaller",
-        "${PRODUCT_NAME}": "InkstoneInstaller",
-        "${MACOSX_DEPLOYMENT_TARGET}": deploymentTarget,
-      ],
-      additionalKeys: [
-        "CFBundleIconFile": "AppIcon",
-        "CFBundleIconName": "AppIcon",
-        "CFBundleSupportedPlatforms": ["MacOSX"],
-      ].merging(buildMetadata) { _, new in new }
-    )
-
-    // ── Compile xcassets ──
-    try compileXcassets(
-      input: srcRes.appending(path: "Images.xcassets"),
-      output: resources,
-      deploymentTarget: deploymentTarget,
-      appIcon: "AppIcon"
-    )
-
-    // ── Localization directories ──
-    for lproj in ["en.lproj", "ja.lproj", "zh-Hans.lproj", "zh-Hant.lproj"] {
-      let src = srcRes.appending(path: lproj)
-      if fm.fileExists(atPath: src.path) {
-        try fm.copyItem(at: src, to: resources.appending(path: lproj))
-      }
-    }
-
-    // ── Embed the entire Inkstone.app ──
-    try fm.copyItem(
-      at: embeddedMainIMEApp,
-      to: resources.appending(path: "Inkstone.app")
-    )
-
-    // ── Code sign ──
-    // Ad-hoc signing leaves the process with no Team ID, so library validation would reject
-    // the dylibs this bundle ships; the relaxation is therefore injected only when they are
-    // actually embedded.  See `embedLinkedDylibs(of:into:availableDylibs:)`.
-    var additionalEntitlements: [String: Any] = [:]
-    if !embeddedDylibs.isEmpty {
-      additionalEntitlements["com.apple.security.cs.disable-library-validation"] = true
-    }
-    let processedEntitlements = try processEntitlements(
-      source: srcRes.appending(path: "InkstoneInstaller.entitlements"),
-      bundleIdentifier: "com.ajarment.inkstone.installer",
-      additionalEntitlements: additionalEntitlements
-    )
-    try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
-  }
-}
-
-// MARK: - .xcarchive Assembly
-
-extension BundleAppsPlugin {
-  /// Assembles an `.xcarchive` compatible with Xcode Organizer.
-  ///
-  /// Layout:
-  /// ```
-  /// Name.xcarchive/
-  ///   Info.plist
-  ///   Products/Applications/InkstoneInstaller.app/
-  ///   dSYMs/
-  ///     Inkstone.app.dSYM/
-  ///     InkstoneInstaller.app.dSYM/
-  /// ```
-  private func assembleXcarchive(
-    installerApp: URL,
-    inkstoneApp: URL,
-    spmBuildDir: URL,
-    packageDir: URL,
-    marketingVersion: String,
-    buildVersion: String
-  ) throws
-    -> URL {
-    let fm = FileManager.default
-
-    // Determine archive name: Name-YYYY-M-D-HHMMhrs.xcarchive
-    let now = Date()
-    let cal = Calendar.current
-    let year = cal.component(.year, from: now)
-    let month = cal.component(.month, from: now)
-    let day = cal.component(.day, from: now)
-    let hour = cal.component(.hour, from: now)
-    let minute = cal.component(.minute, from: now)
-    let archiveName =
-      "InkstoneInstaller-\(year)-\(month)-\(day)-\(String(format: "%02d%02d", hour, minute))hrs.xcarchive"
-
-    // Build the xcarchive inside the package directory first (sandbox-safe).
-    let archiveDir = packageDir.appending(path: "Build/Products/\(archiveName)")
-    try? fm.removeItem(at: archiveDir)
-    try fm.createDirectory(at: archiveDir, withIntermediateDirectories: true)
-
-    // ── Products/Applications/ ──
-    let productsApps = archiveDir.appending(path: "Products/Applications")
-    try fm.createDirectory(at: productsApps, withIntermediateDirectories: true)
-    try fm.copyItem(at: installerApp, to: productsApps.appending(path: "InkstoneInstaller.app"))
-
-    // ── dSYMs/ ──
-    let dSYMsDir = archiveDir.appending(path: "dSYMs")
-    try fm.createDirectory(at: dSYMsDir, withIntermediateDirectories: true)
-
-    // Generate dSYMs for both executables using dsymutil.
-    for (name, app) in [
-      ("Inkstone", inkstoneApp),
-      ("InkstoneInstaller", installerApp),
-    ] {
-      let execPath = app.appending(path: "Contents/MacOS/\(name)").path
-      let dSYMDest = dSYMsDir.appending(path: "\(name).app.dSYM").path
-      try run("/usr/bin/xcrun", arguments: [
-        "dsymutil", execPath, "-o", dSYMDest,
-      ])
-    }
-
-    // ── Info.plist ──
-    let archiveInfo: [String: Any] = [
-      "ArchiveVersion": 2,
-      "CreationDate": now,
-      "Name": "InkstoneInstaller",
-      "SchemeName": "InkstoneInstaller",
-      "ApplicationProperties": [
-        "ApplicationPath": "Applications/InkstoneInstaller.app",
-        "Architectures": try detectArchitectures(
-          executable: installerApp.appending(path: "Contents/MacOS/InkstoneInstaller")
-        ),
-        "CFBundleIdentifier": "com.ajarment.inkstone.installer",
-        "CFBundleShortVersionString": marketingVersion,
-        "CFBundleVersion": buildVersion,
-        "SigningIdentity": "",
-        "Team": "",
-      ] as [String: Any],
-    ]
-    let plistData = try PropertyListSerialization.data(
-      fromPropertyList: archiveInfo, format: .xml, options: 0
-    )
-    try plistData.write(to: archiveDir.appending(path: "Info.plist"))
-
-    return archiveDir
-  }
-
-  /// Detects the architecture(s) of the given Mach-O executable using `lipo`.
-  private func detectArchitectures(executable: URL) throws -> [String] {
-    let process = Process()
-    process.executableURL = URL(fileURLWithPath: "/usr/bin/lipo")
-    process.arguments = ["-archs", executable.path]
-    let pipe = Pipe()
-    process.standardOutput = pipe
-    process.standardError = FileHandle.nullDevice
-    try process.run()
-    process.waitUntilExit()
-    let output = String(
-      data: pipe.fileHandleForReading.readDataToEndOfFile(),
-      encoding: .utf8
-    ) ?? ""
-    let archs = output.trimmingCharacters(in: .whitespacesAndNewlines)
-      .components(separatedBy: " ")
-      .filter { !$0.isEmpty }
-    return archs.isEmpty ? ["arm64"] : archs
   }
 }
 
@@ -760,9 +523,8 @@ extension BundleAppsPlugin {
 
   /// 收錄「教學文章」（＝配置助手之產物）進輸入法之 main bundle（Phase 246）。
   ///
-  /// 何以由此處呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做：`--archive` 會在同一趟
-  /// plugin 執行內完成組裝與封存，故事後補做會漏掉 `.xcarchive`；而此處亦恰好落在
-  /// **簽章之前**——資源受簽章封印，簽後追加會使簽章失效。
+  /// 何以由此處呼叫、而非於 `Makefile` 之 plugin 呼叫之後補做：`bundle-apps` 會在同一趟
+  /// plugin 執行內完成組裝與簽章，事後追加會使簽章失效；而此處恰好落在**簽章之前**。
   ///
   /// 該腳本自身之紀律：**當且僅當偵測到 `tsc` 時**才編譯並收錄，否則印警告並以 0 收場；
   /// 故本呼叫不因助手之缺席而中斷輸入法之建置。

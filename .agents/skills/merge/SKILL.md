@@ -87,7 +87,7 @@ All three workflows trigger on push to `main`
 `test_winnt_LibVanguard.yml:4-7` in `.github/workflows/`). Wait for the runs
 on the pushed SHA (`gh run list --branch main`) until complete:
 
-- macOS `test-macOS-SPMTestsAndPackage`: `make archive` (`Makefile:253-255`;
+- macOS `test-macOS-SPMTestsAndPackage`: `make pkg` (`Makefile:198-200`;
   workflow `:47-50`), then `swift test` per package with tests (`:58-81`).
 - Linux `test-linux-LibVanguard`: LibVanguard `swift test`, Swift 6.4.3
   (`:18-26`).

@@ -2,6 +2,7 @@
 
 all: release
 install: install-release
+RELEASE_VERSION := $(shell /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Release-Version.plist 2>/dev/null)
 update:
 	@echo "Running lexicon update script for Inkstone-macOS..."
 	@chmod +x ./Scripts/inkstone-update-lexicon.swift || true
@@ -112,9 +113,9 @@ MACOS_SDK_VER := $(shell xcrun --sdk macosx --show-sdk-version 2>/dev/null)
 
 universal-build: lexiconModern
 	@# Remove previously-built binary artifacts from ARM64_DIR, X86_64_DIR, and NEXUS_DIR.
-	@rm -f $(ARM64_DIR)/Inkstone $(ARM64_DIR)/InkstoneInstaller
-	@rm -f $(X86_64_DIR)/Inkstone $(X86_64_DIR)/InkstoneInstaller
-	@rm -f $(NEXUS_DIR)/Inkstone $(NEXUS_DIR)/InkstoneInstaller
+	@rm -f $(ARM64_DIR)/Inkstone
+	@rm -f $(X86_64_DIR)/Inkstone
+	@rm -f $(NEXUS_DIR)/Inkstone
 	@# Dynamic products (`Product.library(type: .dynamic)`) are architecture-specific, so
 	@# stale copies must go as well — a leftover dylib would otherwise be lipo'd and embedded.
 	@rm -f $(ARM64_DIR)/*.dylib $(X86_64_DIR)/*.dylib
@@ -126,10 +127,6 @@ universal-build: lexiconModern
 	@if [ -f $(NEXUS_DIR)/Inkstone ] && [ $(NEXUS_DIR)/Inkstone -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
 		mkdir -p $(ARM64_DIR); \
 		cp -f $(NEXUS_DIR)/Inkstone $(ARM64_DIR)/Inkstone; \
-	fi
-	@if [ -f $(NEXUS_DIR)/InkstoneInstaller ] && [ $(NEXUS_DIR)/InkstoneInstaller -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
-		mkdir -p $(ARM64_DIR); \
-		cp -f $(NEXUS_DIR)/InkstoneInstaller $(ARM64_DIR)/InkstoneInstaller; \
 	fi
 	@# Resource bundles are arch-independent but in Swift 6.4 also land only in the Nexus path; copy them to ARM64_DIR so the later bundle loop finds them.
 	@for bundle in $(NEXUS_DIR)/*.bundle; do \
@@ -153,10 +150,6 @@ universal-build: lexiconModern
 		mkdir -p $(X86_64_DIR); \
 		cp -f $(NEXUS_DIR)/Inkstone $(X86_64_DIR)/Inkstone; \
 	fi
-	@if [ -f $(NEXUS_DIR)/InkstoneInstaller ] && [ $(NEXUS_DIR)/InkstoneInstaller -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
-		mkdir -p $(X86_64_DIR); \
-		cp -f $(NEXUS_DIR)/InkstoneInstaller $(X86_64_DIR)/InkstoneInstaller; \
-	fi
 	@for dylib in $(NEXUS_DIR)/*.dylib; do \
 		if [ -f "$$dylib" ]; then \
 			mkdir -p $(X86_64_DIR); \
@@ -167,8 +160,6 @@ universal-build: lexiconModern
 	@mkdir -p $(UNIVERSAL_DIR)
 	@lipo -create $(ARM64_DIR)/Inkstone $(X86_64_DIR)/Inkstone \
 		-output $(UNIVERSAL_DIR)/Inkstone
-	@lipo -create $(ARM64_DIR)/InkstoneInstaller $(X86_64_DIR)/InkstoneInstaller \
-		-output $(UNIVERSAL_DIR)/InkstoneInstaller
 	@# Dynamic products need their own per-arch lipo: the bundles below are arch-independent,
 	@# the executables are handled above, and neither loop would carry a `.dylib` across.
 	@for dylib in $(ARM64_DIR)/*.dylib; do \
@@ -191,8 +182,8 @@ universal-build: lexiconModern
 	done
 	@# Re-stamp LC_BUILD_VERSION so the sdk field reflects the real macOS SDK (e.g. 27.0) while
 	@# preserving the deployment target as minos. SwiftPM writes the deployment target into sdk,
-	@# which disables Liquid Glass on macOS Tahoe; bundle-apps re-signs the assembled apps afterward.
-	@for bin in Inkstone InkstoneInstaller; do \
+	@# which disables Liquid Glass on macOS Tahoe; bundle-apps re-signs the assembled app afterward.
+	@for bin in Inkstone; do \
 		minos=$$(otool -l -arch arm64 $(UNIVERSAL_DIR)/$$bin 2>/dev/null | awk '/LC_BUILD_VERSION/{f=1} f && /minos/{print $$2; exit}'); \
 		vtool -set-build-version macos $$minos $(MACOS_SDK_VER) \
 			-output $(UNIVERSAL_DIR)/$$bin.tmp $(UNIVERSAL_DIR)/$$bin && \
@@ -204,65 +195,37 @@ release: universal-build
 	@echo "Assembling app bundles..."
 	swift package --allow-writing-to-package-directory bundle-apps -- --build-dir $(UNIVERSAL_DIR)
 
-pkg: archive
+pkg: release
 	@echo "Building PKG installer..."
 	./BuildPKG.sh
 
-pkg-signed: archive
+pkg-signed: release
 	@echo "Building signed and notarized PKG installer..."
 	./BuildPKG.sh --sign
 
-# ── notarizeAppInstallers／assemblePublish ──────────────────────────
+# ── assemblePublish ─────────────────────────────────────────────────
 #
 # `pkg-signed` 自己就會把 pkg 送審（`BuildPKG.sh --sign` 收尾跑 notarytool 並 staple），
-# 但兩顆 `.app` 版安裝包從前只能在 Xcode Organizer 裡手動 Distribute：重簽 → 送審 →
-# 把回條 staple 回 bundle。這一步現由 `Scripts/notarize-app-installers.sh` 代勞，
-# 兩份 zip 落 `Build/Notarized/`。
-#
-# `assemblePublish` 再把三份產物與 `shasum.txt` 湊進發佈目錄（預設 `../../Publish/
-# Published-v<版號>`，即 `_Inkstone/Publish/` 底下那一層），檔名與 shasum 順序沿用
-# 4.9.2 以來既有的習慣。
-NOTARY_PROFILE ?= AC_PASSWORD
-NOTARIZED_DIR ?= Build/Notarized
+# `assemblePublish` 再把已簽章的 pkg 與 `shasum.txt` 湊進發佈目錄（預設
+# `../../Publish/Published-v<版號>`，即 `_Inkstone/Publish/` 底下那一層）。
 PUBLISH_ROOT ?= $(CURDIR)/../../Publish
 
-.PHONY: notarizeAppInstallers assemblePublish
+.PHONY: assemblePublish
 
-notarizeAppInstallers:
-	./Scripts/notarize-app-installers.sh --out "$(NOTARIZED_DIR)" --profile "$(NOTARY_PROFILE)"
-
-assemblePublish: notarizeAppInstallers
+assemblePublish:
 	@set -e; \
 	ver=$$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Release-Version.plist); \
 	pkg="Build/Inkstone-macOS-$$ver-signed.pkg"; \
 	if [ ! -f "$$pkg" ]; then echo "缺少 $$pkg；請先跑 make pkg-signed。" >&2; exit 1; fi; \
-	alt="Inkstone-macOS-$$ver-signed-alternative.zip"; \
-	aqua="InkstoneAqua-$$ver-signed.zip"; \
 	dst="$(PUBLISH_ROOT)/Published-v$$ver"; \
 	mkdir -p "$$dst"; \
 	cp "$$pkg" "$$dst/"; \
-	cp "$(NOTARIZED_DIR)/$$alt" "$$dst/"; \
-	cp "$(NOTARIZED_DIR)/$$aqua" "$$dst/"; \
 	cd "$$dst"; \
 	rm -f .DS_Store; \
-	shasum -a 256 "$$alt" "Inkstone-macOS-$$ver-signed.pkg" "$$aqua" > shasum.txt; \
+	shasum -a 256 "Inkstone-macOS-$$ver-signed.pkg" > shasum.txt; \
 	ls -lh; \
 	echo; \
 	cat shasum.txt
-
-archive: universal-build
-	@echo "Assembling and archiving app bundles..."
-	swift package --allow-writing-to-package-directory bundle-apps -- --build-dir $(UNIVERSAL_DIR) --archive
-	@# Move the generated .xcarchive from Build/Products/ to Xcode Archives
-	@mkdir -p "$(HOME)/Library/Developer/Xcode/Archives/$$(date +%Y-%m-%d)"
-	@for f in Build/Products/*.xcarchive; do \
-		if [ -d "$$f" ]; then \
-			dest="$(HOME)/Library/Developer/Xcode/Archives/$$(date +%Y-%m-%d)/$$(basename $$f)"; \
-			rm -rf "$$dest"; \
-			mv "$$f" "$$dest"; \
-			echo "  ✓ Moved to $$dest"; \
-		fi; \
-	done
 
 debug: lexiconModern
 	@echo "Building and assembling app bundles (Debug)..."
@@ -270,30 +233,11 @@ debug: lexiconModern
 
 # ── Xcode-based build targets (legacy, requires Inkstone.xcodeproj) ──
 
-# 定义日期和时间变量
-DATE_DIR := $(shell date +%Y-%m-%d)
-DATE_FILE := $(shell date +%Y-%-m-%-d)
-TIME_FILE := $(shell date +%H.%M)
-ARCHIVE_DIR := $(HOME)/Library/Developer/Xcode/Archives/$(DATE_DIR)
-ARCHIVE_NAME := InkstoneInstaller-$(DATE_FILE)-$(TIME_FILE).xcarchive
-ARCHIVE_PATH := $(ARCHIVE_DIR)/$(ARCHIVE_NAME)
-
-xcode-release:
-	@echo "Creating directory: $(ARCHIVE_DIR)"
-	@mkdir -p "$(ARCHIVE_DIR)"
-	@echo "Archiving to: $(ARCHIVE_PATH)"
-	xcodebuild archive \
-	-project Inkstone.xcodeproj \
-	-scheme InkstoneInstaller \
-	-configuration Release \
-	-archivePath "$(ARCHIVE_PATH)" \
-	-allowProvisioningUpdates
-
 xcode-debug:
 	@echo "Building debug configuration"
 	xcodebuild build \
 	-project Inkstone.xcodeproj \
-	-scheme InkstoneInstaller \
+	-scheme Inkstone \
 	-configuration Debug
 
 DSTROOT = /Library/Input Methods
@@ -353,11 +297,8 @@ formatObjC:
 
 .PHONY: install-release
 
-install-debug: debug
-	open Build/Products/Debug/InkstoneInstaller.app
-
-install-release: release
-	open Build/Products/Release/InkstoneInstaller.app
+install-release: pkg
+	@open "Build/Inkstone-macOS-$(RELEASE_VERSION)-unsigned.pkg"
 
 .PHONY: clean
 
@@ -372,8 +313,10 @@ clean-spm:
 	rm -rf ./Packages/Build
 
 xcode-clean:
-	xcodebuild -scheme InkstoneInstaller -configuration Debug $(BUILD_SETTINGS) clean || true
-	xcodebuild -scheme InkstoneInstaller -configuration Release $(BUILD_SETTINGS) clean || true
+	xcodebuild -project Inkstone.xcodeproj -scheme Inkstone -configuration Debug $(BUILD_SETTINGS) clean || true
+	xcodebuild -project Inkstone.xcodeproj -scheme Inkstone -configuration Release $(BUILD_SETTINGS) clean || true
+	xcodebuild -project Inkstone.xcodeproj -scheme InkstoneDebuggable -configuration Debug $(BUILD_SETTINGS) clean || true
+	xcodebuild -project Inkstone.xcodeproj -scheme InkstoneDebuggable -configuration Release $(BUILD_SETTINGS) clean || true
 
 gitclean:
 	git clean -fdx
@@ -392,7 +335,7 @@ gc:
 # `--cache-path "$(CURDIR)/.build/cache"`：SwiftPM 之 manifest 快取預設寫 `~/Library/org.swift.swiftpm`，
 # 在 CI 或受拘束的 shell 內不可寫（`failed storing manifest … readonly database`），退化成每個 manifest
 # 都重編；落倉內後既不碰使用者目錄，也免去為此傳 `--disable-sandbox`。
-# 第一行是 `swift build` 而非 `swift test`：根套件只有兩個 executable 目標與 BundleApps
+# 第一行是 `swift build` 而非 `swift test`：根套件只有一個 executable 目標（Inkstone）與 BundleApps
 # plugin，沒有任何測試目標可跑；`swift test` 必然以 `no tests found` 收場（與環境無關，
 # origin/main 上同樣如此），只會讓本目標永遠失敗。根套件在此僅擔任編譯閘；真正的測試
 # 依 CI 之做法逐套件執行（見 `.github/workflows/build_darwin_SPMTestsAndPackage.yml`）。

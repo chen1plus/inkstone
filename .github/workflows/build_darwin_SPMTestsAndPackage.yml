@@ -43,9 +43,9 @@ jobs:
         run: |
           make spmClean
         shell: bash
-      - name: Build-And-Archive
+      - name: Build-And-Package
         run: |
-          make archive
+          make pkg
         shell: bash
       - name: Run Package Tests (Selected)
         timeout-minutes: 15

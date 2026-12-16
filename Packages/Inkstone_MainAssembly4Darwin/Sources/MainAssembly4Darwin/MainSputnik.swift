@@ -33,8 +33,7 @@ public final class MainSputnik4IME {
   public let theServer: IMKServer
 
   // `async` 所需的 concurrency 執行期起於 macOS 10.15，故標註其可用性下限
-  // （與 `InstallerAssembly4Darwin` 的 `MainSputnik4Installer.asyncInit()` 同款處置。
-  //   呼叫端為 `Sources/InkstoneIME_macOS/Modules/main.swift`，其部署目標為 12+。）
+  // （呼叫端為 `Sources/InkstoneIME_macOS/Modules/main.swift`，其部署目標為 12+）。
   // 入口本身為 async，故 main.swift 以 `await …asyncInit()` 呼叫本支。
     public static func asyncInit() async -> MainSputnik4IME {
       MainSputnik4IME()

@@ -11,7 +11,7 @@
 #     實際 Team ID（取不到 Team ID 時，`VANGUARDLEXICON` 即規定的最終值）。
 #
 # 建置鏈的落點：`Plugins/BundleApps/plugin.swift`（簽名前，於 `assembleMainIMEApp`）。
-# 發佈簽名：`BuildPKG.sh` 與 `Scripts/notarize-app-installers.sh`（重簽前）。
+# 發佈簽名：`BuildPKG.sh`（重簽前）。
 #
 # 用法：
 #   Scripts/stamp-lexicon-metadata.sh --path <app 或目錄> [--vendor <team-id>]

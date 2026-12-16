@@ -398,11 +398,11 @@ struct SidebarArtworkTests {
   }
 
   @Test
-  func testSettingsAndInstallerWindowsStayAtNormalLevel() throws {
+  func testSettingsWindowsStayAtNormalLevel() throws {
     // 能浮於 Spotlight 與選單內嵌搜尋欄之上者只有「面板」（選字窗、浮動組字窗、注音反查等）；
-    // 設定窗與安裝程式窗皆為一般視窗，層級一升即會蓋掉 Spotlight——P391 之前即為 `.statusBar`。
+    // 設定窗皆為一般視窗，層級一升即會蓋掉 Spotlight——P391 之前即為 `.statusBar`。
     let packageRoot = Self.packageRoot
-    var sources: [(String, URL)] = [
+    let sources: [(String, URL)] = [
       (
         "CtlSettingsCocoa",
         packageRoot.appendingPathComponent("Sources/SettingsUI/SettingsCocoa/CtlSettingsCocoa.swift")
@@ -412,15 +412,8 @@ struct SidebarArtworkTests {
         packageRoot.appendingPathComponent("Sources/SettingsUI/SettingsUI/CtlSettingsUI.swift")
       ),
     ]
-    let installer = packageRoot.deletingLastPathComponent().appendingPathComponent(
-      "Inkstone_InstallerAssembly4Darwin/Sources/InstallerAssembly4Darwin/AppKit/CtlAppInstaller4Cocoa.swift"
-    )
-    sources.append(("CtlAppInstaller4Cocoa", installer))
     for (name, url) in sources {
-      guard let source = try? String(contentsOf: url, encoding: .utf8) else {
-        // 安裝程式住另一個套件；此測試被單獨抽出、或該套件不在原位時略過。
-        continue
-      }
+      let source = try String(contentsOf: url, encoding: .utf8)
       #expect(source.contains("level = .normal"), "\(name) 應以 `.normal` 呈現視窗")
       #expect(!source.contains("level = .statusBar"), "\(name) 不得抬升視窗層級")
     }

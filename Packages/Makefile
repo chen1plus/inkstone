@@ -43,4 +43,4 @@ lint:
 		xargs -0 swiftlint lint --fix --autocorrect --config .swiftlint.yml --; \
 	fi
 
-.PHONY: permission-check install-debug install-release
+.PHONY: permission-check

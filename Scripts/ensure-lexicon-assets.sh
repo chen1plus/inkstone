@@ -42,7 +42,7 @@ stamp_matches() {
 }
 
 # Xcode 直建不經 `Plugins/BundleApps`，故在此把已確保的資產先落 `VANGUARDLEXICON`；
-# 發佈簽名腳本（`BuildPKG.sh`／`notarize-app-installers.sh`）再升級成實際 Team ID。
+# 發佈簽名腳本（`BuildPKG.sh`）再升級成實際 Team ID。
 stamp_assets() {
   /bin/bash "$repo_root/Scripts/stamp-lexicon-metadata.sh" \
     --path "$assets" --vendor "VANGUARDLEXICON"

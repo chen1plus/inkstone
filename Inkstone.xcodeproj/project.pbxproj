@@ -7,10 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		5B60EAC32EF4893900FFB49E /* InstallerAssembly4Darwin in Frameworks */ = {isa = PBXBuildFile; productRef = 5B60EAC22EF4893900FFB49E /* InstallerAssembly4Darwin */; };
 		5B65FB342A9518DA007EEFB0 /* MainAssembly4Darwin in Frameworks */ = {isa = PBXBuildFile; productRef = 5B65FB332A9518DA007EEFB0 /* MainAssembly4Darwin */; };
 		5B7DA80328BF6BC600D7B2AD /* fixinstall.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5B7DA80228BF6BBA00D7B2AD /* fixinstall.sh */; };
-		5B91852D2F3B0524006B48E8 /* Inkstone.app in Resources */ = {isa = PBXBuildFile; fileRef = 5B9184D62F3B04DD006B48E8 /* Inkstone.app */; };
 		5BBC2D9E28F51C0400C986F6 /* LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5B18BA7227C7BD8B0056EB19 /* LICENSE.txt */; };
 		5BBC2D9F28F51C0400C986F6 /* LICENSE-CHT.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5B18BA7427C7BD8C0056EB19 /* LICENSE-CHT.txt */; };
 		5BBC2DA028F51C0400C986F6 /* LICENSE-JPN.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5B18BA7327C7BD8C0056EB19 /* LICENSE-JPN.txt */; };
@@ -18,16 +16,6 @@
 		5BC0A1012FA1000100D0AA01 /* MainAssembly4Darwin in Frameworks */ = {isa = PBXBuildFile; productRef = 5BC0A10B2FA1000100D0AA01 /* MainAssembly4Darwin */; };
 		5BC2652227E04B7E00700291 /* uninstall.sh in Resources */ = {isa = PBXBuildFile; fileRef = 5BC2652127E04B7B00700291 /* uninstall.sh */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		6ACA420015FC1DCC00935EF6 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 6A0D4E9415FC0CFA00ABF4B3 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 6A0D4EA115FC0D2D00ABF4B3;
-			remoteInfo = Inkstone;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		5BDC5CBE27C28E8B00E1CCE2 /* Embed Foundation Extensions */ = {
@@ -50,14 +38,12 @@
 		5B18BA7327C7BD8C0056EB19 /* LICENSE-JPN.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-JPN.txt"; sourceTree = "<group>"; };
 		5B18BA7427C7BD8C0056EB19 /* LICENSE-CHT.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-CHT.txt"; sourceTree = "<group>"; };
 		5B40113A28D71B8700A9D4CB /* Inkstone_Uninstaller */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_Uninstaller; path = Packages/Inkstone_Uninstaller; sourceTree = "<group>"; };
-		5B60EAC12EF4892C00FFB49E /* Inkstone_InstallerAssembly4Darwin */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_InstallerAssembly4Darwin; path = Packages/Inkstone_InstallerAssembly4Darwin; sourceTree = "<group>"; };
 		5B61DB312FA901CF005DE65A /* Inkstone_Shared_DarwinImpl */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_Shared_DarwinImpl; path = Packages/Inkstone_Shared_DarwinImpl; sourceTree = "<group>"; };
 		5B65B919284D0185007C558B /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		5B65FB322A9518C9007EEFB0 /* Inkstone_MainAssembly4Darwin */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_MainAssembly4Darwin; path = Packages/Inkstone_MainAssembly4Darwin; sourceTree = "<group>"; };
 		5B7CE1B42F3B2D9D0014EDFC /* Release-Version.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Release-Version.plist"; sourceTree = "<group>"; };
 		5B7DA80228BF6BBA00D7B2AD /* fixinstall.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; lineEnding = 0; path = fixinstall.sh; sourceTree = "<group>"; };
 		5B9184D62F3B04DD006B48E8 /* Inkstone.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Inkstone.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		5B9184D72F3B04DD006B48E8 /* InkstoneInstaller.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InkstoneInstaller.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B91852E2F3B080A006B48E8 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		5BA8C30128DEFE4F004C5CC4 /* Inkstone_CandidateWindow */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_CandidateWindow; path = Packages/Inkstone_CandidateWindow; sourceTree = "<group>"; };
 		5BAD29D12B7E1A1B0013D695 /* Inkstone_OtherIMEDataReader */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_OtherIMEDataReader; path = Packages/Inkstone_OtherIMEDataReader; sourceTree = "<group>"; };
@@ -93,26 +79,6 @@
 			);
 			target = 6A0D4EA115FC0D2D00ABF4B3 /* Inkstone */;
 		};
-		5B9184D12F3B0296006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				/Localized/Resources/InfoPlist.strings,
-				/Localized/Resources/Localizable.strings,
-				main.swift,
-				Resources/Images.xcassets,
-			);
-			target = 6A0D4EA115FC0D2D00ABF4B3 /* Inkstone */;
-		};
-		5B9184D22F3B0296006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				/Localized/Resources/InfoPlist.strings,
-				/Localized/Resources/Localizable.strings,
-				main.swift,
-				Resources/Images.xcassets,
-			);
-			target = 6ACA41CA15FC1D7500935EF6 /* InkstoneInstaller */;
-		};
 		5B9184D52F3B03D1006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -140,7 +106,6 @@
 		5B2E75B52F3B0DE800815675 /* Plugins */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Plugins; sourceTree = "<group>"; };
 		5B9184802F3B01A1006B48E8 /* InkstoneIME_macOS */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5B9184D52F3B03D1006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 5BEA9603304AABAE00AC892B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = InkstoneIME_macOS; sourceTree = "<group>"; };
 		5B9184C12F3B023A006B48E8 /* ValueAdd */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5B9184C22F3B0244006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ValueAdd; sourceTree = "<group>"; };
-		5B9184C32F3B028C006B48E8 /* Installer_macOS */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5B9184D12F3B0296006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, 5B9184D22F3B0296006B48E8 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Installer_macOS; sourceTree = "<group>"; };
 		5BC0A1032FA1000100D0AA01 /* InkstoneDebuggable */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5BC0A10C2FA1000100D0AA01 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = InkstoneDebuggable; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -158,14 +123,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				5B65FB342A9518DA007EEFB0 /* MainAssembly4Darwin in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		6ACA41C815FC1D7500935EF6 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5B60EAC32EF4893900FFB49E /* InstallerAssembly4Darwin in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -200,7 +157,6 @@
 				5BDB7A3128D47587001AC277 /* Inkstone_FolderMonitor */,
 				5BDB7A3228D47587001AC277 /* Inkstone_Hotenka */,
 				5BFC63C728D49511004A77B7 /* Inkstone_IMKUtils */,
-				5B60EAC12EF4892C00FFB49E /* Inkstone_InstallerAssembly4Darwin */,
 				5B65FB322A9518C9007EEFB0 /* Inkstone_MainAssembly4Darwin */,
 				5BDB7A3428D47587001AC277 /* Inkstone_ModifierKeyHitChecker */,
 				5BC5E01C28DDE4270094E427 /* Inkstone_NotifierUI */,
@@ -229,14 +185,12 @@
 				5B18BA7527C7BF6D0056EB19 /* MiscRootFiles */,
 				5B9184D62F3B04DD006B48E8 /* Inkstone.app */,
 				5BC0A1022FA1000100D0AA01 /* InkstoneDebuggable.app */,
-				5B9184D72F3B04DD006B48E8 /* InkstoneInstaller.app */,
 			);
 			sourceTree = "<group>";
 		};
 		6A0D4EC215FC0D3C00ABF4B3 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
-				5B9184C32F3B028C006B48E8 /* Installer_macOS */,
 				5BC0A1032FA1000100D0AA01 /* InkstoneDebuggable */,
 				5B9184802F3B01A1006B48E8 /* InkstoneIME_macOS */,
 			);
@@ -277,7 +231,6 @@
 				6A0D4E9F15FC0D2D00ABF4B3 /* Frameworks */,
 				6A0D4EA015FC0D2D00ABF4B3 /* Resources */,
 				5BDC5CBE27C28E8B00E1CCE2 /* Embed Foundation Extensions */,
-				5B6F882E28D2F49F004EF52F /* Run Script (Build PKG Installer) */,
 				5B2A55E72F4C0001006B48E8 /* Run Script (Embed Configuration Assistant) */,
 			);
 			buildRules = (
@@ -286,7 +239,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				5B9184802F3B01A1006B48E8 /* InkstoneIME_macOS */,
-				5B9184C32F3B028C006B48E8 /* Installer_macOS */,
 			);
 			name = Inkstone;
 			packageProductDependencies = (
@@ -294,28 +246,6 @@
 			);
 			productName = Inkstone;
 			productReference = 5B9184D62F3B04DD006B48E8 /* Inkstone.app */;
-			productType = "com.apple.product-type.application";
-		};
-		6ACA41CA15FC1D7500935EF6 /* InkstoneInstaller */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 6ACA41E415FC1D7600935EF6 /* Build configuration list for PBXNativeTarget "InkstoneInstaller" */;
-			buildPhases = (
-				6ACA41C715FC1D7500935EF6 /* Sources */,
-				6ACA41C815FC1D7500935EF6 /* Frameworks */,
-				6ACA41C915FC1D7500935EF6 /* Resources */,
-				6A225A2023679F5F00F685C6 /* ShellScript */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				6ACA420115FC1DCC00935EF6 /* PBXTargetDependency */,
-			);
-			name = InkstoneInstaller;
-			packageProductDependencies = (
-				5B60EAC22EF4893900FFB49E /* InstallerAssembly4Darwin */,
-			);
-			productName = InkstoneInstaller;
-			productReference = 5B9184D72F3B04DD006B48E8 /* InkstoneInstaller.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -334,10 +264,6 @@
 					};
 					6A0D4EA115FC0D2D00ABF4B3 = {
 						LastSwiftMigration = 1400;
-						ProvisioningStyle = Automatic;
-					};
-					6ACA41CA15FC1D7500935EF6 = {
-						LastSwiftMigration = 1320;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -363,7 +289,6 @@
 			targets = (
 				6A0D4EA115FC0D2D00ABF4B3 /* Inkstone */,
 				5BC0A1052FA1000100D0AA01 /* InkstoneDebuggable */,
-				6ACA41CA15FC1D7500935EF6 /* InkstoneInstaller */,
 			);
 		};
 /* End PBXProject section */
@@ -389,54 +314,9 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		6ACA41C915FC1D7500935EF6 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				5B91852D2F3B0524006B48E8 /* Inkstone.app in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		5B6F882E28D2F49F004EF52F /* Run Script (Build PKG Installer) */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Run Script (Build PKG Installer)";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/zsh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\n# cd \"${SRCROOT}/\"\n# mkdir -p \"${SRCROOT}/Installer/PKGRoot/Library/Input Methods/\"\n# mkdir -p \"${SRCROOT}/Installer/PKGRoot/Library/Keyboard Layouts/\"\n# cp -a \"${BUILD_DIR}/Release/Inkstone.app\" \"${SRCROOT}/Installer/PKGRoot/Library/Input Methods/\"\n# cp -a ${SRCROOT}/KeyboardExtension/InkstoneKeyLayout.bundle \"${SRCROOT}/Installer/PKGRoot/Library/Keyboard Layouts/\"\n# cp -a ${SRCROOT}/KeyboardExtension/InkstoneKeyLayout.bundle/Contents/Resources/Inkstone*.keylayout \"${SRCROOT}/Installer/PKGRoot/Library/Keyboard Layouts/\"\n";
-		};
-		6A225A2023679F5F00F685C6 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 12;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Remove the README.md in the NotarizedArchives directory\nrm -f \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/NotarizedArchives/README.md\"\n";
-		};
 		5B2A55E72F4C0001006B48E8 /* Run Script (Embed Configuration Assistant) */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -473,22 +353,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		6ACA41C715FC1D7500935EF6 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		6ACA420115FC1DCC00935EF6 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 6A0D4EA115FC0D2D00ABF4B3 /* Inkstone */;
-			targetProxy = 6ACA420015FC1DCC00935EF6 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		5BC0A1082FA1000100D0AA01 /* Debug */ = {
@@ -812,95 +677,6 @@
 			};
 			name = Release;
 		};
-		6ACA41E515FC1D7600935EF6 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = Sources/Installer_macOS/Resources/InkstoneInstaller.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5150;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
-				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES;
-				INFOPLIST_FILE = Sources/Installer_macOS/Resources/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					/usr/lib/swift,
-				);
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 5.1.5;
-				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ajarment.inkstone.installer;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = YES;
-				SKIP_INSTALL = NO;
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = app;
-			};
-			name = Debug;
-		};
-		6ACA41E615FC1D7600935EF6 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_ENTITLEMENTS = Sources/Installer_macOS/Resources/InkstoneInstaller.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5150;
-				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
-				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES;
-				INFOPLIST_FILE = Sources/Installer_macOS/Resources/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					/usr/lib/swift,
-				);
-				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 5.1.5;
-				PRODUCT_BUNDLE_IDENTIFIER = com.ajarment.inkstone.installer;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				RUNTIME_EXCEPTION_DISABLE_LIBRARY_VALIDATION = YES;
-				SKIP_INSTALL = NO;
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = app;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -931,15 +707,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		6ACA41E415FC1D7600935EF6 /* Build configuration list for PBXNativeTarget "InkstoneInstaller" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				6ACA41E515FC1D7600935EF6 /* Debug */,
-				6ACA41E615FC1D7600935EF6 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -950,10 +717,6 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		5B60EAC22EF4893900FFB49E /* InstallerAssembly4Darwin */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = InstallerAssembly4Darwin;
-		};
 		5B65FB332A9518DA007EEFB0 /* MainAssembly4Darwin */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MainAssembly4Darwin;
