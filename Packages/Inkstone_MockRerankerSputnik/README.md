@@ -51,9 +51,10 @@ cd /tmp/inkstone-mock && ./MockRerankerSputnik
 ```
 
 成功時 `result.structuredContent`（也在 `content[0].text` 以 JSON 字串重複）為
-`{"generation":7,"selected":1}`，`isError` 為 `false`；工具參數錯誤時 `isError` 為 `true`。
-`selected` 是候選陣列中的**原始索引**（`0` 代表維持統計首選）。若未命中 `mock-model.json`
-的 preference，回傳 `selected: 0`。
+`{"generation":7,"scores":[-1,0]}`，`isError` 為 `false`；工具參數錯誤時 `isError` 為 `true`。
+`scores` 與候選陣列等長、原序對位，全部為有限數值；宿主以自己的 `weight`／`margin` 融合
+後才決定是否改選。若未命中 `mock-model.json` 的 preference，回傳等值的全零分數，
+由宿主維持統計順序。
 
 `mock-model.json` 範例：
 
@@ -66,4 +67,4 @@ cd /tmp/inkstone-mock && ./MockRerankerSputnik
 }
 ```
 
-`context_contains` 可省略；命中時回傳該候選的原始索引，未命中時回傳 `0`。
+`context_contains` 可省略；命中時該候選得 `0` 分、其餘得 `-1` 分，未命中時全部得 `0` 分。

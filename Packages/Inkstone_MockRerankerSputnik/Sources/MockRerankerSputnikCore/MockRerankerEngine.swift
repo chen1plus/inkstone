@@ -111,7 +111,7 @@ public struct MockRerankerEngine: Sendable {
         "result": [
           "tools": [[
             "name": "rerank",
-            "description": "Select one existing candidate path by original index; offline demonstration only.",
+            "description": "Score every existing candidate path by original index; offline demonstration only.",
             "inputSchema": Self.rerankToolSchema(),
           ]],
         ],
@@ -215,15 +215,17 @@ public struct MockRerankerEngine: Sendable {
       if let contextContains = preference.contextContains,
          !context.contains(contextContains) { continue }
       guard let index = texts.firstIndex(of: preference.text) else { continue }
+      var scores = Array(repeating: -1.0, count: texts.count)
+      scores[index] = 0.0
       return [
         "generation": generation,
-        "selected": index,
+        "scores": scores,
       ]
     }
 
     return [
       "generation": generation,
-      "selected": 0,
+      "scores": Array(repeating: 0.0, count: texts.count),
     ]
   }
 }

@@ -88,7 +88,8 @@ struct MockRerankerEngineTests {
     let response = try decodeResponse(engine.responseLine(for: line))
     let payload = try toolPayload(response)
     #expect(payload["generation"] as? Int == 7)
-    #expect(payload["selected"] as? Int == 0)
+    let scores = try #require(payload["scores"] as? [NSNumber]).map(\.doubleValue)
+    #expect(scores == [0, 0])
   }
 
   @Test("preferred candidate")
@@ -101,7 +102,8 @@ struct MockRerankerEngineTests {
     let response = try decodeResponse(engine.responseLine(for: line))
     let payload = try toolPayload(response)
     #expect(payload["generation"] as? Int == 3)
-    #expect(payload["selected"] as? Int == 1)
+    let scores = try #require(payload["scores"] as? [NSNumber]).map(\.doubleValue)
+    #expect(scores == [-1, 0])
   }
 
   @Test("context mismatch keeps identity")
@@ -113,7 +115,8 @@ struct MockRerankerEngineTests {
     let line = rerankLine(generation: 1, context: "測試", readingChain: [])
     let response = try decodeResponse(engine.responseLine(for: line))
     let payload = try toolPayload(response)
-    #expect(payload["selected"] as? Int == 0)
+    let scores = try #require(payload["scores"] as? [NSNumber]).map(\.doubleValue)
+    #expect(scores == [0, 0])
   }
 
   @Test("malformed request")
