@@ -38,16 +38,9 @@ public final class UserDefRenderableCocoa: NSObject, Identifiable {
         objOptions.append((currentTIS.id, currentTIS.titleLocalized))
       }
       self.optionsLocalizedAsIdentifiables = objOptions
-    case .kKeyboardParser4Dualpin, .kKeyboardParser4Pinyin, .kKeyboardParser4Zhuyin:
+    case .kKeyboardParser4Zhuyin:
       KeyboardParser.allCases.forEach { currentParser in
-        // 注音／拼音／雙拼分裂後，各自的選項只列示其值域內的 parser。
-        switch def {
-        case .kKeyboardParser4Zhuyin where !currentParser.isZhuyin: return
-        case .kKeyboardParser4Pinyin where !currentParser.isPinyin: return
-        case .kKeyboardParser4Dualpin where !currentParser.isDualpin: return
-        default: break
-        }
-        if [7, 100, 200].contains(currentParser.rawValue) { intOptions.append(nil) }
+        if [7].contains(currentParser.rawValue) { intOptions.append(nil) }
         intOptions.append((currentParser.rawValue, currentParser.localizedMenuName))
       }
       self.optionsLocalized = intOptions
@@ -346,8 +339,8 @@ extension UserDefRenderableCocoa {
             dropMenu.addItem(newItem)
           }
         } else {
-          // 三個排列槽若只以預設值直寫 `UserDefaults`，`PrefMgr.keyboardParser` 的
-          // 分流（槽位＋`pinyinTypingEnabled` 等閘門）一概不發生——與「直接設定」之按鈕
+          // 排列槽若只以預設值直寫 `UserDefaults`，`PrefMgr.keyboardParser` 的
+          // 分流（槽位）一概不發生——與「直接設定」之按鈕
           // 走的是不同條路，選了等於沒選（P364）。故改走與按鈕相同的入口。
           if Self.parserSlots.contains(def) {
             let proxy = ParserSlotActionProxy()
@@ -432,12 +425,12 @@ extension UserDef {
   }
 }
 
-// MARK: - 三個排列槽之下拉選單（P364）
+// MARK: - 排列槽之下拉選單（P364）
 
 extension UserDefRenderableCocoa {
-  /// 三個排列槽（其寫入須經 `PrefMgr.keyboardParser` 之分流，與「直接設定」之按鈕同路）。
+  /// 排列槽（其寫入須經 `PrefMgr.keyboardParser` 之分流，與「直接設定」之按鈕同路）。
   static let parserSlots: Set<UserDef> = [
-    .kKeyboardParser4Zhuyin, .kKeyboardParser4Pinyin, .kKeyboardParser4Dualpin,
+    .kKeyboardParser4Zhuyin,
   ]
 
   nonisolated(unsafe) static var parserSlotProxyKey: UInt8 = 0
@@ -518,10 +511,10 @@ final class PopupPrefsActionProxy: NSObject {
 
 // MARK: - ParserSlotActionProxy
 
-/// 供三個排列槽之下拉選單用的動作代理：與「直接設定」之按鈕呼叫同一個 setter。
+/// 供排列槽之下拉選單用的動作代理：與「直接設定」之按鈕呼叫同一個 setter。
 ///
 /// 之所以不沿用 `NSUserDefaultsController` 之繫結：那條路只寫 `UserDefaults`，不會走
-/// `PrefMgr.keyboardParser` 之分流（槽位＋`pinyinTypingEnabled` 等閘門），故與按鈕之效果
+/// `PrefMgr.keyboardParser` 之分流（槽位），故與按鈕之效果
 /// 不一致——那正是「下拉選單失效、按鈕卻有效」的由來（P364）。
 final class ParserSlotActionProxy: NSObject {
   @objc

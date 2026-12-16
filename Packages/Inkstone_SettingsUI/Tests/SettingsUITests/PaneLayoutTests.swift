@@ -23,7 +23,6 @@ struct PaneLayoutTests {
       "kKeepReadingUponCompositionError",
       "kUseSCPCTypingMode",
       "kClassicHaninKeyboardSymbolModeShortcutEnabled",
-      "kShowHanyuPinyinInCompositionBuffer",
     ]
     for key in migrated {
       #expect(try occurrences(of: key, in: .generalUI) == 0, "\(key) 仍在「一般設定」（SwiftUI）內")

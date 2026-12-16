@@ -248,44 +248,6 @@ extension IMEMenuSputnik {
           mask: [.command, .control]
         )
         .nulled(currentInputMode != .imeModeCHT)
-      NSMenu.Item("i18n:UserDef.kUsingHotKeyPinyinZhuyinTypingSwitch.shortTitle")?
-        .act(
-          register {
-            self.core?.resetInputHandler(forceComposerCleanup: true)
-            if PrefMgr.shared.cassetteEnabled {
-              // 磁帶模式開啟時，切換動作改為「先關閉磁帶」，且不切換注音/拼音打字模式。
-              PrefMgr.shared.cassetteEnabled = false
-              Notifier
-                .notify(
-                  message: "i18n:UserDef.kUsingHotKeyCassette.shortTitle".i18n
-                    + "\n"
-                    + "i18n:NotificationSwitch.Off".i18n
-                )
-            } else {
-              PrefMgr.shared.pinyinTypingEnabled.toggle()
-              self.core?.inputHandler?.ensureKeyboardParser()
-            }
-            // 無論是否切換，都緊接著提示當前的注音/拼音打字模式。
-            asyncOnMain {
-              Notifier
-                .notify(
-                  message: (
-                    PrefMgr.shared.pinyinTypingEnabled
-                      ? "i18n:PinyinZhuyinTypingMode.Pinyin".i18n
-                      : "i18n:PinyinZhuyinTypingMode.Zhuyin".i18n
-                  )
-                    + "\n"
-                    + "i18n:NotificationSwitch.Switched".i18n
-                )
-            }
-          }
-        )
-        .state(PrefMgr.shared.pinyinTypingEnabled)
-        .hotkey(
-          PrefMgr.shared.usingHotKeyPinyinZhuyinTypingSwitch ? "J" : "",
-          mask: [.command, .control]
-        )
-        .nulled(self.core?.inputHandler?.currentTypingMethod != .factory)
       NSMenu.Item("i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle")?
         .act(
           register {

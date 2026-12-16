@@ -30,7 +30,7 @@ struct SettingsUserDefTabsTests {
     ) { source, match in
       (source, match.range(at: 1), match.range(at: 3))
     }
-    #expect(scanned.count == 116, "掃得 \(scanned.count) 筆，應為 116 筆")
+    #expect(scanned.count == 109, "掃得 \(scanned.count) 筆，應為 109 筆")
     let table = SettingsUserDefTabs.appKit
     let missing = Set(scanned.keys).subtracting(table.keys)
     let extra = Set(table.keys).subtracting(scanned.keys)
@@ -64,7 +64,6 @@ struct SettingsUserDefTabsTests {
   @Test
   func testAppKitTableOnlyDiffersAtTheDocumentedEntries() {
     var expected = SettingsUserDefTabs.swiftUI
-    expected[.kDualpinSchemaJSON] = nil
     expected[.kPhraseEditorAutoReloadExternalModifications] = [.tabPhrases]
     #expect(SettingsUserDefTabs.appKit == expected)
   }

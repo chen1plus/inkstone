@@ -41,8 +41,6 @@ public enum SettingsUserDefTabs {
     .kDisableIMKSwiftServerControllerPruning: [.tabDevZone],
     .kDisableSegmentedThickUnderlineInMarkingModeForManagedClients: [.tabDevZone],
     .kDodgeInvalidEdgeCandidateCursorPosition: [.tabCandidates],
-    .kDualpinEnabledForPinyinTyping: [.tabKeyboard],
-    .kDualpinSchemaJSON: [.tabKeyboard],
     .kEnableCandidateWindowAnimation: [.tabCandidates],
     .kEnableLatchedAlnumStateInMixedAlnumMode: [.tabBehavior],
     .kEnforceETenDOSCandidateSequence: [.tabDictionary],
@@ -52,15 +50,11 @@ public enum SettingsUserDefTabs {
     .kFilterFactoryKanjisOfNonCurrentInputMode: [.tabDictionary],
     .kFilterNonCNSReadingsForCHTInput: [.tabDictionary],
     .kForceCassetteChineseConversion: [.tabCassette],
-    .kFuriousTypingEnabled4Pinyin: [.tabBehavior],
     .kFuriousTypingEnabled4Zhuyin: [.tabBehavior],
     .kHardenVerticalPunctuations: [.tabOutput],
-    .kInlineDumpPinyinInLieuOfZhuyin: [.tabOutput],
     .kIsDebugModeEnabled: [.tabGeneral],
     .kKanjiConversionPreferences: [.tabOutput],
     .kKeepReadingUponCompositionError: [.tabBehavior],
-    .kKeyboardParser4Dualpin: [.tabKeyboard],
-    .kKeyboardParser4Pinyin: [.tabKeyboard],
     .kKeyboardParser4Zhuyin: [.tabKeyboard],
     .kMinCellWidthForHorizontalMatrix: [.tabCandidates],
     .kMixedAlnumJudgeReadingsBySequentialRawKeyOrder: [.tabBehavior],
@@ -81,7 +75,6 @@ public enum SettingsUserDefTabs {
     .kShouldAutoReloadUserDataFiles: [.tabDictionary],
     .kShouldNotFartInLieuOfBeep: [.tabGeneral],
     .kShowCodePointInCandidateUI: [.tabCandidates],
-    .kShowHanyuPinyinInCompositionBuffer: [.tabBehavior],
     .kShowModeDescriptionOnActivatingServer: [.tabBehavior],
     .kShowNotificationsWhenTogglingCapsLock: [.tabBehavior],
     .kShowNotificationsWhenTogglingEisu: [.tabBehavior],
@@ -121,7 +114,6 @@ public enum SettingsUserDefTabs {
     .kUsingHotKeyHalfWidthPunctuation: [.tabKeyboard],
     .kUsingHotKeyInputMode: [.tabKeyboard],
     .kUsingHotKeyKanjiConversionMode: [.tabKeyboard],
-    .kUsingHotKeyPinyinZhuyinTypingSwitch: [.tabKeyboard],
     .kUsingHotKeyRevLookup: [.tabKeyboard],
     .kUsingHotKeySCPC: [.tabKeyboard],
   ]
@@ -129,11 +121,9 @@ public enum SettingsUserDefTabs {
   /// AppKit 側之分頁歸屬。不另抄一份表，只寫與 `swiftUI` 之差分；
   /// 差分係 2026-12-09 掃 `SettingsCocoa/VwrSettingsPaneCocoa*.swift` 而得，由
   /// `SettingsUserDefTabsTests` 逐筆比對該目錄之原始碼守住。
-  /// - `kDualpinSchemaJSON`：只由 SwiftUI 之鍵盤頁繪製（AppKit 側住在雙拼方案編輯器內，不經 `renderCocoa`）。
   /// - `kPhraseEditorAutoReloadExternalModifications`：只由 AppKit 之語彙編輯頁繪製。
   public static let appKit: [UserDef: Set<PrefUITabs>] = {
     var result = swiftUI
-    result[.kDualpinSchemaJSON] = nil
     result[.kPhraseEditorAutoReloadExternalModifications] = [.tabPhrases]
     return result
   }()

@@ -5,9 +5,7 @@ extension CandidateTextService {
   public enum AllowedSelector: String, CaseIterable {
     case copyUnicodeMetadata = "copyUnicodeMetadata:"
     case copyRubyHTMLZhuyinTextbookStyle = "copyRubyHTMLZhuyinTextbookStyle:"
-    case copyRubyHTMLHanyuPinyinTextbookStyle = "copyRubyHTMLHanyuPinyinTextbookStyle:"
     case copyInlineZhuyinAnnotationTextbookStyle = "copyInlineZhuyinAnnotationTextbookStyle:"
-    case copyInlineHanyuPinyinAnnotationTextbookStyle = "copyInlineHanyuPinyinAnnotationTextbookStyle:"
     case copyBraille1947 = "copyBraille1947:"
     case copyBraille2018 = "copyBraille2018:"
 
@@ -84,12 +82,8 @@ extension CandidateTextService {
         copyUnicodeMetadata(param)
       case .copyRubyHTMLZhuyinTextbookStyle:
         copyRubyHTMLZhuyinTextbookStyle(param)
-      case .copyRubyHTMLHanyuPinyinTextbookStyle:
-        copyRubyHTMLHanyuPinyinTextbookStyle(param)
       case .copyInlineZhuyinAnnotationTextbookStyle:
         copyInlineZhuyinAnnotationTextbookStyle(param)
-      case .copyInlineHanyuPinyinAnnotationTextbookStyle:
-        copyInlineHanyuPinyinAnnotationTextbookStyle(param)
       case .copyBraille1947:
         copyBraille1947(param)
       case .copyBraille2018:
@@ -120,27 +114,11 @@ extension CandidateTextService {
       copyRubyHTMLCommon(param)
     }
 
-    /// 生成 HTML Ruby (教科書漢語拼音注音)。
-    /// - Parameter param: 要處理的詞音配對物件。
-    @objc
-    func copyRubyHTMLHanyuPinyinTextbookStyle(_ param: CandidatePairServicable) {
-      prepareTextBookPinyinReadings(param)
-      copyRubyHTMLCommon(param)
-    }
-
     /// 生成內文讀音標注 (教科書注音)。
     /// - Parameter param: 要處理的詞音配對物件。
     @objc
     func copyInlineZhuyinAnnotationTextbookStyle(_ param: CandidatePairServicable) {
       prepareTextBookZhuyinReadings(param)
-      copyInlineAnnotationCommon(param)
-    }
-
-    /// 生成內文讀音標注 (教科書漢語拼音注音)。
-    /// - Parameter param: 要處理的詞音配對物件。
-    @objc
-    func copyInlineHanyuPinyinAnnotationTextbookStyle(_ param: CandidatePairServicable) {
-      prepareTextBookPinyinReadings(param)
       copyInlineAnnotationCommon(param)
     }
 
@@ -192,19 +170,6 @@ extension CandidateTextService.Coordinator {
     let newReadings = param.reading.map { currentReading in
       if currentReading.contains("_") { return "_??" }
       return Tekkon.cnvPhonaToTextbookStyle(target: currentReading)
-    }
-    param.reading = newReadings
-  }
-
-  fileprivate func prepareTextBookPinyinReadings(
-    _ param: CandidateTextService
-      .CandidatePairServicable
-  ) {
-    let newReadings = param.reading.map { currentReading in
-      if currentReading.contains("_") { return "_??" }
-      return Tekkon.cnvHanyuPinyinToTextbookStyle(
-        targetJoined: Tekkon.cnvPhonaToHanyuPinyin(targetJoined: currentReading)
-      )
     }
     param.reading = newReadings
   }

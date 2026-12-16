@@ -27,10 +27,6 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabOutput
           )
-          UserDef.kInlineDumpPinyinInLieuOfZhuyin.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabOutput
-          )
           UserDef.kTrimUnfinishedReadingsOnCommit.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabOutput

@@ -53,11 +53,6 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )
-          // 事主明示：列於「行為設定」之第一個 Section 之末尾（Phase 248）。
-          UserDef.kShowHanyuPinyinInCompositionBuffer.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
           UserDef.kMixedAlphanumericalEnabled.renderCocoa(
@@ -195,11 +190,6 @@ extension SettingsPanesCocoa {
           )
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
-          // P258：同 SwiftUI 側——狂打開關兩分為拼音／注音兩鍵，兩列同置於一個 Section。
-          UserDef.kFuriousTypingEnabled4Pinyin.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
           UserDef.kFuriousTypingEnabled4Zhuyin.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior

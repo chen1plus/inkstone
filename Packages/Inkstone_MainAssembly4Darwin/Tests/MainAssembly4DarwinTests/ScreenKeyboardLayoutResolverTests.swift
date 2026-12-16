@@ -9,7 +9,7 @@ import Testing
 
 /// 護欄：排列 → 螢幕鍵盤佈局之對位（P364）。
 ///
-/// 「直接設定」之按鈕一向是「設排列 ＋ 設佈局」一起做；三支排列下拉若只設排列，
+/// 「直接設定」之按鈕一向是「設排列 ＋ 設佈局」一起做；排列下拉若只設排列，
 /// 客體之鍵盤佈局仍停在舊值——`activateServer` 之覆寫因此永遠送出舊的 Ukelele 佈局。
 @Suite(.serialized)
 final class ScreenKeyboardLayoutResolverTests {
@@ -31,13 +31,6 @@ final class ScreenKeyboardLayoutResolverTests {
       let candidates = UserDef.screenKeyboardLayoutCandidates(for: parser)
       #expect(candidates.count == 1)
       #expect(candidates[0].hasPrefix("org.unknown.keylayout."))
-    }
-  }
-
-  @Test
-  func pinyinFamilyMapsToASCIICapableLayout() {
-    for parser in [KeyboardParser.ofHanyuPinyin, .ofWadeGilesPinyin, .ofDualpinMSPY] {
-      #expect(UserDef.screenKeyboardLayoutCandidates(for: parser) == ["com.apple.keylayout.ABC"])
     }
   }
 

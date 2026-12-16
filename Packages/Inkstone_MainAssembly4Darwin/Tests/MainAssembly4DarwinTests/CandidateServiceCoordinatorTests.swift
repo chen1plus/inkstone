@@ -22,9 +22,7 @@ final class CandidateServiceCoordinatorTests {
   static let testDataMap: [String] = [
     #"Unicode Metadata: %s"# + "\t" + #"@SEL:copyUnicodeMetadata:"#,
     #"HTML Ruby Zhuyin: %s"# + "\t" + #"@SEL:copyRubyHTMLZhuyinTextbookStyle:"#,
-    #"HTML Ruby Pinyin: %s"# + "\t" + #"@SEL:copyRubyHTMLHanyuPinyinTextbookStyle:"#,
     #"Zhuyin Annotation: %s"# + "\t" + #"@SEL:copyInlineZhuyinAnnotationTextbookStyle:"#,
-    #"Pinyin Annotation: %s"# + "\t" + #"@SEL:copyInlineHanyuPinyinAnnotationTextbookStyle:"#,
     #"Braille 1947: %s"# + "\t" + #"@SEL:copyBraille1947:"#,
     #"Braille 2018: %s"# + "\t" + #"@SEL:copyBraille2018:"#,
   ]
@@ -82,38 +80,13 @@ final class CandidateServiceCoordinatorTests {
   }
 
   @Test
-  func testSelector_HTMLRubyPinyinTextbookStyle() throws {
-    let expectedResponse =
-      "<ruby>鐵<rp>(</rp><rt>tiě</rt><rp>)</rp></ruby><ruby>嘴<rp>(</rp><rt>zuǐ</rt><rp>)</rp></ruby>"
-    assertCandidateServiceResponse(
-      services: Self.testDataMap,
-      index: 2,
-      candidate: "鐵嘴",
-      reading: ["ㄊㄧㄝˇ", "ㄗㄨㄟˇ"],
-      expected: expectedResponse
-    )
-  }
-
-  @Test
   func testSelector_InlineAnnotationZhuyinTextbookStyle() throws {
     let expectedResponse = "甜(ㄊㄧㄢˊ)的(˙ㄉㄜ)"
     assertCandidateServiceResponse(
       services: Self.testDataMap,
-      index: 3,
+      index: 2,
       candidate: "甜的",
       reading: ["ㄊㄧㄢˊ", "ㄉㄜ˙"],
-      expected: expectedResponse
-    )
-  }
-
-  @Test
-  func testSelector_InlineAnnotationTextbookStyle() throws {
-    let expectedResponse = "鐵(tiě)嘴(zuǐ)"
-    assertCandidateServiceResponse(
-      services: Self.testDataMap,
-      index: 4,
-      candidate: "鐵嘴",
-      reading: ["ㄊㄧㄝˇ", "ㄗㄨㄟˇ"],
       expected: expectedResponse
     )
   }
@@ -123,7 +96,7 @@ final class CandidateServiceCoordinatorTests {
     let expectedResponse = "⠎⠄⠙⠬⠂⠝⠵⠂⠉⠎⠂⠡⠐⠉⠳⠈⠟⠭⠄"
     assertCandidateServiceResponse(
       services: Self.testDataMap,
-      index: 5,
+      index: 3,
       candidate: "幽蝶能留一縷芳",
       reading: ["ㄧㄡ", "ㄉㄧㄝˊ", "ㄋㄥˊ", "ㄌㄧㄡˊ", "ㄧˋ", "ㄌㄩˇ", "ㄈㄤ"],
       expected: expectedResponse
@@ -135,7 +108,7 @@ final class CandidateServiceCoordinatorTests {
     let expectedResponse = "⠳⠁⠙⠑⠂⠝⠼⠂⠇⠳⠂⠊⠆⠇⠬⠄⠋⠦⠁"
     assertCandidateServiceResponse(
       services: Self.testDataMap,
-      index: 6,
+      index: 4,
       candidate: "幽蝶能留一縷芳",
       reading: ["ㄧㄡ", "ㄉㄧㄝˊ", "ㄋㄥˊ", "ㄌㄧㄡˊ", "ㄧˋ", "ㄌㄩˇ", "ㄈㄤ"],
       expected: expectedResponse

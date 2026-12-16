@@ -11,8 +11,7 @@ import Testing
 /// `.serialized` 只保證「同一 suite 內」之測試不並行；跨 suite 仍會並行。若各 suite 於
 /// `init()` 各自換上 `InMemoryDefaultsStore` 並 `UserDef.resetAll()`，A suite 之斷言就可能
 /// 讀到 B suite 剛換上、且已被其寫入之容器——反之亦然。P383 之紅燈即此型：
-/// `testImportRejectsSchemaClaimingBuiltinRawID` 之「匯入失敗不得留下痕跡」讀到隔壁
-/// `DualpinSchemaSerializationTests` 剛寫入之方案原文。
+/// 一 suite 之「匯入失敗不得留下痕跡」讀到隔壁 suite 剛寫入之偏好原文。
 ///
 /// 本租約把「換上／還原」收斂到一處，並以一道行程級閘門把「需要動用全域容器」之測試
 /// 全部序列化。之所以以 `TestScoping` 而非 suite 之 `init()`／`deinit` 掛載：Swift Testing

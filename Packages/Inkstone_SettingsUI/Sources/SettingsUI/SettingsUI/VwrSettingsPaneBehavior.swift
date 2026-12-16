@@ -19,8 +19,6 @@
             .disabled(Bundle.main.preferredLocalizations[0] == "en")
           UserDef.kShowModeDescriptionOnActivatingServer.renderUI()
           UserDef.kBeepSoundPreference.renderUI()
-          // 事主明示：列於「行為設定」之第一個 Section 之末尾（Phase 248）。
-          UserDef.kShowHanyuPinyinInCompositionBuffer.renderUI()
         }
 
         Section {
@@ -96,9 +94,6 @@
         }
 
         Section {
-          // P258：狂打開關自 P253 起兩分為拼音／注音兩鍵，兩列同置於一個 Section
-          // （拼音在上、注音在下）。二者係**並行**選項、非從屬關係，故不做 UI 層之連動停用。
-          UserDef.kFuriousTypingEnabled4Pinyin.renderUI()
           UserDef.kFuriousTypingEnabled4Zhuyin.renderUI()
         }
 

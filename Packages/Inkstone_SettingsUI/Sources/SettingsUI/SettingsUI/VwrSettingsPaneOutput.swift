@@ -12,7 +12,6 @@
       Form {
         Section {
           UserDef.kKanjiConversionPreferences.renderUI()
-          UserDef.kInlineDumpPinyinInLieuOfZhuyin.renderUI()
           UserDef.kTrimUnfinishedReadingsOnCommit.renderUI()
           UserDef.kRomanNumeralOutputFormat.renderUI()
         }

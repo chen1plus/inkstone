@@ -6,7 +6,7 @@ import SwiftExtension
 // MARK: - 排列 → 螢幕鍵盤佈局
 
 extension UserDef {
-  /// 注音／拼音排列所對應之螢幕鍵盤佈局（TIS 識別碼之候選，依偏好序）。
+  /// 注音排列所對應之螢幕鍵盤佈局（TIS 識別碼之候選，依偏好序）。
   ///
   /// 「直接設定」之按鈕一向是「設排列 ＋ 設佈局」兩件事一起做（大千 ⇒ `ZhuyinBopomofo`、
   /// 倚天 ⇒ `ZhuyinEten`），故選排列時亦須把客體之鍵盤佈局一併帶上——那才是螢幕鍵盤／
@@ -48,10 +48,6 @@ extension UserDef {
       return [
         "org.unknown.keylayout.InkstoneFakeSeigyou",
       ]
-    case .ofDualpinCustom, .ofDualpinGBT17, .ofDualpinMSPY, .ofHanyuPinyin,
-         .ofHualuoPinyin, .ofSecondaryPinyin,
-         .ofUniversalPinyin, .ofWadeGilesPinyin, .ofYalePinyin:
-      return ["com.apple.keylayout.ABC"]
     // 許氏／星光／劉氏無對位之 Ukelele 佈局。
     case .ofAlvinLiu, .ofHsu, .ofStarlight:
       return []

@@ -36,24 +36,8 @@ extension SettingsPanesCocoa {
               target: self,
               action: #selector(quickSetupButtonEtenTraditional(_:))
             )
-            AKButton(
-              verbatim: "↻Ａ", target: self,
-              action: #selector(quickSetupButtonHanyuPinyin(_:))
-            )
           }
           UserDef.kKeyboardParser4Zhuyin.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabKeyboard
-          )
-          UserDef.kKeyboardParser4Pinyin.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabKeyboard
-          )
-          UserDef.kKeyboardParser4Dualpin.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabKeyboard
-          )
-          UserDef.kDualpinEnabledForPinyinTyping.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabKeyboard
           )
@@ -94,10 +78,6 @@ extension SettingsPanesCocoa {
             )
           }
           NSStackView.build(.vertical) {
-            UserDef.kUsingHotKeyPinyinZhuyinTypingSwitch.renderCocoa(
-              fixWidth: contentHalfWidth,
-              prefUITab: .tabKeyboard
-            )
             UserDef.kUsingHotKeyHalfWidthPunctuation.renderCocoa(
               fixWidth: contentHalfWidth,
               prefUITab: .tabKeyboard
@@ -116,30 +96,6 @@ extension SettingsPanesCocoa {
             )
           }
         }?.boxed()
-        NSStackView.build(.horizontal, insets: .new(all: 4, left: 16, right: 16)) {
-          "i18n:Settings.SectionDualpinScheme".i18n.makeNSLabel(fixWidth: contentWidth)
-          NSView()
-        }
-        NSStackView.buildSection(width: contentWidth) {
-          NSStackView.build(.vertical) {
-            "i18n:Settings.DualpinScheme.Description".i18n.makeNSLabel(fixWidth: contentWidth)
-            NSStackView.build(.horizontal) {
-              dualpinSchemaImportButton
-              NSView()
-            }
-            dualpinSchemaStatusLabel
-          }
-        }?.boxed()
-        // 比照 SwiftUI 版：編輯器自成一個 Section（標題由窗格給），不再寄生於雙拼方案區之底端。
-        NSStackView.build(.horizontal, insets: .new(all: 4, left: 16, right: 16)) {
-          DualpinEditorText.sectionTitle.makeNSLabel(localized: false, fixWidth: contentWidth)
-          NSView()
-        }
-        NSStackView.buildSection(width: contentWidth) {
-          DualpinSchemaEditorCocoa(width: contentWidth) { [weak self] in
-            self?.refreshDualpinSchemaStatus()
-          }
-        }?.boxed()
         NSView().makeSimpleConstraint(.height, relation: .equal, value: NSFont.systemFontSize)
       }
     }
@@ -154,84 +110,6 @@ extension SettingsPanesCocoa {
     func quickSetupButtonEtenTraditional(_: NSControl) {
       PrefMgr.shared.keyboardParser = 1
       PrefMgr.shared.basicKeyboardLayout = "com.apple.keylayout.ZhuyinEten"
-    }
-
-    @IBAction
-    func quickSetupButtonHanyuPinyin(_: NSControl) {
-      PrefMgr.shared.keyboardParser = 100
-      PrefMgr.shared.basicKeyboardLayout = "com.apple.keylayout.ABC"
-    }
-
-    /// 匯入雙拼（Dualpin）自訂方案。比照 DevZone 的 JSON 匯入慣例：同一顆按鈕既可按下開面板
-    /// （僅 macOS 10.13 以上），也可直接把 `.json` 檔拽進來（10.12 與更早版本唯一的匯入途徑）。
-    @IBAction
-    func importDualpinSchema(_: NSControl) {
-      let dlgOpenFile = NSOpenPanel()
-      dlgOpenFile.title = "i18n:Settings.DualpinScheme.Import".i18n + ":"
-      dlgOpenFile.showsResizeIndicator = true
-      dlgOpenFile.showsHiddenFiles = true
-      dlgOpenFile.canChooseFiles = true
-      dlgOpenFile.allowsMultipleSelection = false
-      dlgOpenFile.canChooseDirectories = false
-      let allowedExtensions = ["json"]
-      dlgOpenFile.allowedContentTypes = allowedExtensions.compactMap {
-        .init(filenameExtension: $0)
-      }
-
-      let window = CtlSettingsCocoa.shared?.window
-      dlgOpenFile.beginSheetModal(at: window) { [weak self] result in
-        guard result == NSApplication.ModalResponse.OK, let url = dlgOpenFile.url else { return }
-        self?.handleDualpinSchemaImport(from: url)
-      }
-    }
-
-    // MARK: Private
-
-    /// 匯入鈕。`AKFileDragRetrieverButton` 比照 DevZone 之 JSON 匯入鈕：按下走 `importDualpinSchema`，
-    /// 拽入 `.json` 檔則直接交給 `handleDualpinSchemaImport(from:)`，且自帶 Aqua（`.rounded`）bezel 風格。
-    private lazy var dualpinSchemaImportButton: AKFileDragRetrieverButton = {
-      let result = AKFileDragRetrieverButton()
-      result.title = "i18n:Settings.DualpinScheme.Import".i18n
-      result.target = self
-      result.allowedTypes = ["json"]
-      result.action = #selector(importDualpinSchema(_:))
-      result.postDragHandler = { [weak self] url in
-        self?.handleDualpinSchemaImport(from: url)
-      }
-      return result
-    }()
-
-    /// 匯入區之狀態列。就地更新，故需保留其參照。
-    private lazy var dualpinSchemaStatusLabel: NSLabelView = {
-      let result = dualpinSchemaStatusText.makeNSLabel(fixWidth: contentWidth)
-      result.textColor = .secondaryLabelColor
-      return result
-    }()
-
-    private var dualpinSchemaImportOutcome: DualpinImportOutcome?
-
-    private var dualpinSchemaStatusText: String {
-      DualpinSchemaStore.statusText(
-        after: dualpinSchemaImportOutcome,
-        schemaJSON: PrefMgr.shared.dualpinSchemaJSON
-      )
-    }
-
-    private func handleDualpinSchemaImport(from url: URL) {
-      let outcome = SettingsUIHost.shared.importDualpinSchema(url)
-      dualpinSchemaImportOutcome = outcome
-      dualpinSchemaStatusLabel.attributedStringValue = NSAttributedString(
-        string: dualpinSchemaStatusText
-      )
-      if case .failure = outcome { IMEApp.buzz() }
-    }
-
-    /// 供方案編輯器於儲存後重繪本區之狀態文案。
-    private func refreshDualpinSchemaStatus() {
-      dualpinSchemaImportOutcome = nil
-      dualpinSchemaStatusLabel.attributedStringValue = NSAttributedString(
-        string: dualpinSchemaStatusText
-      )
     }
   }
 }
