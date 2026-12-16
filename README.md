@@ -33,19 +33,9 @@
 
 ## 系統需求
 
-建置用系統需求：
+建置用系統需求：要求 Xcode 27+、Swift 6.4 以上。
 
-- **Swift 6.4 以上是硬性下限**。取得方式二選一：
-    - **Xcode 27+**（需 macOS 26.6 以上）；或
-    - **Xcode 26.x**（Intel Mac 能用的最後一代）＋ 另裝 **Swift 6.4+ open-source toolchain**。
-    - 注意：**Xcode 無法用另裝的 open-source toolchain 來解讀 Swift Package**——它的套件解析固定用自己內建的 toolchain。故在 Intel Mac（Xcode 上限 26.x、內建 Swift < 6.4）上，**本倉已無法再用 Xcode 建置**，只能以 SwiftPM 命令列（`make spmDebug`／`make release` 一類，配 6.4+ toolchain）建置；Apple silicon 不受影響。
-    - 原因：Swift 6.x **僅支援 6.4 以上**。6.2／6.3 已由倉庫內的封堵 manifest（`Package@swift-6.2.swift`／`Package@swift-6.3.swift`）**明文拒絕建置**：該兩版會對 default-isolated 的下游遵循上游協定一事強制索求明文 `@MainActor`（`#ConformanceIsolation`），本倉的依賴閉包在該兩版下不存在可用的產物形態。
-    - 另裝 toolchain 時，SDK 的世代搭配要對：Xcode 27 自帶的 macOS 27 SDK 內含只用得了 6.4 以上編譯器的 `.swiftinterface`，故不可拿 6.2／6.3 系 toolchain 去配它。
-- 請使用正式發行版 Xcode，且最小子版本號越高越好（因為 Bug 相對而言最少）。
-    - 如果是某個大版本的 Xcode 的 Release Candidate 版本的話，我們可能會對此做相容性測試。
 - **（選用）建置配置助手**：`ValueAdd/WebConfigAssistant/` 是墨硯的配置助手（互動式設定向導）；其外部相依**只有一樣：`tsc`（TypeScript 7 之原生執行檔）**——**不需 node、亦不需 npm**（npm 版之 `tsc` 是 `#!/usr/bin/env node` 之啟動器，`make check-tsc` 會擋下它）。取得管道有三條，逐字步驟見[助手之說明 §三.1](ValueAdd/WebConfigAssistant/README.md)。**未裝 `tsc` 亦不影響輸入法本體之建置**——只是不會把助手收錄進 `Inkstone.app`。
-- **想在 macOS 27 之前的系統上以 Swift 6.4+ 編譯**（例如末代 Intel MacBook Pro 13-inch）：請注意，**「讓當前 shell 自動用上 Swift 6.4+ open-source toolchain」是您自己的責任**。官方推出的 **Swiftly** 是一條可行路徑，但它的 shell 環境配置相當繁瑣，且會把原本裝在系統根目錄的 FOSS toolchain 全部改成裝進您的 user-space——至少在 macOS 26 上這是能用的選擇。若您的電腦最高只能跑到 macOS 15，Swiftly 可能無法把 toolchain 裝進 user-space，此時只能以系統管理員權限、手動將官方發行的 toolchain `.dmg`／`.pkg` 安裝到系統根目錄；如此一來，您可能得按自身需求改動本倉的 `makefile`。這些瑣碎事務在當今是可以交給 LLM 打點的，但便利與風險並存，請自行斟酌。
-- **本倉庫不提供 `build640` 這類「鎖定 Swift 版本號」的建置入口**：Swift 每發一版就得回頭把所有 `makefile` 修一遍，得不償失。建置入口一律以「當前 shell 的 `swift`」為準。
 
 編譯出的成品對應系統需求：
 

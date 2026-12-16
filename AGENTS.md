@@ -19,7 +19,7 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 
 ## 2. Environment & Build Paths
 
-- **Authoritative toolchain**: Swift 6.4+ (`Package.swift` declares `swift-tools-version` 6.4; CI runs on `macos-26` with Xcode 27.0 pinned). Swift 6.2 and 6.3 are **deliberately blocked** by per-package blocker manifests (`Package@swift-6.2.swift` / `Package@swift-6.3.swift`): they neither support `libArcLite` nor approachable concurrency, and they demand explicit `@MainActor` on conformances in a default-isolated package (`#ConformanceIsolation`) — see `vChewing-DevLogs/Research/Phase217_SOP.md`.
+- **Authoritative toolchain**: Swift 6.4+ (`Package.swift` declares `swift-tools-version` 6.4; CI runs on `macos-26` with Xcode 27.0 pinned).
 - **Runtime target**: macOS 12 Monterey and newer. Older macOS support lives in another repo.
 - **Xcode cannot resolve packages with an OpenSource toolchain**: it always parses `Package*.swift` with the toolchain it ships and offers no way to hand resolution to the system's default one. The manifest declares `swift-tools-version: 6.4` and Intel Macs top out at Xcode 26.x (< 6.4), so **on Intel Macs Xcode is no longer a usable build entry point for this repo** — build with the SwiftPM CLI (`make spmDebug` / `make release`) against a 6.4+ toolchain instead. Apple silicon is unaffected (Xcode 27 ships 6.4). This corrects the earlier "Xcode may lag a release behind as long as a newer toolchain is installed" claim in `README*.md`: true for *compiling*, false for *resolving*.
 - **Build system**: Swift Package Manager (SwiftPM, `swift-tools-version` 6.4) via `Package.swift` root manifest. App bundle assembly and universal binary scripting via `Makefile` with `BundleApps` CommandPlugin.

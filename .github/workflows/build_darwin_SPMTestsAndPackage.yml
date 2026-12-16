@@ -9,9 +9,8 @@ on:
 jobs:
   build:
     name: test-macOS-SPMTestsAndPackage
-    # Swift 6.4+ is required: 6.2 / 6.3 are blocked by the manifests
-    # (`Package@swift-6.2.swift` / `Package@swift-6.3.swift`). Xcode 27.0 is the
-    # first Xcode shipping Swift 6.4 (P216 §13.6). Older Xcode (26.6) ships 6.3.3.
+    # Swift 6.4+ is required. Xcode 27.0 is the first Xcode shipping Swift 6.4
+    # (P216 §13.6); older Xcode (26.6) ships 6.3.3.
     runs-on: xcode-27
     # NOTE: some external submodule hosting environments may exhibit intermittent
     # certificate verification problems on the runner. This workflow keeps a

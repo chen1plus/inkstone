@@ -21,8 +21,7 @@ jobs:
         uses: compnerd/gha-setup-swift@main
         with:
           source: swift.org
-          # Swift 6.4+ is required: 6.2 / 6.3 are blocked by the manifests
-          # (`Package@swift-6.2.swift` / `Package@swift-6.3.swift`), cf. P216 §13.6.
+          # Swift 6.4+ is required, cf. P216 §13.6.
           # Pin the same 6.4.3-RELEASE as the LibVanguard repo and Linux.
           swift-version: swift-6.4.3-release
           swift-build: 6.4.3-RELEASE

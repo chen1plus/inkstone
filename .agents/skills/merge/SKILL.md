@@ -32,8 +32,8 @@ rebase; prefix editor-risk `git` commands with `GIT_EDITOR=true`.
    commit generated assets (`LexiconZone/Build/`, `Build/`, `.build/`);
    tracked generated lexicon assets in the diff: stop and report
    (`AGENTS.md` section 5).
-2. `swift --version` must be 6.4+ (`Package.swift:1`; 6.2/6.3 deliberately
-   blocked). Otherwise stop and report.
+2. `swift --version` must be 6.4+ (`Package.swift:1`). Otherwise stop
+   and report.
 3. Confirm the default branch is `main`:
    `gh repo view chen1plus/inkstone --json defaultBranchRef`. Do not assume
    branch protection either way — if it blocks a direct push, the push in
