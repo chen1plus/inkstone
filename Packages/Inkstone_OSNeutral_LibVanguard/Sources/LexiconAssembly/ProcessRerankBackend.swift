@@ -44,6 +44,10 @@
 
       public let manifest: RerankManifest
 
+      nonisolated public var policy: RerankPolicy {
+        manifest.policy
+      }
+
       nonisolated public var isDisabled: Bool {
         lock.lock()
         defer { lock.unlock() }
@@ -128,7 +132,7 @@
             throw RerankBackendError.invalidOutput
           }
           guard let generation = object["generation"] as? Int,
-                let selected = object["selected"] as? Int
+                let rawScores = object["scores"] as? [NSNumber]
           else {
             throw RerankBackendError.invalidOutput
           }
@@ -138,16 +142,16 @@
               actual: generation
             )
           }
-          _ = try job.request.validatedSelection(selected)
+          let scores = try job.request.validatedScores(rawScores.map(\.doubleValue))
           _consecutiveFailureCount = 0
-          return RerankResult(generation: generation, selected: selected)
+          return RerankResult(generation: generation, scores: scores)
         } catch {
           recordFailure()
           throw error
         }
       }
 
-      nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> Int {
+      nonisolated public func apply(_ result: RerankResult, to job: RerankJob) throws -> [Double] {
         lock.lock()
         defer { lock.unlock() }
         guard !_isDisabled else { throw RerankBackendError.disabled }
@@ -157,7 +161,7 @@
             actual: result.generation
           )
         }
-        return try job.request.validatedSelection(result.selected)
+        return try job.request.validatedScores(result.scores)
       }
 
       nonisolated public func cancel() {

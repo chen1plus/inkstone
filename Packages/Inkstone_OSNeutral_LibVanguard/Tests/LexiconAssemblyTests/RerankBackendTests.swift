@@ -25,7 +25,14 @@
         scoreBase: "ln"
       )
       let lnManifest = try LXAssembly.RerankManifest.load(from: lnFixture.manifestURL)
-      #expect(abs((lnManifest.effectiveWeight ?? 0) - 1.8 * log(10.0)) < 1e-9)
+      #expect(abs((lnManifest.effectiveWeight ?? 0) - 1.8 / log(10.0)) < 1e-9)
+
+      let log2Fixture = try Fixture(
+        script: Fixture.identityScript(generation: 7),
+        scoreBase: "log2"
+      )
+      let log2Manifest = try LXAssembly.RerankManifest.load(from: log2Fixture.manifestURL)
+      #expect(abs((log2Manifest.effectiveWeight ?? 0) - 1.8 * log(2.0) / log(10.0)) < 1e-9)
     }
 
     @Test("Manifest rejects missing score_base")
@@ -83,14 +90,14 @@
       try backend.prepare()
       let job = try backend.take(Fixture.request, generation: 7)
       let result = try backend.run(job)
-      #expect(result.selected == 2)
-      #expect(try backend.apply(result, to: job) == 2)
+      #expect(result.scores == [0, 1, 2])
+      #expect(try backend.apply(result, to: job) == [0, 1, 2])
       backend.free()
     }
 
-    @Test("Process backend rejects an out-of-range selection")
-    func testProcessSelectionOutOfRange() throws {
-      let fixture = try Fixture(script: Fixture.identityScript(generation: 7, selected: 9))
+    @Test("Process backend rejects a score array with the wrong count")
+    func testProcessScoreCountMismatch() throws {
+      let fixture = try Fixture(script: Fixture.identityScript(generation: 7, scores: [0, 1]))
       let backend = try LXAssembly.ProcessRerankBackend(
         manifestURL: fixture.manifestURL,
         requireSignature: false,
@@ -98,7 +105,7 @@
       )
       try backend.prepare()
       let job = try backend.take(Fixture.request, generation: 7)
-      #expect(throws: Homa.RerankValidationError.indexOutOfRange(9)) {
+      #expect(throws: Homa.RerankValidationError.scoreCountMismatch(expected: 3, actual: 2)) {
         try backend.run(job)
       }
       backend.free()
@@ -328,8 +335,9 @@
     let manifestURL: URL
     let modelURL: URL
 
-    static func identityScript(generation: Int, selected: Int = 2) -> String {
-      let payload = #"{"generation":\#(generation),"selected":\#(selected)}"#
+    static func identityScript(generation: Int, scores: [Double] = [0, 1, 2]) -> String {
+      let scoreList = scores.map { String($0) }.joined(separator: ",")
+      let payload = #"{"generation":\#(generation),"scores":[\#(scoreList)]}"#
       let response =
         #"{"jsonrpc":"2.0","id":%s,"result":{"content":[],"structuredContent":\#(payload),"isError":false}}\n"#
       return #"""

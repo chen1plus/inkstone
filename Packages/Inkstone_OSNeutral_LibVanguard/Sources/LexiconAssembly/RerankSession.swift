@@ -14,7 +14,9 @@ extension LXAssembly {
     case disabled
     /// 沒有 eligible 的窗內 unigram 路徑，或候選不足。
     case noEligibleCandidates
-    /// 已套用；`selected` 是模型回傳並通過驗證的候選索引。
+    /// 統計首選分差已達 manifest 之 `tau`，未呼叫模型（維持統計首選）。
+    case skippedByTau
+    /// 已套用；`selected` 是宿主融合模型分數後選定的候選索引。
     case applied(selected: Int)
     /// 任何一步失敗；組字器維持原狀。
     case failed(RerankFailure)
@@ -158,6 +160,7 @@ extension LXAssembly {
     // MARK: Private
 
     private enum PendingOutcome {
+      case skippedByTau
       case applied(selected: Int)
       case failed(RerankFailure)
     }
@@ -200,17 +203,37 @@ extension LXAssembly {
       }
 
       nonisolated var isPrepared: Bool {
-        backend != nil
+        lock.lock()
+        defer { lock.unlock() }
+        return isPreparedStorage
+      }
+
+      /// 取得或建立 backend，但尚未 `prepare`；供讀取融合策略與 tau 預跳過。
+      nonisolated func backend(factory: @Sendable () throws -> RerankBackend) throws
+        -> RerankBackend {
+        lock.lock()
+        defer { lock.unlock() }
+        if let storage { return storage }
+        let resolved = try factory()
+        storage = resolved
+        return resolved
       }
 
       nonisolated func preparedBackend(factory: @Sendable () throws -> RerankBackend) throws
         -> RerankBackend {
         lock.lock()
         defer { lock.unlock() }
-        if let storage { return storage }
+        if let storage {
+          if !isPreparedStorage {
+            try storage.prepare()
+            isPreparedStorage = true
+          }
+          return storage
+        }
         let resolved = try factory()
         try resolved.prepare()
         storage = resolved
+        isPreparedStorage = true
         return resolved
       }
 
@@ -219,11 +242,13 @@ extension LXAssembly {
         defer { lock.unlock() }
         storage?.free()
         storage = nil
+        isPreparedStorage = false
       }
 
       // MARK: Private
 
       nonisolated(unsafe) private var storage: RerankBackend?
+      nonisolated(unsafe) private var isPreparedStorage = false
       private let lock = NSLock()
     }
 
@@ -240,10 +265,22 @@ extension LXAssembly {
     )
       -> PendingOutcome {
       do {
+        let policy = try holder.backend(factory: factory).policy
+        let hostScores = request.candidates.map(\.score)
+        if policy.shouldSkipByTau(hostScores: hostScores) {
+          return .skippedByTau
+        }
         let backend = try holder.preparedBackend(factory: factory)
         let job = try backend.take(request, generation: generation)
         let result = try backend.run(job)
-        let selected = try backend.apply(result, to: job)
+        let scores = try request.validatedScores(try backend.apply(result, to: job))
+        guard let selected = policy.selectedIndex(
+          hostScores: hostScores,
+          modelScores: scores
+        )
+        else {
+          return .failed(.rejected)
+        }
         return .applied(selected: selected)
       } catch {
         return .failed(failure(for: error))
@@ -258,6 +295,8 @@ extension LXAssembly {
     )
       -> RerankOutcome {
       switch pending {
+      case .skippedByTau:
+        return .skippedByTau
       case let .applied(selected):
         guard candidates.indices.contains(selected) else { return .failed(.invalidOutput) }
         do {

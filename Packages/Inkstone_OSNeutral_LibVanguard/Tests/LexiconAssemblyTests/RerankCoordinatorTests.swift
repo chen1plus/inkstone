@@ -17,13 +17,17 @@ struct RerankCoordinatorTests {
 
   @Test("Rapid schedules coalesce into one rerank")
   func debounceCoalesces() async throws {
-    let backend = FakeRerankBackend(mode: .selected(1))
+    let assembler = try makeAssembler()
+    let candidates = try #require(assembler.eligibleRerankCandidates(limit: 8))
+    try #require(candidates.count >= 2)
+    var scores = Array(repeating: 0.0, count: candidates.count)
+    scores[1] = 10
+    let backend = FakeRerankBackend(mode: .scores(scores))
     let session = LXAssembly.RerankSession(backend: backend, prefs: makeEnabledPrefs())
     let coordinator = LXAssembly.RerankCoordinator(
       session: session,
       debounceNanoseconds: 20_000_000
     )
-    let assembler = try makeAssembler()
 
     coordinator.schedule(assembler, context: "前文")
     coordinator.schedule(assembler, context: "前文")
@@ -40,7 +44,7 @@ struct RerankCoordinatorTests {
 
   @Test("Editing before the debounce expires drops the schedule")
   func staleScheduleDrops() async throws {
-    let backend = FakeRerankBackend(mode: .selected(1))
+    let backend = FakeRerankBackend(mode: .scores([0, 0, 0]))
     let session = LXAssembly.RerankSession(backend: backend, prefs: makeEnabledPrefs())
     let coordinator = LXAssembly.RerankCoordinator(
       session: session,
@@ -60,7 +64,7 @@ struct RerankCoordinatorTests {
 
   @Test("Disabled reranker completes without touching the backend")
   func disabledCompletesFailOpen() async throws {
-    let backend = FakeRerankBackend(mode: .selected(1))
+    let backend = FakeRerankBackend(mode: .scores([0, 0, 0]))
     let session = LXAssembly.RerankSession(
       backend: backend,
       prefs: PrefMgr(store: InMemoryDefaultsStore())

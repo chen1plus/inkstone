@@ -22,7 +22,7 @@ struct RerankSessionTests {
     let session = LXAssembly.RerankSession(
       backendFactory: {
         counter.increment()
-        return FakeRerankBackend(mode: .selected(1))
+        return FakeRerankBackend(mode: .scores([0, 0, 0]))
       },
       prefs: prefs
     )
@@ -36,15 +36,17 @@ struct RerankSessionTests {
     #expect(assembler.assembledSentence.values.joined() == "丁甲乙丙")
   }
 
-  @Test("First enabled rerank prepares once and applies the model order")
+  @Test("First enabled rerank prepares once and applies the fused selection")
   func preparesOnceAndApplies() throws {
-    let backend = FakeRerankBackend(mode: .selected(1))
     let prefs = makeEnabledPrefs()
-    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
-    let paths = assembler.nBest(limit: 8)
-    try #require(paths.count >= 2)
-    #expect(paths[1].text == "丁甲乙丁")
+    let candidates = try #require(assembler.eligibleRerankCandidates(limit: 8))
+    try #require(candidates.count >= 2)
+    #expect(candidates[1].text == "丁甲乙丁")
+    var scores = Array(repeating: 0.0, count: candidates.count)
+    scores[1] = 10
+    let backend = FakeRerankBackend(mode: .scores(scores))
+    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
 
     let first = session.rerank(assembler, context: "前文")
     #expect(first == .applied(selected: 1))
@@ -56,12 +58,13 @@ struct RerankSessionTests {
     #expect(backend.prepareCount == 1)
   }
 
-  @Test("Selection zero keeps the baseline path")
+  @Test("Equal scores keep the baseline path")
   func zeroKeepsBaseline() throws {
-    let backend = FakeRerankBackend(mode: .selected(0))
     let prefs = makeEnabledPrefs()
-    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
+    let count = try #require(assembler.eligibleRerankCandidates(limit: 8)).count
+    let backend = FakeRerankBackend(mode: .scores(Array(repeating: 0, count: count)))
+    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     assembler.assemble()
     let before = assembler.assembledSentence
 
@@ -71,9 +74,9 @@ struct RerankSessionTests {
     #expect(assembler.assembledSentence == before)
   }
 
-  @Test("Out-of-range selection is rejected without changing the sentence")
-  func outOfRangeSelectionRejected() throws {
-    let backend = FakeRerankBackend(mode: .selected(99))
+  @Test("Malformed score count is rejected without changing the sentence")
+  func malformedScoreCountRejected() throws {
+    let backend = FakeRerankBackend(mode: .scores([1]))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = try makeAssembler()
@@ -82,6 +85,58 @@ struct RerankSessionTests {
     let outcome = session.rerank(assembler, context: "")
 
     #expect(outcome == .failed(.rejected))
+    #expect(assembler.assembledSentence == before)
+  }
+
+  @Test("Margin requires a strict gain over the statistical first choice")
+  func marginRequiresStrictGain() throws {
+    let prefs = makeEnabledPrefs()
+    let assembler = try makeAssembler()
+    let candidates = try #require(assembler.eligibleRerankCandidates(limit: 8))
+    try #require(candidates.count >= 2)
+    var scores = Array(repeating: 0.0, count: candidates.count)
+    scores[1] = 10
+    let policy = LXAssembly.RerankPolicy(
+      weight: 1.8,
+      margin: 1_000,
+      tau: 0,
+      scoreBase: "log10"
+    )
+    let backend = FakeRerankBackend(mode: .scores(scores), policy: policy)
+    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
+
+    let outcome = session.rerank(assembler, context: "")
+
+    #expect(outcome == .applied(selected: 0))
+    #expect(assembler.assembledSentence.values.joined() == "丁甲乙丙")
+  }
+
+  @Test("Tau skips the model call when the statistical first choice is clear")
+  func tauSkipsModelCall() throws {
+    let prefs = makeEnabledPrefs()
+    let assembler = try makeAssembler()
+    let candidates = try #require(assembler.eligibleRerankCandidates(limit: 8))
+    try #require(candidates.count >= 2)
+    let gap = candidates[0].score - candidates[1].score
+    try #require(gap > 0)
+    let policy = LXAssembly.RerankPolicy(
+      weight: 1.8,
+      margin: 0,
+      tau: gap,
+      scoreBase: "log10"
+    )
+    let backend = FakeRerankBackend(
+      mode: .scores(Array(repeating: 0, count: candidates.count)),
+      policy: policy
+    )
+    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
+    let before = assembler.assemble()
+
+    let outcome = session.rerank(assembler, context: "")
+
+    #expect(outcome == .skippedByTau)
+    #expect(backend.runCount == 0)
+    #expect(backend.prepareCount == 0)
     #expect(assembler.assembledSentence == before)
   }
 
@@ -101,7 +156,7 @@ struct RerankSessionTests {
 
   @Test("No eligible candidates short-circuits before preparing")
   func noEligibleShortCircuits() throws {
-    let backend = FakeRerankBackend(mode: .selected(1))
+    let backend = FakeRerankBackend(mode: .scores([0, 0, 0]))
     let prefs = makeEnabledPrefs()
     let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
     let assembler = Homa.Assembler(gramQuerier: { _ in [] })
@@ -117,7 +172,7 @@ struct RerankSessionTests {
     let prefs = makeEnabledPrefs()
     prefs.externalRerankerDisabledClients = ["com.example.disabled"]
     let session = LXAssembly.RerankSession(
-      backend: FakeRerankBackend(mode: .selected(1)),
+      backend: FakeRerankBackend(mode: .scores([0, 0, 0])),
       prefs: prefs
     )
     #expect(!session.isEnabled(forClientBundleIdentifier: "com.example.disabled"))
@@ -156,16 +211,22 @@ struct RerankSessionTests {
 final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
   // MARK: Lifecycle
 
-  nonisolated init(mode: Mode) {
+  nonisolated init(
+    mode: Mode,
+    policy: LXAssembly.RerankPolicy = .init(weight: 1.8, margin: 0, tau: 0, scoreBase: "log10")
+  ) {
     self.mode = mode
+    self.policy = policy
   }
 
   // MARK: Internal
 
   enum Mode: Sendable {
-    case selected(Int)
+    case scores([Double])
     case failure(LXAssembly.RerankBackendError)
   }
+
+  nonisolated let policy: LXAssembly.RerankPolicy
 
   nonisolated var prepareCount: Int {
     lock.lock()
@@ -199,10 +260,10 @@ final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
     runCountStorage += 1
     switch mode {
     case let .failure(error): throw error
-    case let .selected(selected):
+    case let .scores(scores):
       return LXAssembly.RerankResult(
         generation: job.generation,
-        selected: selected
+        scores: scores
       )
     }
   }
@@ -211,8 +272,8 @@ final class FakeRerankBackend: LXAssembly.RerankBackend, @unchecked Sendable {
     _ result: LXAssembly.RerankResult,
     to job: LXAssembly.RerankJob
   ) throws
-    -> Int {
-    try job.request.validatedSelection(result.selected)
+    -> [Double] {
+    try job.request.validatedScores(result.scores)
   }
 
   nonisolated func cancel() {}

@@ -91,7 +91,7 @@ extension LXAssembly {
 
     nonisolated public var effectiveWeight: Double? {
       guard let lnBase else { return nil }
-      return weight * (log(10.0) / lnBase)
+      return weight * (lnBase / log(10.0))
     }
 
     nonisolated public static func load(from url: URL) throws -> Self {

@@ -11,7 +11,7 @@ import Testing
 // MARK: - HomaTestsRoot.HomaTests_RerankContract
 
 extension HomaTestsRoot {
-  /// P398：窗內 unigram 的 eligibility 與單一索引驗證。
+  /// P398：窗內 unigram 的 eligibility 與模型分數驗證。
   struct HomaTests_RerankContract: HomaTestSuite {
     // MARK: Internal
 
@@ -87,16 +87,22 @@ extension HomaTestsRoot {
       #expect(selectedOrders(of: assembler) == selected)
     }
 
-    @Test("validated selection accepts a valid index and rejects out of range")
-    func testValidatedSelection() throws {
+    @Test("validated scores accept equal-length finite scores and reject malformed arrays")
+    func testValidatedScores() throws {
       let request = makeRequest(candidateCount: 3)
-      #expect(try request.validatedSelection(2) == 2)
+      #expect(try request.validatedScores([1, -2, 3]) == [1, -2, 3])
 
       do {
-        _ = try request.validatedSelection(3)
-        Issue.record("out of range should throw")
+        _ = try request.validatedScores([1, 2])
+        Issue.record("score count mismatch should throw")
       } catch let error as Homa.RerankValidationError {
-        #expect(error == .indexOutOfRange(3))
+        #expect(error == .scoreCountMismatch(expected: 3, actual: 2))
+      }
+      do {
+        _ = try request.validatedScores([1, .infinity, 3])
+        Issue.record("non-finite score should throw")
+      } catch let error as Homa.RerankValidationError {
+        #expect(error == .nonFiniteScore(1))
       }
     }
 
