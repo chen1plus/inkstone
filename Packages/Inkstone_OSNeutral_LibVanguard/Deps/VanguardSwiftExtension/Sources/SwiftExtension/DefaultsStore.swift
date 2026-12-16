@@ -140,21 +140,16 @@ public final class UserDefaultsStore: DefaultsStore, @unchecked Sendable {
     invalidate(key)
   }
 
-  /// 依平臺與系統版本決定是否刻意同步。
+  /// 依平臺決定是否刻意同步。
   ///
-  /// - macOS 10.8 起 cfprefsd 代管落盤（Core Foundation 之 10.8 release notes：`CFPreferencesSynchronize()`
-  ///   因而 `-[NSUserDefaults synchronize]`「now automatic in virtually all cases」），故為 no-op；
-  ///   本倉 macOS 地板為 10.9，故實務恆真。更古早之 macOS 與非 Darwin 才直呼 `synchronize()`——
-  ///   後者之上游 `set` 只把鍵標為 dirty，須顯式落盤。
+  /// - Darwin：cfprefsd 代管落盤，`synchronize()` 為 no-op，故直接返回。
+  /// - 非 Darwin：上游 `set` 只把鍵標為 dirty，須顯式呼叫 `synchronize()` 落盤。
   nonisolated public func doSynchronize() {
     #if canImport(Darwin)
-      #if os(macOS)
-        return
-      #else
-        return
-      #endif
+      return
+    #else
+      _ = defaults.synchronize()
     #endif
-    _ = defaults.synchronize()
   }
 
   /// 清空整份快取（外部改動之通知，與測試）。

@@ -7,16 +7,6 @@
   #endif
   import SwiftExtension
 
-  // Apple artificially gated `readToEnd()` behind macOS 10.15.4;
-  // @backDeployed provides the fallback on older Darwin.
-  extension FileHandle {
-    @backDeployed(before: macOS 10.15)
-    public nonisolated final func readToEnd() throws -> Data? {
-      let data = readDataToEndOfFile()
-      return data.isEmpty ? nil : data
-    }
-  }
-
   // MARK: - Get Bundle Signature Timestamp
 
   extension Bundle {
@@ -553,7 +543,7 @@
       case (true, 16...):
         if #available(macOS 27, *) {
           // 以 `DTPlatformVersion` 判「本建置是否以新設計之 SDK 建出」：
-          // 以 26 之前之 SDK 建出者（如 5.10 之 legacy 支線）一律退回材質。
+          // 以 26 之前之 SDK 建出者一律退回材質。
           if let infoDict = Bundle.main.infoDictionary {
             let verStr = (infoDict["DTPlatformVersion"] as? String)?.prefix(4) ?? "_"
             if let verDouble = Double(verStr), verDouble < 26 { return .material }

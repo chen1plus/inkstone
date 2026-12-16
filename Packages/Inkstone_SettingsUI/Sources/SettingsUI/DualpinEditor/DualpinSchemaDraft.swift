@@ -1,6 +1,6 @@
 // 本檔為雙拼方案編輯器之資料模型：AppKit 與 SwiftUI 兩版渲染器共用。
 // 刻意只依賴 `Foundation` 與引擎（`Arimitsu`），不碰 SwiftUI／AppKit，
-// 故 5.10 路徑亦可編譯、亦得於單元測試內直接驅動。
+// 故兩版渲染器皆可共用，亦得於單元測試內直接驅動。
 
 import Arimitsu
 import Foundation

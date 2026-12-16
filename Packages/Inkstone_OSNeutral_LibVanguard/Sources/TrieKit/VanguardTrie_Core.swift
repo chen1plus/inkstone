@@ -141,11 +141,6 @@ public enum VanguardTrie {
   ///
   /// 改用具名結構的理由：5-元 tuple 會觸發 `large_tuple` lint，且具名欄位較易讀。
   /// 記憶體佈局與原 tuple 完全相同（size／stride 皆 64 bytes、align 8），故無效能代價。
-  ///
-  /// - Note: 舊工具鏈（legacy 倉的 Xcode 15／`SWIFT_VERSION 5.0`）無法在時限內完成
-  ///   type-check 的對象是 **5 元 tuple 的 `>` 比較運算式**，與 tuple 型別本身無關——
-  ///   tuple 型別在該工具鏈下照常編譯。該比較已改寫為等價的逐欄條件分支
-  ///   （見 `queryAssociatedPhrasesAsGrams`）。
   public struct TrieGram: Hashable, Sendable {
     // MARK: Lifecycle
 

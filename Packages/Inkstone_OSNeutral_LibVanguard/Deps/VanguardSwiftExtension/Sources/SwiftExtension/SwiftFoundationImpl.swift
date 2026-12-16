@@ -130,7 +130,6 @@ public enum OSUtils {
 
 extension FileManager {
   nonisolated public static let realHomeDir: URL = {
-    // Avoid relativeTo: parameter (10.11+) to stay compatible with 10.9.
     #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
       // 不比 `String(cString:)`：該初始化器已棄用；`getpwuid` 亦有失敗之可能，故補退路。
       if let passwd = getpwuid(getuid()), let home = passwd.pointee.pw_dir {
@@ -538,7 +537,7 @@ public final class Debouncer: @unchecked Sendable {
 
 // MARK: - NSMutex
 
-/// A simple NSMutex implementation using NSLock for macOS 10.9+ compatibility.
+/// A simple NSMutex implementation using NSLock.
 /// Provides thread-safe access to a wrapped value.
 
   nonisolated public final class NSMutex<Value>: @unchecked Sendable {
@@ -635,62 +634,6 @@ public enum CRC32 {
     public var alpha: Double
   }
 
-// MARK: - FileHandle Backports (current-file only)
-
-// Apple artificially gated the modern FileHandle API names behind macOS 10.15 / 10.15.4.
-// Use @backDeployed to provide fallbacks on older Darwin via the legacy names.
-extension FileHandle {
-  nonisolated public final func read(upTo count: Int) throws -> Data? {
-    if #unavailable(macOS 10.15.4) {
-      let data = readData(ofLength: count)
-      return data.isEmpty ? nil : data
-    } else {
-      return try read(upToCount: count)
-    }
-  }
-
-  nonisolated public final func seek(to offset: UInt64) throws {
-    if #unavailable(macOS 10.15.4) {
-      seek(toFileOffset: offset)
-    } else {
-      try seek(toOffset: offset)
-    }
-  }
-
-  nonisolated public final func readToEndOfFile() throws -> Data? {
-    if #unavailable(macOS 10.15.4) {
-      let data = readDataToEndOfFile()
-      return data.isEmpty ? nil : data
-    } else {
-      return try readToEnd()
-    }
-  }
-
-  nonisolated public final func seekToEOF() throws -> UInt64 {
-    if #unavailable(macOS 10.15.4) {
-      return seekToEndOfFile()
-    } else {
-      return try seekToEnd()
-    }
-  }
-
-  nonisolated public final func writeData(_ data: Data) throws {
-    if #unavailable(macOS 10.15.4) {
-      return write(data)
-    } else {
-      return try write(contentsOf: data)
-    }
-  }
-
-  nonisolated public final func closeTheFile() throws {
-    if #unavailable(macOS 10.15) {
-      closeFile()
-    } else {
-      try close()
-    }
-  }
-}
-
 // MARK: - Loading old-style property lists without the deprecated entry point
 
 extension NSDictionary {
@@ -700,7 +643,7 @@ extension NSDictionary {
   /// `init(contentsOf:error:)` 只存在於 Darwin（且要求 macOS 10.13），
   /// FOSS 版 Foundation 根本沒有這個入口——故兩者都不能用。
   /// 改走 `PropertyListSerialization`：它三系統皆有、皆能讀 old-style，
-  /// 且不帶任何可用性門檻（Darwin 之 10.9 地板與 Linux／WinNT 一體適用）。
+  /// 且不帶任何可用性門檻（Darwin 與 Linux／WinNT 一體適用）。
   ///
   /// - Parameter path: old-style plist 之檔案路徑。
   /// - Returns: 讀得之字典；檔案不存在或剖析失敗時為 `nil`。
@@ -823,7 +766,7 @@ extension ByteLineIterator: Sequence {
   /// 取下一個資料塊：實體檔案走 `FileHandle`，記憶體來源走 `Data` 切片。
   nonisolated private func readNextChunk() -> [UInt8]? {
     if let fileHandle {
-      return (try? fileHandle.read(upTo: chunkSize)).map { [UInt8]($0) }
+      return (try? fileHandle.read(upToCount: chunkSize)).map { [UInt8]($0) }
     }
     guard let dataStorage, dataOffset < dataStorage.count else { return nil }
     let end = Swift.min(dataOffset + chunkSize, dataStorage.count)

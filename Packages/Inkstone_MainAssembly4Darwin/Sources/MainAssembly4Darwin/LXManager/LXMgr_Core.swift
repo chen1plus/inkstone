@@ -431,7 +431,7 @@ public final class LXMgr {
 
   // MARK: Private
 
-  // Debouncer for POM saves (keep compatible with 10.9)
+  // Debouncer for POM saves.
   private static let pomSavingCoordinator = POMSavingCoordinator(
     queueName: "LXAssembly_POM", pomDebounceInterval: 2.0
   )

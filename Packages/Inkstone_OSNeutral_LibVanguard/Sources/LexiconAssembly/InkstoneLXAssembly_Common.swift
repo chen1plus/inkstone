@@ -57,8 +57,7 @@ public enum LXAssembly {
   /// 外接碟、權限卡住的目錄），而 IMK 之鍵盤事件鏈路一旦在其中等候，整個輸入法行程即失去回應、
   /// 連切換輸入法都辦不到。故「鍵盤事件 → 回報 IMK」這條鏈路上不得出現任何阻塞式 I/O。
   nonisolated public static let userDataWriteQueue: DispatchQueue = {
-    // 不指定 QoS：`DispatchQueue.init(label:qos:)` 係 macOS 10.10 起才有，而本模組之部署地板
-    // 為 10.9（legacy 發行版）。預設 QoS 對本巷（低頻、批次的使用者資料寫入）亦已足夠。
+    // 不指定 QoS：此巷為低頻、批次的使用者資料寫入，採預設 QoS 已足夠。
     let queue = DispatchQueue(
       label: "org.Inkstone.LXAssembly.userDataWriteQueue"
     )

@@ -77,9 +77,8 @@ enum SecurityAgentSignalTombstone {
 
   /// 以當前行程是否仍存在為前提，回傳發送者之路徑；已消失者回傳 `nil`。
   ///
-  /// `proc_pidpath` 之宣告住 `libproc.h`，而 13.3 之 SDK 未把它曝露給 Swift（5.10 之 legacy
-  /// 支線即因此編不過）。故一律以 `dlsym` 取符號：該符號自 10.3 起即在 libSystem 內、逐代皆在，
-  /// 取不到時退為「查無路徑」。
+  /// `proc_pidpath` 之宣告住 `libproc.h`，而該標頭未把它曝露給 Swift。故一律以 `dlsym`
+  /// 取符號：該符號自早期 macOS 起即在 libSystem 內、逐代皆在，取不到時退為「查無路徑」。
   static func executablePath(ofSenderPID senderPID: Int32) -> String? {
     guard senderPID > 0, let procPidPath = procPidPathFunction else { return nil }
     var buffer = [CChar](repeating: 0, count: Int(4 * MAXPATHLEN))

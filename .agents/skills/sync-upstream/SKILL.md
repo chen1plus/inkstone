@@ -31,7 +31,7 @@ The 9 post-base fork commits define the divergence; never bypass them with a who
 2. **Bundle IDs** (`fd53b7a2`): the IME is `com.ajarment.inputmethod.inkstone` (must keep the inner `.inputmethod.` component for macOS 26/27 TIS discovery); `com.ajarment.inkstone.installer` / `.debuggable` stay unchanged. Map upstream changes by hand.
 3. **Licensing** (`35c75b66`, `43b2d5ea`): root `LICENSE.txt` governs; strip per-file MulanPSL banners from applied files. `LibVanguard`/`VanguardSwiftExtension` own licenses unchanged.
 4. **Deleted stays deleted** (`0cdfc289`, `d6607067`, `abd08d8c`): `.gitee/`, `FUNDING.yml`, CHS README, README memorial header, `Package@swift-5.10.swift`, `BundleAppsLegacy`, `LegacyZone/`, `build510` makefiles. New upstream packages: only `Package.swift` (no versioned `Package@swift-*.swift` blocker manifests).
-5. **Legacy guards** (`d6607067`): modern side only — `#if compiler(>=6.2)` unwrapped, no macOS 10.x/11 `#available`, no `isLegacyDistro`. Exception: `SwiftFoundationImpl` `FileHandle` guard stays.
+5. **Legacy guards** (`d6607067`): modern side only — `#if compiler(>=6.2)` unwrapped, no macOS 10.x/11 `#available`, no `isLegacyDistro`, no legacy `FileHandle` back-deployment shims.
 6. **Agent docs** (`b33849eb`, `7ec5e2fa`): `AGENTS.md` only; fork deleted `CLAUDE.md` and `.github/copilot-instructions.md` — fold substantive upstream rule changes into `AGENTS.md`, skip originals.
 7. **Commits**: keep the upstream subject (`Module // Sub: Change.`); body trailer `Upstream-Sync: cherry-picked|adapted from <full upstream SHA>.`
 

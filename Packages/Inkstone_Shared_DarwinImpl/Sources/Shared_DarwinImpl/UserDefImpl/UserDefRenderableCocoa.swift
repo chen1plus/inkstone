@@ -462,8 +462,7 @@ final class PopupPrefsActionProxy: NSObject {
     self.popup = popup
     super.init()
     // 外部改寫（含同一視窗內之「直接設定」按鈕與 JSON 匯入）之被動同步。
-    // 用 selector 式通知而非 KVO：後者須覆寫 `observeValue`，而 `MainActor.assumeIsolated`
-    // 起於 macOS 10.15，會破壞 10.9 之可編性。
+    // 用 selector 式通知而非 KVO：免覆寫 `observeValue`，維持既有被動同步寫法。
     NotificationCenter.default.addObserver(
       self,
       selector: #selector(defaultsDidChange(_:)),

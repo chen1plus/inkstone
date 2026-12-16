@@ -71,7 +71,7 @@ let package = Package(
         "InkstoneSharedCLI"
       }
     )
-    /// 以外部辭典驅動真 `InputSession` 之量測工具（P356）。不收進 5.10 支線（同 CLI 之理由）。
+    /// 以外部辭典驅動真 `InputSession` 之量測工具（P356）。
     Product.executable(
       name: "VanguardBench",
       targets: buildStrings {

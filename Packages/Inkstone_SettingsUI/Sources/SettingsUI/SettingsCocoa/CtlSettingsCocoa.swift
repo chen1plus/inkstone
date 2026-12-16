@@ -159,8 +159,7 @@ public final class CtlSettingsCocoa: NSWindowController, NSWindowDelegate {
     super.init(coder: coder)
   }
 
-  // `nonisolated deinit` 是 SE-0371（Swift 6.1）語法、5.10 拒收；此處為樸素寫法（`deinit` 本即 nonisolated、
-  // 6.2 側語義不變），且不觸及任何 MainActor 狀態，故毋須 `mainSync` 包裹。
+  // `deinit` 本即 nonisolated，且不觸及任何 MainActor 狀態，故毋須 `mainSync` 包裹。
   deinit {
     #if DEBUG
       NSLog("[CtlSettingsCocoa] deinit called")
@@ -680,7 +679,7 @@ extension CtlSettingsCocoa {
 
     paneView.layoutSubtreeIfNeeded()
 
-    // 以 NSScrollView 包覆可捲動內容（此用法經實測與 macOS 10.9 相容）。
+    // 以 NSScrollView 包覆可捲動內容。
     let scrollView = NSScrollView()
     scrollView.translatesAutoresizingMaskIntoConstraints = false
     scrollView.hasVerticalScroller = true

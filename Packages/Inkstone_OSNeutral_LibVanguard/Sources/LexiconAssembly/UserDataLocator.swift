@@ -83,18 +83,15 @@ public final class DiskUserDataLocator: UserDataLocator, @unchecked Sendable {
     try LXAssembly.withUserDataFileLock { try data.write(to: url, options: .atomic) }
   }
 
-  /// - Note: 一律走 `SwiftExtension` 為 macOS 10.9 鋪的 `FileHandle` 相容層
-  ///   （`seekToEOF()`／`writeData(_:)`／`closeTheFile()`）——拋錯之新式 API 起自 macOS 10.15.4，
-  ///   於 legacy 側之建置目標會直接以 availability 錯誤擋下。
   nonisolated public func append(_ data: Data, to url: URL) throws {
     try LXAssembly.withUserDataFileLock {
       if !FileManager.default.fileExists(atPath: url.path) {
         _ = FileManager.default.createFile(atPath: url.path, contents: nil)
       }
       let fileHandle = try FileHandle(forWritingTo: url)
-      defer { try? fileHandle.closeTheFile() }
-      _ = try fileHandle.seekToEOF()
-      try fileHandle.writeData(data)
+      defer { try? fileHandle.close() }
+      _ = try fileHandle.seekToEnd()
+      try fileHandle.write(contentsOf: data)
     }
   }
 

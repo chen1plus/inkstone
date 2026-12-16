@@ -5,8 +5,8 @@
 ## 建置與測試
 
 詳細建置與測試請見根目錄 AGENTS.md。
-- 開發環境：Swift 6.2+（`Package.swift` 為 `swift-tools-version` 6.2；CI 於 `macos-26` 使用 Xcode 26.6）。
-- 執行環境：本倉庫內之 Xcode 工程以 macOS 12+ 為目標；低版本 macOS (10.9 Mavericks) 支援則另有專案手動維護。
+- 開發環境：Swift 6.4+（`Package.swift` 為 `swift-tools-version` 6.4；CI 於 `macos-26` 使用 Xcode 27.0）。
+- 執行環境：macOS 12 Monterey 以上；舊版 macOS（10.9 Mavericks 等）不再支援。
 - 單元測試：各 Swift Package 於 Packages/ 下以 Swift Testing / XCTest 進行；Linux 上可直接在 LibVanguard、Homa 等套件執行 `swift test`。
 
 ---

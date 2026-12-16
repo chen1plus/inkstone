@@ -292,8 +292,7 @@ public enum MockRerankerManifestBuilder {
 
 // MARK: - MockCRC32
 
-/// 與 `SwiftExtension.CRC32` 相同的 IEEE CRC-32；不引入任何平台專屬函式庫，
-/// 讓 mock app 能同時在 5.10 legacy 與 6.4 工具鏈編譯。
+/// 與 `SwiftExtension.CRC32` 相同的 IEEE CRC-32；純 Swift 實作，不引入任何平台專屬函式庫。
 public enum MockCRC32 {
   // MARK: Public
 

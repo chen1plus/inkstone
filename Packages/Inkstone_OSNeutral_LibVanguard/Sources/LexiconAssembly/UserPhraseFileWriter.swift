@@ -103,16 +103,16 @@ extension LXAssembly {
         guard let writeFile = FileHandle(forUpdatingAtPath: plan.targetURL.path) else {
           return .failed(reason: "Failed from initiating file handle.")
         }
-        defer { try? writeFile.closeTheFile() }
+        defer { try? writeFile.close() }
         var dataToInsert = lineContent(of: plan)
         if fileSize > 0 {
-          try? writeFile.seek(to: fileSize - 1)
-          if (try? writeFile.read(upTo: 1))?.first != 0x0A {
+          try? writeFile.seek(toOffset: fileSize - 1)
+          if (try? writeFile.read(upToCount: 1))?.first != 0x0A {
             dataToInsert.insert(0x0A, at: 0)
           }
         }
-        _ = try? writeFile.seekToEOF()
-        try? writeFile.writeData(dataToInsert)
+        _ = try? writeFile.seekToEnd()
+        try? writeFile.write(contentsOf: dataToInsert)
         return .succeeded
       }
     }
@@ -160,27 +160,27 @@ extension LXAssembly {
         guard let fileHandle = FileHandle(forUpdatingAtPath: plan.targetURL.path) else {
           return .failed(reason: "Failed from handling the filter list file.")
         }
-        defer { try? fileHandle.closeTheFile() }
+        defer { try? fileHandle.close() }
         let blankData = Data([UInt8](repeating: 0x0, count: bufferLength))
         let sharpData = Data([0x23]) // Sharp Sign (#)
         let lfData = Data([0x0A]) // Line Feed '\n'
         var didBleach = false
-        try? fileHandle.seek(to: 0) // 從頭開始讀取處理。
+        try? fileHandle.seek(toOffset: 0) // 從頭開始讀取處理。
         for currentWorkingOffset in 0 ... (Int(fileSize) - bufferLength) {
-          /// !! 注意：FileHandle 的 seek 位置會在每次 readData() / write() 之後都有變動。
+          /// !! 注意：FileHandle 的 seek 位置會在每次 read(upToCount:) / write(contentsOf:) 之後都有變動。
           // 只在「行首或換行（LF）之後」嘗試匹配；此外，若前一位元組是 # 則略過。
           if currentWorkingOffset > 0 {
-            try? fileHandle.seek(to: UInt64(currentWorkingOffset - 1))
-            let previousByte = (try? fileHandle.read(upTo: 1)) ?? Data()
+            try? fileHandle.seek(toOffset: UInt64(currentWorkingOffset - 1))
+            let previousByte = (try? fileHandle.read(upToCount: 1)) ?? Data()
             if previousByte == sharpData { continue }
             guard previousByte == lfData else { continue }
           }
           // 開始手術
-          try? fileHandle.seek(to: UInt64(currentWorkingOffset))
-          let dataScoped = (try? fileHandle.read(upTo: bufferLength)) ?? Data()
+          try? fileHandle.seek(toOffset: UInt64(currentWorkingOffset))
+          let dataScoped = (try? fileHandle.read(upToCount: bufferLength)) ?? Data()
           guard [spaceSeparated, tabSeparated].contains(dataScoped) else { continue }
-          try? fileHandle.seek(to: UInt64(currentWorkingOffset))
-          try? fileHandle.writeData(blankData)
+          try? fileHandle.seek(toOffset: UInt64(currentWorkingOffset))
+          try? fileHandle.write(contentsOf: blankData)
           didBleach = true
         }
         return didBleach

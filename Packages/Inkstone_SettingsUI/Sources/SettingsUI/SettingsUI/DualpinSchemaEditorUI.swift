@@ -1,5 +1,5 @@
 // 本檔為雙拼方案編輯器之 SwiftUI 版（macOS 14+）。
-// 5.10 路徑之對位實作為 `SettingsCocoa/DualpinSchemaEditorCocoa.swift`。
+// AppKit 版之對位實作為 `SettingsCocoa/DualpinSchemaEditorCocoa.swift`。
 
   import Arimitsu
   import SwiftUI

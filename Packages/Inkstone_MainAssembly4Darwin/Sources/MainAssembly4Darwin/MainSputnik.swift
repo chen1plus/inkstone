@@ -1,16 +1,16 @@
 import AppKit
 import UpdateSputnik
 
-/// macOS 10.9 ~ 10.14 不支援 Swift-based MainActor，但這個必須運行在 Main Thread 上。
+/// 輸入法入口必須運行在 Main Thread 上（IMK 與 AppKit 之需求）。
 public final class MainSputnik4IME {
   // MARK: Lifecycle
 
   public init() {
     // 兩個 `wireUp()` 皆落於 `defaultIsolation(MainActor.self)`（本套件與其上游套件皆然），
-    // 而本 init 不可標 `@MainActor`（§5.3 鐵律五：禁為消錯新增 `@MainActor`，會殺死 ≤ macOS 10.14 的相容性）。
-    // 本型別依設計「必須運行在 Main Thread 上」（見本檔頂註），故以 `mainSync {}` 表達
-    // 「就地於主執行緒執行」——§6.2 允許的調度寫法（Queue 只管觸發時機、任務本體套一圈 `mainSync {}`），
-    // 而非 `{ @MainActor in }`；`mainSync` 的簽名為 `@MainActor () throws -> T`
+    // 而本 init 不標 `@MainActor`（§5.3 鐵律五：禁為消錯新增 `@MainActor`）。本型別依設計
+    // 「必須運行在 Main Thread 上」（見本檔頂註），故以 `mainSync {}` 表達「就地於主執行緒執行」
+    // ——§6.2 允許的調度寫法（Queue 只管觸發時機、任務本體套一圈 `mainSync {}`），而非
+    // `{ @MainActor in }`；`mainSync` 的簽名為 `@MainActor () throws -> T`
     // （見 `VanguardSwiftExtension/SwiftFoundationImpl.swift`）。
     mainSync {
       SettingsUIHost.wireUp()
@@ -32,8 +32,6 @@ public final class MainSputnik4IME {
 
   public let theServer: IMKServer
 
-  // `async` 所需的 concurrency 執行期起於 macOS 10.15，故標註其可用性下限
-  // （呼叫端為 `Sources/InkstoneIME_macOS/Modules/main.swift`，其部署目標為 12+）。
   // 入口本身為 async，故 main.swift 以 `await …asyncInit()` 呼叫本支。
     public static func asyncInit() async -> MainSputnik4IME {
       MainSputnik4IME()

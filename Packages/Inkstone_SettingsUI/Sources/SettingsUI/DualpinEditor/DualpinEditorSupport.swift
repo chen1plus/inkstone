@@ -1,6 +1,5 @@
 // 本檔為雙拼方案編輯器之共用素材：鍵位格之版面、政策列舉之對位、與引擎報告之轉述。
-// 與 `DualpinSchemaDraft.swift` 同：只依賴 `Foundation` 與引擎，供兩版渲染器共用，
-// 且 5.10 路徑亦可編譯。
+// 與 `DualpinSchemaDraft.swift` 同：只依賴 `Foundation` 與引擎，供兩版渲染器共用。
 
 import Arimitsu
 import Foundation
