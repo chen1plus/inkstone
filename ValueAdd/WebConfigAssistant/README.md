@@ -1,6 +1,6 @@
 # 墨硯輸入法配置助手（Inkstone Configuration Assistant）
 
-墨硯輸入法（Inkstone）的偏好設定項目繁多（現有 131 條），初次接觸者往往不知從何調起。本目錄是「**墨硯輸入法配置助手**」的原始碼與建置來源：它是一個**單檔自足**的網頁小工具，以分支問卷問出使用者的打字背景與習慣，整理出一份「**配置包**」（JSON）；使用者把配置包匯入墨硯，即可一次完成整組偏好的調整。
+墨硯輸入法（Inkstone）的偏好設定項目繁多（現有 125 條），初次接觸者往往不知從何調起。本目錄是「**墨硯輸入法配置助手**」的原始碼與建置來源：它是一個**單檔自足**的網頁小工具，以分支問卷問出使用者的打字背景與習慣，整理出一份「**配置包**」（JSON）；使用者把配置包匯入墨硯，即可一次完成整組偏好的調整。
 
 ## 一、這是什麼
 
@@ -235,8 +235,8 @@ osascript -l JavaScript tools/host/run.js --tests
 
 助手需要知道墨硯全部偏好鍵之名稱、型別、值域、預設值與四語系標籤——這些**一律不手抄**，且以機器守住漂移。
 
-- **後設資料（`assets/userdef-metadata.json`）**：由墨硯自己導出（`InkstoneSharedCLI dump-userdef-metadata`；四語系之 `.strings` ＋ 兩個 `--extra-label-prefix`，用以收錄「不在 `UserDef` 命名空間內、但助手也需要」之既有 i18n 標籤——如注音／拼音排列之選單名稱）。`make metadata` 重新導出並與入庫版**逐位元組**比對，有差即失敗；`make metadata-update` 更新入庫版；`make metadata-audit` 以 `--strict` 稽核缺鍵與真欠譯。建置一律只走本倉內那份 `Packages/Inkstone_OSNeutral_LibVanguard`，不跨倉。
-- **設定介面曝露面（`assets/settings-surface.json`）**：由 `tools/settings-surface.js` 掃描 `SettingsUI`／`SettingsCocoa` 之源碼生成（另含注音／拼音排列之順序、標籤與分組——皆取自 app 源碼，助手不手抄）。`make surface` 更新、`make surface-check` 防漂移。
+- **後設資料（`assets/userdef-metadata.json`）**：由墨硯自己導出（`InkstoneSharedCLI dump-userdef-metadata`；四語系之 `.strings` ＋ 兩個 `--extra-label-prefix`，用以收錄「不在 `UserDef` 命名空間內、但助手也需要」之既有 i18n 標籤——如注音排列之選單名稱）。`make metadata` 重新導出並與入庫版**逐位元組**比對，有差即失敗；`make metadata-update` 更新入庫版；`make metadata-audit` 以 `--strict` 稽核缺鍵與真欠譯。建置一律只走本倉內那份 `Packages/Inkstone_OSNeutral_LibVanguard`，不跨倉。
+- **設定介面曝露面（`assets/settings-surface.json`）**：由 `tools/settings-surface.js` 掃描 `SettingsUI`／`SettingsCocoa` 之源碼生成（另含注音排列之順序、標籤與分組——皆取自 app 源碼，助手不手抄）。`make surface` 更新、`make surface-check` 防漂移。
 - **契約樣本（`tests/fixtures/*.json`）**：由 `tools/fixtures.js` 以助手自己的核心邏輯（`dist/core.js`）實際生成，故樣本恆等於助手之真實產物（手抄必然漂移）。`make fixtures` 更新、`make fixtures-check` 防漂移。Swift 側之契約測試 `Packages/Inkstone_SettingsUI/Tests/SettingsUITests/AssistantContractTests.swift` 讀取這批樣本，斷言「墨硯一概收得下、且不含黑名單鍵」——助手一旦產出墨硯不收的包，Swift 側測試即紅。該測試只做純查詢（`UserDef.destructureExchange(_:)` ＋ `UserDef.diffAgainstCurrent(_:)`），不呼叫 `importFromExchangeJSON(_:)`；其 fixture 之定位以 `#filePath` 為錨，故無須改動任何 `Package.swift`。
 - **版本（`version.txt`）**：助手適配之輸入法版本（`key=value` 形制），於首頁顯示為「適配墨硯輸入法 〈版本〉 (〈build〉)」。倉庫側之 SSOT 是倉根 `Release-Version.plist`；`make version-check` 比對兩者。發版時由 `Scripts/inkstone-update.swift` 一併更新 `version.txt`（並有驗收；沒寫入即發版流程中止）——平時無須手改。
 

@@ -55,7 +55,7 @@ namespace VCA {
 
   /// 取某值之顯示文字。
   ///
-  /// **一律優先走題目自身之選項標籤**——`UserDef.metaData.options` 未收錄者（注音／拼音排列
+  /// **一律優先走題目自身之選項標籤**——`UserDef.metaData.options` 未收錄者（注音排列
   /// 之選單名稱即為一例：那 17 條由 `KeyboardParser.localizedMenuName` 供出），若逕以
   /// `formatValue` 印出即為裸數字（如 `100`），使用者無從理解。次之才回退至後設資料之標籤／數字。
   export function labelForValue(question: Question, value: PrefValue, lang: string): string {

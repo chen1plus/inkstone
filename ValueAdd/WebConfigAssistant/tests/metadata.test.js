@@ -17,18 +17,12 @@ const PARSER_LABEL_KEYS = [
   'i18n:KeyboardLayout.MiTAC', 'i18n:KeyboardLayout.FakeSeigyou', 'i18n:KeyboardLayout.Dachen26',
   'i18n:KeyboardLayout.Seigyou', 'i18n:KeyboardLayout.Starlight',
   'i18n:KeyboardLayout.AlvinLiuImitative',
-  'i18n:TypingMethod.HanyuPinyinNumeral', 'i18n:TypingMethod.SecondaryPinyinNumeral',
-  'i18n:TypingMethod.YalePinyinNumeral', 'i18n:TypingMethod.HualuoPinyinNumeral',
-  'i18n:TypingMethod.UniversalPinyinNumeral', 'i18n:TypingMethod.WadeGilesPinyinNumeral',
-  // 雙拼方案族（200…202）：與拼音同為「排列」標籤，同樣不在 UserDef 之 options 內。
-  'i18n:KeyboardLayout.DualpinMSPY', 'i18n:KeyboardLayout.DualpinGBT17',
-  'i18n:KeyboardLayout.DualpinCustom',
 ];
 
 test('後設資料：基本不變式', function () {
   const { metadata } = loadCore();
   assert.strictEqual(metadata.schemaVersion, 1);
-  assert.strictEqual(metadata.count, 134);
+  assert.strictEqual(metadata.count, 125);
   assert.strictEqual(metadata.count, metadata.entries.length);
   assert.deepStrictEqual(metadata.locales, ['zh-Hant', 'zh-Hans', 'en', 'ja']);
   assert.deepStrictEqual(metadata.missingI18nKeys, []);
@@ -113,13 +107,13 @@ test('後設資料：黑名單恰為十條鍵，且助手之題庫不觸及之',
   }
 });
 
-test('後設資料：四語系之標籤與注音／拼音排列名稱皆齊備', function () {
+test('後設資料：四語系之標籤與注音排列名稱皆齊備', function () {
   const { VCA, metadata } = loadCore();
   for (const lang of metadata.locales) {
     for (const key of PARSER_LABEL_KEYS) {
       const text = VCA.extraLabel(key, lang);
       assert.ok(typeof text === 'string' && text.length > 0,
-        lang + ' 缺注音／拼音排列標籤：' + key);
+        lang + ' 缺注音排列標籤：' + key);
     }
   }
   // 可讀標題：至少九成之鍵於四語系皆有 shortTitle（其餘為刻意無標籤者）。
@@ -154,15 +148,14 @@ test('後設資料：入庫版與內嵌版一致（同一份導出）', function
 
 test('後設資料：文案之術語統一——已停用之舊稱謂不得再出現（事主 2026-09-26 裁定）', function () {
   const { metadata } = loadCore();
-  // 舊稱謂：狂拼（→拼音狂打）／狂注（→注音狂打）及其 ja／en 對位。**本清單即該裁定之固化物。**
-  const RETIRED = ['狂拼', '狂注', '狂拼モード', '狂注モード', 'Furious Typing', 'Furious Zhuyin Typing'];
+  // 舊稱謂：狂注（→注音狂打）及其 ja／en 對位。**本清單即該裁定之固化物。**
+  const RETIRED = ['狂注', '狂注モード', 'Furious Zhuyin Typing'];
   const text = JSON.stringify(metadata);
   for (const term of RETIRED) {
     assert.strictEqual(text.indexOf(term), -1, '後設資料之文案仍含已停用之稱謂：' + term);
   }
   // 新稱謂須確實在位（兩鍵之四語系標題）。
   const EXPECTED = [
-    ['kFuriousTypingEnabled4Pinyin', { 'zh-Hant': '拼音狂打', 'zh-Hans': '拼音狂打', ja: '弁音狂打ち', en: 'Furious Pinyin' }],
     ['kFuriousTypingEnabled4Zhuyin', { 'zh-Hant': '注音狂打', 'zh-Hans': '注音狂打', ja: '注音狂打ち', en: 'Furious Zhuyin' }],
   ];
   for (const pair of EXPECTED) {

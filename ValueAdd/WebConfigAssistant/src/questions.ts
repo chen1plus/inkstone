@@ -73,8 +73,8 @@ namespace VCA {
   ///
   /// 依此規去過者（2026-09-24）：`kCandidateTextFontName`（事主明示：使用者亂填字型名稱
   /// 可能導致部分候選字無法正常顯示）、`kAssociatedPhrasesEnabled`、
-  /// `kCurrencyNumeralsEnabled`、`kHalfWidthPunctuationEnabled`、`kPinyinTypingEnabled`
-  /// ——此五者僅見於輸入法選單或其熱鍵開關，設定介面本身並不曝露。
+  /// `kCurrencyNumeralsEnabled`、`kHalfWidthPunctuationEnabled`
+  /// ——此四者僅見於輸入法選單或其熱鍵開關，設定介面本身並不曝露。
 
   /// 各「原本使用之輸入法」對應之官網文章（`permalink` 之實查值；相對 `DOC_BASE`）。
   ///
@@ -91,7 +91,6 @@ namespace VCA {
     goingime: "manual/onboarding_goingime.html",
     asus: "manual/onboarding_asus.html",
     cin: "manual/onboarding_array30.html",
-    pinyin: "manual/onboarding_pinyinsimp.html",
     newbie: "onboarding/",
   };
 
@@ -106,27 +105,18 @@ namespace VCA {
   /// 各「打字方式」於「打」步顯示之加註（`null` ＝ 不顯示）。
   ///
   /// 與 `NOTE_KEY_BY_ORIGIN` 同制，僅掛在**打字方式**而非來源之上，且不掛於背景頁而掛於
-  /// 「打」步——**事主 2026-10-13 裁定**：選「漢語拼音（雙拼）」者於第三步要額外看到
-  /// 「雙拼方案編輯器」之存在（墨硯輸入法偏好設定 → 鍵盤設定）與方案檔之獲取處。
-  /// 該說明落在此頁，正因雙拼方案即在此步選擇（`kKeyboardParser4Dualpin`）。
-  export var NOTE_KEY_BY_TYPING: { [typing: string]: string } = {
-    pinyindualpin: "typing.note.pinyindualpin",
-  };
+  /// 「打」步。現無任何打字方式需要加註。
+  export var NOTE_KEY_BY_TYPING: { [typing: string]: string } = {};
 
   /// 打字方式加註之附帶連結（無者即不附）。
   ///
-  /// 方案檔之獲取處即墨硯官網倉庫之 `valueadd/dualpin-schema-files`——值得可點，故與加註
-  /// 同制另立一表，而非把網址逕寫進文案（文案本身不含任何標記）。
+  /// 加註若需附帶連結即列於此表，而非把網址逕寫進文案（文案本身不含任何標記）。
+  /// 現無任何打字方式需要附帶連結。
   export interface TypingNoteLink {
     labelKey: string;
     href: string;
   };
-  export var LINK_BY_TYPING: { [typing: string]: TypingNoteLink } = {
-    pinyindualpin: {
-      labelKey: "typing.note.pinyindualpin.link",
-      href: "https://github.com/vChewing/vChewing.github.io/tree/main/valueadd/dualpin-schema-files",
-    },
-  };
+  export var LINK_BY_TYPING: { [typing: string]: TypingNoteLink } = {};
 
   /// 該頁於當前狀態下之「深入說明 →」目標。
   ///
@@ -142,12 +132,12 @@ namespace VCA {
 
   /// 「您原本用哪一款輸入法？」之選項值（分支樞紐，本身不輸出任何鍵）。
   ///
-  /// **本表之次序即畫面之次序**，其分群為「注音系 → 字根系 → 拼音系 → 全新使用者」。
+  /// **本表之次序即畫面之次序**，其分群為「注音系 → 字根系 → 全新使用者」。
   /// `rimezhuyin`（Rime 注音／搜狗注音／超注音；P271 立、P279 擴名）係第三方**注音**輸入法，故歸於注音系之末
   /// （`asus` 之後、`cin` 之前）。
   export var ORIGIN_VALUES: string[] = [
     "macoszhuyin", "msnewphonetic", "kimo", "mcbpmf", "ov", "hanin",
-    "goingime", "asus", "rimezhuyin", "cin", "pinyin", "newbie",
+    "goingime", "asus", "rimezhuyin", "cin", "newbie",
   ];
 
   /// 「您主要用哪一種打字方式？」之選項值。
@@ -155,14 +145,8 @@ namespace VCA {
   /// `zhuyinmix` 為 `zhuyin` 之手足（事主 2026-09-25）：同樣是注音組句，但明示要中英混打
   /// ——故分支與 `zhuyin` 同進退，並帶出 `kMixedAlphanumericalEnabled` 之推薦值（見下）。
   ///
-  /// `pinyindualpin`（**事主 2026-10-13 裁定**）為 `pinyin` 之手足：原「漢語拼音」一支改稱
-  /// 「漢語拼音（不是雙拼）」（＝明示**不用**雙拼），另立「漢語拼音（雙拼）」一項緊隨其後。
-  /// 後者之起始配置指名「微軟雙拼」與「拼音狂打」，並於「打」步加註「雙拼方案編輯器」之
-  /// 所在與方案檔之出處（見 `NOTE_KEY_BY_TYPING`）；其分支之題目與 `pinyin` 同源而**不盡同**
-  /// ——雙拼係拼音之加掛模式，故兩支皆出「雙拼方案」與「啟用雙拼」（見下之 `showForTyping`
-  /// 與 `limitTyping`），而拼音排列一題仍只屬後者（既有之拼音排列於雙拼開啟時本即無用）。
   export var TYPING_VALUES: string[] = [
-    "zhuyin", "zhuyinmix", "scpc", "pinyin", "pinyindualpin", "cin", "unsure",
+    "zhuyin", "zhuyinmix", "scpc", "cin", "unsure",
   ];
 
   /// **題庫之外、但起始配置得指名之鍵**（事主 2026-09-25 裁定）。
@@ -226,10 +210,8 @@ namespace VCA {
 
   /// 少數來源之標籤過長（並列多款產品者）：其**短名**（供內文與配置名用）。
   ///
-  /// 判準：僅在「全名長得不宜入句」時方立；無此對位者一律用題目之選項標籤。
-  export var ORIGIN_SHORT_NAME_KEY: { [origin: string]: string } = {
-    pinyin: "origin.short.pinyin",
-  };
+  /// 判準：僅在「全名長得不宜入句」時方立；無此對位者一律用題目之選項標籤。現無對位者。
+  export var ORIGIN_SHORT_NAME_KEY: { [origin: string]: string } = {};
 
   // MARK: - 選項與題目之建構器
 
@@ -291,7 +273,7 @@ namespace VCA {
   //
   // Phase 245（事主 2026-09-25）之擴充：起始配置一頁需要「選妥來源即能先套用」之內容，
   // 故按各篇 onboarding 文章逐句核對後補入若干條。三類**刻意不收**者（記於此，免得後人重蹈）：
-  //   ① 值等於出廠預設者（如漢音之「維持左右 Shift 切換」、「狂拼模式」預設即開）——寫入
+  //   ① 值等於出廠預設者（如漢音之「維持左右 Shift 切換」預設即開）——寫入
   //      等於無操作，徒增起始配置之篇幅；且「以出廠預設值補齊」是逐頁核取項之事，不是處方。
   //   ② 條件過窄者（如 asus 一文之 `kAcceptLeadingIntonations=false` 僅 v4.4.1 有效、ov 一文
   //      之 `kUseSCPCTypingMode=true` 僅對「嘸蝦米老用戶」而言）——以 origin 粗粒度落值會波及
@@ -305,13 +287,12 @@ namespace VCA {
   /// 為何需要它：本檔之一般推薦序為「打字方式 ＞ 來源」（見 `effectiveRecommended`），
   /// 而「**全新使用者（`newbie`）現階段刻意停用狂打特性**」（事主 2026-09-26）是
   /// 「來源 × **任何**打字方式」之合取條件——單靠 `typing`／`origin` 兩張表無從表達
-  ///（`kFuriousTypingEnabled4Pinyin` 之一般規則為「拼音方案刻意開啟」，而 newbie 須否決之）。
+  ///（`kFuriousTypingEnabled4Zhuyin` 之一般規則為「注音方案刻意關閉」，而 newbie 亦須否決之）。
   /// 值一律為 `false`：本表所列之鍵皆為 bool、且其否決之語義即「停用」。
   /// **本表之鍵仍屬全集**（其一般規則已使其進入 `starterUniverse()`）⇒ 否決之效果是
   /// 「指名為 false」而非「不予輸出」。
   /// 註：鍵一律用 `UserDef` 之 **rawValue**（無 `k` 前綴）——本表以 `entry.rawValue` 查之。
   export var ORIGIN_VETOED_KEYS: { [rawValue: string]: string[] } = {
-    "FuriousTypingEnabled4Pinyin": ["newbie"],
     "FuriousTypingEnabled4Zhuyin": ["newbie"],
   };
 
@@ -349,8 +330,7 @@ namespace VCA {
       // 所列之 "123456789"、〈寫給行列三十的使用者〉之 "1234567890" 一致）：
       //   · 微軟新注音／小麥注音／奇摩／OpenVanilla／自然／華碩／ㄅ半 ⇒ "123456789"；
       //   · CIN（所有字根類；**來源或打字方式**為之皆然）⇒ "1234567890"（該派需用第 10 鍵）；
-      //   · macOS 內建注音／漢音／狂拼流 ⇒ "123456"（狂拼流列舉到之輸入法在選字鍵數量上各異，
-      //     故取墨硯之出廠值）；
+      //   · macOS 內建注音／漢音 ⇒ "123456"（＝墨硯之出廠值）；
       //   · 其餘（含未列舉之來源）⇒ "123456"（＝`value` 之回退值）。
       // 兩級衝突時以**打字方式**為準（既有優先序）：故 CIN 來源而打字方式為 ㄅ半 者 ⇒
       // "123456789"（該人明示自己以注音逐字選字）。
@@ -361,8 +341,8 @@ namespace VCA {
           msnewphonetic: "123456789", mcbpmf: "123456789", kimo: "123456789",
           ov: "123456789", goingime: "123456789", asus: "123456789",
           cin: "1234567890",
-          // 以下三者與 `value` 之回退值同值，列出以便對照事主之清單。
-          macoszhuyin: "123456", hanin: "123456", pinyin: "123456",
+          // 以下兩者與 `value` 之回退值同值，列出以便對照事主之清單。
+          macoszhuyin: "123456", hanin: "123456",
         },
       };
     case "kFuriousTypingEnabled4Zhuyin":
@@ -382,28 +362,6 @@ namespace VCA {
           ov: false, goingime: false, hanin: false, asus: false,
         },
       };
-    case "kFuriousTypingEnabled4Pinyin":
-      // **事主 2026-09-26 裁定**：狂拼模式即光譜上之**桌面**連續拼音打字 ⇒ **拼音各方案一律
-      // 刻意開啟**之（其值恰等於出廠預設 `true`，仍指名寫入——同上之經核定例外）。
-      // 與注音側不同：本模式本就是為桌面而設，故並非「代為關閉」而是「代為確認開啟」。
-      // 例外：`newbie`（全新使用者）由 `ORIGIN_VETOED_KEYS` **否決**之——事主 2026-09-26「Newbie 來源現階段刻意停用該特性」（現階段＝日後可能再議）。
-      // 2026-10-13：拼音之二支皆然——「漢語拼音（不是雙拼）」與「漢語拼音（雙拼）」同屬
-      // 連續拼音打字，故 `pinyindualpin` 併入（事主該日之裁定）。
-      return {
-        value: null, typing: { pinyin: true, pinyindualpin: true }, origin: { pinyin: true },
-      };
-    case "kKeyboardParser4Dualpin":
-      // **事主 2026-10-13 裁定**：選「漢語拼音（雙拼）」者預設指名**微軟雙拼**
-      //（`ofDualpinMSPY` ＝ 201，亦即引擎之出廠預設——仍指名寫入，同上述之經核定例外：
-      // 使用者若曾匯入他案或手動改過，藉此回歸微軟雙拼）。另一支（「不是雙拼」）**不表態**：
-      // 其方案與該使用者無涉，留予現狀。
-      return { value: null, typing: { pinyindualpin: 201 }, origin: null };
-    case "kDualpinEnabledForPinyinTyping":
-      // **事主 2026-10-13 裁定**：「漢語拼音（雙拼）」⇒ 預設**啟用雙拼**；
-      // 「漢語拼音（不是雙拼）」⇒ **刻意停用**（其值恰等於出廠預設 `false`，仍指名寫入，
-      // 同 `kMixedAlphanumericalEnabled` 之「刻意停用」之例）：該支之語意即「我不用雙拼」，
-      // 故不該因前次之試用而殘留為開啟。
-      return { value: null, typing: { pinyin: false, pinyindualpin: true }, origin: null };
     case "kUseHorizontalCandidateList":
       return { value: null, typing: { scpc: false }, origin: null };
     // 註：`kCandidateWindowShowOnlyOneLine`（僅以單行/單列來陳列候選字）**刻意不收**
@@ -447,12 +405,12 @@ namespace VCA {
       };
     case "kTogglingAlphanumericalModeWithLShift":
     case "kTogglingAlphanumericalModeWithRShift":
-      // 事主 2026-09-25 裁定：下列五個來源**刻意啟用**左右 Shift 切換英數輸入模式
-      //（微軟新注音、奇摩、自然、華碩、狂拼流拼音）——此五者之使用者多半養成過「Shift 切換
+      // 事主 2026-09-25 裁定：下列四個來源**刻意啟用**左右 Shift 切換英數輸入模式
+      //（微軟新注音、奇摩、自然、華碩）——此四者之使用者多半養成過「Shift 切換
       // 中英」之肌肉記憶。兩鍵之出廠預設本即為「啟用」，故此處是**刻意釘住**該值，非改預設。
       return {
         value: null, typing: null,
-        origin: { msnewphonetic: true, kimo: true, goingime: true, asus: true, pinyin: true },
+        origin: { msnewphonetic: true, kimo: true, goingime: true, asus: true },
       };
     case "kSuppressFactoryUnigramsOfKanaSyllables":
       // 〈寫給華碩輸入法的使用者〉：「出現了您本來不想打的日文？您或許會想在『墨硯偏好設定 →
@@ -481,7 +439,7 @@ namespace VCA {
       // **本鍵之逐來源規範（事主 2026-10-10 裁定；助手不自作增刪）**：除「全新使用者」外，
       // 各方案一律指名 `true`（＝選項 1「空白鍵 換下一頁，Shift+空白鍵 換選下一個候選字」）。
       //   · 依據（事主逐款實測）：於選字窗內**單敲空白鍵翻行（下一頁）**係各款輸入法之通例——
-      //     新酷音、macOS 內建注音（以及其餘注音／拼音方案）皆然；反之，**「以 Shift+空白鍵
+      //     新酷音、macOS 內建注音（以及其餘注音方案）皆然；反之，**「以 Shift+空白鍵
       //     控制選字窗內游標行為」係墨硯獨有之設計**，故凡有他款肌肉記憶者，皆不應沿用墨硯
       //     之出廠值（出廠 `false`＝「Shift+空白鍵 換下一頁，空白鍵 換選下一個候選字」）。
       //   · 「全新使用者」**不表態**：其無既有肌肉記憶，逕用墨硯之出廠值（`false`）。
@@ -493,7 +451,7 @@ namespace VCA {
         value: null, typing: null,
         origin: {
           macoszhuyin: true, msnewphonetic: true, kimo: true, mcbpmf: true, ov: true,
-          hanin: true, goingime: true, asus: true, rimezhuyin: true, cin: true, pinyin: true,
+          hanin: true, goingime: true, asus: true, rimezhuyin: true, cin: true,
         },
       };
     default:
@@ -538,7 +496,7 @@ namespace VCA {
     return null;
   }
 
-  /// 注音／拼音／雙拼排列之題目。
+  /// 注音排列之題目。
   ///
   /// 該三條鍵之標籤**不在** `UserDef.metaData.options` 內——其選單名稱由
   /// `KeyboardParser.localizedMenuName` 供出，且設定介面是以 `KeyboardParser.allCases`
@@ -550,14 +508,11 @@ namespace VCA {
     var entry = entryByKey(caseName);
     if (!entry || !isTouchable(entry)) return null;
     var spec = VCA_SURFACE.keyboardParsers;
-    var lists: { [side: string]: KeyboardParserEntry[] } = {
-      zhuyin: spec.zhuyin, pinyin: spec.pinyin, dualpin: spec.dualpin,
-    };
-    var list: KeyboardParserEntry[] = lists[side] || [];
+    var list: KeyboardParserEntry[] = side === "zhuyin" ? spec.zhuyin : [];
     if (list.length === 0) return null;
     var choices: QuestionChoice[] = [];
     for (var i = 0; i < list.length; i += 1) {
-      // 首項之前的分隔線省略——清單之首無從標示分界（設定介面之拼音清單即如此）。
+      // 首項之前的分隔線省略——清單之首無從標示分界。
       var separatorBefore = i > 0 && spec.dividerBefore.indexOf(list[i].value) >= 0;
       choices.push(choiceOf(list[i].value, list[i].value, null, list[i].i18nKey, separatorBefore));
     }
@@ -573,29 +528,11 @@ namespace VCA {
       table["kKeyboardParser4Zhuyin"] = zhuyin;
     }
 
-    var pinyin = parserQuestion("kKeyboardParser4Pinyin", "pinyin");
-    if (pinyin) {
-      pinyin.showForTyping = ["pinyin"];
-      pinyin.recommendedByTyping = { pinyin: 100 };
-      table["kKeyboardParser4Pinyin"] = pinyin;
-    }
-
-    // 雙拼係拼音輸入之加掛模式：方案之題目與其總開關皆只在**拼音兩支**露面
-    //（「漢語拼音（不是雙拼）」與「漢語拼音（雙拼）」，見 `TYPING_VALUES`），
-    // 且與設定介面之鍵盤頁同構（方案下拉 ＋ 啟用雙拼之開關）。
-    var dualpin = parserQuestion("kKeyboardParser4Dualpin", "dualpin");
-    if (dualpin) {
-      dualpin.showForTyping = ["pinyin", "pinyindualpin"];
-      table["kKeyboardParser4Dualpin"] = dualpin;
-    }
-
     // 逐題之分支限定。
     limitTyping(table, ["kCassetteEnabled", "kShowTranslatedStrokesInCompositionBuffer",
       "kAutoCompositeWithLongestPossibleCassetteKey", "kForceCassetteChineseConversion"], ["cin"]);
     limitTyping(table, ["kUseSCPCTypingMode", "kUseSpaceToCommitHighlightedCandidate4SCPC",
       "kEnforceSingleLineCandidateWindowLayout4SCPC"], ["scpc"]);
-    limitTyping(table, ["kDualpinEnabledForPinyinTyping"], ["pinyin", "pinyindualpin"]);
-
     return table;
   }
 
@@ -648,9 +585,6 @@ namespace VCA {
     seeds.push(seedOf("starter", "薦", "onboarding/", false, [starter]));
     seeds.push(seedOf("method", "打", "manual/preferences.html", false, [
       questionForCase(table, "kKeyboardParser4Zhuyin"),
-      questionForCase(table, "kKeyboardParser4Pinyin"),
-      questionForCase(table, "kKeyboardParser4Dualpin"),
-      questionForCase(table, "kDualpinEnabledForPinyinTyping"),
       questionForCase(table, "kUseSCPCTypingMode"),
       questionForCase(table, "kUseSpaceToCommitHighlightedCandidate4SCPC"),
       questionForCase(table, "kCassetteEnabled"),
@@ -668,8 +602,7 @@ namespace VCA {
       "kSpecifyShiftBackSpaceKeyBehavior", "kSpecifyShiftTabKeyBehavior",
       "kSpecifyShiftSpaceKeyBehavior4CandidateWindow", "kSpecifyShiftSpaceKeyBehavior4EmptyState",
       "kSpecifyCmdOptCtrlEnterBehavior", "kUpperCaseLetterKeyBehavior",
-      "kSpaceKeyBehaviorAgainstICB", "kShowHanyuPinyinInCompositionBuffer",
-      "kInlineDumpPinyinInLieuOfZhuyin",
+      "kSpaceKeyBehaviorAgainstICB",
     ])));
     seeds.push(seedOf("candidate", "選", "manual/preferences.html", false, questionsForCase(table, [
       "kCandidateListTextSize", "kUseHorizontalCandidateList",
@@ -685,7 +618,7 @@ namespace VCA {
       "kMixedAlphanumericalEnabled", "kEnableLatchedAlnumStateInMixedAlnumMode",
       "kMixedAlnumJudgeReadingsBySequentialRawKeyOrder",
       "kTogglingAlphanumericalModeWithLShift", "kTogglingAlphanumericalModeWithRShift",
-      "kFuriousTypingEnabled4Pinyin", "kFuriousTypingEnabled4Zhuyin",
+      "kFuriousTypingEnabled4Zhuyin",
       "kShareAlphanumericalModeStatusAcrossClients",
     ])));
     seeds.push(seedOf("punctuation", "標", "manual/preferences.html", false, questionsForCase(table, [
@@ -718,7 +651,7 @@ namespace VCA {
       "kDisableSegmentedThickUnderlineInMarkingModeForManagedClients",
       "kCheckAbusersOfSecureEventInputAPI", "kIsDebugModeEnabled",
       "kUsingHotKeySCPC", "kUsingHotKeyAssociates", "kUsingHotKeyCNS",
-      "kUsingHotKeyKanjiConversionMode", "kUsingHotKeyPinyinZhuyinTypingSwitch",
+      "kUsingHotKeyKanjiConversionMode",
       "kUsingHotKeyHalfWidthPunctuation", "kUsingHotKeyCurrencyNumerals",
       "kUsingHotKeyCassette", "kUsingHotKeyRevLookup", "kUsingHotKeyInputMode",
     ])));

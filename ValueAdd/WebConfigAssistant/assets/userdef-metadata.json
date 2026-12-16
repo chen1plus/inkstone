@@ -1,5 +1,5 @@
 {
-  "count" : 134,
+  "count" : 125,
   "entries" : [
     {
       "default" : false,
@@ -134,9 +134,7 @@
         "Unihan: %s\t@WEB:https:\/\/www.unicode.org\/cgi-bin\/GetUnihanData.pl?codepoint=%s",
         "Zi-Hi: %s\t@WEB:https:\/\/zi-hi.com\/sp\/uni\/%s",
         "HTML Ruby Zhuyin: %s\t@SEL:copyRubyHTMLZhuyinTextbookStyle:",
-        "HTML Ruby Pinyin: %s\t@SEL:copyRubyHTMLHanyuPinyinTextbookStyle:",
         "Zhuyin Annotation: %s\t@SEL:copyInlineZhuyinAnnotationTextbookStyle:",
-        "Pinyin Annotation: %s\t@SEL:copyInlineHanyuPinyinAnnotationTextbookStyle:",
         "Braille 1947: %s\t@SEL:copyBraille1947:",
         "Braille 2018: %s\t@SEL:copyBraille2018:",
         "Baidu: %s\t@WEB:https:\/\/www.baidu.com\/s?wd=%s",
@@ -787,41 +785,6 @@
       "type" : "integer"
     },
     {
-      "default" : 100,
-      "defaultsType" : "integer",
-      "exchangeBlacklisted" : false,
-      "key" : "kKeyboardParser4Pinyin",
-      "labels" : {
-        "en" : {
-          "description" : "Specifies the pinyin input method used while typing in pinyin mode. In pinyin input mode, when the product of the possible reading counts across the reading units within the current +\/-10 scan range (i.e. the Cartesian product scale) exceeds the budget of 625, the compositor engine may cap candidate assembly to 4 readings, so that the assembling process is not stalled by a Cartesian explosion. Fully tone-marked spellings, as well as inputs whose Cartesian product scale stays within the budget (including tone-less combinations of up to 4 syllables), are not subject to this cap.",
-          "shortTitle" : "Pinyin Parser:"
-        },
-        "ja" : {
-          "description" : "弁音モードで使用する弁音入力の種類を指定します。弁音入力モードでは、現在位置の前後 ±10 の走査範囲内にある各音読み単位の可能な読み数の積（デカルト積の規模）が予算（625）を超える場合、組字エンジンに「最大 4 読み」の候補組字上限が適用され、デカルト積による処理の停滞を防ぎます。声調付きの完全表記、およびデカルト積の規模が予算内に収まる入力（声調なしの 4 音節以下の組み合わせを含む）には、この上限は適用されません。",
-          "shortTitle" : "弁音入力種類:"
-        },
-        "zh-Hans" : {
-          "description" : "指定拼音模式下的拼音输入种类。在拼音输入模式下，若目前前后半径 ±10 的扫描范围内各读音单位的可能读音数乘积（笛卡尔积规模）超过预算（625），组字引擎会套用「最长 4 个读音」的候选组字上限，以免组字过程被笛卡尔积卡死。全拼（带声调）输入、以及笛卡尔积规模在预算之内的输入（含免声调的 4 音节以下组合），不会套用此上限。",
-          "shortTitle" : "拼音输入种类:"
-        },
-        "zh-Hant" : {
-          "description" : "指定拼音模式下的拼音輸入種類。在拼音輸入模式下，若目前前後半徑 ±10 的掃描範圍內各讀音單位的可能讀音數乘積（笛卡爾積規模）超過預算（625），組字引擎會套用「最長 4 個讀音」的候選組字上限，以免組字過程被笛卡爾積卡死。全拼（帶聲調）輸入、以及笛卡爾積規模在預算之內的輸入（含免聲調的 4 音節以下組合），不會套用此上限。",
-          "shortTitle" : "拼音輸入種類:"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : [
-        100,
-        105
-      ],
-      "rawValue" : "KeyboardParser4Pinyin",
-      "type" : "integer"
-    },
-    {
       "default" : 0,
       "defaultsType" : "integer",
       "exchangeBlacklisted" : false,
@@ -857,156 +820,25 @@
       "type" : "integer"
     },
     {
-      "default" : 201,
-      "defaultsType" : "integer",
-      "exchangeBlacklisted" : false,
-      "key" : "kKeyboardParser4Dualpin",
-      "labels" : {
-        "en" : {
-          "description" : "Specifies the dualpin scheme used while typing in pinyin (the two built-in schemes and the user-supplied custom one). This setting takes effect only while the Enable Dualpin switch is on.",
-          "shortTitle" : "Dualpin Scheme:"
-        },
-        "ja" : {
-          "description" : "弁音入力時に使用する双拼方案（内蔵の二種と、ユーザーが用意したカスタム方案）を指定します。本設定は「双拼を有効にする」がオンの場合にのみ作用します。",
-          "shortTitle" : "双拼方案:"
-        },
-        "zh-Hans" : {
-          "description" : "指定拼音打字时所采用之双拼方案（原厂两案与使用者自备之自订案）。此设定唯于「启用双拼」开启时才有作用。",
-          "shortTitle" : "双拼方案:"
-        },
-        "zh-Hant" : {
-          "description" : "指定拼音打字時所採用之雙拼方案（原廠兩案與使用者自備之自訂案）。此設定唯於「啟用雙拼」開啟時才有作用。",
-          "shortTitle" : "雙拼方案:"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : [
-        200,
-        202
-      ],
-      "rawValue" : "KeyboardParser4Dualpin",
-      "type" : "integer"
-    },
-    {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kPinyinTypingEnabled",
-      "labels" : {
-        "en" : {
-          "description" : "Switches between pinyin and zhuyin typing modes. When enabled, the pinyin parser is used; when disabled, the zhuyin keyboard layout is used.",
-          "shortTitle" : "Pinyin\/Zhuyin Typing Mode"
-        },
-        "ja" : {
-          "description" : "弁音と注音のタイピングモードを切り替えます。有効時は弁音入力を、無効時は注音配列を使用します。",
-          "shortTitle" : "弁音\/注音タイピングモード"
-        },
-        "zh-Hans" : {
-          "description" : "在拼音与注音打字模式之间切换。启用时使用拼音输入，停用时使用注音排列。",
-          "shortTitle" : "拼音\/注音打字模式"
-        },
-        "zh-Hant" : {
-          "description" : "在拼音與注音打字模式之間切換。啟用時使用拼音輸入，停用時使用注音排列。",
-          "shortTitle" : "拼音\/注音打字模式"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "PinyinTypingEnabled",
-      "type" : "bool"
-    },
-    {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kDualpinEnabledForPinyinTyping",
-      "labels" : {
-        "en" : {
-          "description" : "When enabled, pinyin typing translates the key sequence into readings according to the dualpin scheme selected above (two keys per syllable). When disabled, pinyin typing stays fully spelled out. This option affects pinyin input only; zhuyin input is unaffected.",
-          "shortTitle" : "Enable Dualpin"
-        },
-        "ja" : {
-          "description" : "有効にすると、弁音入力のキー順を上で選択した双拼方案に従って読みに変換します（二鍵で一音節）。無効の場合は通常の完全表記のままとなります。本項目は弁音入力にのみ作用し、注音入力には影響しません。",
-          "shortTitle" : "双拼を有効にする"
-        },
-        "zh-Hans" : {
-          "description" : "启用时，拼音打字会将字母键序按上方所选之双拼方案翻译成读音（两键取一音节）；停用时，拼音打字维持一般拼音（全拼）。此选项仅作用于拼音输入，注音输入不受影响。",
-          "shortTitle" : "启用双拼"
-        },
-        "zh-Hant" : {
-          "description" : "啟用時，拼音打字會將字母鍵序按上方所選之雙拼方案翻譯成讀音（兩鍵取一音節）；停用時，拼音打字維持一般拼音（全拼）。此選項僅作用於拼音輸入，注音輸入不受影響。",
-          "shortTitle" : "啟用雙拼"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "DualpinEnabledForPinyinTyping",
-      "type" : "bool"
-    },
-    {
-      "default" : "",
-      "defaultsType" : "string",
-      "exchangeBlacklisted" : false,
-      "key" : "kDualpinSchemaJSON",
-      "labels" : {
-        "en" : {
-          "description" : "JSON source of the imported custom dualpin scheme. It is managed by the Dualpin import section of the Keyboard pane; edit it with care.",
-          "shortTitle" : "Custom Dualpin Schema:"
-        },
-        "ja" : {
-          "description" : "導入済みカスタム双拼方案の JSON 原文。キーボード設定の双拼導入欄で管理されます。編集は慎重に。",
-          "shortTitle" : "カスタム双拼方案:"
-        },
-        "zh-Hans" : {
-          "description" : "已导入之自订双拼方案 JSON 原文。由键盘设定页的双拼导入区管理，请谨慎编辑。",
-          "shortTitle" : "自订双拼方案:"
-        },
-        "zh-Hant" : {
-          "description" : "已匯入之自訂雙拼方案 JSON 原文。由鍵盤設定頁的雙拼匯入區管理，請謹慎編輯。",
-          "shortTitle" : "自訂雙拼方案:"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 14,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "DualpinSchemaJSON",
-      "type" : "string"
-    },
-    {
       "default" : "com.apple.keylayout.ZhuyinBopomofo",
       "defaultsType" : "string",
       "exchangeBlacklisted" : false,
       "key" : "kBasicKeyboardLayout",
       "labels" : {
         "en" : {
-          "description" : "Choose the macOS-level basic keyboard layout. Zhuyin typing and Pinyin typing are now mutually switchable modes: while typing Pinyin, this layout determines the actual characters produced by your keys, so non-QWERTY alphanumerical keyboard layouts apply as well; while typing Zhuyin, keystrokes are translated as if on a standard layout, and the on-screen keyboard is displayed accordingly.",
+          "description" : "Choose the macOS-level basic keyboard layout for Zhuyin typing: keystrokes are translated as if on a standard layout, and the on-screen keyboard is displayed accordingly.",
           "shortTitle" : "Basic Keyboard Layout:"
         },
         "ja" : {
-          "description" : "macOS 基礎キーボード配置をご指定ください。注音モードと弁音モードは、現在はいつでも相互に切り替えられます。弁音モードでは、この配置が実際のキー出力を決定します（QWERTY 以外の英数キーボードも適用可能）。注音モードでは、キーは常に標準配列として扱われ、キーボードビューアの表示もそれに応じて変わります。",
+          "description" : "macOS 基礎キーボード配置をご指定ください。注音モードでは、キーは常に標準配列として扱われ、キーボードビューアの表示もそれに応じて変わります。",
           "shortTitle" : "基礎キーボード:"
         },
         "zh-Hans" : {
-          "description" : "请选择 macOS 基础键盘布局。注音打字与拼音打字现为可随时互相切换的打字模式：拼音打字时，此布局决定实际按键输出（非 QWERTY 英数布局亦适用）；注音打字时，按键一律依标准键位翻译，荧幕键盘亦随之显示。",
+          "description" : "请选择 macOS 基础键盘布局。注音打字时，按键一律依标准键位翻译，荧幕键盘亦随之显示。",
           "shortTitle" : "基础键盘布局:"
         },
         "zh-Hant" : {
-          "description" : "請選擇 macOS 基礎鍵盤佈局。注音打字與拼音打字現為可隨時互相切換的打字模式：拼音打字時，此佈局決定實際按鍵輸出（非 QWERTY 英數佈局亦適用）；注音打字時，按鍵一律依標準鍵位翻譯，螢幕鍵盤亦隨之顯示。",
+          "description" : "請選擇 macOS 基礎鍵盤佈局。注音打字時，按鍵一律依標準鍵位翻譯，螢幕鍵盤亦隨之顯示。",
           "shortTitle" : "基礎鍵盤佈局:"
         }
       },
@@ -1853,19 +1685,19 @@
       "key" : "kMixedAlphanumericalEnabled",
       "labels" : {
         "en" : {
-          "description" : "This feature is designed for users who are already accustomed to the typing experience offered by a certain Smart Input software from a PC vendor. It treats parser-covered ASCII keys as provisional phonetic input first, then falls back to raw ASCII when the sequence is no longer a pronounceable reading. This feature is unavailable in pinyin typing mode (that is, when the phonabet parser uses any pinyin layout) and in cassette mode. If this typing fallback is enabled, you may also want to check the Dictionary settings page to decide whether to filter out certain factory core lexicon query results that could affect your typing experience. If you need half-width punctuation input, please toggle the Half-Width Phuctuation Mode to ON. Note that this fallback can be enabled together with the Furious Zhuyin mode: its buffer then serves as that mode's pending reading, the candidate window lists candidates for that reading, and the space bar confirms it.",
+          "description" : "This feature is designed for users who are already accustomed to the typing experience offered by a certain Smart Input software from a PC vendor. It treats parser-covered ASCII keys as provisional phonetic input first, then falls back to raw ASCII when the sequence is no longer a pronounceable reading. This feature is unavailable in cassette mode. If this typing fallback is enabled, you may also want to check the Dictionary settings page to decide whether to filter out certain factory core lexicon query results that could affect your typing experience. If you need half-width punctuation input, please toggle the Half-Width Phuctuation Mode to ON. Note that this fallback can be enabled together with the Furious Zhuyin mode: its buffer then serves as that mode's pending reading, the candidate window lists candidates for that reading, and the space bar confirms it.",
           "shortTitle" : "Enable mixed Chinese-English typing fallback"
         },
         "ja" : {
-          "description" : "この機能は、『とあるパソコン会社のインテリ入力』の入力体験に既に慣れているユーザーに向けて設計されています。この機能は現在の注音解析器で扱える ASCII キーは、まず暫定的な注音入力として扱います。入力列が発音可能な読みとして成立しなくなった時点で、raw ASCII にフォールバックします。弁音入力（つまり注音解析器を任意の弁音配列に設定した場合）とカセットモードでは、この機能は利用できません。この機能を有効にしている場合は、辞書設定ページで、入力体験に影響しうる一部の内蔵核心辞書の検索結果を除外するかどうかを確認しておくとよいでしょう。半角約物の入力が必要な場合は、半角句読モードをオンにしてください。なお、本機能は「注音狂打ち」と同時に有効にできます。その場合、本機能のバッファが注音狂打ちの未確定の読みとなり、候補ウィンドウにその読みの候補が即時表示されます。スペースキーはその読みの確定に使われます。",
+          "description" : "この機能は、『とあるパソコン会社のインテリ入力』の入力体験に既に慣れているユーザーに向けて設計されています。この機能は現在の注音解析器で扱える ASCII キーは、まず暫定的な注音入力として扱います。入力列が発音可能な読みとして成立しなくなった時点で、raw ASCII にフォールバックします。カセットモードでは、この機能は利用できません。この機能を有効にしている場合は、辞書設定ページで、入力体験に影響しうる一部の内蔵核心辞書の検索結果を除外するかどうかを確認しておくとよいでしょう。半角約物の入力が必要な場合は、半角句読モードをオンにしてください。なお、本機能は「注音狂打ち」と同時に有効にできます。その場合、本機能のバッファが注音狂打ちの未確定の読みとなり、候補ウィンドウにその読みの候補が即時表示されます。スペースキーはその読みの確定に使われます。",
           "shortTitle" : "中英混在入力のフォールバックを有効化"
         },
         "zh-Hans" : {
-          "description" : "该功能专为已适应某电脑厂牌输入法打字体验的使用者设计。该功能会优先将目前注音排列可覆盖的 ASCII 按键暂时视为注音输入；当整段序列不再构成可发音读音时，再回退为原始 ASCII。若使用拼音输入（也就是注音排列设为任一拼音排列）或磁带模式，则该功能不可用。若已启用该功能，您可能需要到辞典设定页确认是否要筛除某些可能影响打字体验的原厂核心辞典查询结果。若有半形标点输入需求，请开启半形标点模式。另请注意：本功能可与「注音狂打」同时启用——此时该缓冲区即注音狂打之未完成读音，候选窗会即时列出该读音之候选；空白键则用于确认该读音。",
+          "description" : "该功能专为已适应某电脑厂牌输入法打字体验的使用者设计。该功能会优先将目前注音排列可覆盖的 ASCII 按键暂时视为注音输入；当整段序列不再构成可发音读音时，再回退为原始 ASCII。若使用磁带模式，则该功能不可用。若已启用该功能，您可能需要到辞典设定页确认是否要筛除某些可能影响打字体验的原厂核心辞典查询结果。若有半形标点输入需求，请开启半形标点模式。另请注意：本功能可与「注音狂打」同时启用——此时该缓冲区即注音狂打之未完成读音，候选窗会即时列出该读音之候选；空白键则用于确认该读音。",
           "shortTitle" : "启用中英混合输入回退"
         },
         "zh-Hant" : {
-          "description" : "該功能專為已適應某電腦廠牌輸入法打字體驗的使用者設計。該功能會優先將目前注音排列可覆蓋的 ASCII 按鍵暫時視為注音輸入；當整段序列不再構成可發音讀音時，再回退為原始 ASCII。若使用拼音輸入（也就是注音排列設為任一拼音排列）或磁帶模式，則該功能不可用。若已啟用該功能，您可能需要到辭典設定頁確認是否要篩除某些可能影響打字體驗的原廠核心辭典查詢結果。若有半形標點輸入需求，請開啟半形標點模式。另請注意：本功能可與「注音狂打」同時啟用——此時該緩衝區即注音狂打之未完成讀音，候選窗會即時列出該讀音之候選；空白鍵則用於確認該讀音。",
+          "description" : "該功能專為已適應某電腦廠牌輸入法打字體驗的使用者設計。該功能會優先將目前注音排列可覆蓋的 ASCII 按鍵暫時視為注音輸入；當整段序列不再構成可發音讀音時，再回退為原始 ASCII。若使用磁帶模式，則該功能不可用。若已啟用該功能，您可能需要到辭典設定頁確認是否要篩除某些可能影響打字體驗的原廠核心辭典查詢結果。若有半形標點輸入需求，請開啟半形標點模式。另請注意：本功能可與「注音狂打」同時啟用——此時該緩衝區即注音狂打之未完成讀音，候選窗會即時列出該讀音之候選；空白鍵則用於確認該讀音。",
           "shortTitle" : "啟用中英混合輸入回退"
         }
       },
@@ -1943,57 +1775,25 @@
       "type" : "bool"
     },
     {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kFuriousTypingEnabled4Pinyin",
-      "labels" : {
-        "en" : {
-          "description" : "This mode accommodates users who want to type pinyin continuously from incomplete readings. Only takes effect with pinyin keyboards (any pinyin layout); cassette mode, SCPC (select-candidate-per-character) mode, and the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type pinyin continuously without confirming each syllable with a tone key or the space bar. Pending pinyin is assembled into a whole-sentence guess by the language model and previewed inline, with the tail candidate window shown alongside -- press Shift + a selection key to choose in place; while previewing, the raw letters are shown in a tooltip (automatically suppressed while the candidate window is visible, to avoid overlap). During the Furious Pinyin preview, pressing the space bar inserts the current reading into the composing buffer (and no longer revolves candidates); while a reading is still pending, pressing Enter likewise only solidifies the current reading (or confirms the highlighted candidate) and stays in the composing state -- press Enter again once the buffer is empty to commit the whole sentence. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
-          "shortTitle" : "Enable Furious Pinyin (continuous pinyin)"
-        },
-        "ja" : {
-          "description" : "この機能は、不完全な読みのまま連続して弁音を入力したいユーザーのために提供されています。弁音配列でのみ有効です（カセットモード、SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力を除く）。有効にすると、声調キーやスペースキーで音節をいちいち確定しなくても、弁音を連続して入力できます。未確定の弁音は言語モデルで全文を推定して入力緩衝列に即時プレビューされ、末尾の候補ウィンドウも同時に表示されます（Shift+選択キーでその場選択）。プレビュー中は入力中の文字がツールチップに表示されます（候補ウィンドウ表示中は重なりを避けるため自動的に非表示）。弁音狂打ちプレビュー中にスペースを押すと現在の読みを組字バッファに挿入します（候補の順送りは行いません）。未確定の読みがある状態で Enter を押した場合も、現在の読みを確定するだけ（ハイライト中の候補があればそれを確定）で組字状態に留まり、読みが空になってからもう一度 Enter を押すと全文を確定します。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。",
-          "shortTitle" : "弁音狂打ちを有効化（連続弁音入力）"
-        },
-        "zh-Hans" : {
-          "description" : "本开关是为了方便需要以不完整的读音连续进行拼音打字的使用者。仅对拼音输入（任一拼音排列）生效，对磁带、逐字选字（SCPC）、内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续敲击拼音字母即可组句，无需逐音节敲声调或空白键确认。注拼槽内尚未完成的拼音会以语言模型试算整句、即时预览于组字区，尾段候选窗亦同步显示，可循「Shift+选字键」就地选字；预览期间原始拼音改以提示框显示（候选窗显示时自动让位、避免重叠）。拼音狂打预览中按空白键会将当前读音插入组字器（不再兼任候选轮替）；注拼槽尚有未完成拼音时按 Enter 亦仅固化当前读音（或就地确认高亮候选）并停留于组字状态，待注拼槽清空后再按 Enter 才递交整句。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
-          "shortTitle" : "启用拼音狂打（连续拼音打字）"
-        },
-        "zh-Hant" : {
-          "description" : "本開關是為了方便需要以不完整的讀音連續進行拼音打字的使用者。僅對拼音輸入（任一拼音排列）生效，對磁帶、逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續敲擊拼音字母即可組句，無需逐音節敲聲調或空白鍵確認。注拼槽內尚未完成的拼音會以語言模型試算整句、即時預覽於組字區，尾段候選窗亦同步顯示，可循「Shift+選字鍵」就地選字；預覽期間原始拼音改以提示框顯示（候選窗顯示時自動讓位、避免重疊）。拼音狂打預覽中按空白鍵會將當前讀音插入組字器（不再兼任候選輪替）；注拼槽尚有未完成拼音時按 Enter 亦僅固化當前讀音（或就地確認高亮候選）並停留於組字狀態，待注拼槽清空後再按 Enter 才遞交整句。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
-          "shortTitle" : "啟用拼音狂打（連續拼音打字）"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "FuriousTypingEnabled4Pinyin",
-      "type" : "bool"
-    },
-    {
       "default" : false,
       "defaultsType" : "bool",
       "exchangeBlacklisted" : false,
       "key" : "kFuriousTypingEnabled4Zhuyin",
       "labels" : {
         "en" : {
-          "description" : "This mode accommodates users who want to type Zhuyin continuously from incomplete readings. Only takes effect with Zhuyin keyboards (any Zhuyin layout), and it switches independently from the pinyin side's Furious Pinyin; cassette mode, SCPC (select-candidate-per-character) mode, and the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type Zhuyin symbols continuously to compose sentences: whenever the current syllable is finished and the next key belongs to a new syllable, that syllable is written into the composing buffer automatically, with no need to confirm each syllable with a tone key or the space bar (space stays the first-tone key in this mode; Tab, Enter and punctuation are what solidify a pending reading). Single initials work too: a run of single Zhuyin symbols is treated as a shorthand, and the candidate window lists whole-word candidates for it, longest first (ㄍㄋㄋ gives 狗男女). Shift plus a selection key chooses in place, and the pending syllable stays visible at the top of the candidate window. When the mixed Chinese-English typing fallback is also enabled, its ASCII buffer serves as this mode's pending reading: the candidate window and the front preview keep working, while automatic syllable chopping and the shorthand are handled by that fallback. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
+          "description" : "This mode accommodates users who want to type Zhuyin continuously from incomplete readings. Only takes effect with Zhuyin keyboards (any Zhuyin layout); cassette mode, SCPC (select-candidate-per-character) mode, and the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type Zhuyin symbols continuously to compose sentences: whenever the current syllable is finished and the next key belongs to a new syllable, that syllable is written into the composing buffer automatically, with no need to confirm each syllable with a tone key or the space bar (space stays the first-tone key in this mode; Tab, Enter and punctuation are what solidify a pending reading). Single initials work too: a run of single Zhuyin symbols is treated as a shorthand, and the candidate window lists whole-word candidates for it, longest first (ㄍㄋㄋ gives 狗男女). Shift plus a selection key chooses in place, and the pending syllable stays visible at the top of the candidate window. When the mixed Chinese-English typing fallback is also enabled, its ASCII buffer serves as this mode's pending reading: the candidate window and the front preview keep working, while automatic syllable chopping and the shorthand are handled by that fallback. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
           "shortTitle" : "Enable Furious Zhuyin (continuous zhuyin)"
         },
         "ja" : {
-          "description" : "この機能は、不完全な読みのまま連続して注音を入力したいユーザーのために提供されています。注音入力（任意の注音配列）でのみ有効で、弁音側の「弁音狂打ち」とは独立して切り替えられます（カセットモード、SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力には適用されません）。有効にすると、注音符号を連続して入力するだけで組句できます。現在の音節を入力し終えたところで次のキーが新しい音節に属する場合、その音節は自動的に組字器へ書き込まれ、音節ごとに声調キーやスペースキーで確定する必要はありません（スペースは本モードでも陰平キーです。前方の読みの確定には Tab／Enter／句読点が使えます）。声母だけの入力も可能です。連続した単一の注音符号は略打ちとして扱われ、候補ウィンドウに語の候補が即時表示されます（長い語が優先。例：ㄍㄋㄋ で「狗男女」）。Shift+選択キーでその場選択でき、未確定の音節は候補ウィンドウの上部に表示されます。中英混在入力のフォールバックも有効にしている場合、その ASCII バッファが本モードの未確定の読みとなります。候補ウィンドウと前方プレビューはそのまま機能し、自動音節分割と略打ちはそのフォールバック側が担います。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。",
+          "description" : "この機能は、不完全な読みのまま連続して注音を入力したいユーザーのために提供されています。注音入力（任意の注音配列）でのみ有効です（カセットモード、SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力には適用されません）。有効にすると、注音符号を連続して入力するだけで組句できます。現在の音節を入力し終えたところで次のキーが新しい音節に属する場合、その音節は自動的に組字器へ書き込まれ、音節ごとに声調キーやスペースキーで確定する必要はありません（スペースは本モードでも陰平キーです。前方の読みの確定には Tab／Enter／句読点が使えます）。声母だけの入力も可能です。連続した単一の注音符号は略打ちとして扱われ、候補ウィンドウに語の候補が即時表示されます（長い語が優先。例：ㄍㄋㄋ で「狗男女」）。Shift+選択キーでその場選択でき、未確定の音節は候補ウィンドウの上部に表示されます。中英混在入力のフォールバックも有効にしている場合、その ASCII バッファが本モードの未確定の読みとなります。候補ウィンドウと前方プレビューはそのまま機能し、自動音節分割と略打ちはそのフォールバック側が担います。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。",
           "shortTitle" : "注音狂打ちを有効化（連続注音入力）"
         },
         "zh-Hans" : {
-          "description" : "本开关是为了方便需要以不完整的读音连续进行注音打字的使用者。仅对注音输入（任一注音排列）生效，且与拼音侧之「拼音狂打」各自独立开关；对磁带、逐字选字（SCPC）、内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续键入注音符号即可组句：每当当前音节已经打完、而下一键属于新音节时，该音节会自动写入组字器，无需逐音节敲声调或空白键确认（空白键在此模式下仍是阴平键；固化前方读音另有 Tab、Enter 与标点三途）。只敲声母亦可：连续的单一注音符号会被视为简拼，候选窗即时列出整词候选、长词优先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+选字键」就地选字；未完成之音节仍显示于候选窗顶部。若同时启用「中英混合输入回退」，则该回退之 ASCII 缓冲区即本模式之未完成读音：候选窗与前方预览照常运作，惟自动切音节与简拼交由该回退处置。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
+          "description" : "本开关是为了方便需要以不完整的读音连续进行注音打字的使用者。仅对注音输入（任一注音排列）生效；对磁带、逐字选字（SCPC）、内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续键入注音符号即可组句：每当当前音节已经打完、而下一键属于新音节时，该音节会自动写入组字器，无需逐音节敲声调或空白键确认（空白键在此模式下仍是阴平键；固化前方读音另有 Tab、Enter 与标点三途）。只敲声母亦可：连续的单一注音符号会被视为简拼，候选窗即时列出整词候选、长词优先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+选字键」就地选字；未完成之音节仍显示于候选窗顶部。若同时启用「中英混合输入回退」，则该回退之 ASCII 缓冲区即本模式之未完成读音：候选窗与前方预览照常运作，惟自动切音节与简拼交由该回退处置。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
           "shortTitle" : "启用注音狂打（连续注音打字）"
         },
         "zh-Hant" : {
-          "description" : "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效，且與拼音側之「拼音狂打」各自獨立開關；對磁帶、逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
+          "description" : "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對磁帶、逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
           "shortTitle" : "啟用注音狂打（連續注音打字）"
         }
       },
@@ -2283,7 +2083,7 @@
       "key" : "kAcceptLeadingIntonations",
       "labels" : {
         "en" : {
-          "description" : "This feature accommodates certain typing mistakes that the intonation mark might be typed at first (which is sequentially wrong from a common sense that intonation marks are supposed to be used for confirming combinations). It won't work if the current parser is of (any) pinyin. Also, this feature won't work when an intonation override is possible (and enabled).",
+          "description" : "This feature accommodates certain typing mistakes that the intonation mark might be typed at first (which is sequentially wrong from a common sense that intonation marks are supposed to be used for confirming combinations). Also, this feature won't work when an intonation override is possible (and enabled).",
           "shortTitle" : "Accept leading intonations in rare cases"
         },
         "ja" : {
@@ -2291,11 +2091,11 @@
           "shortTitle" : "まれな場合には、音調記号の優先入力を許容する"
         },
         "zh-Hans" : {
-          "description" : "声调键是专门用来确认注音组合输入的，从常理上来讲只能在最后键入。然而，总是有人会失手将声调键前置键入。该防呆功能专门应对这种情形，但无法用于拼音输入模式，且其优先权比「以声调键覆写游标身后的汉字的声调」更低（除非后者被停用）。在启用中英混合输入回退时，该设定会被无视——中英混合输入回退永远不会接受声调前置键入。",
+          "description" : "声调键是专门用来确认注音组合输入的，从常理上来讲只能在最后键入。然而，总是有人会失手将声调键前置键入。该防呆功能专门应对这种情形，且其优先权比「以声调键覆写游标身后的汉字的声调」更低（除非后者被停用）。在启用中英混合输入回退时，该设定会被无视——中英混合输入回退永远不会接受声调前置键入。",
           "shortTitle" : "在个别情况下，允许声调前置键入"
         },
         "zh-Hant" : {
-          "description" : "聲調鍵是專門用來確認注音組合輸入的，從常理上來講只能在最後鍵入。然而，總是有人會失手將聲調鍵前置鍵入。該防呆功能專門應對這種情形，但無法用於拼音輸入模式，且其優先權比「以聲調鍵覆寫游標身後的漢字的聲調」更低（除非後者被停用）。在啟用中英混合輸入回退時，該設定會被無視——中英混合輸入回退永遠不會接受聲調前置鍵入。",
+          "description" : "聲調鍵是專門用來確認注音組合輸入的，從常理上來講只能在最後鍵入。然而，總是有人會失手將聲調鍵前置鍵入。該防呆功能專門應對這種情形，且其優先權比「以聲調鍵覆寫游標身後的漢字的聲調」更低（除非後者被停用）。在啟用中英混合輸入回退時，該設定會被無視——中英混合輸入回退永遠不會接受聲調前置鍵入。",
           "shortTitle" : "在個別情況下，允許聲調前置鍵入"
         }
       },
@@ -2953,66 +2753,6 @@
       "optionsKind" : null,
       "range" : null,
       "rawValue" : "ShouldNotFartInLieuOfBeep",
-      "type" : "bool"
-    },
-    {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kShowHanyuPinyinInCompositionBuffer",
-      "labels" : {
-        "en" : {
-          "shortTitle" : "Show Hanyu-Pinyin in the inline composition buffer"
-        },
-        "ja" : {
-          "shortTitle" : "弁音合併入力（入力緩衝列で音読みを漢語弁音に）"
-        },
-        "zh-Hans" : {
-          "shortTitle" : "拼音并击（组字区内显示汉语拼音）"
-        },
-        "zh-Hant" : {
-          "shortTitle" : "拼音並擊（組字區內顯示漢語拼音）"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "ShowHanyuPinyinInCompositionBuffer",
-      "type" : "bool"
-    },
-    {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kInlineDumpPinyinInLieuOfZhuyin",
-      "labels" : {
-        "en" : {
-          "description" : "Contents committed by Command+Option+Ctrl+Enter may vary depending on related behavior settings.",
-          "shortTitle" : "Commit Hanyu-Pinyin instead on Ctrl(+Option)+Command+Enter"
-        },
-        "ja" : {
-          "description" : "Command+Option+Ctrl+Enter で送り出したものは、それに関する作動設定次第です。",
-          "shortTitle" : "Ctrl(+Option)+Command+Enter で出すのを漢語弁音と変換"
-        },
-        "zh-Hans" : {
-          "description" : "借由 Command+Option+Ctrl+Enter 输出的内容受对应的行为设定所影响。",
-          "shortTitle" : "Ctrl(+Option)+Command+Enter 输出汉语拼音而非注音"
-        },
-        "zh-Hant" : {
-          "description" : "藉由 Command+Option+Ctrl+Enter 輸出的內容受對應的行為設定所影響。",
-          "shortTitle" : "Ctrl(+Option)+Command+Enter 輸出漢語拼音而非注音"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "InlineDumpPinyinInLieuOfZhuyin",
       "type" : "bool"
     },
     {
@@ -4615,34 +4355,6 @@
       "default" : true,
       "defaultsType" : "bool",
       "exchangeBlacklisted" : false,
-      "key" : "kUsingHotKeyPinyinZhuyinTypingSwitch",
-      "labels" : {
-        "en" : {
-          "shortTitle" : "Pinyin\/Zhuyin Typing Mode Switch"
-        },
-        "ja" : {
-          "shortTitle" : "弁音\/注音タイピングモード切替"
-        },
-        "zh-Hans" : {
-          "shortTitle" : "拼音\/注音打字模式切换"
-        },
-        "zh-Hant" : {
-          "shortTitle" : "拼音\/注音打字模式切換"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "UsingHotKeyPinyinZhuyinTypingSwitch",
-      "type" : "bool"
-    },
-    {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
       "key" : "kUsingHotKeyHalfWidthPunctuation",
       "labels" : {
         "en" : {
@@ -4955,9 +4667,6 @@
       "i18n:KeyboardLayout.Dachen26" : "Dachen 26 (libChewing)",
       "i18n:KeyboardLayout.DachenMicrosoftStandard" : "Dachen (Microsoft Standard \/ Wang \/ 01, etc.)",
       "i18n:KeyboardLayout.DachenTraditional" : "Dachen Trad.",
-      "i18n:KeyboardLayout.DualpinCustom" : "Custom Dualpin Scheme",
-      "i18n:KeyboardLayout.DualpinGBT17" : "GB\/T 34947-2017",
-      "i18n:KeyboardLayout.DualpinMSPY" : "Microsoft",
       "i18n:KeyboardLayout.Eten26" : "Eten 26",
       "i18n:KeyboardLayout.EtenTraditional" : "Eten Traditional",
       "i18n:KeyboardLayout.EtenTraditionalShort" : "Eten Trad.",
@@ -4967,16 +4676,10 @@
       "i18n:KeyboardLayout.MiTAC" : "MiTAC",
       "i18n:KeyboardLayout.Seigyou" : "Seigyou (JinYei)",
       "i18n:KeyboardLayout.Starlight" : "Starlight",
-      "i18n:TypingMethod.HanyuPinyinNumeral" : "Hanyu Pinyin with Numeral Intonation",
-      "i18n:TypingMethod.HualuoPinyinNumeral" : "Hualuo Pinyin with Numeral Intonation",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidCharacter" : "Only valid digits are allowed. E.g.: [1, 9] for the largest digit; [0, 9] for other digits.",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidInput" : "Invalid input.",
       "i18n:TypingMethod.RomanNumerals.ErrorValueOutOfRange" : "Value out of range (1-3999).",
-      "i18n:TypingMethod.RomanNumerals.Tooltip" : "Roman Numeral Input.",
-      "i18n:TypingMethod.SecondaryPinyinNumeral" : "Secondary Pinyin with Numeral Intonation",
-      "i18n:TypingMethod.UniversalPinyinNumeral" : "Universal Pinyin with Numeral Intonation",
-      "i18n:TypingMethod.WadeGilesPinyinNumeral" : "Wade-Giles Pinyin with Numeral Intonation",
-      "i18n:TypingMethod.YalePinyinNumeral" : "Yale Pinyin with Numeral Intonation"
+      "i18n:TypingMethod.RomanNumerals.Tooltip" : "Roman Numeral Input."
     },
     "ja" : {
       "i18n:KeyboardLayout.AlvinLiuImitative" : "劉又銘擬音注音配列",
@@ -4988,9 +4691,6 @@
       "i18n:KeyboardLayout.Dachen26" : "酷音大千 26 キー配列",
       "i18n:KeyboardLayout.DachenMicrosoftStandard" : "大千配列 (Microsoft 標準・王安・零壹など)",
       "i18n:KeyboardLayout.DachenTraditional" : "大千伝統",
-      "i18n:KeyboardLayout.DualpinCustom" : "カスタム双拼方案",
-      "i18n:KeyboardLayout.DualpinGBT17" : "GB\/T 34947-2017",
-      "i18n:KeyboardLayout.DualpinMSPY" : "Microsoft",
       "i18n:KeyboardLayout.Eten26" : "倚天形忘れ配列 (26 キー)",
       "i18n:KeyboardLayout.EtenTraditional" : "倚天伝統配列",
       "i18n:KeyboardLayout.EtenTraditionalShort" : "倚天伝統",
@@ -5000,16 +4700,10 @@
       "i18n:KeyboardLayout.MiTAC" : "神通配列",
       "i18n:KeyboardLayout.Seigyou" : "精業配列",
       "i18n:KeyboardLayout.Starlight" : "星光配列",
-      "i18n:TypingMethod.HanyuPinyinNumeral" : "漢語弁音 (ローマ字+数字音調)",
-      "i18n:TypingMethod.HualuoPinyinNumeral" : "中華ローマ弁音 (ローマ字+数字音調)",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidCharacter" : "有効な数字のみ許可されます。例：最上位桁は [1, 9]、他の桁は [0, 9]。",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidInput" : "無効な打込。",
       "i18n:TypingMethod.RomanNumerals.ErrorValueOutOfRange" : "範囲外の値（1-3999）。",
-      "i18n:TypingMethod.RomanNumerals.Tooltip" : "ローマ数字打込。",
-      "i18n:TypingMethod.SecondaryPinyinNumeral" : "国音二式 (ローマ字+数字音調)",
-      "i18n:TypingMethod.UniversalPinyinNumeral" : "汎用弁音 (ローマ字+数字音調)",
-      "i18n:TypingMethod.WadeGilesPinyinNumeral" : "ウェード式弁音 (ローマ字+数字音調)",
-      "i18n:TypingMethod.YalePinyinNumeral" : "イェール弁音 (ローマ字+数字音調)"
+      "i18n:TypingMethod.RomanNumerals.Tooltip" : "ローマ数字打込。"
     },
     "zh-Hans" : {
       "i18n:KeyboardLayout.AlvinLiuImitative" : "刘又铭拟音注音排列",
@@ -5021,9 +4715,6 @@
       "i18n:KeyboardLayout.Dachen26" : "酷音大千二十六键排列",
       "i18n:KeyboardLayout.DachenMicrosoftStandard" : "大千排列 (微软标准\/王安\/零壹\/仲鼎\/国乔)",
       "i18n:KeyboardLayout.DachenTraditional" : "大千传统",
-      "i18n:KeyboardLayout.DualpinCustom" : "自订双拼方案",
-      "i18n:KeyboardLayout.DualpinGBT17" : "GB\/T 34947-2017",
-      "i18n:KeyboardLayout.DualpinMSPY" : "微软双拼",
       "i18n:KeyboardLayout.Eten26" : "倚天忘形排列 (26 键)",
       "i18n:KeyboardLayout.EtenTraditional" : "倚天传统排列",
       "i18n:KeyboardLayout.EtenTraditionalShort" : "倚天传统",
@@ -5033,16 +4724,10 @@
       "i18n:KeyboardLayout.MiTAC" : "神通排列",
       "i18n:KeyboardLayout.Seigyou" : "精业排列",
       "i18n:KeyboardLayout.Starlight" : "星光排列",
-      "i18n:TypingMethod.HanyuPinyinNumeral" : "汉语拼音+数字标调",
-      "i18n:TypingMethod.HualuoPinyinNumeral" : "华罗拼音+数字标调",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidCharacter" : "仅允许有效数字。例如：首位数字为 [1, 9]；其他位数字为 [0, 9]。",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidInput" : "无效输入。",
       "i18n:TypingMethod.RomanNumerals.ErrorValueOutOfRange" : "数值超出范围（1-3999）。",
-      "i18n:TypingMethod.RomanNumerals.Tooltip" : "罗马数字输入。",
-      "i18n:TypingMethod.SecondaryPinyinNumeral" : "国音二式+数字标调",
-      "i18n:TypingMethod.UniversalPinyinNumeral" : "通用拼音+数字标调",
-      "i18n:TypingMethod.WadeGilesPinyinNumeral" : "韦氏拼音+数字标调",
-      "i18n:TypingMethod.YalePinyinNumeral" : "耶鲁拼音+数字标调"
+      "i18n:TypingMethod.RomanNumerals.Tooltip" : "罗马数字输入。"
     },
     "zh-Hant" : {
       "i18n:KeyboardLayout.AlvinLiuImitative" : "劉又銘擬音注音排列",
@@ -5054,9 +4739,6 @@
       "i18n:KeyboardLayout.Dachen26" : "酷音大千二十六鍵排列",
       "i18n:KeyboardLayout.DachenMicrosoftStandard" : "大千排列 (微軟標準\/王安\/零壹\/仲鼎\/國喬)",
       "i18n:KeyboardLayout.DachenTraditional" : "大千傳統",
-      "i18n:KeyboardLayout.DualpinCustom" : "自訂雙拼方案",
-      "i18n:KeyboardLayout.DualpinGBT17" : "GB\/T 34947-2017",
-      "i18n:KeyboardLayout.DualpinMSPY" : "微軟雙拼",
       "i18n:KeyboardLayout.Eten26" : "倚天忘形排列 (26 鍵)",
       "i18n:KeyboardLayout.EtenTraditional" : "倚天傳統排列",
       "i18n:KeyboardLayout.EtenTraditionalShort" : "倚天傳統",
@@ -5066,16 +4748,10 @@
       "i18n:KeyboardLayout.MiTAC" : "神通排列",
       "i18n:KeyboardLayout.Seigyou" : "精業排列",
       "i18n:KeyboardLayout.Starlight" : "星光排列",
-      "i18n:TypingMethod.HanyuPinyinNumeral" : "漢語拼音+數字標調",
-      "i18n:TypingMethod.HualuoPinyinNumeral" : "華羅拼音+數字標調",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidCharacter" : "僅允許有效數字。例如：首位數字為 [1, 9]；其他位數字為 [0, 9]。",
       "i18n:TypingMethod.RomanNumerals.ErrorInvalidInput" : "無效輸入。",
       "i18n:TypingMethod.RomanNumerals.ErrorValueOutOfRange" : "數值超出範圍（1-3999）。",
-      "i18n:TypingMethod.RomanNumerals.Tooltip" : "羅馬數字輸入。",
-      "i18n:TypingMethod.SecondaryPinyinNumeral" : "國音二式+數字標調",
-      "i18n:TypingMethod.UniversalPinyinNumeral" : "通用拼音+數字標調",
-      "i18n:TypingMethod.WadeGilesPinyinNumeral" : "韋氏拼音+數字標調",
-      "i18n:TypingMethod.YalePinyinNumeral" : "耶魯拼音+數字標調"
+      "i18n:TypingMethod.RomanNumerals.Tooltip" : "羅馬數字輸入。"
     }
   },
   "generator" : "InkstoneSharedCLI dump-userdef-metadata",

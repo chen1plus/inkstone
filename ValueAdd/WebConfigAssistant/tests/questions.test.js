@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { loadCore } = require('./core-loader');
 
-const ALL_TYPING = ['zhuyin', 'zhuyinmix', 'scpc', 'pinyin', 'pinyindualpin', 'cin', 'unsure'];
+const ALL_TYPING = ['zhuyin', 'zhuyinmix', 'scpc', 'cin', 'unsure'];
 // 來源清單一律取自執行期（不手抄——新增來源時本清單自動跟上）。
 const ALL_ORIGIN = loadCore().VCA.ORIGIN_VALUES.slice();
 
@@ -194,7 +194,7 @@ test('題庫：推薦值一律合法，且與 profile 之對位正確', function
     VCA.effectiveRecommended(byId['kUseRearCursorMode'], { origin: 'newbie', typing: 'zhuyin' }), null);
 });
 
-test('題庫：注音／拼音／雙拼排列之順序與標籤皆與設定介面同源', function () {
+test('題庫：注音排列之順序與標籤皆與設定介面同源', function () {
   const { VCA } = loadCore();
   const surface = JSON.parse(
     require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'assets', 'settings-surface.json'), 'utf8')
@@ -216,36 +216,15 @@ test('題庫：注音／拼音／雙拼排列之順序與標籤皆與設定介�
   );
   assert.deepStrictEqual(VCA.entryByKey('kKeyboardParser4Zhuyin').range, [0, 10]);
 
-  const pinyin = byId['kKeyboardParser4Pinyin'];
-  assert.ok(pinyin, '缺拼音排列一題');
-  assert.deepStrictEqual(
-    pinyin.choices.map(function (c) { return c.value; }),
-    surface.keyboardParsers.pinyin.map(function (p) { return p.value; })
-  );
-  assert.deepStrictEqual(
-    pinyin.choices.map(function (c) { return c.value; }), [100, 101, 102, 103, 104, 105]
-  );
-  assert.deepStrictEqual(VCA.entryByKey('kKeyboardParser4Pinyin').range, [100, 105]);
-
-  // 雙拼另立一槽（200…202）：拼音清單只列 100…105，雙拼於設定介面另有其下拉。
-  const dualpin = byId['kKeyboardParser4Dualpin'];
-  assert.ok(dualpin, '缺雙拼方案一題');
-  assert.deepStrictEqual(
-    dualpin.choices.map(function (c) { return c.value; }),
-    surface.keyboardParsers.dualpin.map(function (p) { return p.value; })
-  );
-  assert.deepStrictEqual(
-    dualpin.choices.map(function (c) { return c.value; }), [200, 201, 202]
-  );
-  assert.deepStrictEqual(VCA.entryByKey('kKeyboardParser4Dualpin').range, [200, 202]);
+  // 拼音與雙拼已自 app 移除：其題目不得再出現於題庫。
+  assert.strictEqual(byId['kKeyboardParser4Pinyin'], undefined, '不應再有拼音排列一題');
+  assert.strictEqual(byId['kKeyboardParser4Dualpin'], undefined, '不應再有雙拼方案一題');
 
   // 標籤鍵亦須與設定介面同源，且逐選項皆查得四語系之譯文。
   const expectedKeysByQuestion = {
     kKeyboardParser4Zhuyin: surface.keyboardParsers.zhuyin,
-    kKeyboardParser4Pinyin: surface.keyboardParsers.pinyin,
-    kKeyboardParser4Dualpin: surface.keyboardParsers.dualpin,
   };
-  for (const question of [zhuyin, pinyin, dualpin]) {
+  for (const question of [zhuyin]) {
     const expectedKeys = expectedKeysByQuestion[question.id];
     for (let i = 0; i < question.choices.length; i += 1) {
       assert.strictEqual(question.choices[i].i18nKey, expectedKeys[i].i18nKey);
@@ -258,8 +237,6 @@ test('題庫：注音／拼音／雙拼排列之順序與標籤皆與設定介�
   }
 
   // 分隔線：與設定介面所標者一致，且首項不插（清單之首無從標示分界）。
-  // 拼音族之首（100）與雙拼族之首（200，自訂雙拼）皆因此不插分隔，
-  // 惟設定介面之 dividerBefore 仍逐值保留 100 與 200（供 App 端過濾後判讀）。
   const separatorValues = function (question) {
     const out = [];
     for (let i = 0; i < question.choices.length; i += 1) {
@@ -268,9 +245,7 @@ test('題庫：注音／拼音／雙拼排列之順序與標籤皆與設定介�
     return out;
   };
   assert.deepStrictEqual(separatorValues(zhuyin), [7]);
-  assert.deepStrictEqual(separatorValues(pinyin), []);
-  assert.deepStrictEqual(separatorValues(dualpin), []);
-  assert.deepStrictEqual(surface.keyboardParsers.dividerBefore, [7, 100, 200]);
+  assert.deepStrictEqual(surface.keyboardParsers.dividerBefore, [7]);
 });
 
 test('題庫：分支依打字方式過濾', function () {
@@ -282,13 +257,11 @@ test('題庫：分支依打字方式過濾', function () {
   const scpc = idsOf('scpc');
   assert.ok(scpc.indexOf('kUseSCPCTypingMode') >= 0);
   assert.ok(scpc.indexOf('kEnforceSingleLineCandidateWindowLayout4SCPC') >= 0);
-  assert.strictEqual(scpc.indexOf('kKeyboardParser4Pinyin'), -1);
   assert.strictEqual(scpc.indexOf('kCassetteEnabled'), -1);
 
-  const pinyin = idsOf('pinyin');
-  assert.ok(pinyin.indexOf('kKeyboardParser4Pinyin') >= 0);
-  assert.strictEqual(pinyin.indexOf('kKeyboardParser4Zhuyin'), -1);
-  assert.strictEqual(pinyin.indexOf('kUseSCPCTypingMode'), -1);
+  const zhuyin = idsOf('zhuyin');
+  assert.ok(zhuyin.indexOf('kKeyboardParser4Zhuyin') >= 0);
+  assert.strictEqual(zhuyin.indexOf('kUseSCPCTypingMode'), -1);
 
   const cin = idsOf('cin');
   assert.ok(cin.indexOf('kCassetteEnabled') >= 0);
@@ -297,7 +270,7 @@ test('題庫：分支依打字方式過濾', function () {
 
   // 「還不確定」一律出題（超集）。
   const unsure = idsOf('unsure');
-  for (const id of scpc.concat(pinyin).concat(cin)) {
+  for (const id of scpc.concat(zhuyin).concat(cin)) {
     assert.ok(unsure.indexOf(id) >= 0, 'unsure 應為超集，卻缺：' + id);
   }
 });
@@ -386,106 +359,22 @@ test('題庫：「ㄅ半」之稱呼', function () {
   }
 });
 
-test('題庫：拼音之二分——「不是雙拼」與「雙拼」（事主 2026-10-13 裁定）', function () {
+test('題庫：拼音與雙拼之題目、加註皆已移除', function () {
   const { VCA } = loadCore();
   assert.deepStrictEqual(VCA.TYPING_VALUES, ALL_TYPING,
     '打字方式之諸值應與本測試之清單一致（次序即畫面之次序）');
-  assert.deepStrictEqual(VCA.TYPING_VALUES.slice(3, 5), ['pinyin', 'pinyindualpin'],
-    '「漢語拼音（雙拼）」應緊隨「漢語拼音（不是雙拼）」之後');
-  const expected = {
-    'zh-Hant': ['漢語拼音（不是雙拼）', '漢語拼音（雙拼）'],
-    'zh-Hans': ['汉语拼音（不是双拼）', '汉语拼音（双拼）'],
-    en: ['Hanyu Pinyin (not Dualpin)', 'Hanyu Pinyin (Dualpin)'],
-    ja: ['漢語弁音（双拼ではない）', '漢語弁音（双拼）'],
-  };
-  for (const lang of VCA.LANG_ORDER) {
-    assert.strictEqual(VCA.UI_STRINGS[lang]['typing.opt.pinyin'], expected[lang][0],
-      lang + ' 之「不是雙拼」一支未依裁定改稱');
-    assert.strictEqual(VCA.UI_STRINGS[lang]['typing.opt.pinyindualpin'], expected[lang][1],
-      lang + ' 之「雙拼」一支未依裁定新增');
-  }
-});
-
-test('題庫：「漢語拼音（雙拼）」之起始配置與分支（事主 2026-10-13 裁定）', function () {
-  const { VCA } = loadCore();
-  // 來源取「狂拼流拼音」——`newbie` 會由 `ORIGIN_VETOED_KEYS` 否決拼音狂打，測不出打字方式級之推薦。
-  function recommended(typing, id) {
-    const profile = { origin: 'pinyin', typing: typing };
-    const question = VCA.allQuestionsFor(profile, null)
-      .filter(function (q) { return q.id === id; })[0];
-    return question ? VCA.effectiveRecommended(question, profile) : undefined;
-  }
-  // 雙拼一支：指名微軟雙拼（`ofDualpinMSPY` ＝ 201）、啟用雙拼、並沿用拼音之狂打。
-  assert.strictEqual(recommended('pinyindualpin', 'kKeyboardParser4Dualpin'), 201,
-    '「漢語拼音（雙拼）」應預設微軟雙拼');
-  assert.strictEqual(recommended('pinyindualpin', 'kDualpinEnabledForPinyinTyping'), true,
-    '「漢語拼音（雙拼）」應預設啟用雙拼');
-  assert.strictEqual(recommended('pinyindualpin', 'kFuriousTypingEnabled4Pinyin'), true,
-    '「漢語拼音（雙拼）」仍屬連續拼音打字，應預設狂打');
-  // 「不是雙拼」一支：刻意停用雙拼（非「不表態」），而狂打照舊刻意開啟。
-  assert.strictEqual(recommended('pinyin', 'kDualpinEnabledForPinyinTyping'), false,
-    '「漢語拼音（不是雙拼）」應刻意停用雙拼');
-  assert.strictEqual(recommended('pinyin', 'kFuriousTypingEnabled4Pinyin'), true);
-  assert.strictEqual(recommended('pinyin', 'kKeyboardParser4Dualpin'), null,
-    '「不是雙拼」一支對雙拼方案不表態');
-  // `newbie` 之否決仍優先於打字方式級（既有裁定不因本次新增而動搖）。
-  const newbieProfile = { origin: 'newbie', typing: 'pinyindualpin' };
-  const furious = VCA.allQuestionsFor(newbieProfile, null)
-    .filter(function (q) { return q.id === 'kFuriousTypingEnabled4Pinyin'; })[0];
-  assert.strictEqual(VCA.effectiveRecommended(furious, newbieProfile), false,
-    '`newbie` 仍應否決拼音狂打');
-  // 分支：雙拼之二題只在拼音兩支露面。
-  for (const typing of ['pinyin', 'pinyindualpin']) {
-    const ids = allQuestions(stepsFor(VCA, 'newbie', typing)).map(function (q) { return q.id; });
-    assert.ok(ids.indexOf('kKeyboardParser4Dualpin') >= 0, typing + ' 應出「雙拼方案」');
-    assert.ok(ids.indexOf('kDualpinEnabledForPinyinTyping') >= 0, typing + ' 應出「啟用雙拼」');
-  }
-  for (const typing of ['zhuyin', 'zhuyinmix', 'scpc', 'cin']) {
-    const ids = allQuestions(stepsFor(VCA, 'newbie', typing)).map(function (q) { return q.id; });
-    assert.strictEqual(ids.indexOf('kKeyboardParser4Dualpin'), -1,
-      typing + ' 不應見到「雙拼方案」');
-    assert.strictEqual(ids.indexOf('kDualpinEnabledForPinyinTyping'), -1,
-      typing + ' 不應見到「啟用雙拼」');
-  }
-  // `unsure` 一律看得到全部題目（`isVisibleFor` 對 unsure／空字串繞過 `showForTyping` 之篩選）。
-  const unsure = allQuestions(stepsFor(VCA, 'newbie', 'unsure')).map(function (q) { return q.id; });
-  assert.ok(unsure.indexOf('kKeyboardParser4Dualpin') >= 0,
-    '「不確定」之使用者仍應看得到「雙拼方案」');
-  // 拼音排列一題仍只屬「不是雙拼」一支——雙拼開啟時該排列本即無用。
-  const plain = allQuestions(stepsFor(VCA, 'newbie', 'pinyin')).map(function (q) { return q.id; });
-  const dual = allQuestions(stepsFor(VCA, 'newbie', 'pinyindualpin')).map(function (q) { return q.id; });
-  assert.ok(plain.indexOf('kKeyboardParser4Pinyin') >= 0,
-    '「漢語拼音（不是雙拼）」仍應問拼音排列');
-  assert.strictEqual(dual.indexOf('kKeyboardParser4Pinyin'), -1,
-    '「漢語拼音（雙拼）」不應再問拼音排列');
-});
-
-test('題庫：雙拼之加註落在「打」步（事主 2026-10-13 裁定）', function () {
-  const { VCA } = loadCore();
-  assert.deepStrictEqual(VCA.NOTE_KEY_BY_TYPING, { pinyindualpin: 'typing.note.pinyindualpin' },
-    '打字方式之加註應只有雙拼一支');
-  assert.strictEqual(VCA.LINK_BY_TYPING.pinyindualpin.href,
-    'https://github.com/vChewing/vChewing.github.io/tree/main/valueadd/dualpin-schema-files',
-    '加註之連結應指向官網倉庫之方案檔');
-  for (const lang of VCA.LANG_ORDER) {
-    const note = VCA.UI_STRINGS[lang]['typing.note.pinyindualpin'];
-    const label = VCA.UI_STRINGS[lang]['typing.note.pinyindualpin.link'];
-    assert.ok(typeof note === 'string' && note.length > 0, lang + ' 缺雙拼之加註');
-    assert.ok(typeof label === 'string' && label.length > 0, lang + ' 缺加註之連結文案');
-    // 加註之兩項實質：編輯器之所在、以及方案檔之獲取處。
-    const mentionsScheme = note.indexOf('方案') >= 0 ||
-      note.indexOf('scheme') >= 0 || note.indexOf('Scheme') >= 0;
-    const mentionsEditor = note.indexOf('編輯') >= 0 || note.indexOf('编辑') >= 0 ||
-      note.indexOf('編輯器') >= 0 || note.indexOf('Editor') >= 0 || note.indexOf('editor') >= 0 ||
-      note.indexOf('編集') >= 0;
-    assert.ok(mentionsScheme, lang + ' 之加註未提及方案');
-    assert.ok(mentionsEditor, lang + ' 之加註未提及編輯器');
-  }
-  for (const typing of ['zhuyin', 'zhuyinmix', 'scpc', 'pinyin', 'cin', 'unsure']) {
+  assert.deepStrictEqual(VCA.NOTE_KEY_BY_TYPING, {}, '打字方式不應再有加註');
+  assert.deepStrictEqual(VCA.LINK_BY_TYPING, {}, '打字方式不應再有附帶連結');
+  for (const typing of ALL_TYPING) {
     assert.strictEqual(typeof VCA.NOTE_KEY_BY_TYPING[typing], 'undefined',
       typing + ' 不應有加註');
     assert.strictEqual(typeof VCA.LINK_BY_TYPING[typing], 'undefined',
       typing + ' 不應有連結');
+  }
+  const ids = allQuestions(stepsFor(VCA, 'newbie', 'unsure')).map(function (q) { return q.id; });
+  for (const gone of ['kKeyboardParser4Pinyin', 'kKeyboardParser4Dualpin',
+    'kDualpinEnabledForPinyinTyping', 'kFuriousTypingEnabled4Pinyin']) {
+    assert.strictEqual(ids.indexOf(gone), -1, gone + ' 不應再出題');
   }
 });
 
@@ -499,7 +388,6 @@ test('題庫：「注音組句＋中英混打」為「注音組句」之手足',
   assert.deepStrictEqual(mixed, plain, '手足之題目集應與「注音組句」完全相同');
   assert.ok(mixed.indexOf('kKeyboardParser4Zhuyin') >= 0, '注音排列一題應在');
   assert.strictEqual(mixed.indexOf('kUseSCPCTypingMode'), -1, '不應帶出逐字選字之題目');
-  assert.strictEqual(mixed.indexOf('kKeyboardParser4Pinyin'), -1, '不應帶出拼音排列之題目');
   assert.strictEqual(mixed.indexOf('kCassetteEnabled'), -1, '不應帶出磁帶之題目');
 
   // 兩者之唯一差異：混打回退之推薦值。
@@ -541,9 +429,9 @@ test('題庫：中英混打回退只為華碩與「注音組句＋中英混打�
   }
 });
 
-test('題庫：五個來源刻意啟用左右 Shift 切換英數（事主 2026-09-25 裁定）', function () {
+test('題庫：四個來源刻意啟用左右 Shift 切換英數（事主 2026-09-25 裁定）', function () {
   const { VCA } = loadCore();
-  const wanted = { msnewphonetic: true, kimo: true, goingime: true, asus: true, pinyin: true };
+  const wanted = { msnewphonetic: true, kimo: true, goingime: true, asus: true };
   const questions = VCA.allQuestionsFor({ origin: 'newbie', typing: 'unsure' }, null);
   for (const id of ['kTogglingAlphanumericalModeWithLShift', 'kTogglingAlphanumericalModeWithRShift']) {
     const question = questions.filter(function (q) { return q.id === id; })[0];
@@ -555,18 +443,18 @@ test('題庫：五個來源刻意啟用左右 Shift 切換英數（事主 2026-0
         origin + ' 之 ' + id + ' 推薦值不符裁定');
     }
   }
-  // 起始配置亦須帶上（現代系統），且狂拼流來源不因 Shift 之故而預設啟用混打回退。
-  const starter = VCA.starterFor({ origin: 'pinyin', typing: 'pinyin' }, 2700);
+  // 起始配置亦須帶上（現代系統），且該來源不因 Shift 之故而預設啟用混打回退。
+  const starter = VCA.starterFor({ origin: 'macoszhuyin', typing: 'unsure' }, 2700);
   assert.ok(starter.keys.indexOf('TogglingAlphanumericalModeWithLShift') >= 0);
   assert.ok(starter.keys.indexOf('TogglingAlphanumericalModeWithRShift') >= 0);
   assert.strictEqual(starter.values['MixedAlphanumericalEnabled'], false,
-    '狂拼流來源不應啟用混打回退（封閉性下該鍵仍在，惟值為出廠預設之 false）');
+    '該來源不應啟用混打回退（封閉性下該鍵仍在，惟值為出廠預設之 false）');
   assert.strictEqual(starter.namedKeys.indexOf('MixedAlphanumericalEnabled'), -1,
-    '該鍵不應由狂拼流來源指名');
+    '該鍵不應由此來源指名');
   assert.ok(starter.resetKeys.indexOf('MixedAlphanumericalEnabled') >= 0,
     '該鍵應列於「回歸出廠預設」之一段');
   // 兩鍵之 metadata 為 minimumOS 10.15：舊系統之起始配置不得含之。
-  const oldStarter = VCA.starterFor({ origin: 'pinyin', typing: 'pinyin' }, 1009);
+  const oldStarter = VCA.starterFor({ origin: 'macoszhuyin', typing: 'unsure' }, 1009);
   assert.strictEqual(oldStarter.keys.indexOf('TogglingAlphanumericalModeWithLShift'), -1);
   assert.strictEqual(oldStarter.keys.indexOf('TogglingAlphanumericalModeWithRShift'), -1);
 });
@@ -652,7 +540,7 @@ test('起始配置：選字窗內之空白鍵除「全新使用者」外皆屬�
 test('題庫：選字鍵之逐來源預設值（事主 2026-09-25 裁定）', function () {
   const { VCA } = loadCore();
   // 事主之清單：微軟新注音／ㄅ半／小麥注音／奇摩／OpenVanilla／自然／華碩 ⇒ 123456789；
-  // CIN（所有字根類）⇒ 1234567890；macOS 內建注音／漢音／狂拼流 ⇒ 123456；其餘 ⇒ 123456。
+  // CIN（所有字根類）⇒ 1234567890；macOS 內建注音／漢音 ⇒ 123456；其餘 ⇒ 123456。
   const nine = ['msnewphonetic', 'mcbpmf', 'kimo', 'ov', 'goingime', 'asus'];
   const ten = '1234567890';
   const six = '123456';
@@ -769,37 +657,6 @@ test('題庫：起始配置之封閉性——任兩組配置所寫入之鍵集�
   }
 });
 
-test('題庫：狂拼流來源之並列產品名（四語系）', function () {
-  const { VCA } = loadCore();
-  const required = {
-    // P271：末項由「Rime」改稱「Rime 拼音」——本 phase 新增「Rime 注音」一來源之後，
-    // 裸「Rime」在並列清單內即成歧義（拼音方案？抑或整個 Rime 家族？）。
-    'zh-Hant': ['狂拼流漢語拼音輸入法', '微軟拼音', '微信輸入法', '搜狗拼音', '昇陽拼音', '智能狂拼', '紫光拼音', 'Rime 拼音'],
-    'zh-Hans': ['狂拼流汉语拼音输入法', '微软拼音', '微信输入法', '搜狗拼音', '升阳拼音', '智能狂拼', '紫光拼音', 'Rime 拼音'],
-    en: ['Furious-typing Hanyu Pinyin IMEs', 'Microsoft Pinyin', 'WeType', 'Sogou Pinyin', 'SunPinyin', 'ChineseStar', 'Ziguang Pinyin', 'Rime Pinyin'],
-    ja: ['狂拼流の漢語弁音入力', 'Microsoft Pinyin', 'WeType', 'Sogou Pinyin', 'SunPinyin', 'ChineseStar', '紫光拼音', 'Rime 弁音'],
-  };
-  for (const lang of VCA.LANG_ORDER) {
-    const label = VCA.UI_STRINGS[lang]['origin.opt.pinyin'];
-    for (const term of required[lang]) {
-      assert.ok(label.indexOf(term) >= 0, lang + ' 之來源標籤缺「' + term + '」：' + label);
-    }
-  }
-  // 短名（內文與配置名用）不含並列清單，且僅長標籤者方有。
-  assert.deepStrictEqual(Object.keys(VCA.ORIGIN_SHORT_NAME_KEY), ['pinyin']);
-  for (const lang of VCA.LANG_ORDER) {
-    const short = VCA.UI_STRINGS[lang]['origin.short.pinyin'];
-    assert.ok(typeof short === 'string' && short.length > 0, lang + ' 缺狂拼流之短名');
-    assert.strictEqual(short.indexOf('／') >= 0 || short.indexOf('/') >= 0, false,
-      lang + ' 之短名不應含並列清單：' + short);
-    assert.ok(VCA.UI_STRINGS[lang]['origin.opt.pinyin'].indexOf(short) >= 0,
-      lang + ' 之短名應為全名之子字串：' + short);
-  }
-  // 配置名用之（`summary.starterTitle` 之 %1）。
-  const starter = VCA.starterFor({ origin: 'pinyin', typing: 'pinyin' }, 2700);
-  assert.strictEqual(starter.origin, 'pinyin');
-});
-
 test('題庫：只用 SettingsUI／SettingsCocoa 曝露給使用者之選項', function () {
   const { VCA } = loadCore();
   const surface = JSON.parse(
@@ -813,7 +670,7 @@ test('題庫：只用 SettingsUI／SettingsCocoa 曝露給使用者之選項', f
   // 事主明示移除者，須確實不在題庫內。
   for (const banned of [
     'kCandidateTextFontName', 'kAssociatedPhrasesEnabled', 'kCurrencyNumeralsEnabled',
-    'kHalfWidthPunctuationEnabled', 'kPinyinTypingEnabled',
+    'kHalfWidthPunctuationEnabled',
   ]) {
     assert.strictEqual(asked.indexOf(banned), -1, '事主明示移除之選項仍在題庫內：' + banned);
   }
@@ -854,10 +711,9 @@ test('schema：系統版本碼之解析（整數編碼，避免 10.9 ＞ 10.15 �
   assert.ok(VCA.osVersionCodeFromDouble(10.15) > VCA.osVersionCodeFromDouble(10.9));
 });
 
-test('題庫：狂打開關之逐方案定值——注音各方案刻意關閉狂注（Rime 注音／搜狗注音／超注音除外）、拼音各方案刻意開啟狂拼', function () {
+test('題庫：狂打開關之逐方案定值——注音各方案刻意關閉狂注（Rime 注音／搜狗注音／超注音除外）', function () {
   const { VCA } = loadCore();
   const KEY_ZHUYIN = 'FuriousTypingEnabled4Zhuyin';
-  const KEY_PINYIN = 'FuriousTypingEnabled4Pinyin';
   const ZHUYIN_TYPINGS = ['zhuyin', 'zhuyinmix', 'scpc'];
   // P271：`rimezhuyin`（Rime 注音／搜狗注音／超注音）係**經事主核定之例外**——其狂注開關由
   // `ORIGIN_FORCED_KEYS`（來源級強制）指名為 true。見同檔之另一支測試。
@@ -868,7 +724,6 @@ test('題庫：狂打開關之逐方案定值——注音各方案刻意關閉�
   // 兩鍵皆須在全集內——否則起始配置**根本不寫它們**，使用者機器上既有的值會殘留。
   const universe = VCA.starterUniverse(2700).map(function (q) { return q.entry.rawValue; });
   assert.ok(universe.indexOf(KEY_ZHUYIN) >= 0, '狂注開關不在起始配置之全集內');
-  assert.ok(universe.indexOf(KEY_PINYIN) >= 0, '狂拼開關不在起始配置之全集內');
 
   // 注音各方案（三種打字方式 × 全部來源）：狂注開關須**指名**為 false（值等於出廠預設亦須指名）。
   for (const typing of ZHUYIN_TYPINGS) {
@@ -883,38 +738,20 @@ test('題庫：狂打開關之逐方案定值——注音各方案刻意關閉�
     }
   }
 
-  // 拼音方案（`newbie` 以外之全部來源）：狂拼開關須指名為 true。
-  // `newbie` 為經核定之例外——見下段（來源級否決）。
-  for (const origin of ALL_ORIGIN) {
-    if (origin === 'newbie') continue;
-    const starter = VCA.starterFor({ origin: origin, typing: 'pinyin' }, 2700);
-    assert.ok(starter.namedKeys.indexOf(KEY_PINYIN) >= 0, origin + '/pinyin：狂拼開關未被指名');
-    assert.strictEqual(starter.values[KEY_PINYIN], true, origin + '/pinyin：狂拼開關之值非 true');
-    // 拼音方案之狂注開關：**值恆為 false**（出廠預設）——或由來源級之推薦值指名關閉
-    //（如「狂拼流」以外之注音系來源而打字方式為拼音者），或落於「回歸」段；
-    // 二者之值相同，故僅斷言值、不限定其段。
-    // P271：`rimezhuyin` 之強制不問打字方式 ⇒ 其狂注開關即便打字方式為拼音亦指名為 true。
-    assert.strictEqual(starter.values[KEY_ZHUYIN], origin === 'rimezhuyin',
-      origin + '/pinyin：狂注開關之值不符');
-  }
-
-  // 打字方式「還不確定」時，仍以來源判其派別：注音系來源須指名關閉、狂拼流來源須指名開啟。
+  // 打字方式「還不確定」時，仍以來源判其派別：注音系來源須指名關閉。
   for (const origin of ZHUYIN_ORIGINS) {
     const starter = VCA.starterFor({ origin: origin, typing: 'unsure' }, 2700);
     assert.ok(starter.namedKeys.indexOf(KEY_ZHUYIN) >= 0, origin + '/unsure：狂注開關未被指名');
     assert.strictEqual(starter.values[KEY_ZHUYIN], origin === 'rimezhuyin');
   }
-  const pinyinUnsure = VCA.starterFor({ origin: 'pinyin', typing: 'unsure' }, 2700);
-  assert.ok(pinyinUnsure.namedKeys.indexOf(KEY_PINYIN) >= 0, 'pinyin/unsure：狂拼開關未被指名');
-  assert.strictEqual(pinyinUnsure.values[KEY_PINYIN], true);
 });
 
-test('題庫：全新使用者（newbie）現階段刻意停用狂打特性——兩鍵皆指名關閉', function () {
+test('題庫：全新使用者（newbie）現階段刻意停用狂打特性——該鍵指名關閉', function () {
   const { VCA } = loadCore();
-  const KEYS = ['FuriousTypingEnabled4Pinyin', 'FuriousTypingEnabled4Zhuyin'];
-  const NEWBIE_TYPINGS = ['zhuyin', 'zhuyinmix', 'scpc', 'pinyin', 'cin', 'unsure'];
+  const KEYS = ['FuriousTypingEnabled4Zhuyin'];
+  const NEWBIE_TYPINGS = ['zhuyin', 'zhuyinmix', 'scpc', 'cin', 'unsure'];
 
-  // 來源級否決優先於打字方式級之一般規則：故 newbie ＋ 任何打字方式皆停用（含 pinyin）。
+  // 來源級否決優先於打字方式級之一般規則：故 newbie ＋ 任何打字方式皆停用。
   for (const typing of NEWBIE_TYPINGS) {
     const starter = VCA.starterFor({ origin: 'newbie', typing: typing }, 2700);
     for (const key of KEYS) {
@@ -925,24 +762,24 @@ test('題庫：全新使用者（newbie）現階段刻意停用狂打特性—�
     }
   }
 
-  // 對照組：同一打字方式下、非 newbie 之來源不受否決（拼音方案仍刻意開啟狂拼）。
-  const kimo = VCA.starterFor({ origin: 'kimo', typing: 'pinyin' }, 2700);
-  assert.strictEqual(kimo.values['FuriousTypingEnabled4Pinyin'], true);
-  assert.strictEqual(kimo.namedKeys.indexOf('FuriousTypingEnabled4Pinyin') >= 0, true);
+  // 對照組：非 newbie 之注音來源不受否決（一般規則仍是刻意關閉、指名為 false）。
+  const kimo = VCA.starterFor({ origin: 'kimo', typing: 'zhuyin' }, 2700);
+  assert.strictEqual(kimo.values['FuriousTypingEnabled4Zhuyin'], false);
+  assert.strictEqual(kimo.namedKeys.indexOf('FuriousTypingEnabled4Zhuyin') >= 0, true);
 
   // 否決之鍵仍屬全集（否決＝指名為 false，而非不予輸出）。
   const universe = VCA.starterUniverse(2700).map(function (q) { return q.entry.rawValue; });
   for (const key of KEYS) assert.ok(universe.indexOf(key) >= 0, key + ' 不在全集內');
 
 
-test('題庫：狂打雙開關之跨層體現（P271 第 1 項之查核固化物）', function () {
+test('題庫：狂打開關之跨層體現（P271 第 1 項之查核固化物）', function () {
   const { VCA } = loadCore();
   const nodePath = require('node:path');
   const readAsset = function (name) {
     return JSON.parse(require('node:fs').readFileSync(
       nodePath.join(__dirname, '..', 'assets', name), 'utf8'));
   };
-  const NEW_KEYS = ['kFuriousTypingEnabled4Pinyin', 'kFuriousTypingEnabled4Zhuyin'];
+  const NEW_KEYS = ['kFuriousTypingEnabled4Zhuyin'];
   const OLD_KEY = 'kFuriousTypingEnabled';
 
   // 三層真源：① 設定介面曝露面（掃 SettingsUI 源碼生成）、② 後設資料、③ 題庫。
@@ -1041,7 +878,7 @@ test('題庫：新來源之標籤（四語系）與其配置名（P271 第 3 項
   }
   // 與鄰近各項之標籤互異（免複製貼上之誤）。
   for (const lang of VCA.LANG_ORDER) {
-    for (const other of ['origin.opt.pinyin', 'origin.opt.newbie', 'origin.opt.cin']) {
+    for (const other of ['origin.opt.ov', 'origin.opt.newbie', 'origin.opt.cin']) {
       assert.notStrictEqual(VCA.UI_STRINGS[lang][key], VCA.UI_STRINGS[lang][other],
         lang + ' 之新標籤與 ' + other + ' 相同');
     }

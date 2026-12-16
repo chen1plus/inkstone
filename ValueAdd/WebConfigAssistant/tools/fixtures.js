@@ -38,14 +38,6 @@ const SCENARIOS = [
     manualAnswers: {},
   },
   {
-    name: 'pinyin-newbie',
-    title: '全新使用者（漢語拼音）',
-    description: '由墨硯輸入法配置助手生成：全新使用者，以漢語拼音打字。',
-    profile: { origin: 'newbie', typing: 'pinyin' },
-    fillAllPages: true,
-    manualAnswers: { UseAftermarketCoreLexicon: true },
-  },
-  {
     name: 'minimal-sparse',
     title: '極簡包（只表態一項）',
     description: '由墨硯輸入法配置助手生成：只調整了選字窗字號一項，其餘一概不動。',

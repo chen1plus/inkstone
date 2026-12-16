@@ -4,8 +4,8 @@
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsUI",
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
-  "scannedFileCount": 36,
-  "count": 119,
+  "scannedFileCount": 34,
+  "count": 111,
   "keys": [
     "kAcceptLeadingIntonations",
     "kAllowRescoringSingleKanjiCandidates",
@@ -40,8 +40,6 @@
     "kDisableIMKSwiftServerControllerPruning",
     "kDisableSegmentedThickUnderlineInMarkingModeForManagedClients",
     "kDodgeInvalidEdgeCandidateCursorPosition",
-    "kDualpinEnabledForPinyinTyping",
-    "kDualpinSchemaJSON",
     "kEnableCandidateWindowAnimation",
     "kEnableLatchedAlnumStateInMixedAlnumMode",
     "kEnforceETenDOSCandidateSequence",
@@ -53,15 +51,11 @@
     "kFilterFactoryKanjisOfNonCurrentInputMode",
     "kFilterNonCNSReadingsForCHTInput",
     "kForceCassetteChineseConversion",
-    "kFuriousTypingEnabled4Pinyin",
     "kFuriousTypingEnabled4Zhuyin",
     "kHardenVerticalPunctuations",
-    "kInlineDumpPinyinInLieuOfZhuyin",
     "kIsDebugModeEnabled",
     "kKanjiConversionPreferences",
     "kKeepReadingUponCompositionError",
-    "kKeyboardParser4Dualpin",
-    "kKeyboardParser4Pinyin",
     "kKeyboardParser4Zhuyin",
     "kMinCellWidthForHorizontalMatrix",
     "kMixedAlnumJudgeReadingsBySequentialRawKeyOrder",
@@ -83,7 +77,6 @@
     "kShouldAutoReloadUserDataFiles",
     "kShouldNotFartInLieuOfBeep",
     "kShowCodePointInCandidateUI",
-    "kShowHanyuPinyinInCompositionBuffer",
     "kShowModeDescriptionOnActivatingServer",
     "kShowNotificationsWhenTogglingCapsLock",
     "kShowNotificationsWhenTogglingEisu",
@@ -123,15 +116,12 @@
     "kUsingHotKeyHalfWidthPunctuation",
     "kUsingHotKeyInputMode",
     "kUsingHotKeyKanjiConversionMode",
-    "kUsingHotKeyPinyinZhuyinTypingSwitch",
     "kUsingHotKeyRevLookup",
     "kUsingHotKeySCPC"
   ],
   "keyboardParsers": {
     "dividerBefore": [
-      7,
-      100,
-      200
+      7
     ],
     "zhuyin": [
       {
@@ -188,55 +178,6 @@
         "name": "ofAlvinLiu",
         "value": 10,
         "i18nKey": "i18n:KeyboardLayout.AlvinLiuImitative"
-      }
-    ],
-    "pinyin": [
-      {
-        "name": "ofHanyuPinyin",
-        "value": 100,
-        "i18nKey": "i18n:TypingMethod.HanyuPinyinNumeral"
-      },
-      {
-        "name": "ofSecondaryPinyin",
-        "value": 101,
-        "i18nKey": "i18n:TypingMethod.SecondaryPinyinNumeral"
-      },
-      {
-        "name": "ofYalePinyin",
-        "value": 102,
-        "i18nKey": "i18n:TypingMethod.YalePinyinNumeral"
-      },
-      {
-        "name": "ofHualuoPinyin",
-        "value": 103,
-        "i18nKey": "i18n:TypingMethod.HualuoPinyinNumeral"
-      },
-      {
-        "name": "ofUniversalPinyin",
-        "value": 104,
-        "i18nKey": "i18n:TypingMethod.UniversalPinyinNumeral"
-      },
-      {
-        "name": "ofWadeGilesPinyin",
-        "value": 105,
-        "i18nKey": "i18n:TypingMethod.WadeGilesPinyinNumeral"
-      }
-    ],
-    "dualpin": [
-      {
-        "name": "ofDualpinCustom",
-        "value": 200,
-        "i18nKey": "i18n:KeyboardLayout.DualpinCustom"
-      },
-      {
-        "name": "ofDualpinMSPY",
-        "value": 201,
-        "i18nKey": "i18n:KeyboardLayout.DualpinMSPY"
-      },
-      {
-        "name": "ofDualpinGBT17",
-        "value": 202,
-        "i18nKey": "i18n:KeyboardLayout.DualpinGBT17"
       }
     ]
   }

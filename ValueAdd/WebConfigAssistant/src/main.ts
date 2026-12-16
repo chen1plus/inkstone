@@ -193,8 +193,7 @@ namespace VCA {
       if (noteKey) container.appendChild(el("div", "vca-note-box", t(noteKey)));
     }
 
-    // 「打」步：打字方式若有加註（如「漢語拼音（雙拼）」⇒ 雙拼方案編輯器之所在與方案檔之
-    // 出處），即顯示於題目之下——該步正是雙拼方案被選定之處（見 `NOTE_KEY_BY_TYPING`）。
+    // 「打」步：打字方式若有加註，即顯示於題目之下（見 `NOTE_KEY_BY_TYPING`）。
     if (step.id === "method") {
       var typingNoteKey = NOTE_KEY_BY_TYPING[state.profile.typing];
       if (typingNoteKey) {
@@ -436,7 +435,7 @@ namespace VCA {
   /// 索引**一律取整份題庫**（且以「還不確定」之超集取之），而非當前流程或當前 profile
   /// 可見之頁面——快速路線上逐項頁面並不在流程內，而起始配置之「回歸」段更會觸及當前
   /// profile 根本不出題之鍵（如注音使用者之磁帶鍵），若只索引當前可見者，摘要表與預覽表
-  /// 就會在那些鍵上退回 `formatValue`，把注音／拼音排列之類的選項印成裸數字（如 100）。
+  /// 就會在那些鍵上退回 `formatValue`，把注音排列之類的選項印成裸數字。
   /// 標籤之正確性與流程模式、分支皆無關，故索引亦不應隨之增減。
   function questionIndexByRawValue(): { [rawValue: string]: Question } {
     var table: { [rawValue: string]: Question } = {};
@@ -457,7 +456,7 @@ namespace VCA {
   /// 兩欄表（偏好選項／將寫入的值）：摘要頁與起始配置頁共用。
   ///
   /// 值之呈現一律優先走題目自身之選項標籤（`labelForValue`）——`UserDef.metaData.options`
-  /// 未收錄者（注音／拼音排列之選單名稱即為一例）若逕以 `formatValue` 印出即為裸數字。
+  /// 未收錄者（注音排列之選單名稱即為一例）若逕以 `formatValue` 印出即為裸數字。
   function preferenceTable(rows: PreferenceRow[]): HTMLElement {
     var questionIndex = questionIndexByRawValue();
     var table = el("table", "vca-table", null);
@@ -711,7 +710,7 @@ namespace VCA {
 
   /// 當前來源之顯示名（未表態者回「自訂配置」之語意）。
   ///
-  /// 標籤過長者（如並列七款產品之「狂拼流漢語拼音輸入法」）取短名——內文與配置名皆然；
+  /// 標籤過長者取短名（見 `ORIGIN_SHORT_NAME_KEY`）——內文與配置名皆然；
   /// 該短名僅供**引用**，題目之選項仍顯示全名。
   function originDisplayName(): string {
     if (!state.profile.origin) return t("summary.defaultTitle");

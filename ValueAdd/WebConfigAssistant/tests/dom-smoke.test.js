@@ -304,7 +304,7 @@ function starterRadios(dom) {
 /// 於指定題目（`vca-group-<questionId>`）內點選含某片段之選項。
 ///
 /// 非用 `pickRadio` 不可者：背景頁同時有「來源」與「打字方式」兩題，同一片段
-/// （如「漢語拼音」）可能同時命中兩題之選項。
+/// （如「注音」）可能同時命中兩題之選項。
 function pickRadioIn(dom, questionId, fragment) {
   const radios = findByTag(contentOf(dom), 'input').filter(function (input) {
     return input.type === 'radio' && String(input.name) === 'vca-group-' + questionId;
@@ -357,7 +357,6 @@ test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', funct
   const methodText = contentOf(dom).textContent;
   assert.ok(methodText.indexOf('模擬 90 年代前期注音逐字選字輸入風格') >= 0, 'SCPC 分支題目應出現');
   assert.ok(methodText.indexOf('注音排列') >= 0, '注音排列一題應出現');
-  assert.strictEqual(methodText.indexOf('拼音輸入種類'), -1, '拼音排列一題應被分支濾除');
   assert.strictEqual(methodText.indexOf('磁帶'), -1, '磁帶一題應被分支濾除');
 
   // 逐頁勾「以推薦值補齊」：配置包即應含各頁之處方。
@@ -393,14 +392,12 @@ test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', funct
   assert.strictEqual(parsed['UseHorizontalCandidateList'], false);
   // 「以推薦值補齊」之語意：該頁未答者以推薦值補之；無推薦值者以**出廠預設值**補之
   //（此為明示且逐頁之行為，故逐頁之未答項皆會被寫入）。
-  assert.strictEqual(parsed['InlineDumpPinyinInLieuOfZhuyin'], false);
   assert.ok(typeof parsed['CandidateListTextSize'] === 'number');
   // 未勾「以推薦值補齊」之頁面（進階）：一個鍵都不得輸出。
   assert.strictEqual(typeof parsed['_DebugMode'], 'undefined');
   assert.strictEqual(typeof parsed['UsingHotKeySCPC'], 'undefined');
-  // 分支題目（拼音排列、磁帶）之**作答**不得出現；惟兩鍵屬起始配置之鍵全集，故以
+  // 分支題目（磁帶）之**作答**不得出現；惟該鍵屬起始配置之鍵全集，故以
   // 「回歸出廠預設」之身分入包（此即封閉性：換人套用時不留前一位使用者之痕跡）。
-  assert.strictEqual(parsed['KeyboardParser4Pinyin'], 100, '回歸段應為出廠預設');
   assert.strictEqual(parsed['CassetteEnabled'], false, '回歸段應為出廠預設');
   // 全集之外者仍一概不碰（進階頁未勾「以推薦值補齊」者亦然）。
   assert.strictEqual(typeof parsed['_DebugMode'], 'undefined');
@@ -584,7 +581,7 @@ test('冒煙：逐項取消回歸時，非ㄅ半之配置亦不寫入題庫外�
   assert.strictEqual(lean['UseRearCursorMode'], false, '指名者仍須寫入');
 });
 
-test('冒煙：「注音組句＋中英混打」帶出混打回退；狂拼流來源之配置名用短名', function () {
+test('冒煙：「注音組句＋中英混打」帶出混打回退', function () {
   const { dom } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '我是全新使用者'));
@@ -598,78 +595,6 @@ test('冒煙：「注音組句＋中英混打」帶出混打回退；狂拼流�
   assert.strictEqual(row[1], '啟用');
   clickNext(dom); // 摘要
   assert.strictEqual(presetObject(dom)['MixedAlphanumericalEnabled'], true);
-
-  // 狂拼流來源：選項顯示全名，內文與配置名用短名。
-  const { dom: dom2 } = bootApp('?lang=zh-Hant');
-  clickNext(dom2); // background
-  const background = contentOf(dom2).textContent;
-  assert.ok(background.indexOf('狂拼流漢語拼音輸入法（微軟拼音／微信輸入法／搜狗拼音／昇陽拼音／智能狂拼／紫光拼音／Rime 拼音）') >= 0,
-    '來源一項應並列產品名：' + background.slice(0, 400));
-  assert.ok(pickRadioIn(dom2, 'origin', '狂拼流'));
-  assert.ok(pickRadioIn(dom2, 'typing', '漢語拼音'));
-  clickNext(dom2); // starter
-  const lead = contentOf(dom2).textContent;
-  assert.ok(lead.indexOf('您原本使用的是「狂拼流漢語拼音輸入法」') >= 0,
-    '起始配置頁之內文應用短名：' + lead.slice(0, 300));
-  starterRadios(dom2)[1].click();
-  clickNext(dom2); // 摘要
-  const parsed = presetObject(dom2);
-  assert.strictEqual(parsed.__UserDefMeta.title, '狂拼流漢語拼音輸入法的起始配置',
-    '配置名應用短名');
-  // 兩條 Shift 鍵亦應寫入（現代系統；測試環境之 UA 為 10.15.7）。
-  assert.strictEqual(parsed['TogglingAlphanumericalModeWithLShift'], true);
-  assert.strictEqual(parsed['TogglingAlphanumericalModeWithRShift'], true);
-});
-
-test('冒煙：雙拼之加註只為「漢語拼音（雙拼）」而落於「打」步（事主 2026-10-13 裁定）', function () {
-  const { dom } = bootApp('?lang=zh-Hant');
-  clickNext(dom); // background
-  assert.ok(pickRadioIn(dom, 'origin', '狂拼流'));
-  assert.ok(pickRadioIn(dom, 'typing', '漢語拼音（雙拼）'),
-    '打字方式一題應有「漢語拼音（雙拼）」');
-  clickNext(dom); // starter
-  starterRadios(dom)[1].click(); // 套用
-  assert.ok(gotoDetailStep(dom, '打字方式'), '應可抵達「打」步');
-
-  // 加註：提及編輯器之所在與方案檔之獲取處，並附一條連結。
-  const notes = contentOf(dom).querySelectorAll('.vca-note-box');
-  assert.strictEqual(notes.length, 1, '「打」步應恰有一則加註');
-  const note = notes[0];
-  assert.ok(note.textContent.indexOf('雙拼方案編輯器') >= 0,
-    '加註應提及雙拼方案編輯器：' + note.textContent);
-  assert.ok(note.textContent.indexOf('方案檔') >= 0,
-    '加註應說明方案檔之獲取處：' + note.textContent);
-  const links = findByTag(note, 'a');
-  assert.strictEqual(links.length, 1, '加註應恰附一條連結');
-  assert.strictEqual(links[0].href,
-    'https://github.com/vChewing/vChewing.github.io/tree/main/valueadd/dualpin-schema-files',
-    '連結應指向官網倉庫之方案檔');
-
-  // 同頁之兩題應已依推薦值預選：微軟雙拼、且啟用雙拼。
-  const radiosOf = function (questionId) {
-    return findByTag(contentOf(dom), 'input').filter(function (input) {
-      return input.type === 'radio' && String(input.name) === 'vca-group-' + questionId;
-    });
-  };
-  const dualpinChecked = radiosOf('kKeyboardParser4Dualpin').filter(function (r) { return r.checked; })[0];
-  assert.ok(dualpinChecked, '「雙拼方案」應已預選');
-  assert.ok(dualpinChecked.parentNode.textContent.indexOf('微軟雙拼') >= 0,
-    '「雙拼方案」應預選微軟雙拼：' + dualpinChecked.parentNode.textContent);
-  const enabledChecked = radiosOf('kDualpinEnabledForPinyinTyping').filter(function (r) { return r.checked; })[0];
-  assert.ok(enabledChecked, '「啟用雙拼」應已預選');
-  assert.strictEqual(enabledChecked.parentNode.textContent.indexOf('啟用'), 0,
-    '「啟用雙拼」應預選「啟用」：' + enabledChecked.parentNode.textContent);
-
-  // 對照組：「漢語拼音（不是雙拼）」之「打」步不應出現該加註。
-  const { dom: dom2 } = bootApp('?lang=zh-Hant');
-  clickNext(dom2); // background
-  assert.ok(pickRadioIn(dom2, 'origin', '狂拼流'));
-  assert.ok(pickRadioIn(dom2, 'typing', '漢語拼音（不是雙拼）'));
-  clickNext(dom2); // starter
-  starterRadios(dom2)[1].click(); // 套用
-  assert.ok(gotoDetailStep(dom2, '打字方式'), '應可抵達「打」步');
-  assert.strictEqual(contentOf(dom2).querySelectorAll('.vca-note-box').length, 0,
-    '「漢語拼音（不是雙拼）」不應有雙拼之加註');
 });
 
 test('冒煙：起始配置——套用、預覽、撤回與預設配置名', function () {
@@ -790,30 +715,26 @@ test('冒煙：快速路線上之值仍以選項標籤呈現（標籤索引不�
   const { dom } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '微軟新注音'));
-  assert.ok(pickRadioIn(dom, 'typing', '漢語拼音'));
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句'));
   clickNext(dom); // starter（快速路線：逐項頁面不在流程內）
   assert.strictEqual(stepTitle(dom), '起始配置');
   assert.strictEqual(enableDetailSteps(dom), false, '取消勾選即展開逐項頁面');
   starterRadios(dom)[1].click(); // 套用
-  // 預覽表：拼音排列之值應為標籤，而非裸數字 100。
+  // 預覽表：值應為標籤，而非裸數字（此處以空白鍵行為之 -1 為例）。
   const preview = summaryRows(dom);
   assert.ok(preview.length > 0, '套用後應有預覽表');
-  const previewPinyin = preview.filter(function (cells) { return cells[0] === '拼音輸入種類'; })[0];
-  assert.ok(previewPinyin, '預覽表應有「拼音輸入種類」一列：' + JSON.stringify(preview));
-  assert.strictEqual(previewPinyin[1], '漢語拼音+數字標調');
-  const barePreview = preview.filter(function (cells) { return cells[1] === '100'; });
-  assert.deepStrictEqual(barePreview, [], '預覽表不應出現裸數字');
+  const previewSpace = preview.filter(function (cells) { return cells[0] === '空白鍵對內文組字區的行為'; })[0];
+  assert.ok(previewSpace, '預覽表應有空白鍵行為一列：' + JSON.stringify(preview));
+  assert.strictEqual(previewSpace[1], '插入空白字元（內文組字區）', '值應為標籤而非裸數字');
 
   // 回到快速路線並走到摘要：摘要表亦同。
   assert.strictEqual(enableDetailSteps(dom), true, '再勾選即回到快速路線');
   clickNext(dom);
   assert.ok(dom.root.textContent.indexOf('第 4 步，共 4 步') >= 0);
   const rows = summaryRows(dom);
-  const pinyinRow = rows.filter(function (cells) { return cells[0] === '拼音輸入種類'; })[0];
-  assert.ok(pinyinRow, '摘要表應有「拼音輸入種類」一列：' + JSON.stringify(rows));
-  assert.strictEqual(pinyinRow[1], '漢語拼音+數字標調');
-  const bare = rows.filter(function (cells) { return cells[1] === '100'; });
-  assert.deepStrictEqual(bare, [], '摘要表不應出現裸數字');
+  const spaceRow = rows.filter(function (cells) { return cells[0] === '空白鍵對內文組字區的行為'; })[0];
+  assert.ok(spaceRow, '摘要表應有空白鍵行為一列：' + JSON.stringify(rows));
+  assert.strictEqual(spaceRow[1], '插入空白字元（內文組字區）', '值應為標籤而非裸數字');
 });
 
 test('冒煙：摘要頁之 JSON 與按鈕', function () {
@@ -1007,19 +928,15 @@ test('冒煙：值一律以選項標籤呈現（排列類不得顯示裸數字�
   const { dom } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '微軟新注音'));
-  assert.ok(pickRadioIn(dom, 'typing', '漢語拼音'));
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句'));
   gotoDetailStep(dom, '打字方式');
 
-  // ① 「推薦值」一列：應為標籤。
+  // ① 「維持不變」之註記：該題之出廠預設值應為標籤。
   const method = contentOf(dom).textContent;
-  assert.ok(method.indexOf('推薦值：漢語拼音+數字標調') >= 0,
-    '推薦值應以標籤呈現：' + method.slice(0, 400));
-  assert.strictEqual(method.indexOf('推薦值：100'), -1, '不得顯示裸數字');
-  // ② 「維持不變」之註記：該題之出廠預設值亦應為標籤。
-  assert.ok(method.indexOf('出廠預設為：漢語拼音+數字標調') >= 0,
+  assert.ok(method.indexOf('出廠預設為：大千排列') >= 0,
     '出廠預設值應以標籤呈現');
 
-  // ③ 摘要表：該列之值亦應為標籤。
+  // ② 摘要表：該列之值亦應為標籤。
   assert.ok(tickFill(dom));
   for (let i = 0; i < 20; i += 1) {
     if (stepTitle(dom) === '摘要與產生') break;
@@ -1028,13 +945,9 @@ test('冒煙：值一律以選項標籤呈現（排列類不得顯示裸數字�
   }
   const rows = summaryRows(dom);
   assert.ok(rows.length > 10, '摘要表列數過少：' + rows.length);
-  const pinyinRow = rows.filter(function (cells) { return cells[0] === '拼音輸入種類'; })[0];
-  assert.ok(pinyinRow, '摘要表應有「拼音輸入種類」一列');
-  assert.strictEqual(pinyinRow[1], '漢語拼音+數字標調');
-  const bareNumbers = rows.filter(function (cells) {
-    return cells[1] === '100' || cells[1] === '102';
-  });
-  assert.deepStrictEqual(bareNumbers, [], '摘要表不應出現裸數字：' + JSON.stringify(bareNumbers));
+  const zhuyinRow = rows.filter(function (cells) { return cells[0] === '注音排列'; })[0];
+  assert.ok(zhuyinRow, '摘要表應有「注音排列」一列');
+  assert.ok(zhuyinRow[1].indexOf('大千排列') >= 0, '注音排列應以排列名稱呈現：' + zhuyinRow[1]);
 });
 
 test('冒煙：注音排列之「維持不變」註記以排列名稱呈現', function () {
