@@ -60,7 +60,7 @@
 		5BDB7A3128D47587001AC277 /* Inkstone_FolderMonitor */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_FolderMonitor; path = Packages/Inkstone_FolderMonitor; sourceTree = "<group>"; };
 		5BDB7A3228D47587001AC277 /* Inkstone_Hotenka */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_Hotenka; path = Packages/Inkstone_Hotenka; sourceTree = "<group>"; };
 		5BDB7A3428D47587001AC277 /* Inkstone_ModifierKeyHitChecker */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_ModifierKeyHitChecker; path = Packages/Inkstone_ModifierKeyHitChecker; sourceTree = "<group>"; };
-		5BE8A8C4281EE65300197741 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CONTRIBUTING.md; sourceTree = "<group>"; };
+		5BE8A8C4281EE65300197741 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Documents/CONTRIBUTING.md; sourceTree = "<group>"; };
 		5BEE2E012F9C4D22007E6AAB /* Inkstone_SettingsUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_SettingsUI; path = Packages/Inkstone_SettingsUI; sourceTree = "<group>"; };
 		5BF215AF2FAC7D0100A1B2C3 /* VanguardSwiftExtension */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = VanguardSwiftExtension; path = Packages/Inkstone_OSNeutral_LibVanguard/Deps/VanguardSwiftExtension; sourceTree = "<group>"; };
 		5BFC63C728D49511004A77B7 /* Inkstone_IMKUtils */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_IMKUtils; path = Packages/Inkstone_IMKUtils; sourceTree = "<group>"; };

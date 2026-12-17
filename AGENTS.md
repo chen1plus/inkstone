@@ -60,7 +60,7 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 5. **Language Models**: `LXAssembly` merges factory lexicons (Vanguard TextMap format, served by `VanguardTrie.TextMapTrie` in the package-local `TrieKit` target), user phrases, exclusion lists, associated phrase suggestions, POM (perception / fading-memory) n-gram statistics, and perception override suggestions.
 6. **UI update**: `InputSession` refreshes candidate window, composition buffer, tooltips, notifications, symbol menu.
 
-Reference `algorithm.md` for the deep algorithm write-up (zh-Hant).
+Reference `Documents/algorithm.md` for the deep algorithm write-up (zh-Hant).
 
 ## 5. Development Guardrails
 
@@ -98,7 +98,7 @@ Reference `algorithm.md` for the deep algorithm write-up (zh-Hant).
 - **Devlogs entry point**: `vChewing-DevLogs/KnowledgeMemo4LLM.md` is an *index* now — when it is reachable, read it together with `KnowledgeMemo_SubArticles/00-RuleIndex.md`, then read in full the sub-articles the index routes your task to. Reading the index alone is not enough.
 - **Dependencies**: Prefer SwiftPM-targeted adjustments. When external patches are unavoidable, document rationale in code comments and PR description.
 - **Installer**: Keep pkg scripts idempotent. `pkgPreInstall.sh` / `pkgPostInstall.sh` must remain sandbox safe.
-- **Documentation map**: This file is the canonical agent instruction source for the repo. For deep algorithm coverage (Tekkon, Homa, the language model, and the lexicon build process), read `algorithm.md` (zh-Hant); for historical rulings, follow the Devlogs entry point above.
+- **Documentation map**: This file is the canonical agent instruction source for the repo. For deep algorithm coverage (Tekkon, Homa, the language model, and the lexicon build process), read `Documents/algorithm.md` (zh-Hant); for historical rulings, follow the Devlogs entry point above.
 - **Conflicting requests**: If a requested change conflicts with these guardrails, note the conflict in the PR description and propose an adjustment to the guardrail instead of silently violating it.
 
 ## 8. Quick Reference Checklist

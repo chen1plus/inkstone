@@ -30,6 +30,6 @@
 
 ## 其餘施工規範：
 
-請洽敝倉庫的 `AGENTS.md` `algorithm.md`。
+請洽敝倉庫的 `AGENTS.md` `Documents/algorithm.md`。
 
 $ EOF.

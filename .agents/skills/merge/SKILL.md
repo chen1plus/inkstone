@@ -17,7 +17,7 @@ reply, no routine "may I merge?" step. Stop only for a genuine blocker or
 unresolved scope.
 
 Scope: this repository only (`chen1plus/inkstone`), owner-accepted changes
-only (`CONTRIBUTING.md:5-9`: no PRs from others; human-proposed/human-accepted).
+only (`Documents/CONTRIBUTING.md:5-9`: no PRs from others; human-proposed/human-accepted).
 No pull request: land by pushing directly to `origin/main`.
 
 ## 1. Preflight
