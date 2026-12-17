@@ -13,7 +13,7 @@ import HomaSharedTestComponents
 @testable import LibVanguard
 @testable import Tekkon
 
-// 選字窗角色（`CandidatePanelRole`）之產生端：狂打 copilot 窗與磁帶快選。
+// 選字窗角色（`CandidatePanelRole`）之產生端：狂打 copilot 窗。
 // 「一般選字窗／符號選單／服務選單／關聯詞語」之角色住 `SessionTests_CandidatePanelRole.swift`。
 
 // MARK: - IH.CandidatePanelRole
@@ -63,42 +63,4 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testSession.candidatePanelRole == .ofCandidates)
   }
 
-  @Test("IH-CandidatePanelRole-002 Cassette quick sets carry their own role")
-  func test_IH_CandidatePanelRole_002_CassetteQuickSetRole() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-
-    let originalAsyncLoading = LXAssembly.LXFacade.asyncLoadingUserData
-    LXAssembly.LXFacade.asyncLoadingUserData = false
-    defer {
-      LXAssembly.LXFacade.asyncLoadingUserData = originalAsyncLoading
-      testHandler.prefs.cassetteEnabled = false
-    }
-
-    testHandler.prefs.cassetteEnabled = true
-    testHandler.currentTypingMethod = .factory
-
-    guard let cassetteURL = cassetteURLForTests("array30", ext: "cin2") else {
-      Issue.record("無法存取用以測試的資料。當前嘗試存取的檔案：array30.cin2")
-      return
-    }
-    testLX?.loadCassetteData(path: cassetteURL.path)
-    testHandler.clear()
-    typeSentence(",,,")
-    #expect(testHandler.calligrapher == ",,,")
-    #expect(testSession.state.type == .ofInputting)
-    #expect(!testSession.state.candidates.isEmpty)
-
-    // 候選係由磁帶快選注入者：角色由注入者寫入，值為 `.ofCassetteQuickSet`。
-    #expect(testSession.state.data.candidatePanelRole == .ofCassetteQuickSet)
-    #expect(testSession.candidatePanelRole == .ofCassetteQuickSet)
-    #expect(testSession.candidatePanelRole.prefersSingleLine)
-    #expect(!testSession.candidatePanelRole.fillsFirstPageOnly)
-    #expect(!testSession.candidatePanelRole.showsTopCaptionPane)
-    #expect(testSession.unfinishedReading == nil)
-    // 磁帶快選之候選 `keyArray` 恆為 `["_"]`：不顯示讀音 disambiguation（維持既有護欄）。
-    #expect(testSession.state.candidates.allSatisfy { $0.keyArray == ["_"] })
-  }
 }

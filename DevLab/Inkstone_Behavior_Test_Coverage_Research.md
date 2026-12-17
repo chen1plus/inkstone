@@ -24,7 +24,6 @@ A. 輸入模式與狀態切換
 
 B. 組字流程
 - Phonabet 組字：`handlePhonabetComposition` 覆蓋注音/拼音包含「先聲調後注音」覆寫、陰平處理、錯誤提示與逐字選字（SCPC）自動候選呼叫。[適合測試]
-- Cassette 模式：`handleCassetteComposition` 支援 `%symboldef` 符號表、`%quick` 快速片語、萬用字元與自動最長鍵合成，並於候選狀態委派給 `handleCandidate`。[適合測試]
 - 內碼輸入：`handleCodePointComposition` 維護 `strCodePointBuffer`，在 Option/Backspace 路徑回退、 Enter/Space 提交後回到 `.factory`。[適合測試]
 - 漢音符號模式：`handleHaninKeyboardSymbolModeInput` 接收模式內符號並依候選數量決定直接提交或顯示符號表。[適合測試]
 
@@ -50,9 +49,9 @@ E. 逐字選字與關聯詞語
 - Shift+Enter（非 SCPC）或自動提交後，`handleEnter` / `generateStateOfAssociates` 會根據候選讀音生成 `.ofAssociates` 狀態；SCPC 模式於候選僅剩一筆時直接提交同步觸發關聯詞。[適合測試]
 
 F. Enter / BackSpace / Delete / Esc
-- Enter：支援純提交、Option+Shift 加入空白字元、Ctrl+Command(+Option) 進行讀音/點字/HTML Ruby 輸出，以及在 Cassette 或 CodePoint 模式中退回主模式。[適合測試]
-- BackSpace / Delete：`handleBackSpace`、`handleDelete` 支援逐字刪除、Option 節點刪除、Shift 特殊偏好、CodePoint 緩衝區回退與 Cassette wildcard 清空。[適合測試]
-- Esc：依 `prefs.escToCleanInputBuffer` 決定清空或提交組字內容，否則僅清除 composer/calligrapher；在其他 TypingMethod 下會先回到 `.factory`。[適合測試]
+- Enter：支援純提交、Option+Shift 加入空白字元、Ctrl+Command(+Option) 進行讀音/點字/HTML Ruby 輸出，以及在 CodePoint 模式中退回主模式。[適合測試]
+- BackSpace / Delete：`handleBackSpace`、`handleDelete` 支援逐字刪除、Option 節點刪除、Shift 特殊偏好與 CodePoint 緩衝區回退。[適合測試]
+- Esc：依 `prefs.escToCleanInputBuffer` 決定清空或提交組字內容，否則僅清除注拼槽與緩衝區；在其他 TypingMethod 下會先回到 `.factory`。[適合測試]
 
 G. 標點、數字與其他按鍵
 - `handlePunctuation` 與 `punctuationQueryStrings` 依佈局、修飾鍵映射標點；逐字選字模式下會在單一候選時直接提交。[適合測試]
@@ -82,7 +81,7 @@ I. 其他保護邏輯
 ## 3) 現有測試覆蓋與待補清單
 
 已覆蓋（摘錄）：
-- LibVanguardTests IH101~106、IH107~109、IH111：基本組句、逐字選字、Cassette `%quick`、CodePoint、讀音/註記/點字提交以及 POM 觀察。
+- LibVanguardTests IH101~106、IH107~109、IH111：基本組句、逐字選字、CodePoint、讀音/註記/點字提交以及 POM 觀察。
 - CandidateServiceCoordinatorTests：驗證服務選單內容與對應 selector。
 - MainAssemblyTests_Test2：
   - 201 覆蓋 Home/End 與 clock keys；202 覆蓋 ESC 偏好兩路徑；203 覆蓋 BackSpace / Delete 各分支與 CodePoint 回退。

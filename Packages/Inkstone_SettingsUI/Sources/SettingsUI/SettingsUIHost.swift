@@ -23,9 +23,6 @@ public final class SettingsUIHost {
   // MARK: - LXMgr 動作依賴
 
   public var dataFolderPath: (_ isDefaultFolder: Bool) -> String = { _ in "" }
-  public var cassettePath: () -> String = { "" }
-  public var cassetteAccessFailureDescription: (_ path: String) -> String = { _ in "" }
-  public var checkCassettePathValidity: (_ path: String) -> Bool = { _ in false }
   public var checkIfSpecifiedUserDataFolderValid: (_ path: String) -> Bool = { _ in false }
   public var resolveUserSpecifiedURL: (_ url: URL) -> URL = { $0 }
   public var chkUserLMFilesExist: (_ mode: Shared.InputMode) -> Bool = { _ in false }
@@ -35,10 +32,7 @@ public final class SettingsUIHost {
   public var reloadAftermarketCoreLexicon: () -> () = {}
   public var syncLMPrefs: () -> () = {}
   public var loadUserPhraseReplacement: () -> () = {}
-  public var loadCassetteData: () -> () = {}
-  public var resetCassettePath: () -> () = {}
   public var resetSpecifiedUserDataFolder: () -> () = {}
-  public var importCassetteFileToCache: (_ url: URL) -> () = { _ in }
   public var migrateUserDataFrom: (_ oldPath: String, _ newPath: String) -> Int = { _, _ in 0 }
   public var importYahooKeyKeyUserDictionary: (_ url: URL?) throws -> (totalFound: Int, importedCount: Int)
     = { _ in (0, 0) }

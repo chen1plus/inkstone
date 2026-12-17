@@ -109,10 +109,6 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabCandidates
           )
-          UserDef.kShowReverseLookupInCandidateUI.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabCandidates
-          )
           UserDef.kUseFixedCandidateOrderOnSelection.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabCandidates

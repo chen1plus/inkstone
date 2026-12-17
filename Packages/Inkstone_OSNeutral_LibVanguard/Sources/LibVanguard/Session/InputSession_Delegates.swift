@@ -142,7 +142,7 @@ extension SessionProtocol {
       guard let candidateUI = ui?.candidateUI else { return false }
       return candidateUI.visible && candidateUI.expanded
     case .ofServiceMenu, .ofSymbolMenu: return state.node.previous != nil
-    case .ofCassetteQuickSet, .ofFuriousCopilot, .ofNone: return false
+    case .ofFuriousCopilot, .ofNone: return false
     }
   }
 
@@ -174,21 +174,14 @@ extension SessionProtocol {
   }
 
   public func candidateToolTip(shortened: Bool) -> String {
-    switch candidatePanelRole.tooltipStyle(cassetteEnabled: prefs.cassetteEnabled) {
+    switch candidatePanelRole.tooltipStyle() {
     case .none: return ""
     case .associates:
       return shortened ? "⇧" : "i18n:StateOfInputting.Tooltip.HoldShiftChooseAssociates".i18n
     case .furiousCopilot:
       // 狂拼 copilot 候選窗：就地選字需 Shift＋選字鍵（IH117C 語義不變）。
-      // 該窗常駐於 Inputting 狀態、與 tooltip 窗重疊，故以專屬 Shift 提示取代
-      // 「⚡️ 快速候選」（後者原為非磁帶下 quick-candidates 分支的顯示內容）。
+      // 該窗常駐於 Inputting 狀態、與 tooltip 窗重疊，故以專屬 Shift 提示取代。
       return "i18n:CandidateWindow.Tooltip.HoldShiftToSelect".i18n
-    case .quickCandidates:
-      let useShift = currentLexicon.areCassetteCandidateKeysShiftHeld
-      let theEmoji = useShift ? "⬆️" : "⚡️"
-      return shortened ? theEmoji : "\(theEmoji) " + "i18n:StateOfInputting.Tooltip.QuickCandidates".i18n
-    case .cassette:
-      return shortened ? "📼" : "📼 " + "i18n:UserDef.kUsingHotKeyCassette.shortTitle".i18n
     case .serviceMenu:
       return shortened ? "🌎" : "🌎 " + "i18n:Menu.ServiceMenu".i18n
     }
@@ -214,19 +207,8 @@ extension SessionProtocol {
 
   @discardableResult
   public func reverseLookup(for value: String) -> [String] {
-    let blankResult: [String] = []
-    // 這一段專門處理「反查」。
-    if !prefs.showReverseLookupInCandidateUI { return blankResult }
-    if state.type == .ofInputting, state.isCandidateContainer,
-       inputHandler?.currentLM.nullCandidateInCassette == value {
-      return blankResult
-    }
-    // 縱排輸入的場合，選字窗沒有足夠的空間顯示反查結果。
-    if isVerticalTyping { return blankResult }
-    if value.isEmpty { return blankResult } // 空字串沒有需要反查的東西。
-    if value.contains("_") { return blankResult }
-    // 因為墨硯輸入法的反查結果僅由磁帶模組負責，所以相關運算挪至 LXFacade 內處理。
-    return currentLexicon.cassetteReverseLookup(for: value)
+    // Reverse lookup in the candidate panel is no longer supported.
+    []
   }
 
   public func candidatePairs(conv: Bool = false) -> [CandidateInState] {
@@ -368,20 +350,11 @@ extension SessionProtocol {
       // 使用者顯式選字＝符合 POM 記憶的明確意志，故傳入 memorizePOM: true。
       // 用 copilot 之閘而非 `isFuriousTypingModeEffective`：回退與注音狂打並存時後者為真、
       // 而本窗仍可顯示（見 `isFuriousCopilotEligible`）。
-      if inputHandler.isFuriousCopilotEligible {
-        let selectedValue = state.candidates[index]
-        inputHandler.confirmFuriousFrontCandidate(selectedValue, memorizePOM: true)
-        switchState(inputHandler.generateStateOfInputting())
-        return
-      }
-      // 以下為磁帶語義。
-      let chosenStr = state.candidates[index].value
-      guard !chosenStr.isEmpty, chosenStr != inputHandler.currentLM.nullCandidateInCassette else {
-        callError("907F9F64")
-        return
-      }
-      let strToCommitFirst = inputHandler.committableDisplayText(sansReading: true)
-      switchState(.ofCommitting(textToCommit: strToCommitFirst + chosenStr))
+      guard inputHandler.isFuriousCopilotEligible else { return }
+      let selectedValue = state.candidates[index]
+      inputHandler.confirmFuriousFrontCandidate(selectedValue, memorizePOM: true)
+      switchState(inputHandler.generateStateOfInputting())
+      return
     default: return
     }
   }

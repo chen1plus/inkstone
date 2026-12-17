@@ -7,9 +7,9 @@ import TrieKit
 
 // MARK: - FactoryDictionary
 
-/// 原廠核心辭典、磁帶資料、注音文資料的持有者（P316）。
+/// 原廠核心辭典、注音文資料的持有者（P316）。
 ///
-/// 這三項在 `LXFacade` 尚為「靜態命名空間」時是行程級全域，於是「換一份辭典」必然是全有全無：
+/// 這些資源在 `LXFacade` 尚為「靜態命名空間」時是行程級全域，於是「換一份辭典」必然是全有全無：
 /// 任何一份 `LXFacade` 實例都無從持有自己的一份，兩個測試套房也不可能真並行。
 /// 本型別把它們收攏成一個可被注入的物件：
 ///
@@ -23,8 +23,8 @@ import TrieKit
 /// - `aftermarketTrie`：副廠核心辭典（舊稱「外置原廠辭典」），可有可無。載入後逐 table
 ///   優先於主實例取用；偏好異動只增減這一份，主實例不動。
 ///
-/// 「世代計數器」亦隨之搬家：辭典與磁帶的異動只令**持有該份資料**的實例之查詢快取失效，
-/// 不再因為別處換了一張磁帶而全體作廢。
+/// 「世代計數器」亦隨之搬家：辭典的異動只令**持有該份資料**的實例之查詢快取失效，
+/// 不再因為別處換了辭典而全體作廢。
 public final class FactoryDictionary: @unchecked Sendable {
   // MARK: Lifecycle
 
@@ -77,20 +77,6 @@ public final class FactoryDictionary: @unchecked Sendable {
 
   /// 原廠核心辭典世代計數器。
   private(set) var dictionaryGeneration: Int = 0
-  /// 磁帶資料世代計數器。
-  private(set) var cassetteGeneration: Int = 0
-
-  /// 磁帶資料（唯讀使用；中繼資料由 `LXCassette` 自身提供）。指派即遞增磁帶世代。
-  var cassette = LXAssembly.LXCassette() {
-    didSet {
-      cassetteGeneration &+= 1
-    }
-  }
-
-  /// 磁帶內容就地變更（而非整顆替換）時，由呼叫端明確遞增世代。
-  func bumpCassetteGeneration() {
-    cassetteGeneration &+= 1
-  }
 
   /// 辭典內容就地變更時，由呼叫端明確遞增世代。
   func bumpDictionaryGeneration() {
@@ -99,6 +85,6 @@ public final class FactoryDictionary: @unchecked Sendable {
 
   // MARK: Private
 
-  /// TextMap 內以單一 typeID 成表的 entry type（3 為保留、100 屬磁帶，皆不在內）。
+  /// TextMap 內以單一 typeID 成表的 entry type（3 為保留，不在內）。
   private static let discreteEntryTypeIDs: Set<Int32> = [2, 4, 5, 6, 7, 8, 9, 10, 11]
 }

@@ -67,7 +67,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     typeSentenceOrCandidates("su")
     #expect(testSession.state.type == .ofInputting)
     #expect(testHandler.composer.value == "ㄋㄧ")
-    #expect(!testHandler.isComposerOrCalligrapherEmpty)
+    #expect(!testHandler.isComposerEmpty)
 
     let handled = testSession.handleEvent(KBEvent.KeyEventData.f5Event.asEvent)
     #expect(handled, "注拼槽內尚有未完成讀音時，F5 必須被輸入法攔截。")
@@ -238,7 +238,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     resetToEmptyAndClear()
     typeSentenceOrCandidates("su")
     #expect(testHandler.composer.value == "ㄋㄧ")
-    #expect(!testHandler.isComposerOrCalligrapherEmpty)
+    #expect(!testHandler.isComposerEmpty)
 
     let handled = testSession.handleEvent(
       KBEvent.KeyEventData(flags: [.command, .control], chars: "w", keyCode: 13).asEvent
@@ -247,6 +247,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(recordedErrors.isEmpty, "交還時不得發蜂鳴碼，實際得到 \(recordedErrors)")
     #expect(testClientProxy.toString().isEmpty, "未完成之讀音不得以原文遞交。")
     #expect(testSession.state.type == .ofEmpty, "遞交後應收斂至空狀態。")
-    #expect(testHandler.isComposerOrCalligrapherEmpty, "遞交後注拼槽應已清空。")
+    #expect(testHandler.isComposerEmpty, "遞交後注拼槽應已清空。")
   }
 }

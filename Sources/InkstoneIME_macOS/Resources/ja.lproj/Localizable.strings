@@ -47,7 +47,7 @@
 "i18n:Common.PleaseSelect" = "お選びを…";
 "i18n:Common.PleaseTryAgain" = "お選び直しください。";
 "i18n:Common.Reading" = "読み";
-"i18n:Common.ReadingStroke" = "音読/筆画";
+"i18n:Common.ReadingStroke" = "読み";
 "i18n:Common.Reload" = "再読込";
 "i18n:Common.RemoveSelected" = "外す";
 "i18n:Common.ReplaceTo" = "単語 →";
@@ -93,7 +93,6 @@
 "i18n:IME.RAMUsedLabelHeader" = "[プライベートメモリ使用量]";
 "i18n:InfoMessage.AlreadyLatestVersion" = "現在稼働中のは最新バージョンである。";
 "i18n:InfoMessage.AlreadyLatestVersionInkstone" = "今の墨硯はすでに最新版だと報告します。";
-"i18n:InfoMessage.DefaultsWriteCassettePath" = "defaults write com.ajarment.inputmethod.inkstone CassettePath -string \"~/FilePathEndedWithoutTrailingSlash\"";
 "i18n:InfoMessage.DefaultsWriteUserDataFolder" = "defaults write com.ajarment.inputmethod.inkstone UserDataFolderSpecified -string \"~/FolderPathEndedWithTrailingSlash/\"";
 "i18n:InfoMessage.DeleteKeyNote" = "ご注意：Mac キーボードの「Delete ⌫」キーはここで「BackSpace ⌫」と呼ばれ、それはパソコンの常識としての本物の「Delete ⌦」と区別するためである。もし、テンキーの付いていない Mac キーボードで本物の「Delete ⌦」を使いたければ、代わりに「Fn+⌫」をご使用ください。";
 "i18n:InfoMessage.DragTargetInstruction" = "ご指定したいものは、先ほど押したボタンまたはパス欄へ Finder から直接にドラッグしてください。";
@@ -146,14 +145,10 @@
 "i18n:LanguageName.LocaleCodeJA" = "和語";
 "i18n:LanguageName.LocaleCodeZHHans" = "簡體中国語";
 "i18n:LanguageName.LocaleCodeZHHant" = "繁體中国語";
-"i18n:LXMgr.accessFailure.cassette.description" = "カセットファイルを正しくご指定してから、このモードのご使用を。";
-"i18n:LXMgr.accessFailure.cassette.title" = "ファイルアクセス失敗、或いはご指定したファイル位置情報は使えぬ。";
 "i18n:LXMgr.notification.AftermarketCoreLexiconLoadingComplete" = "外部供給の核心辞書の読み込みが完了";
 "i18n:LXMgr.notification.AftermarketCoreLexiconLoadingStarted" = "外部供給の核心辞書を読み込み中…";
 "i18n:LXMgr.notification.BundledCoreLexiconLoadingComplete" = "内蔵核心辞書の読み込みが完了";
 "i18n:LXMgr.notification.BundledCoreLexiconLoadingStarted" = "内蔵核心辞書を読み込み中…";
-"i18n:LXMgr.pathInvalidityFound.cassette.description" = "入力機能設定を開いて、カセットファイルのパス設定を再確認してください。";
-"i18n:LXMgr.pathInvalidityFound.cassette.title" = "カセットファイルのアクセスに問題が検出されました";
 "i18n:LXMgr.pathInvalidityFound.iCloudDriveManagedPathAdvice" = "このパスが iCloud 管理下の「Documents」または「Desktop」にある場合は、ファイルまたはフォルダをローカルの場所へ移してから、もう一度指定してください。これらのフォルダが iCloud Drive に管理されているか分からない場合は、Apple Support に相談すれば設定確認の案内を受けられます。";
 "i18n:LXMgr.pathInvalidityFound.suggestVerifyingSystemPrivacySettings" = "「システム設定 -> プライバシーとセキュリティ -> ファイルとフォルダ -> 墨硯 (Inkstone)」にある権限設定も確認してみてください。";
 "i18n:LXMgr.pathInvalidityFound.userDataFolder.description" = "入力機能設定を開いて、ユーザー辞書データのパス設定を再確認してください。";
@@ -314,7 +309,6 @@
 "i18n:StateOfInputting.Tooltip.MixedAlnumLatchedStateEntered" = "英数のラッチ状態に入りました。";
 "i18n:StateOfInputting.Tooltip.MixedAlnumLatchedStateReleased" = "英数のラッチ状態を解除しました。";
 "i18n:StateOfInputting.Tooltip.PreviousIntonationOverridden" = "後ろ側の漢字の音調を書き直しました。";
-"i18n:StateOfInputting.Tooltip.QuickCandidates" = "早速候補";
 "i18n:StateOfInputting.Tooltip.RebootWarning" = "⚠︎ これで墨硯入力アプリを再起動。";
 "i18n:StateOfInputting.Tooltip.StrokeFormat:%@" = "%@画";
 "i18n:StateOfMarking.Tooltip.PhraseExistsBoostNerf:%@" = "「%@」は既存文節：\n　ENTER で最優先にし、SHIFT+COMMAND+ENTER で優先順位を下げる。";
@@ -355,7 +349,6 @@
 "i18n:TypingMode.i18nKey4InlineModeHint.ascii" = "ASCII英数入力";
 "i18n:TypingMode.i18nKey4InlineModeHint.asciiCpLk" = "Caps Lock 点灯中（英数直接入力可）";
 "i18n:TypingMode.i18nKey4InlineModeHint.bopomofoKeyblock" = "注音入力";
-"i18n:TypingMode.i18nKey4InlineModeHint.cassette" = "カセットモード";
 "i18n:TypingMode.i18nKey4InlineModeHint.zhuyinFuriousTyping" = "注音狂打ち";
 "i18n:Uninstaller.failureGuidance" = "墨硯はサンドボックス化された入力メソッドプロセスから自身のバンドルをゴミ箱へ移動できません。Wiki ページの手動卸除手順をご参照ください。";
 "i18n:Uninstaller.openWikiPage" = "卸除ガイドを開く";
@@ -380,7 +373,6 @@
 "i18n:UserDef.kAlwaysUsePCBWithElectronBasedClients.shortTitle" = "Electron で構築した全ての客体アプリに「吹き出し入力緩衝列ウィンドウ」を強制的に起用";
 "i18n:UserDef.kAppleLanguages.description" = "アプリ表示用言語をご指定下さい、そして入力アプリは自動的に再起動。";
 "i18n:UserDef.kAppleLanguages.shortTitle" = "表示用言語:";
-"i18n:UserDef.kAutoCompositeWithLongestPossibleCassetteKey.shortTitle" = "最長可能キーができた場合、文字を組み立つ";
 "i18n:UserDef.kAutoCorrectReadingCombination.description" = "互換性のため、中英混在入力のフォールバックがONの場合、この機能は不作動。";
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "入力中で打ち間違った発音組み合わせを自動的に訂正する";
 "i18n:UserDef.kBasicKeyboardLayout.description" = "macOS 基礎キーボード配置をご指定ください。注音モードでは、キーは常に標準配列として扱われ、キーボードビューアの表示もそれに応じて変わります。";
@@ -401,17 +393,13 @@
 "i18n:UserDef.kCandidateNarrationToggleType.option.1" = "常にオン";
 "i18n:UserDef.kCandidateNarrationToggleType.option.2" = "VoiceOver がオンの時のみ";
 "i18n:UserDef.kCandidateNarrationToggleType.shortTitle" = "候補読み上げモード:";
-"i18n:UserDef.kCandidateStateJKHLBehavior.description" = "⚠︎ 入力緩衝列カーソル移動用キーについて：1) JKHL は言選り用キー陣列から自動的に外されます；2) カセットモードの「%quick」による早速候補入力状態では利用できません。";
+"i18n:UserDef.kCandidateStateJKHLBehavior.description" = "⚠︎ 入力緩衝列カーソル移動用キーについて：JKHL は言選り用キー陣列から自動的に外されます。";
 "i18n:UserDef.kCandidateStateJKHLBehavior.option.0" = "未設定";
 "i18n:UserDef.kCandidateStateJKHLBehavior.option.1" = "JKで入力緩衝列のカーソルを移動；HLで現在の行・列を切り替え";
 "i18n:UserDef.kCandidateStateJKHLBehavior.option.2" = "HLで入力緩衝列のカーソルを移動；JKで現在の行・列を切り替え";
 "i18n:UserDef.kCandidateStateJKHLBehavior.shortTitle" = "候補陳列ウィンドウでのJKHLキーの動作:";
-"i18n:UserDef.kCandidateWindowShowOnlyOneLine.description" = "田所候補陳列ウィンドウは普段４つの行・列で文字候補を陳列しています。ただ、老眼の患者には、大きなる文字候補サイズが必要であり、複数の行・列の文字候補陳列ウィンドウのサイズも大きくなります。この場合、文字候補を１つ行・列だけにすれば、候補陳列ウィンドウのサイズを多少縮むことはできます。従って、このオプションを提供しました。ただ、注意点は２つ：１）縦書きの時には、このオプションは無視され、文字候補はずっと１つ行・列にされます；２）１つ行・列だけで文字候補を陳列する場合、候補陳列ウィンドウのサイズは不足で、表示できる逆引参照の結果は１つだけです。";
+"i18n:UserDef.kCandidateWindowShowOnlyOneLine.description" = "田所候補陳列ウィンドウは普段４つの行・列で文字候補を陳列しています。ただ、老眼の患者には、大きなる文字候補サイズが必要であり、複数の行・列の文字候補陳列ウィンドウのサイズも大きくなります。この場合、文字候補を１つ行・列だけにすれば、候補陳列ウィンドウのサイズを多少縮むことはできます。従って、このオプションを提供しました。ただ、注意点は１つ：縦書きの時には、このオプションは無視され、文字候補はずっと１つ行・列にされます。";
 "i18n:UserDef.kCandidateWindowShowOnlyOneLine.shortTitle" = "ただ１つ行・列で文字候補を陳列";
-"i18n:UserDef.kCassetteEnabled.description" = "カセットモードは、CIN ファイルを用いて、（五筆や倉頡や嘸蝦米などのような）筆画入力を機能拡張できるモードである。ですが、単なる予備機能として提供したもののため、使いやすいかどうか、RIME や OpenVanilla などに比べられないかもしれん。";
-"i18n:UserDef.kCassetteEnabled.shortTitle" = "カセットモードを起用（注音入力はこのモードで使えぬ）";
-"i18n:UserDef.kCassettePath.description" = "使いたい CIN カセットファイルをご指定ください。無効な設定は無視されます。\n\n⚠️💀 iCloud で管理されている「Documents」と「Desktop」は避けてください。これらの sandbox bookmark は、再起動やシステム更新の後で再利用できなくなることがあります。必要なら、先にローカルフォルダへ移動してください。";
-"i18n:UserDef.kCassettePath.shortTitle" = "カセットファイルの指定";
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.description" = "このような不正利用は「システム内蔵入力以外の全ての入力アプリがメニューで灰色状態で選べなくて使えない」の元凶である。センシティブな資料の記入どころでSecureEventInputをEnableSecureEventInput()で使うのは当然であるが、「入力中」状態が終わった後必ずDisableSecureEventInput()で状態解消すべきだと義務である。いくつかヘルパーアプリも、あるいはSecureEventInputを呼び起こしてからすぐ固まったアプリも、この状態になりやすい。特に、他のアプリの画面へ切り替えたとしても、固まったアプリのSecureEventInput状態は自動的に解消できぬ。";
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.shortTitle" = "SecureEventInput API を不正利用しているバクグラウンド・プロセスを自動検知";
 "i18n:UserDef.kCheckUpdateAutomatically.shortTitle" = "アプリの更新通知を受く";
@@ -446,7 +434,7 @@
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.shortTitle" = "単漢字候補の陳列順番を倚天中国語DOS順に強制する";
 "i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.description" = "有効にすると、全候補入力モード（SCPC）では常に候補陳列ウィンドウが１つ行で表示されます。";
 "i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.shortTitle" = "全候補入力モードで候補陳列ウィンドウを常に１つ行で表示";
-"i18n:UserDef.kEscToCleanInputBuffer.description" = "未チェックの場合、ESC キーはまず未完成の音読/筆画を消す。\n未完成の音読/筆画がない場合、全緩衝列をそのまま送り出す。";
+"i18n:UserDef.kEscToCleanInputBuffer.description" = "未チェックの場合、ESC キーはまず未完成の音読を消す。\n未完成の音読がない場合、全緩衝列をそのまま送り出す。";
 "i18n:UserDef.kEscToCleanInputBuffer.shortTitle" = "ESC キーで入力緩衝列を消す";
 "i18n:UserDef.kExternalRerankerDisabledClients.description" = "外部再ランクモデルを使わないアプリの bundle identifier です。全体で有効にしていても、ここに挙げたアプリでは無効になります。";
 "i18n:UserDef.kExternalRerankerDisabledClients.shortTitle" = "外部再ランクモデルを無効にするアプリ";
@@ -458,13 +446,7 @@
 "i18n:UserDef.kFilterFactoryKanjisOfNonCurrentInputMode.shortTitle" = "入力モードに不対応の漢字候補を遮断する";
 "i18n:UserDef.kFilterNonCNSReadingsForCHTInput.description" = "単漢字候補については、全字庫の読みに合致しない結果は完全に削除されず、候補リストの末尾に降格されます。";
 "i18n:UserDef.kFilterNonCNSReadingsForCHTInput.shortTitle" = "全字庫以外の音読みを内蔵核心辞書の繁体中国語検索結果から除く";
-"i18n:UserDef.kForceCassetteChineseConversion.description" = "この転換はカセットモードだけに使える転換であり、転換結果はこの設定と入力モード次第である。";
-"i18n:UserDef.kForceCassetteChineseConversion.option.0" = "カセットモードによる漢字出力の簡繁転換を行わずにする";
-"i18n:UserDef.kForceCassetteChineseConversion.option.1" = "カセットモードによる漢字出力の簡体繁体転換を常に行う";
-"i18n:UserDef.kForceCassetteChineseConversion.option.2" = "簡体モードだけの場合、カセットモードの漢字出力転換を";
-"i18n:UserDef.kForceCassetteChineseConversion.option.3" = "繁体モードだけの場合、カセットモードの漢字出力転換を";
-"i18n:UserDef.kForceCassetteChineseConversion.shortTitle" = "繁体字・簡体字変換:";
-"i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description" = "この機能は、不完全な読みのまま連続して注音を入力したいユーザーのために提供されています。注音入力（任意の注音配列）でのみ有効です（カセットモード、SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力には適用されません）。有効にすると、注音符号を連続して入力するだけで組句できます。現在の音節を入力し終えたところで次のキーが新しい音節に属する場合、その音節は自動的に組字器へ書き込まれ、音節ごとに声調キーやスペースキーで確定する必要はありません（スペースは本モードでも陰平キーです。前方の読みの確定には Tab／Enter／句読点が使えます）。声母だけの入力も可能です。連続した単一の注音符号は略打ちとして扱われ、候補ウィンドウに語の候補が即時表示されます（長い語が優先。例：ㄍㄋㄋ で「狗男女」）。Shift+選択キーでその場選択でき、未確定の音節は候補ウィンドウの上部に表示されます。中英混在入力のフォールバックも有効にしている場合、その ASCII バッファが本モードの未確定の読みとなります。候補ウィンドウと前方プレビューはそのまま機能し、自動音節分割と略打ちはそのフォールバック側が担います。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。";
+"i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description" = "この機能は、不完全な読みのまま連続して注音を入力したいユーザーのために提供されています。注音入力（任意の注音配列）でのみ有効です（SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力には適用されません）。有効にすると、注音符号を連続して入力するだけで組句できます。現在の音節を入力し終えたところで次のキーが新しい音節に属する場合、その音節は自動的に組字器へ書き込まれ、音節ごとに声調キーやスペースキーで確定する必要はありません（スペースは本モードでも陰平キーです。前方の読みの確定には Tab／Enter／句読点が使えます）。声母だけの入力も可能です。連続した単一の注音符号は略打ちとして扱われ、候補ウィンドウに語の候補が即時表示されます（長い語が優先。例：ㄍㄋㄋ で「狗男女」）。Shift+選択キーでその場選択でき、未確定の音節は候補ウィンドウの上部に表示されます。中英混在入力のフォールバックも有効にしている場合、その ASCII バッファが本モードの未確定の読みとなります。候補ウィンドウと前方プレビューはそのまま機能し、自動音節分割と略打ちはそのフォールバック側が担います。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。";
 "i18n:UserDef.kFuriousTypingEnabled4Zhuyin.shortTitle" = "注音狂打ちを有効化（連続注音入力）";
 "i18n:UserDef.kHalfWidthPunctuationEnabled.shortTitle" = "半角句読点を起用する";
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ 該当の組版用フォントには縦書き（引用符・括弧）変換機能が備えていない限り、この機能を使う甲斐がある。一旦使うと、入力した全ての引用符・括弧は永遠的に縦書きの様式になる。例え入力を受けているアプリ（例えばワープロソフとなど）の書写方向は横書きと変えたとしても、これらの入力済みの引用符・括弧は全て縦書きの見た目であり、削除してから入力し直す必要になる。";
@@ -480,7 +462,7 @@
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.shortTitle" = "多行横型陳列ウィンドウの候補の最小幅:";
 "i18n:UserDef.kMixedAlnumJudgeReadingsBySequentialRawKeyOrder.description" = "この項目は、中英混在入力モードが「入力列が一つの読みであるか」をどう判定するかを決めます。上の「中英混在入力のフォールバックを有効化」を先に有効にしないと機能しません。既定では有効です。\n- 有効時：判定の基準は「キーの打鍵順による生のキー入力列」です。動的な注音配列（大千26、倚天26、許氏、星光、劉氏など）の正規の入力列は、キーをまたいでスロット値を書き換える仕様であるため（例：大千26 の `qquu`＝ㄅㄚ）、その区間が実際に打てる読みであるかは注音エンジン側で判定します。静的な注音配列では従来どおり「キー数 == 占有スロット数」の計数式を用い、冗長キーを「ASCII 接頭辞 ＋ 注音接尾辞」の境界として扱います。\n- 無効時（旧仕様の判定に戻ります）、結果は二つあります：①英字 2 文字の短いトークン（`ls`／`ln`／`lc`／`mv` など）は英文意図と見なされなくなり、再び注音として吸収されます（空白キーでの確定時、その読みの候補字が組まれ、`ls ` は確定されません）。②動的な注音配列はエンジン側の判定を行わなくなります——大千26 は符号長が不定のためこの判定の対象外であり、その正規の多重書き換え入力は単一の読みとして吸収されなくなります（`qquu` のような入力は ASCII バッファに残り、空白キーで `qquu ` として確定されます）。その他の動的配列は「キー数 == 占有スロット数」で判定します（倚天26 の `ge`＝ㄐㄧ は従来どおり）。\n- 声母と韻母の同時打鍵など、注音を厳密な順序で打たなくてもよい挙動を中英混在入力で維持したい場合は、本項目を無効にしてください。そうでなければ有効のままを推奨します。";
 "i18n:UserDef.kMixedAlnumJudgeReadingsBySequentialRawKeyOrder.shortTitle" = "キーの打鍵順による読み判定を有効化";
-"i18n:UserDef.kMixedAlphanumericalEnabled.description" = "この機能は、『とあるパソコン会社のインテリ入力』の入力体験に既に慣れているユーザーに向けて設計されています。この機能は現在の注音解析器で扱える ASCII キーは、まず暫定的な注音入力として扱います。入力列が発音可能な読みとして成立しなくなった時点で、raw ASCII にフォールバックします。カセットモードでは、この機能は利用できません。この機能を有効にしている場合は、辞書設定ページで、入力体験に影響しうる一部の内蔵核心辞書の検索結果を除外するかどうかを確認しておくとよいでしょう。半角約物の入力が必要な場合は、半角句読モードをオンにしてください。なお、本機能は「注音狂打ち」と同時に有効にできます。その場合、本機能のバッファが注音狂打ちの未確定の読みとなり、候補ウィンドウにその読みの候補が即時表示されます。スペースキーはその読みの確定に使われます。";
+"i18n:UserDef.kMixedAlphanumericalEnabled.description" = "この機能は、『とあるパソコン会社のインテリ入力』の入力体験に既に慣れているユーザーに向けて設計されています。この機能は現在の注音解析器で扱える ASCII キーは、まず暫定的な注音入力として扱います。入力列が発音可能な読みとして成立しなくなった時点で、raw ASCII にフォールバックします。この機能を有効にしている場合は、辞書設定ページで、入力体験に影響しうる一部の内蔵核心辞書の検索結果を除外するかどうかを確認しておくとよいでしょう。半角約物の入力が必要な場合は、半角句読モードをオンにしてください。なお、本機能は「注音狂打ち」と同時に有効にできます。その場合、本機能のバッファが注音狂打ちの未確定の読みとなり、候補ウィンドウにその読みの候補が即時表示されます。スペースキーはその読みの確定に使われます。";
 "i18n:UserDef.kMixedAlphanumericalEnabled.shortTitle" = "中英混在入力のフォールバックを有効化";
 "i18n:UserDef.kNumPadCharInputBehavior.description" = "テンキー文字の入力行為をご指定ください。";
 "i18n:UserDef.kNumPadCharInputBehavior.option.0" = "いつでも半角で直接出力";
@@ -500,7 +482,7 @@
 "i18n:UserDef.kPreferredRevolverForceLevel.option.1" = "(Shift+)Space時のみ軽きお回しを使用";
 "i18n:UserDef.kPreferredRevolverForceLevel.option.2" = "常に軽きお回しを使用 (保護優先)";
 "i18n:UserDef.kPreferredRevolverForceLevel.shortTitle" = "候補お回しの強度設定";
-"i18n:UserDef.kReadingNarrationCoverage.description" = "音読組立緩衝列の内容の変化を朗読。該功能對磁帶模式無效。";
+"i18n:UserDef.kReadingNarrationCoverage.description" = "音読組立緩衝列の内容の変化を朗読。";
 "i18n:UserDef.kReadingNarrationCoverage.option.0" = "朗読せずに";
 "i18n:UserDef.kReadingNarrationCoverage.option.1" = "音調キーで確認するときに";
 "i18n:UserDef.kReadingNarrationCoverage.option.2" = "いずれの変化が起きたときに";
@@ -537,10 +519,6 @@
 "i18n:UserDef.kShowNotificationsWhenTogglingEisu.shortTitle" = "JIS英数キーでASCII入力モード切り替えの時に吹出通知メッセージを";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.description" = "☠️ これをONにすると、ASCII モードの点滅状態をすばやく確認することが難しくなる恐れです。";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.shortTitle" = "ShiftキーでASCII入力モード切り替えの時に吹出通知メッセージを";
-"i18n:UserDef.kShowReverseLookupInCandidateUI.description" = "逆引参照の結果は CIN カセットモジュールから提供。";
-"i18n:UserDef.kShowReverseLookupInCandidateUI.shortTitle" = "候補陳列ウィンドウで可能な逆引参照結果を示す";
-"i18n:UserDef.kShowTranslatedStrokesInCompositionBuffer.description" = "これをチェックしないと、全ての筆画は ASCII キーネームで入力緩衝列で表示してしまうことになる。CIN ファイルの「%keyname」というところで筆画の定義はできる。";
-"i18n:UserDef.kShowTranslatedStrokesInCompositionBuffer.shortTitle" = "原始キーネームでなく、筆画を入力緩衝列で表示する";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.description" = "スペースキーで入力候補を呼び出すか、空白を挿入するか、候補を順送りするか、組込中の緩衝列に空白を挿入するかを指定します。\n「候補を順送り」を選択している場合、Shift+Space で逆方向に順送りします。\n「組込緩衝列に空白を挿入」を選択している場合、Shift+Space で全角空白を挿入します。\nただし「中英混在入力のフォールバック」が有効な間は、「組込緩衝列に空白を挿入」を「現在の内容を送り出してから空白を挿入」と読み替えます。\n組込緩衝列が空のときは、スペースキーは常に空白文字をそのまま送出します（本項目による違いはありません）：「組込緩衝列に空白を挿入」が実際に緩衝列へ挿入するのは、既に内容がある場合に限られます。";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.-1" = "組込緩衝列に空白を挿入";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.0" = "現在の内容を送り出してから空白を挿入";
@@ -551,7 +529,7 @@
 "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.0" = "不指定";
 "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.1" = "ダーク (暗い)";
 "i18n:UserDef.kSpecifiedNotifyUIColorScheme.shortTitle" = "通知ウインドウの外観モード:";
-"i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.description" = "カセットモードがONにした場合、このショートカットで点字を送り出すのはできなくて、代わりに「発音表記（丸括弧仕様）」を送り出します。尚、他の点字機能のご希望の場合、他の特別の点字ツールソフトのご使用はお薦めです。「ButKo BPMFVS」或いは「点字 ASCII」機能を利用するには、このコンピュータに規格準拠の専用フォントがインストールされている必要があります。そうでない場合、関連情報が正しく表示されないことがあります。";
+"i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.description" = "尚、他の点字機能のご希望の場合、他の特別の点字ツールソフトのご使用はお薦めです。「ButKo BPMFVS」或いは「点字 ASCII」機能を利用するには、このコンピュータに規格準拠の専用フォントがインストールされている必要があります。そうでない場合、関連情報が正しく表示されないことがあります。";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.0" = "発音表記（丸括弧仕様）を送出";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.1" = "発音表記（HTML ルビ仕様）を送出";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.2" = "中国語点字 (1947) を送出";
@@ -589,7 +567,7 @@
 "i18n:UserDef.kSymbolInputEnabled.shortTitle" = "僅かなる絵文字も含む符号入力サポートを起用";
 "i18n:UserDef.kTogglingAlphanumericalModeWithLShift.shortTitle" = "左側の Shift キーで英数入力モードの切り替え";
 "i18n:UserDef.kTogglingAlphanumericalModeWithRShift.shortTitle" = "右側の Shift キーで英数入力モードの切り替え";
-"i18n:UserDef.kTrimUnfinishedReadingsOnCommit.shortTitle" = "送り出す緩衝列内容から未完成な音読み/筆組みを除く";
+"i18n:UserDef.kTrimUnfinishedReadingsOnCommit.shortTitle" = "送り出す緩衝列内容から未完成な音読みを除く";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.description" = "Shift+文字キーの行為をご指定ください。";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.0" = "入力緩衝列にローマ字入力";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.1" = "いつでもローマ字（小文字）を直接出力";
@@ -622,7 +600,6 @@
 "i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.description" = "有効にすると、候補ウィンドウ表示中にスペースキーを押すとハイライトされた候補を確定します。この設定は全候補入力モード（SCPC）でのみ有効です。";
 "i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.shortTitle" = "全候補入力の場合、ハイライト候補を Space キーで確認";
 "i18n:UserDef.kUsingHotKeyAssociates.shortTitle" = "関連文節モード";
-"i18n:UserDef.kUsingHotKeyCassette.shortTitle" = "CIN カセットモード";
 "i18n:UserDef.kUsingHotKeyCNS.shortTitle" = "CNS+GBEXモード";
 "i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle" = "数字大字変換";
 "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle" = "半角句読モード";

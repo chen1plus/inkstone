@@ -139,7 +139,7 @@ extension TDK4AppKit {
 
       // 內容去重：候選字詞與顯示組態皆未變時跳過資料池重建（僅刷新顯示），
       // 以節省游標移動、重開選字窗等場合下不必要的重建開銷。
-      // 角色已併入顯示組態：角色一變而外觀參數全同（如一般選字窗 ↔ 磁帶快選）時亦必重建。
+      // 角色已併入顯示組態：角色一變而外觀參數全同（如一般選字窗 ↔ 符號選單）時亦必重建。
       let allCandidates = delegate.candidatePairs(conv: true)
       let role = delegate.candidatePanelRole
       let displayConfig = TDK4AppKit.CandidateDisplayConfig(

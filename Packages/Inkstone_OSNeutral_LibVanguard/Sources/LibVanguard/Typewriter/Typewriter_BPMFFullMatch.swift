@@ -42,7 +42,7 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
         || input.isControlHeld || input.isOptionHeld || input.isShiftHeld || input.isCommandHeld
     let confirmCombination = input.isSpace || input.isEnter
 
-    // 狂拼模式：前方候選窗顯示時，Shift+選字鍵就地選字（仿磁帶快選的路由方式）。
+    // 狂拼模式：前方候選窗顯示時，Shift+選字鍵就地選字。
     // 判準見 `handleFuriousShiftCandidateSelectionIfNeeded`（雙拼側亦共用之）。
     if handler.handleFuriousShiftCandidateSelectionIfNeeded(input) { return true }
 

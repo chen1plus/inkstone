@@ -43,7 +43,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
     // 本測試逐音跑遍整個注音表、大量觸及使用者資料路徑；載入**必須為同步**，
     // 否則斷言會在資料尚未落定時執行，失敗且**時過時不過**（既有案例：`Early commission is tearing …`、
-    // `Commissions missing prefix …`）。這與同測試目標九支磁帶測試的處置一致。
+    // `Commissions missing prefix …`）。
     let originalAsyncLoading = LXAssembly.LXFacade.asyncLoadingUserData
     LXAssembly.LXFacade.asyncLoadingUserData = false
     defer {

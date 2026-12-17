@@ -69,7 +69,6 @@ extension PrefMgr {
     togglingAlphanumericalModeWithRShift = togglingAlphanumericalModeWithRShift
     cns11643Enabled = cns11643Enabled
     symbolInputEnabled = symbolInputEnabled
-    cassetteEnabled = cassetteEnabled
     suppressFactoryUnigramsOfKanaSyllables = suppressFactoryUnigramsOfKanaSyllables
     useSCPCTypingMode = useSCPCTypingMode
     phraseReplacementEnabled = phraseReplacementEnabled
@@ -109,7 +108,7 @@ extension PrefMgr {
       let strTypeParam = theUserDef.dataType.defaultsCommandTypeName
       // 忽略會被 Sandbox 擋到的選項、以及其他一些雜項。
       let blackList: [UserDef] = [
-        .kUserDataFolderSpecified, .kCassettePath, .kAppleLanguages, .kFailureFlagForPOMObservation,
+        .kUserDataFolderSpecified, .kAppleLanguages, .kFailureFlagForPOMObservation,
         .kMostRecentInputMode, .kCandidateServiceMenuContents,
       ]
       guard !blackList.contains(theUserDef) else { continue }

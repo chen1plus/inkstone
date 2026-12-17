@@ -23,27 +23,6 @@ extension ChineseConverter {
     }
   }
 
-  /// 針對磁帶模式的敲字內容做繁簡轉換操作。具體轉換結果受輸入法偏好設定所影響。
-  /// - Parameter string: 轉換對象，會被直接修改。
-  public static func cassetteConvert(_ string: inout String) {
-    // 0 為不轉換，1 為全轉換，2 為僅轉簡，3 為僅轉繁。
-    switch PrefMgr.shared.forceCassetteChineseConversion {
-    case 1:
-      switch IMEApp.currentInputMode {
-      case .imeModeCHS: string = hotenkaSingleton?.convert(string, to: .zhHansCN) ?? string
-      case .imeModeCHT: string = hotenkaSingleton?.convert(string, to: .zhHantTW) ?? string
-      case .imeModeNULL: break
-      }
-    case 2: if IMEApp.currentInputMode == .imeModeCHS {
-        string = hotenkaSingleton?.convert(string, to: .zhHansCN) ?? string
-      }
-    case 3: if IMEApp.currentInputMode == .imeModeCHT {
-        string = hotenkaSingleton?.convert(string, to: .zhHantTW) ?? string
-      }
-    default: return
-    }
-  }
-
   public static func cnvTradToKangXi(_ strObj: String) -> String {
     // 步天歌的康熙字典存有「一對多」的轉換情形：單字「才／參／核」各具多個義項，字典卻
     // 無條件取單一義項（才→纔、參→蔘、核→覈），會抹掉源字的其他常見義項（如天才／
@@ -68,15 +47,11 @@ extension ChineseConverter {
   private struct KanjiConversionConfig: Equatable {
     static var current: Self {
       .init(
-        cassetteEnabled: PrefMgr.shared.cassetteEnabled,
-        forceCassetteChineseConversion: PrefMgr.shared.forceCassetteChineseConversion,
         inputMode: IMEApp.currentInputMode,
         kanjiConversionPreferences: PrefMgr.shared.kanjiConversionPreferences
       )
     }
 
-    var cassetteEnabled: Bool
-    var forceCassetteChineseConversion: Int
     var inputMode: Shared.InputMode
     var kanjiConversionPreferences: Int
   }
@@ -100,8 +75,6 @@ extension ChineseConverter {
   }
 
   private static func performKanjiConversionIfRequired(_ text: String) -> String {
-    var text = text
-    if PrefMgr.shared.cassetteEnabled { cassetteConvert(&text) }
     guard IMEApp.currentInputMode == .imeModeCHT else { return text }
     switch PrefMgr.shared.kanjiConversionPreferences {
     case 1: return Self.cnvTradToKangXi(text)

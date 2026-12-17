@@ -76,7 +76,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testHandler.prefs.escToCleanInputBuffer = true
     _ = prepareBasicComposition(sequence: "dk ru4204el ")
     _ = press(.escEvent)
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
     #expect(testHandler.assembler.length == 0)
     #expect(testClientProxy.toString().isEmpty)
     #expect(
@@ -87,7 +87,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     let visibleBeforeEsc = prepareBasicComposition(sequence: "dk ru4204el ")
     _ = press(.escEvent)
     #expect(testClientProxy.toString() == visibleBeforeEsc)
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
     #expect(testHandler.assembler.length == 0)
     #expect(
       testSession.state.type == .ofEmpty || testSession.state.type == .ofCommitting
@@ -97,12 +97,12 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testSession.resetInputHandler(forceComposerCleanup: true)
     testClientProxy.clear()
     typeSentenceOrCandidates("el")
-    #expect(!(testHandler.isComposerOrCalligrapherEmpty))
+    #expect(!(testHandler.isComposerEmpty))
     _ = press(.escEvent)
     #expect(
       testSession.state.type == .ofAbortion || testSession.state.type == .ofEmpty
     )
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
     #expect(testHandler.currentTypingMethod == .factory)
   }
 
@@ -126,7 +126,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     _ = prepareBasicComposition(sequence: "dk ru4204el ")
     testHandler.prefs.specifyShiftBackSpaceKeyBehavior = 1
     _ = press(.shiftBackspaceEvent)
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
     #expect(testHandler.assembler.length == 0)
     #expect(
       testSession.state.type == .ofAbortion || testSession.state.type == .ofEmpty

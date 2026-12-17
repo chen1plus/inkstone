@@ -249,7 +249,6 @@
                   }
                 }
               }
-            case (.string, .kCassettePath): EmptyView()
             case (.string, .kUserDataFolderSpecified): EmptyView()
             default: EmptyView()
             }

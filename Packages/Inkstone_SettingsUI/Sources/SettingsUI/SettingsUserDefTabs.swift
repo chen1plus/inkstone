@@ -6,7 +6,7 @@
 /// 故單靠「渲染時登記」不足以支撐搜尋——搜尋須涵蓋未曾拜訪之分頁。此表即該映射之靜態真源。
 /// 執行期仍會以「渲染時登記」補上表外者：漏列之代價只是該項之搜尋結果不帶分頁，不會崩。
 public enum SettingsUserDefTabs {
-  /// SwiftUI 側之分頁歸屬（P386 自十二個 `SettingsUI/VwrSettingsPane*.swift` 掃得）。
+  /// SwiftUI 側之分頁歸屬（P386 自十一個 `SettingsUI/VwrSettingsPane*.swift` 掃得）。
   public static let swiftUI: [UserDef: Set<PrefUITabs>] = [
     .kAcceptLeadingIntonations: [.tabBehavior],
     .kAllowRescoringSingleKanjiCandidates: [.tabDevZone],
@@ -16,7 +16,6 @@ public enum SettingsUserDefTabs {
     .kAlwaysShowTooltipTextsHorizontally: [.tabBehavior],
     .kAlwaysUsePCBWithElectronBasedClients: [.tabDevZone],
     .kAppleLanguages: [.tabGeneral],
-    .kAutoCompositeWithLongestPossibleCassetteKey: [.tabCassette],
     .kAutoCorrectReadingCombination: [.tabBehavior],
     .kBasicKeyboardLayout: [.tabKeyboard],
     .kBeepSoundPreference: [.tabBehavior],
@@ -27,8 +26,6 @@ public enum SettingsUserDefTabs {
     .kCandidateNarrationToggleType: [.tabCandidates],
     .kCandidateStateJKHLBehavior: [.tabCandidates],
     .kCandidateWindowShowOnlyOneLine: [.tabCandidates],
-    .kCassetteEnabled: [.tabCassette],
-    .kCassettePath: [.tabCassette],
     .kCheckAbusersOfSecureEventInputAPI: [.tabDevZone],
     .kCheckUpdateAutomatically: [.tabGeneral],
     .kClassicHaninKeyboardSymbolModeShortcutEnabled: [.tabBehavior],
@@ -49,7 +46,6 @@ public enum SettingsUserDefTabs {
     .kFetchSuggestionsFromPerceptionOverrideModel: [.tabDictionary],
     .kFilterFactoryKanjisOfNonCurrentInputMode: [.tabDictionary],
     .kFilterNonCNSReadingsForCHTInput: [.tabDictionary],
-    .kForceCassetteChineseConversion: [.tabCassette],
     .kFuriousTypingEnabled4Zhuyin: [.tabBehavior],
     .kHardenVerticalPunctuations: [.tabOutput],
     .kIsDebugModeEnabled: [.tabGeneral],
@@ -79,8 +75,6 @@ public enum SettingsUserDefTabs {
     .kShowNotificationsWhenTogglingCapsLock: [.tabBehavior],
     .kShowNotificationsWhenTogglingEisu: [.tabBehavior],
     .kShowNotificationsWhenTogglingShift: [.tabBehavior],
-    .kShowReverseLookupInCandidateUI: [.tabCandidates],
-    .kShowTranslatedStrokesInCompositionBuffer: [.tabCassette],
     .kSpaceKeyBehaviorAgainstICB: [.tabBehavior],
     .kSpecifiedNotifyUIColorScheme: [.tabBehavior],
     .kSpecifyCmdOptCtrlEnterBehavior: [.tabBehavior],
@@ -109,7 +103,6 @@ public enum SettingsUserDefTabs {
     .kUserPhrasesDatabaseBypassed: [.tabDevZone],
     .kUsingHotKeyAssociates: [.tabKeyboard],
     .kUsingHotKeyCNS: [.tabKeyboard],
-    .kUsingHotKeyCassette: [.tabKeyboard],
     .kUsingHotKeyCurrencyNumerals: [.tabKeyboard],
     .kUsingHotKeyHalfWidthPunctuation: [.tabKeyboard],
     .kUsingHotKeyInputMode: [.tabKeyboard],

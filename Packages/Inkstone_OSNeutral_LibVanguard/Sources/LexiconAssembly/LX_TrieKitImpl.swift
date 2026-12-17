@@ -5,7 +5,6 @@
 import TrieKit
 
 extension VanguardTrie.Trie.EntryType {
-  public static let cinCassette = Self(rawValue: 100 << 0) // 這一條不用記錄到先鋒語料庫內。
   public static let meta = Self(rawValue: 2 << 0)
   public static let revLookup = Self(rawValue: 3 << 0)
   public static let letterPunctuations = Self(rawValue: 4 << 0)

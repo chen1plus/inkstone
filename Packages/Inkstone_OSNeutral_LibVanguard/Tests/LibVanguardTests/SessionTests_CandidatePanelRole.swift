@@ -88,7 +88,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   @Test("SS-CandidatePanelRole-002 Window contracts of an ordinary candidate state")
   func test_SS_CandidatePanelRole_002_OrdinaryCandidateWindowContracts() throws {
     restoreOrdinaryCandidateWindowPrefs()
-    testHandler.prefs.cassetteEnabled = false
     let originalBundleID = testSession.clientBundleIdentifier
     testSession.clientBundleIdentifier = "com.ajarment.inkstone.MainAssembly.UnitTests"
     defer { testSession.clientBundleIdentifier = originalBundleID }
@@ -99,22 +98,18 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(testSession.candidatePanelRole == .ofCandidates)
     #expect(testSession.state.data.candidatePanelRole == .ofCandidates)
 
-    // 一般選字窗之 tooltip 恆空（既有 else-if 鏈之末項）；磁帶模式才有 `📼`。
+    // 一般選字窗之 tooltip 恆空。
     #expect(testSession.candidateToolTip(shortened: false).isEmpty)
     #expect(testSession.candidateToolTip(shortened: true).isEmpty)
     #expect(testSession.isCandidateContextMenuEnabled)
     #expect(!testSession.isCandidateWindowSingleLine)
     #expect(!testSession.isVerticalCandidateWindow)
 
-    testHandler.prefs.cassetteEnabled = true
-    defer { testHandler.prefs.cassetteEnabled = false }
-    #expect(testSession.candidateToolTip(shortened: true) == "📼")
   }
 
   @Test("SS-CandidatePanelRole-003 Service menu keeps its own role and window contracts")
   func test_SS_CandidatePanelRole_003_ServiceMenuRole() throws {
     restoreOrdinaryCandidateWindowPrefs()
-    testHandler.prefs.cassetteEnabled = false
     let originalBundleID = testSession.clientBundleIdentifier
     testSession.clientBundleIdentifier = "com.ajarment.inkstone.MainAssembly.UnitTests"
     defer { testSession.clientBundleIdentifier = originalBundleID }
@@ -141,7 +136,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   @Test("SS-CandidatePanelRole-004 Symbol menu without services is not a service menu")
   func test_SS_CandidatePanelRole_004_SymbolMenuRole() throws {
     restoreOrdinaryCandidateWindowPrefs()
-    testHandler.prefs.cassetteEnabled = false
 
     // 符號選單之節點樹在生產端由 `CandidateNode.load(url:)` 自原廠資料載入；單元測試
     // 不碰那個行程級靜態，故就地造一棵帶成員、不含服務之節點樹。
@@ -153,7 +147,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(testSession.candidatePanelRole == .ofSymbolMenu)
     #expect(!testSession.isServiceMenuState)
 
-    // 符號選單：不恆縱排、不恆單行、不許右鍵、tooltip 恆空（磁帶關時）。
+    // 符號選單：不恆縱排、不恆單行、不許右鍵、tooltip 恆空。
     #expect(!testSession.isVerticalCandidateWindow)
     #expect(!testSession.isCandidateWindowSingleLine)
     #expect(!testSession.isCandidateContextMenuEnabled)
@@ -231,7 +225,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.candidateWindowShowOnlyOneLine = false
     testHandler.prefs.useHorizontalCandidateList = true
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.alwaysExpandCandidateWindow = false
   }
 }

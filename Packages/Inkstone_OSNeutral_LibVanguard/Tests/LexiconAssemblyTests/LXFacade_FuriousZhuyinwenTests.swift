@@ -53,9 +53,9 @@ struct LXFacadeFuriousZhuyinwenTests {
     #expect(!instance.unigramsFor(keyArray: Self.boobsKey).contains { $0.current == "ㄋㄟㄋㄟ" })
   }
 
-  /// 抑制旗標 ＝「注音狂打確實生效中」：磁帶與逐字選字（SCPC）下狂打不生效 ⇒ 不抑制；
+  /// 抑制旗標 ＝「注音狂打確實生效中」：逐字選字（SCPC）下狂打不生效 ⇒ 不抑制；
   /// 其餘看注音狂打開關。中英混合輸入回退為純對照維度，不得影響期望式。
-  /// 枚舉狂打開關 × 磁帶 × 逐字選字 × 中英混打共 16 種組合，逐組驗旗標與查詢結果。
+  /// 枚舉狂打開關 × 逐字選字 × 中英混打共 8 種組合，逐組驗旗標與查詢結果。
   @Test
   func testZhuyinwenSuppressionTruthTableOverAllModes() throws {
     defer {
@@ -70,32 +70,25 @@ struct LXFacadeFuriousZhuyinwenTests {
 
     Self.withIsolatedPrefs {
       for furious4Zhuyin in [true, false] {
-        for cassette in [true, false] {
-          for scpc in [true, false] {
-            for mixedAlnum in [true, false] {
-              let prefs = PrefMgr.sharedSansDidSetOps
-              prefs.furiousTypingEnabled4Zhuyin = furious4Zhuyin
-              prefs.cassetteEnabled = cassette
-              prefs.useSCPCTypingMode = scpc
-              prefs.mixedAlphanumericalEnabled = mixedAlnum
-              instance.syncPrefs()
+        for scpc in [true, false] {
+          for mixedAlnum in [true, false] {
+            let prefs = PrefMgr.sharedSansDidSetOps
+            prefs.furiousTypingEnabled4Zhuyin = furious4Zhuyin
+            prefs.useSCPCTypingMode = scpc
+            prefs.mixedAlphanumericalEnabled = mixedAlnum
+            instance.syncPrefs()
 
-              let expected = !cassette && !scpc && furious4Zhuyin
-              let context = """
-              狂注＝\(furious4Zhuyin)、磁帶＝\(cassette)、SCPC＝\(scpc)、混輸回退＝\(mixedAlnum)
-              """
-              #expect(
-                instance.config.shouldSuppressFactoryZhuyinwenData == expected,
-                "旗標不符：\(context)"
-              )
-              // 查詢層之斷言只在「原廠 TextMap 為現行辭典來源」時有意義：磁帶模式下
-              // 查詢走磁帶辭典（本測試未載入任何磁帶）⇒ 該條於磁帶下恆為「查不到」，
-              // 與本旗標無涉。
-              guard !cassette else { continue }
-              let hasZhuyinwen = instance.unigramsFor(keyArray: Self.boobsKey)
-                .contains { $0.current == "ㄋㄟㄋㄟ" }
-              #expect(hasZhuyinwen != expected, "查詢結果不符：\(context)")
-            }
+            let expected = !scpc && furious4Zhuyin
+            let context = """
+            狂注＝\(furious4Zhuyin)、SCPC＝\(scpc)、混輸回退＝\(mixedAlnum)
+            """
+            #expect(
+              instance.config.shouldSuppressFactoryZhuyinwenData == expected,
+              "旗標不符：\(context)"
+            )
+            let hasZhuyinwen = instance.unigramsFor(keyArray: Self.boobsKey)
+              .contains { $0.current == "ㄋㄟㄋㄟ" }
+            #expect(hasZhuyinwen != expected, "查詢結果不符：\(context)")
           }
         }
       }
@@ -117,7 +110,6 @@ struct LXFacadeFuriousZhuyinwenTests {
 
     Self.withIsolatedPrefs {
       let prefs = PrefMgr.sharedSansDidSetOps
-      prefs.cassetteEnabled = false
       prefs.useSCPCTypingMode = false
       prefs.furiousTypingEnabled4Zhuyin = false
       instance.syncPrefs()

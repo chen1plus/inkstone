@@ -12,10 +12,10 @@
 # 列挙した候補はその順に先頭へ並びます。残りの候補は元の相対順序のままその後に続きます。本表は既存候補の順序だけを調整し、辞書に無い候補は追加しません。
 # Listed candidates are moved to the front in the given order; the rest keep their original relative order after them. This table only reorders existing candidates and never adds candidates absent from the dictionaries.
 #
-# 本表之優先權高於倚天中文 DOS 候選序；逐字選字模式與磁帶模式下不套用本表。同一讀音出現多行時，以最後一行為準。
-# 本表之优先权高于倚天中文 DOS 候选序；逐字选字模式与磁带模式下不套用本表。同一读音出现多行时，以最后一行为准。
-# 本表は倚天中文 DOS の候補順より優先されます。逐字選字モードとカセットモードでは本表を適用しません。同じ読みが複数行にある場合は最後の行が有効です。
-# This table outranks the ETen DOS candidate sequence. It is not applied in the per-character selection (SCPC) mode or the cassette mode. If a reading appears on more than one line, the last line wins.
+# 本表之優先權高於倚天中文 DOS 候選序；逐字選字模式下不套用本表。同一讀音出現多行時，以最後一行為準。
+# 本表之优先权高于倚天中文 DOS 候选序；逐字选字模式下不套用本表。同一读音出现多行时，以最后一行为准。
+# 本表は倚天中文 DOS の候補順より優先されます。逐字選字モードでは本表を適用しません。同じ読みが複数行にある場合は最後の行が有効です。
+# This table outranks the ETen DOS candidate sequence. It is not applied in the per-character selection (SCPC) mode. If a reading appears on more than one line, the last line wins.
 #
 # 如果任何一行以半形英數「#」開頭，則該行將被忽略。
 # 如果任何一行以半角英数「#」开头，则该行将被忽略。

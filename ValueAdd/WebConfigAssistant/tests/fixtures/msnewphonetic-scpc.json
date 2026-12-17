@@ -70,7 +70,6 @@
   "HardenVerticalPunctuations": false,
   "TrimUnfinishedReadingsOnCommit": true,
   "AlwaysShowTooltipTextsHorizontally": false,
-  "ShowReverseLookupInCandidateUI": true,
   "ShowCodePointInCandidateUI": true,
   "ShareAlphanumericalModeStatusAcrossClients": false,
   "PhraseEditorAutoReloadExternalModifications": true,
@@ -91,7 +90,6 @@
   "UsingHotKeyKanjiConversionMode": true,
   "UsingHotKeyHalfWidthPunctuation": true,
   "UsingHotKeyCurrencyNumerals": true,
-  "UsingHotKeyCassette": true,
   "UsingHotKeyRevLookup": true,
   "UsingHotKeyInputMode": true,
   "FilterFactoryKanjisOfNonCurrentInputMode": false

@@ -280,57 +280,6 @@ struct LXFacadeTests {
   }
 
   @Test
-  func testCassetteQuickSetLookupStrategyPreservesConfiguredBackendDefault() {
-    let originalAsyncLoading = LXAssembly.LXFacade.asyncLoadingUserData
-    LXAssembly.LXFacade.asyncLoadingUserData = false
-    defer {
-      LXAssembly.LXFacade.asyncLoadingUserData = originalAsyncLoading
-      LXAssembly.LXFacade.lxCassette.clear()
-    }
-
-    func fetchQuickSetValues(
-      from instance: LXAssembly.LXFacade,
-      key: String,
-      strategy: LXAssembly.LXFacade.SupplementalLookupStrategy
-    )
-      -> [String] {
-      instance.lxQuerier.cassetteQuickSets(for: key, strategy: strategy)?
-        .split(separator: "\t")
-        .map(\.description) ?? []
-    }
-
-    guard let exactFixturePath = LXATestsData.getCINPath4Tests("cassette_exact_quick", ext: "cin") else {
-      Issue.record("無法存取用以測試的資料。當前嘗試存取的檔案：cassette_exact_quick.cin")
-      return
-    }
-
-    LXAssembly.LXFacade.loadCassetteData(path: exactFixturePath)
-    let instance = LXAssembly.LXFacade()
-    let exactFixtureExact = fetchQuickSetValues(from: instance, key: "a", strategy: .exactMatch)
-    let exactFixtureConfigured = fetchQuickSetValues(from: instance, key: "a", strategy: .configuredLookup)
-    let exactFixturePartial = fetchQuickSetValues(from: instance, key: "a", strategy: .partialMatch)
-
-    #expect(exactFixtureConfigured == exactFixtureExact)
-    #expect(exactFixtureExact == ["工"])
-    #expect(exactFixturePartial.contains("式"))
-    #expect(Set(exactFixturePartial).isSuperset(of: Set(exactFixtureExact)))
-
-    guard let partialFixturePath = LXATestsData.getCINPath4Tests("cassette_partial_quick", ext: "cin") else {
-      Issue.record("無法存取用以測試的資料。當前嘗試存取的檔案：cassette_partial_quick.cin")
-      return
-    }
-
-    LXAssembly.LXFacade.loadCassetteData(path: partialFixturePath)
-    let partialFixtureExact = fetchQuickSetValues(from: instance, key: "a", strategy: .exactMatch)
-    let partialFixtureConfigured = fetchQuickSetValues(from: instance, key: "a", strategy: .configuredLookup)
-    let partialFixturePartial = fetchQuickSetValues(from: instance, key: "a", strategy: .partialMatch)
-
-    #expect(partialFixtureExact == ["工"])
-    #expect(partialFixtureConfigured == partialFixturePartial)
-    #expect(partialFixturePartial == ["工", "式", "芯"])
-  }
-
-  @Test
   func testUserPhrasePartialMatchViaLXQuerier() throws {
     defer {
       LXAssembly.LXFacade.disconnectFactoryDictionary()

@@ -5,9 +5,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { loadCore, loadAsset } = require('./core-loader');
 
-// 2026-09-24（Phase 241 補記）：三條鍵之 `metaData.options` 曾超出 `validNumeralValueRange`
-// （`kSpecifiedNotifyUIColorScheme` 之 -1、`kForceCassetteChineseConversion` 之 3、
-// `kNumPadCharInputBehavior` 之 3／4／5），令 app 自己匯出的偏好包會被拒。該缺陷已於 app 側
+// 2026-09-24（Phase 241 補記）：部分鍵之 `metaData.options` 曾超出 `validNumeralValueRange`
+// （`kSpecifiedNotifyUIColorScheme` 之 -1、`kNumPadCharInputBehavior` 之 3／4／5），
+// 令 app 自己匯出的偏好包會被拒。該缺陷已於 app 側
 // 修好（值域放寬為與選項一致），故助手不再需要「選項 ∩ 值域」之特別處理——但仍保留該機制
 // 作為防禦，並以下列不變式守住「選項 ⊆ 值域」。
 
@@ -22,7 +22,7 @@ const PARSER_LABEL_KEYS = [
 test('後設資料：基本不變式', function () {
   const { metadata } = loadCore();
   assert.strictEqual(metadata.schemaVersion, 1);
-  assert.strictEqual(metadata.count, 125);
+  assert.strictEqual(metadata.count, 118);
   assert.strictEqual(metadata.count, metadata.entries.length);
   assert.deepStrictEqual(metadata.locales, ['zh-Hant', 'zh-Hans', 'en', 'ja']);
   assert.deepStrictEqual(metadata.missingI18nKeys, []);
@@ -84,18 +84,17 @@ test('後設資料：每個選項皆落在值域內（＝選項 ⊆ 值域 之�
     }
   }
   assert.ok(checked >= 40, '受檢之選項數過少：' + checked);
-  // 三條曾與值域不一致之鍵，其值域之現行定版（絆線）。
+  // 曾與值域不一致之鍵，其值域之現行定版（絆線）。
   assert.deepStrictEqual(VCA.entryByKey('kSpecifiedNotifyUIColorScheme').range, [-1, 1]);
-  assert.deepStrictEqual(VCA.entryByKey('kForceCassetteChineseConversion').range, [0, 3]);
   assert.deepStrictEqual(VCA.entryByKey('kNumPadCharInputBehavior').range, [0, 5]);
 });
 
-test('後設資料：黑名單恰為十條鍵，且助手之題庫不觸及之', function () {
+test('後設資料：黑名單恰為九條鍵，且助手之題庫不觸及之', function () {
   const { VCA, metadata } = loadCore();
   const blacklisted = metadata.entries.filter(function (e) { return e.exchangeBlacklisted; })
     .map(function (e) { return e.key; }).sort();
   assert.deepStrictEqual(blacklisted, [
-    'kAppleLanguages', 'kCandidateServiceMenuContents', 'kCassettePath',
+    'kAppleLanguages', 'kCandidateServiceMenuContents',
     'kFailureFlagForPOMObservation', 'kMostRecentInputMode',
     'kSecurityAgentAbnormalDeathStreak', 'kSecurityAgentSessionBootedAt',
     'kSecurityAgentSessionCleanExitAt', 'kSecurityAgentSessionHeartbeatAt',

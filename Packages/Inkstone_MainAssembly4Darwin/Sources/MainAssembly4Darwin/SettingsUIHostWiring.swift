@@ -9,9 +9,6 @@ extension SettingsUIHost {
     let host = SettingsUIHost.shared
     // LXMgr 動作依賴。
     host.dataFolderPath = { LXMgr.dataFolderPath(isDefaultFolder: $0) }
-    host.cassettePath = { LXMgr.cassettePath() }
-    host.cassetteAccessFailureDescription = { LXMgr.cassetteAccessFailureDescription(path: $0) }
-    host.checkCassettePathValidity = { LXMgr.checkCassettePathValidity($0) }
     host.checkIfSpecifiedUserDataFolderValid = { LXMgr.checkIfSpecifiedUserDataFolderValid($0) }
     host.resolveUserSpecifiedURL = { LXMgr.resolveUserSpecifiedURL($0) }
     host.chkUserLMFilesExist = { LXMgr.chkUserLMFilesExist($0) }
@@ -20,10 +17,7 @@ extension SettingsUIHost {
     host.reloadAftermarketCoreLexicon = { LXMgr.reloadAftermarketCoreLexicon() }
     host.syncLMPrefs = { LXMgr.syncLMPrefs() }
     host.loadUserPhraseReplacement = { LXMgr.loadUserPhraseReplacement() }
-    host.loadCassetteData = { LXMgr.loadCassetteData() }
-    host.resetCassettePath = { LXMgr.resetCassettePath() }
     host.resetSpecifiedUserDataFolder = { LXMgr.resetSpecifiedUserDataFolder() }
-    host.importCassetteFileToCache = { LXMgr.importCassetteFileToCache(from: $0) }
     host.migrateUserDataFrom = { LXMgr.migrateUserDataFrom(oldPath: $0, to: $1) }
     host.importYahooKeyKeyUserDictionary = { url in
       try LXMgr.importYahooKeyKeyUserDictionary(url: url)

@@ -69,9 +69,6 @@ extension InputHandlerProtocol {
   /// - Returns: 將按鍵行為「是否有處理掉」藉由 IMKInputSessionController 回報給 IMK。
   func commissionByCtrlOptionCommandEnter(isShiftPressed: Bool = false) -> String {
     var behavior = CommitableMarkupType.match(rawValue: prefs.specifyCmdOptCtrlEnterBehavior)
-    if prefs.cassetteEnabled, behavior.brailleStandard != nil {
-      behavior = .textWithBracketedAnnotations
-    }
     if isShiftPressed { behavior = .bareKeys }
     guard let brailleStandard = behavior.brailleStandard else {
       return specifyTextMarkupToCommit(behavior: behavior)
@@ -95,10 +92,7 @@ extension InputHandlerProtocol {
     }
     var composed = ""
     assembler.assembledSentence.smashedPairs.forEach { key, value in
-      var key = key
-      if !prefs.cassetteEnabled {
-        key = Tekkon.cnvPhonaToTextbookStyle(target: key)
-      }
+      var key = Tekkon.cnvPhonaToTextbookStyle(target: key)
       key = key.replacingOccurrences(of: "\t", with: " ")
       switch behavior {
       case .bareKeys:

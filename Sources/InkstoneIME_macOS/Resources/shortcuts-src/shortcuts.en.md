@@ -50,7 +50,6 @@ These shortcuts are for toggling certain function modes. You can disable these s
 | ⌃⇧⌘ L | CNS+GBEX mode (some candidates will be shown as blanks unless you install CNS / GBEX fonts separately). |
 | ⌃⇧⌘ H | Half-width punctuation mode. |
 | ⌃⇧⌘ M | Currency numeral output. This converts "一二" to "壹貳". |
-| ⌃⇧⌘ I | CIN cassette mode. |
 | ⌃⇧⌘ D | CHS / CHT Input Mode Switch. |
 
 These shortcuts are available for serving basic typing functions:
@@ -77,7 +76,7 @@ These shortcuts are available for serving basic typing functions:
 | ⇧⌦ | Clear the entire ICB. | Requiring that ICB is not empty and the IME is not in marking state. |
 | ⇧⌫ | Disassembly the previous reading (i.e. the reading at the rear of the cursor) and remove its intonation. Will remove the previous reading if it is not able to be disassembled. | Requiring that ICB is not empty and the IME is not in marking state.<br />Its behavior can be specified in Inkstone Preferences. |
 | Intonation key | Attempt to disassembly the previous reading (i.e. the reading at the rear of the cursor), remove its intonation, and override its intonation with the intonation key pressed. Will insert standalone intonation mark if previous reading doesn't exist or is not able to be disassembled. | Requiring that ICB is not empty and the IME is not in marking state.<br />Its behavior can be specified in Inkstone Preferences. |
-| ⌃⌥⌘⏎ | Commit content according to the「Command+Option+Ctrl+Enter:」option in the Behavior pane. Default: «Commit Bracketed Annotation»; other options include «Commit HTML Ruby Annotation», Braille, ButKo BPMFVS annotation, etc. | Requiring that ICB is not empty;<br />With a Braille option selected, the cassette mode always commits the bracketed annotation;<br />Holding Shift commits only the pronunciation string. |
+| ⌃⌥⌘⏎ | Commit content according to the「Command+Option+Ctrl+Enter:」option in the Behavior pane. Default: «Commit Bracketed Annotation»; other options include «Commit HTML Ruby Annotation», Braille, ButKo BPMFVS annotation, etc. | Requiring that ICB is not empty;<br />Holding Shift commits only the pronunciation string. |
 | ⌃⌘⏎ | Dump the current ICB to pronunciation string thread. All intonations are written at last. | Requiring that ICB is not empty;<br />All readings are joined with ASCII half-width spaces by default. |
 | ⌃⇧⌘⏎ | Dump the current ICB to pronunciation string thread. All intonations are written at last. | Requiring that ICB is not empty;<br />All readings are joined with ASCII half-width hyphens. |
 | ⇧ ␣ | Type full-width space when the ICB is empty. | Can be press-and-hold for consecutive inputs. |
@@ -90,7 +89,7 @@ These shortcuts are available for serving basic typing functions:
 | ␣ | Call candidate window. | As above but can be disabled in Inkstone Preferences. |
 | ⎋ | Clear the entire ICB if not in marking state.<br />Quit the marking state if in the marking state. | Its behavior (when not in marking state) can be disabled in Inkstone Preferences; if so, it will only clear the unfinished pronunciation in the PCB. |
 | Left⇧<br />Right⇧ | Toggle alphanumerical input mode. | Can be disabled in Inkstone Preferences. |
-| ⌥⌦<br />⌥⌫ | Perform Delete / BackSpace for each phrase node.<br />⌥⌫ will clean unfinished readings / strokes first. | Requiring that ICB is not empty and the IME is not in marking state. |
+| ⌥⌦<br />⌥⌫ | Perform Delete / BackSpace for each phrase node.<br />⌥⌫ will clean unfinished readings first. | Requiring that ICB is not empty and the IME is not in marking state. |
 | ⌃⌘/ | Call the Zhuyin reverse-lookup window. | Can be disabled in Inkstone Preferences (enabled by default). |
 | ⇧ + Candidate Key | Choose the highlighted candidate in the copilot candidate window. | Only effective when Furious Zhuyin is enabled and the copilot candidate window is shown; without Shift, the candidate key types its own character as usual. |
 | ↑ ↓ ← → | Solidify the unfinished reading and open the standard candidate window, in which the arrow keys then move the highlight among candidates. | Only effective when Furious Typing is enabled and the copilot candidate window is shown (not with any ⌃ / ⌥ / ⌘ combination). |

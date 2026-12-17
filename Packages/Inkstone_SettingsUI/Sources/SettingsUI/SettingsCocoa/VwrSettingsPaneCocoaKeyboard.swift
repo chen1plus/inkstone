@@ -86,10 +86,6 @@ extension SettingsPanesCocoa {
               fixWidth: contentHalfWidth,
               prefUITab: .tabKeyboard
             )
-            UserDef.kUsingHotKeyCassette.renderCocoa(
-              fixWidth: contentHalfWidth,
-              prefUITab: .tabKeyboard
-            )
             UserDef.kUsingHotKeyInputMode.renderCocoa(
               fixWidth: contentHalfWidth,
               prefUITab: .tabKeyboard

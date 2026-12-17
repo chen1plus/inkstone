@@ -14,12 +14,6 @@ public enum LXATestsData {
     loadFixture(fileNameStem: "vanguardTextMap_test", ext: "txtMap")
   }()
 
-  public static func getCINPath4Tests(_ fileNameStem: String, ext: String) -> String? {
-    let url = Bundle.module.url(forResource: fileNameStem, withExtension: ext)
-    guard let url else { return nil }
-    return url.path
-  }
-
   // MARK: Private
 
   private static func loadFixture(fileNameStem: String, ext: String) -> String {

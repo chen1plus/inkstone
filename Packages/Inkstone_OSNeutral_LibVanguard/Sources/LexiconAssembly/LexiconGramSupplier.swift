@@ -15,7 +15,7 @@ extension LXAssembly {
   /// 的實作者，故辭典來源可插拔：多來源掛載、測試替身、宿主自帶辭典皆走同一介面。
   ///
   /// - Important: 本協定限定參照語意（`AnyObject`），因為來源是以「參照」被掛載、而非被複製。
-  ///   墨硯自身的子語言模組（`LXCoreEX`、`LXCassette`、`LXAssociates`）皆為值型別、
+  ///   墨硯自身的子語言模組（`LXCoreEX`、`LXAssociates`）皆為值型別、
   ///   由 `LXFacade` 就地持有，故不實作本協定；它們的內容仍由 `LXFacade` 直接供給。
   public protocol LexiconGramSupplierProtocol: AnyObject {
     /// 確認給定讀音索引鍵是否存在元圖。

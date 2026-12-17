@@ -140,12 +140,11 @@ extension AppDelegate {
       }
     }
 
-    // 核心辭典連線、磁帶載入、使用者語模初期化：
+    // 核心辭典連線、使用者語模初期化：
     // 延後至下一個 RunLoop 迭代以避免阻塞 applicationWillFinishLaunching。
     asyncOnMain {
       Self.logResourceAvailability()
       LXMgr.connectCoreDB()
-      LXMgr.loadCassetteData()
       LXMgr.initUserLexicons()
       Self.folderMonitor.withLock { lockedMonitor in
         lockedMonitor.folderDidChange = { Self.reloadOnFolderChangeHappens() }

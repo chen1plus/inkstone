@@ -81,16 +81,6 @@ extension SessionProtocol {
   public static var isVerticalTyping: Bool { Self.current?.isVerticalTyping ?? false }
 
   public var selectionKeys: String {
-    // 磁帶模式的 `%quick` 有單獨的選字鍵判定，會在資料不合規時使用 1234567890 選字鍵。
-    cassetteQuick: if state.type == .ofInputting, state.isCandidateContainer {
-      guard prefs.cassetteEnabled else { break cassetteQuick }
-      guard let cinCandidateKey = host.lexicon(for: inputMode).cassetteSelectionKey,
-            host.validateCandidateKeys(prefs, cinCandidateKey) == nil
-      else {
-        return "1234567890"
-      }
-      return cinCandidateKey
-    }
     // 如果有啟用 JKHL 鍵的特殊行為的話，則不再將 JKHL 鍵盤視為選字鍵。
     // 注意：無論 candidateStateJKHLBehavior 是 1 還是 2，JKHL 四個鍵都有特定用途，
     // 因此都需要排除在選字鍵之外。
@@ -377,7 +367,7 @@ extension SessionProtocol {
     // 使用者可能已在那之間開始打字；此時若硬把狀態換成 `.ofEmpty()`，客體所見之未提交
     // 標記文字即與狀態脫鉤（其後之 BkSp／Esc 因狀態非 `.ofInputting` 而無以清除之，
     // Phase 307）。已有組字素材時逕不提示——打字模式提示於此時本即多餘。
-    guard !state.hasComposition, inputHandler?.isComposerOrCalligrapherEmpty ?? true else { return }
+    guard !state.hasComposition, inputHandler?.isComposerEmpty ?? true else { return }
     let hintTooltip = "► \(hintKey.i18n)"
     var hintState = IMEState.ofEmpty()
     hintState.tooltip = hintTooltip

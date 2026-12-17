@@ -6,8 +6,8 @@
 
 /// 選字窗所扮演的角色：即「這扇窗為什麽存在」。
 ///
-/// 選字窗（`TDK4AppKit`／`GSI4AppKit`）只有一個窗體，卻服務六種用途：一般選字、狂打 copilot、
-/// 磁帶快選、符號選單、服務選單、關聯詞語。角色由候選之**產生端**寫入 ``IMEStateData``，
+/// 選字窗（`TDK4AppKit`／`GSI4AppKit`）只有一個窗體，卻服務五種用途：一般選字、狂打 copilot、
+/// 符號選單、服務選單、關聯詞語。角色由候選之**產生端**寫入 ``IMEStateData``，
 /// 窗體只問角色一次（`CtlCandidateDelegate.candidatePanelRole`），其餘頁面契約一律由本型別之
 /// 導出表查得——窗體不再自行拼湊 delegate 上那十餘個 bool。
 ///
@@ -24,8 +24,6 @@ public enum CandidatePanelRole: String, CaseIterable, Sendable {
   case ofCandidates = "Candidates"
   /// 狂打 copilot 窗（含雙拼之待配首鍵）：只灌滿第一頁、頂部帶未完成讀音 pane。
   case ofFuriousCopilot = "FuriousCopilot"
-  /// 磁帶快選候選（其 `keyArray` 恆為 `["_"]`）。
-  case ofCassetteQuickSet = "CassetteQuickSet"
   /// 符號選單（`CandidateNode` 樹）。
   case ofSymbolMenu = "SymbolMenu"
   /// 服務選單：符號選單之一種，其節點自身帶有候選文句服務。
@@ -47,17 +45,13 @@ extension CandidatePanelRole {
     case atLeast
   }
 
-  /// 底部提示之樣式（見 ``tooltipStyle(cassetteEnabled:)``）。
+  /// 底部提示之樣式（見 ``tooltipStyle()``）。
   public enum TooltipStyle: Sendable {
     case none
     /// 關聯詞語：`⇧`／「按住 Shift 選擇關聯詞語」。
     case associates
     /// 狂打 copilot 窗：`⇧`＋選字鍵就地選字。
     case furiousCopilot
-    /// 快速候選：`⚡️`／`⬆️`。
-    case quickCandidates
-    /// 磁帶：`📼`。
-    case cassette
     /// 服務選單：`🌎`。
     case serviceMenu
   }
@@ -76,12 +70,10 @@ extension CandidatePanelRole {
 
   /// 該角色是否允許讀音 disambiguation。
   ///
-  /// 符號選單與服務選單**不顯示**：其候選之 `keyArray` 恆為 `[""]`，而資料池原以
-  /// 「`keyArray` 是否以 `_` 開頭」作護欄——該護欄擋得住磁帶快選（`["_"]`）、擋不住符號選單。
-  /// 故此處為符號選單新立契約；磁帶快選之「不顯示」則仍由該護欄維持。
+  /// 符號選單與服務選單**不顯示**：其候選之 `keyArray` 恆為 `[""]`，故不適用讀音 disambiguation。
   public var showsReadingDisambiguation: Bool {
     switch self {
-    case .ofAssociates, .ofCandidates, .ofCassetteQuickSet, .ofFuriousCopilot: return true
+    case .ofAssociates, .ofCandidates, .ofFuriousCopilot: return true
     case .ofNone, .ofServiceMenu, .ofSymbolMenu: return false
     }
   }
@@ -91,12 +83,10 @@ extension CandidatePanelRole {
 
   /// 該角色是否**不問偏好亦須單行**。角色之介入方式是「與偏好取或」，不是取代偏好。
   ///
-  /// - Note: 磁帶快選亦在列：其狀態為 `.ofInputting`，在角色分立之前與 copilot 窗共用同一條
-  ///   「inputting ＋ 候選容器 ⇒ 單行」之取或式。本 phase 不改使用者可見行為，故沿之。
   /// - Note: copilot 那一格是**容後改易之開關**：日後若放開多行，只須動這一格加測試。
   public var prefersSingleLine: Bool {
     switch self {
-    case .ofCassetteQuickSet, .ofFuriousCopilot, .ofServiceMenu: return true
+    case .ofFuriousCopilot, .ofServiceMenu: return true
     case .ofAssociates, .ofCandidates, .ofNone, .ofSymbolMenu: return false
     }
   }
@@ -122,18 +112,12 @@ extension CandidatePanelRole {
   }
 
   /// 依角色決定底部提示之樣式。文案本身住 i18n、不屬角色。
-  /// - Parameter cassetteEnabled: 磁帶模式是否啟用（磁帶之提示優先於服務選單，沿既有分支序）。
-  public func tooltipStyle(cassetteEnabled: Bool) -> TooltipStyle {
+  public func tooltipStyle() -> TooltipStyle {
     switch self {
     case .ofAssociates: return .associates
     case .ofFuriousCopilot: return .furiousCopilot
-    case .ofCassetteQuickSet: return .quickCandidates
-    case .ofCandidates, .ofServiceMenu, .ofSymbolMenu:
-      // 磁帶之提示分支在既有 else-if 鏈中先於服務選單，故服務選單於磁帶模式下亦取磁帶提示。
-      // 本 phase 之驗收係行為等價，故沿之；兩者是否該分家另案處理。
-      if cassetteEnabled { return .cassette }
-      return self == .ofServiceMenu ? .serviceMenu : .none
-    case .ofNone: return .none
+    case .ofServiceMenu: return .serviceMenu
+    case .ofCandidates, .ofSymbolMenu, .ofNone: return .none
     }
   }
 }

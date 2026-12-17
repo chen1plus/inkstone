@@ -61,13 +61,11 @@ struct CandidatePanelRoleTests {
   }
 
   @Test
-  func tooltipStyleFollowsRoleAndCassetteFlag() {
+  func tooltipStyleFollowsRole() {
     for role in CandidatePanelRole.allCases {
-      let plain = role.tooltipStyle(cassetteEnabled: false)
-      let cassette = role.tooltipStyle(cassetteEnabled: true)
+      let style = role.tooltipStyle()
       let expected = Self.expectedTooltipStyles[role]
-      #expect(plain == expected?.plain, "\(role.rawValue) tooltip（磁帶關）")
-      #expect(cassette == expected?.cassette, "\(role.rawValue) tooltip（磁帶開）")
+      #expect(style == expected, "\(role.rawValue) tooltip")
     }
   }
 
@@ -95,10 +93,6 @@ struct CandidatePanelRoleTests {
       fillsFirstPageOnly: true, showsTopCaptionPane: true, showsReadingDisambiguation: true,
       prefersVertical: false, prefersSingleLine: true, allowsContextMenu: false
     ),
-    .ofCassetteQuickSet: .init(
-      fillsFirstPageOnly: false, showsTopCaptionPane: false, showsReadingDisambiguation: true,
-      prefersVertical: false, prefersSingleLine: true, allowsContextMenu: false
-    ),
     .ofSymbolMenu: .init(
       fillsFirstPageOnly: false, showsTopCaptionPane: false, showsReadingDisambiguation: false,
       prefersVertical: false, prefersSingleLine: false, allowsContextMenu: false
@@ -113,15 +107,12 @@ struct CandidatePanelRoleTests {
     ),
   ]
 
-  private static let expectedTooltipStyles: [
-    CandidatePanelRole: (plain: CandidatePanelRole.TooltipStyle, cassette: CandidatePanelRole.TooltipStyle)
-  ] = [
-    .ofNone: (.none, .none),
-    .ofCandidates: (.none, .cassette),
-    .ofFuriousCopilot: (.furiousCopilot, .furiousCopilot),
-    .ofCassetteQuickSet: (.quickCandidates, .quickCandidates),
-    .ofSymbolMenu: (.none, .cassette),
-    .ofServiceMenu: (.serviceMenu, .cassette),
-    .ofAssociates: (.associates, .associates),
+  private static let expectedTooltipStyles: [CandidatePanelRole: CandidatePanelRole.TooltipStyle] = [
+    .ofNone: .none,
+    .ofCandidates: .none,
+    .ofFuriousCopilot: .furiousCopilot,
+    .ofSymbolMenu: .none,
+    .ofServiceMenu: .serviceMenu,
+    .ofAssociates: .associates,
   ]
 }

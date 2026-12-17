@@ -4,13 +4,13 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 
 ## 1. Project Snapshot
 
-- **Purpose**: Native Zhuyin / Bopomofo input method for macOS with optional phonetic and stroke keyboards, simplified ↔ traditional isolation, and a sandboxed distribution installer.
+- **Purpose**: Native Zhuyin / Bopomofo input method for macOS with multiple Zhuyin keyboard layouts, simplified ↔ traditional isolation, and a sandboxed distribution installer.
 - **Implementation**: Pure Swift modules layered on AppKit/IMK. C(++)/ObjC(++) bridges exist only where Swift cannot interface directly with existing assets.
 - **Primary packages**:
   - `Inkstone_MainAssembly4Darwin`: IMK front-end (Darwin surface `InputSession_DarwinSurface`, session-controller bindings, `SessionHost` wiring, UI bridges, sandbox glue).
-  - `Inkstone_OSNeutral_LibVanguard`: Typing FSM, session core protocol (`SessionCoreProtocol`), Tekkon integration, user preference wiring, cassette/stroke handling.
+  - `Inkstone_OSNeutral_LibVanguard`: Typing FSM, session core protocol (`SessionCoreProtocol`), Tekkon integration, user preference wiring.
   - `Inkstone_Homa`（模組 `Homa`）: DAG-DP assembler (sentence assembler) with candidate override, consolidation, revolver, and perception hooks — a *target* of the `Inkstone_OSNeutral_LibVanguard` package since the 2026-09-13 merge.
-  - `Inkstone_Tekkon`（模組 `Tekkon`）: Keyboard parsers, Zhuyin/Bopomofo composer, stroke cassette parser, phonabet utilities — likewise a target of `Inkstone_OSNeutral_LibVanguard`.
+  - `Inkstone_Tekkon`（模組 `Tekkon`）: Keyboard parsers, Zhuyin/Bopomofo composer, phonabet utilities — likewise a target of `Inkstone_OSNeutral_LibVanguard`.
   - `Inkstone_LexiconAssembly`（模組 `LexiconAssembly`）: LM instantiation facade, user phrase memory, perception override, associated phrases — likewise a target of `Inkstone_OSNeutral_LibVanguard`.
   - **That package also holds the whole typing closure**: since 2026-09-13 it carries the former `Inkstone_Shared`、`Inkstone_LexiconAssembly`、`Inkstone_Homa`、`Inkstone_Tekkon`、`Inkstone_BPMFVS`、`Inkstone_BrailleSputnik` packages as same-named targets, shipping as **one** dynamic library. Module names are unchanged, so `import Shared` / `import Tekkon` / … still work; only the package that vends them changed.
   - `Packages/Inkstone_OSNeutral_LibVanguard/Deps/VanguardSwiftExtension/`（模組 `SwiftExtension`）: general-purpose Swift/Foundation utilities. It sits **inside** the aggregate directory as a nested subpackage (SwiftPM accepts nested packages), which keeps the `.package(path:)` string identical in this repo and `vChewing-LibVanguard` — that is what lets the two manifests stay byte-identical. It was folded into the aggregate in the same 2026-09-13 merge, then extracted again to ship as its own dynamic product; see the *Dynamic products* note below. It ships as its own dynamic product — named `VanguardSwiftExtension` after its packaging role — while the module keeps its original name, so `import SwiftExtension` stays the spelling everywhere.
@@ -55,7 +55,7 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 
 1. **Event capture**: IMK instantiates `IMKInputSessionController` (`Inkstone_IMKUtils`); `SessionControllerSputnik` forwards its NSEvents to the bound `InputSession`, which converts NSEvent→KBEvent (`InputSession_DarwinSurface.handleNSEvent`) and marshals them into `KBEvent` structures for the portable session core.
 2. **FSM triage**: `InputHandler` in LibVanguard interprets events, orchestrates Tekkon composer, updates the Homa assembler, and switches `IMEState` instances.
-3. **Composer**: Tekkon manages Zhuyin/phonetic/stroke buffers, auto-correction, cassette mode, and exposes inline display strings.
+3. **Composer**: Tekkon manages Zhuyin buffers, auto-correction, and exposes inline display strings.
 4. **Assembler**: Homa Assembler builds DAG segments, snapshots perception intelligences, exposes candidate / consolidation / revolver APIs, and emits `assembledSentence` for UI rendering.
 5. **Language Models**: `LXAssembly` merges factory lexicons (Vanguard TextMap format, served by `VanguardTrie.TextMapTrie` in the package-local `TrieKit` target), user phrases, exclusion lists, associated phrase suggestions, POM (perception / fading-memory) n-gram statistics, and perception override suggestions.
 6. **UI update**: `InputSession` refreshes candidate window, composition buffer, tooltips, notifications, symbol menu.

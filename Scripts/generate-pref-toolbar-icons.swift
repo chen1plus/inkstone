@@ -25,7 +25,6 @@ let tabs: [(name: String, symbol: String)] = [
   ("Output", "text.append"),
   ("Dictionary", "text.book.closed.fill"),
   ("Phrases", "tablecells.badge.ellipsis"),
-  ("Cassette", "externaldrive.fill.badge.plus"),
   ("Keyboard", "keyboard.macwindow"),
   ("Clients", "square.and.pencil"),
   ("Services", "gearshape.fill"),
@@ -62,7 +61,7 @@ func renderPNG(_ symbol: NSImage, scale: CGFloat) -> Data? {
   NSGraphicsContext.saveGraphicsState()
   NSGraphicsContext.current = context
   // 符號之自然尺寸隨其外形而異（pointSize 16 時實測 18–25pt、且多數非正方形），直接畫進
-  // 正方形之畫布會**非等比拉伸**——實機即見鍵盤、磁帶等圖示被壓扁或拉寬。故取等比縮放
+  // 正方形之畫布會**非等比拉伸**——實機即見鍵盤等圖示被壓扁或拉寬。故取等比縮放
   // （`min`）並置中：字形不變形，長邊恰好貼齊畫布。
   let natural = symbol.size
   guard natural.width > 0, natural.height > 0 else { return nil }

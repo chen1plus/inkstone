@@ -169,49 +169,6 @@ extension IMEMenuSputnik {
           mask: [.command, .option, .control]
         )
         .nulled(silentMode)
-      NSMenu.Item("i18n:UserDef.kUsingHotKeyCassette.shortTitle")?
-        .act(
-          register {
-            self.core?.resetInputHandler(forceComposerCleanup: true)
-            if !PrefMgr.shared.cassetteEnabled, LXMgr.cassettePath().isEmpty {
-              let strErrorTitle = "i18n:LXMgr.accessFailure.cassette.title".i18n
-              let strErrorMsg = LXMgr.cassetteAccessFailureDescription(
-                path: PrefMgr.shared.cassettePath
-              )
-              if OSUtils.isRunningUnitTests {
-                vCLog("\(strErrorTitle) || \(strErrorMsg)")
-              } else {
-                asyncOnMain {
-                  IMEApp.buzz()
-                  let alert = NSAlert(error: strErrorTitle)
-                  alert.informativeText = strErrorMsg
-                  let result = alert.runModal()
-                  NSApp.popup()
-                  if result == .alertFirstButtonReturn {
-                    LXMgr.resetCassettePath()
-                    PrefMgr.shared.cassetteEnabled = false
-                  }
-                }
-              }
-              return
-            }
-            Notifier
-              .notify(
-                message: "i18n:UserDef.kUsingHotKeyCassette.shortTitle".i18n
-                  + "\n"
-                  + (
-                    PrefMgr.shared.cassetteEnabled.toggled()
-                      ? "i18n:NotificationSwitch.On".i18n
-                      : "i18n:NotificationSwitch.Off".i18n
-                  )
-              )
-            if let loaded = self.core?.inputMode.lexicon.isCassetteDataLoaded, !loaded {
-              LXMgr.loadCassetteData()
-            }
-          }
-        )
-        .state(PrefMgr.shared.cassetteEnabled)
-        .hotkey(PrefMgr.shared.usingHotKeyCassette ? "I" : "", mask: [.command, .control])
       NSMenu.Item("i18n:UserDef.kUsingHotKeyCNS.shortTitle")?
         .act(
           register {

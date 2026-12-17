@@ -79,7 +79,6 @@
         VStack(alignment: .leading) {
           UserDef.kUsingHotKeyHalfWidthPunctuation.renderUI()
           UserDef.kUsingHotKeyCurrencyNumerals.renderUI()
-          UserDef.kUsingHotKeyCassette.renderUI()
           UserDef.kUsingHotKeyInputMode.renderUI()
         }
       }

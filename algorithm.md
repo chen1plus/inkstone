@@ -153,7 +153,6 @@ LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益�
 
 常見子 LM（可視專案配置有所變動）：
 - lxPlainBopomofo：ㄅ半注音對應單字/詞，使用倚天中文 DOS 環境原版候選字陳列順序。
-- lxCassette：磁帶模組，可以讀入 CIN2 格式的輸入法表格，也與 CIN1 相容。
 - lxCoreEX：以「位元組範圍索引」承載純文字辭典資料的通用模組，用於使用者片語辭典等（本倉庫執行期字典載體為純文字／TextMap，已無 SQL 資料庫辭典）。
 - lxReplacements：詞彙替換表（正規化、傳統/簡體外掛轉換之前後）
 - lxAssociates：關聯詞語（含標點相依）

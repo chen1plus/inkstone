@@ -178,7 +178,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     clearTestPOM()
     testSession.resetInputHandler(forceComposerCleanup: true)
 
-    // 測試目的：當 POM 提供與當前 raw queried （來自 factory / 使用者片語 / 磁帶）
+    // 測試目的：當 POM 提供與當前 raw queried （來自 factory / 使用者片語）
     // 相同的詞+讀音，但 POM 的權重比原始查詢結果更低時，該建議應被忽略。
     let readingKeyChainStr = "gjo3eji35 "
     typeSentence(readingKeyChainStr)

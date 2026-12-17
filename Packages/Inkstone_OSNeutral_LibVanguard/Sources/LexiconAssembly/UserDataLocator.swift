@@ -15,7 +15,7 @@ import SwiftExtension
 /// 替換之存在型別，使測試得以整條路徑改走 ``InMemoryUserDataLocator``（各用例各持一顆、互不
 /// 相涉），或以 ``DisabledUserDataLocator`` 讓落盤語意徹底關閉。
 ///
-/// - Important: 縫**只管檔案系統**。唯讀之資源（語料 Cassette、內建資料）與純記憶體快取不走此
+/// - Important: 縫**只管檔案系統**。唯讀之資源（原廠核心辭典、內建資料）與純記憶體快取不走此
 ///   縫——它們不需要隔離，走了只會讓語意模糊。故 `isBackedByFileSystem` 為假時，呼叫端應一併
 ///   略過「僅對真實檔案有意義」的前置／善後（例如文字語料之 EOF 修補與整併）。
 public protocol UserDataLocator: Sendable {

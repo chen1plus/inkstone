@@ -22,7 +22,7 @@ import HomaSharedTestComponents
 extension LibVanguardTestsRoot.InputHandlerTests {
   /// 逐格走 `typingMode` 之真值表。
   ///
-  /// 維度：狂打開關（2）× 逐字選字（2）× 磁帶（2）。磁帶優先於一切，故磁帶為真時其餘維度皆無關。
+  /// 維度：狂打開關（2）× 逐字選字（2）。
   @Test("IH-TypingMode-001 Typing mode truth table")
   func test_IH_TypingMode_001_TypingModeTruthTable() throws {
     guard let testHandler else {
@@ -30,31 +30,23 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     let saved = (
-      cassette: testHandler.prefs.cassetteEnabled,
       scpc: testHandler.prefs.useSCPCTypingMode,
       zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
     )
     defer {
-      testHandler.prefs.cassetteEnabled = saved.cassette
       testHandler.prefs.useSCPCTypingMode = saved.scpc
       testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
     }
 
     for zhuyinFurious in [true, false] {
       for scpc in [true, false] {
-        for cassette in [true, false] {
-          testHandler.prefs.cassetteEnabled = cassette
-          testHandler.prefs.useSCPCTypingMode = scpc
-          testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
+        testHandler.prefs.useSCPCTypingMode = scpc
+        testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
 
-          let expected: TypingMode = if cassette {
-            .cassette
-          } else {
-            (zhuyinFurious && !scpc) ? .zhuyinFuriousTyping : .bopomofoKeyblock
-          }
-          let context = "4Z=\(zhuyinFurious) scpc=\(scpc) cassette=\(cassette)"
-          #expect(testHandler.typingMode == expected, "\(context)")
-        }
+        let expected: TypingMode =
+          (zhuyinFurious && !scpc) ? .zhuyinFuriousTyping : .bopomofoKeyblock
+        let context = "4Z=\(zhuyinFurious) scpc=\(scpc)"
+        #expect(testHandler.typingMode == expected, "\(context)")
       }
     }
   }
@@ -67,17 +59,14 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     let saved = (
-      cassette: testHandler.prefs.cassetteEnabled,
       scpc: testHandler.prefs.useSCPCTypingMode,
       zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
     )
     defer {
-      testHandler.prefs.cassetteEnabled = saved.cassette
       testHandler.prefs.useSCPCTypingMode = saved.scpc
       testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
       testHandler.currentTypingMethod = .factory
     }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
 
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
@@ -88,10 +77,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(!testHandler.isFuriousTypingModeEffective)
 
     testHandler.prefs.useSCPCTypingMode = false
-    testHandler.prefs.cassetteEnabled = true
-    #expect(!testHandler.isFuriousTypingModeEffective)
-
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     #expect(!testHandler.isFuriousTypingModeEffective)
 
@@ -109,12 +94,10 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     let saved = (
-      cassette: testHandler.prefs.cassetteEnabled,
       scpc: testHandler.prefs.useSCPCTypingMode,
       zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
     )
     defer {
-      testHandler.prefs.cassetteEnabled = saved.cassette
       testHandler.prefs.useSCPCTypingMode = saved.scpc
       testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
       testHandler.composer.clear()
@@ -126,7 +109,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("kFuriousTypingEnabled4Zhuyin 之 dataType 非 .bool。")
     }
 
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.composer.ensureParser(arrange: .ofDachen)
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
@@ -161,7 +143,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testHandler.prefs.useSCPCTypingMode = saved.scpc
       testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
     }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
 
     for mixed in [true, false] {

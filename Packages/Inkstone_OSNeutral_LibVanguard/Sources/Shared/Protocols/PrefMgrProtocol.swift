@@ -31,7 +31,6 @@ public protocol PrefMgrProtocol {
   var externalRerankerManifestPath: String { get set }
   var externalRerankerDisabledClients: [String] { get set }
   var checkUpdateAutomatically: Bool { get set }
-  var cassettePath: String { get set }
   var userDataFolderSpecified: String { get set }
   var appleLanguages: [String] { get set }
   var keyboardParser: Int { get set }
@@ -86,11 +85,7 @@ public protocol PrefMgrProtocol {
   var maxCandidateLength: Int { get set }
   var beepSoundPreference: Int { get set }
   var shouldNotFartInLieuOfBeep: Bool { get set }
-  var showTranslatedStrokesInCompositionBuffer: Bool { get set }
-  var forceCassetteChineseConversion: Int { get set }
-  var showReverseLookupInCandidateUI: Bool { get set }
   var showCodePointInCandidateUI: Bool { get set }
-  var autoCompositeWithLongestPossibleCassetteKey: Bool { get set }
   var shareAlphanumericalModeStatusAcrossClients: Bool { get set }
   var phraseEditorAutoReloadExternalModifications: Bool { get set }
   var classicHaninKeyboardSymbolModeShortcutEnabled: Bool { get set }
@@ -98,7 +93,6 @@ public protocol PrefMgrProtocol {
   var filterFactoryKanjisOfNonCurrentInputMode: Bool { get set }
   var romanNumeralOutputFormat: Int { get set }
   var cns11643Enabled: Bool { get set }
-  var cassetteEnabled: Bool { get set }
   var mixedAlphanumericalEnabled: Bool { get set }
   var mixedAlnumJudgeReadingsBySequentialRawKeyOrder: Bool { get set }
   var enableLatchedAlnumStateInMixedAlnumMode: Bool { get set }
@@ -129,7 +123,6 @@ public protocol PrefMgrProtocol {
   var usingHotKeyKanjiConversionMode: Bool { get set }
   var usingHotKeyHalfWidthPunctuation: Bool { get set }
   var usingHotKeyCurrencyNumerals: Bool { get set }
-  var usingHotKeyCassette: Bool { get set }
   var usingHotKeyRevLookup: Bool { get set }
   var usingHotKeyInputMode: Bool { get set }
 }

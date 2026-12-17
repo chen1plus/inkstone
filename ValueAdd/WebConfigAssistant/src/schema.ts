@@ -82,9 +82,9 @@ namespace VCA {
 
   /// 該鍵之選項中被 `validNumeralValueRange` 排除者。
   ///
-  /// 動機（實測）：三條鍵之 `metaData.options` 超出 `validNumeralValueRange`——
-  /// `kSpecifiedNotifyUIColorScheme`（-1 為淺色模式）、`kForceCassetteChineseConversion`（3）、
-  /// `kNumPadCharInputBehavior`（3／4／5）。而後端之 `validateAndApply` 對整數一律以
+  /// 動機（實測）：`metaData.options` 曾超出 `validNumeralValueRange`——
+  /// `kSpecifiedNotifyUIColorScheme`（-1 為淺色模式）與 `kNumPadCharInputBehavior`（3／4／5）。
+  /// 而後端之 `validateAndApply` 對整數一律以
   /// `validNumeralValueRange` 把關，故**產出這些值會令整包匯入失敗**。
   /// 助手一律以「選項 ∩ 值域」為可選集；被排除者不入題。
   export function optionsOutOfRange(entry: UserDefEntry): number[] {

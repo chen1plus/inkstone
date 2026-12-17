@@ -90,7 +90,6 @@ namespace VCA {
     hanin: "manual/onboarding_hanin.html",
     goingime: "manual/onboarding_goingime.html",
     asus: "manual/onboarding_asus.html",
-    cin: "manual/onboarding_array30.html",
     newbie: "onboarding/",
   };
 
@@ -132,12 +131,12 @@ namespace VCA {
 
   /// 「您原本用哪一款輸入法？」之選項值（分支樞紐，本身不輸出任何鍵）。
   ///
-  /// **本表之次序即畫面之次序**，其分群為「注音系 → 字根系 → 全新使用者」。
+  /// **本表之次序即畫面之次序**，其分群為「注音系 → 全新使用者」。
   /// `rimezhuyin`（Rime 注音／搜狗注音／超注音；P271 立、P279 擴名）係第三方**注音**輸入法，故歸於注音系之末
-  /// （`asus` 之後、`cin` 之前）。
+  /// （`asus` 之後）。
   export var ORIGIN_VALUES: string[] = [
     "macoszhuyin", "msnewphonetic", "kimo", "mcbpmf", "ov", "hanin",
-    "goingime", "asus", "rimezhuyin", "cin", "newbie",
+    "goingime", "asus", "rimezhuyin", "newbie",
   ];
 
   /// 「您主要用哪一種打字方式？」之選項值。
@@ -146,7 +145,7 @@ namespace VCA {
   /// ——故分支與 `zhuyin` 同進退，並帶出 `kMixedAlphanumericalEnabled` 之推薦值（見下）。
   ///
   export var TYPING_VALUES: string[] = [
-    "zhuyin", "zhuyinmix", "scpc", "cin", "unsure",
+    "zhuyin", "zhuyinmix", "scpc", "unsure",
   ];
 
   /// **題庫之外、但起始配置得指名之鍵**（事主 2026-09-25 裁定）。
@@ -279,7 +278,7 @@ namespace VCA {
   //      之 `kUseSCPCTypingMode=true` 僅對「嘸蝦米老用戶」而言）——以 origin 粗粒度落值會波及
   //      同源之其他使用者，與文章原意互斥。
   //   ③ 助手碰不到者（如 `kAssociatedPhrasesEnabled`／`kHalfWidthPunctuationEnabled` 不在設定
-  //      介面曝露面內；`kCassettePath`／`kBasicKeyboardLayout` 需使用者自備檔案或 TIS 識別碼，
+  //      介面曝露面內；`kBasicKeyboardLayout` 需使用者自備 TIS 識別碼，
   //      助手不以自由文字欄收之）。
 
   /// **來源級否決**（P264）：少數鍵在特定來源下**一律停用**——不問打字方式。
@@ -312,7 +311,7 @@ namespace VCA {
     // 事主 2026-09-29：「新增 `Rime 注音 / 搜狗注音` Preset，該 Preset 需預設啟用
     // 『注音狂打』。」——其打字方式即便為「還不確定」亦指名開啟（強制表不問打字方式）。
     // （P279：該來源之標籤擴為「Rime 注音 / 搜狗注音 / 超注音」；本表之機制不變。）
-    // 註：注音狂打在磁帶與逐字選字（SCPC）下**不生效**（見 `LXFacade` 之四維判準），
+    // 註：注音狂打在逐字選字（SCPC）下**不生效**（見 `LXFacade` 之四維判準），
     // 故 SCPC 之使用者即便受此強制，該值於當下亦為惰性（惟日後關掉 SCPC 即生效）。
     "FuriousTypingEnabled4Zhuyin": { rimezhuyin: true },
   };
@@ -322,25 +321,21 @@ namespace VCA {
     var none = { value: null, typing: null, origin: null };
     switch (key) {
     case "kUseSCPCTypingMode":
-      // 逐字選字＝《新手上路》之「ㄅ半派」；〈寫給行列三十的使用者〉末段（「只勾選『模擬逐字
-      // 選字輸入』一項，完工」）亦對行列派如此指示。
-      return { value: null, typing: { scpc: true }, origin: { cin: true } };
+      // 逐字選字＝《新手上路》之「ㄅ半派」。
+      return { value: null, typing: { scpc: true }, origin: null };
     case "kCandidateKeys":
       // 選字鍵之預設值：**事主 2026-09-25 逐來源裁定**（並與《新手上路》之「我姓ㄅ」按鈕
-      // 所列之 "123456789"、〈寫給行列三十的使用者〉之 "1234567890" 一致）：
+      // 所列之 "123456789" 一致）：
       //   · 微軟新注音／小麥注音／奇摩／OpenVanilla／自然／華碩／ㄅ半 ⇒ "123456789"；
-      //   · CIN（所有字根類；**來源或打字方式**為之皆然）⇒ "1234567890"（該派需用第 10 鍵）；
       //   · macOS 內建注音／漢音 ⇒ "123456"（＝墨硯之出廠值）；
       //   · 其餘（含未列舉之來源）⇒ "123456"（＝`value` 之回退值）。
-      // 兩級衝突時以**打字方式**為準（既有優先序）：故 CIN 來源而打字方式為 ㄅ半 者 ⇒
-      // "123456789"（該人明示自己以注音逐字選字）。
+      // 兩級衝突時以**打字方式**為準（既有優先序）。
       return {
         value: "123456",
-        typing: { scpc: "123456789", cin: "1234567890" },
+        typing: { scpc: "123456789" },
         origin: {
           msnewphonetic: "123456789", mcbpmf: "123456789", kimo: "123456789",
           ov: "123456789", goingime: "123456789", asus: "123456789",
-          cin: "1234567890",
           // 以下兩者與 `value` 之回退值同值，列出以便對照事主之清單。
           macoszhuyin: "123456", hanin: "123456",
         },
@@ -382,9 +377,6 @@ namespace VCA {
     case "kClassicHaninKeyboardSymbolModeShortcutEnabled":
       // 〈寫給漢音輸入法的使用者〉：「漢音輸入法原版的「\」鍵功能得在輸入法偏好設定內手動啟用」。
       return { value: null, typing: null, origin: { hanin: true } };
-    case "kCassetteEnabled":
-      // 〈寫給行列三十的使用者〉：「您屆時可以使用墨硯輸入法的磁帶模式載入表格」。
-      return { value: null, typing: { cin: true }, origin: null };
     case "kMixedAlphanumericalEnabled":
       // 混打回退：〈寫給華碩輸入法的使用者〉明示「需要在『墨硯偏好設定 -> 行為設定』頁面找到
       // 『啟用中英混合輸入回退』這個選項來啟用」。
@@ -451,7 +443,7 @@ namespace VCA {
         value: null, typing: null,
         origin: {
           macoszhuyin: true, msnewphonetic: true, kimo: true, mcbpmf: true, ov: true,
-          hanin: true, goingime: true, asus: true, rimezhuyin: true, cin: true,
+          hanin: true, goingime: true, asus: true, rimezhuyin: true,
         },
       };
     default:
@@ -529,8 +521,6 @@ namespace VCA {
     }
 
     // 逐題之分支限定。
-    limitTyping(table, ["kCassetteEnabled", "kShowTranslatedStrokesInCompositionBuffer",
-      "kAutoCompositeWithLongestPossibleCassetteKey", "kForceCassetteChineseConversion"], ["cin"]);
     limitTyping(table, ["kUseSCPCTypingMode", "kUseSpaceToCommitHighlightedCandidate4SCPC",
       "kEnforceSingleLineCandidateWindowLayout4SCPC"], ["scpc"]);
     return table;
@@ -587,10 +577,6 @@ namespace VCA {
       questionForCase(table, "kKeyboardParser4Zhuyin"),
       questionForCase(table, "kUseSCPCTypingMode"),
       questionForCase(table, "kUseSpaceToCommitHighlightedCandidate4SCPC"),
-      questionForCase(table, "kCassetteEnabled"),
-      questionForCase(table, "kShowTranslatedStrokesInCompositionBuffer"),
-      questionForCase(table, "kAutoCompositeWithLongestPossibleCassetteKey"),
-      questionForCase(table, "kForceCassetteChineseConversion"),
     ]));
     seeds.push(seedOf("rhythm", "調", "manual/preferences.html", false, questionsForCase(table, [
       "kAcceptLeadingIntonations", "kSpecifyIntonationKeyBehavior",
@@ -608,7 +594,7 @@ namespace VCA {
       "kCandidateListTextSize", "kUseHorizontalCandidateList",
       "kCandidateWindowShowOnlyOneLine", "kAlwaysExpandCandidateWindow",
       "kEnforceSingleLineCandidateWindowLayout4SCPC", "kCandidateKeys", "kUseRearCursorMode",
-      "kCursorPlacementAfterSelectingCandidate", "kShowReverseLookupInCandidateUI",
+      "kCursorPlacementAfterSelectingCandidate",
       "kShowCodePointInCandidateUI", "kUseDynamicCandidateWindowOrigin",
       "kDodgeInvalidEdgeCandidateCursorPosition", "kEnableCandidateWindowAnimation",
       "kCandidateStateJKHLBehavior", "kUseShiftQuestionToCallServiceMenu",
@@ -653,7 +639,7 @@ namespace VCA {
       "kUsingHotKeySCPC", "kUsingHotKeyAssociates", "kUsingHotKeyCNS",
       "kUsingHotKeyKanjiConversionMode",
       "kUsingHotKeyHalfWidthPunctuation", "kUsingHotKeyCurrencyNumerals",
-      "kUsingHotKeyCassette", "kUsingHotKeyRevLookup", "kUsingHotKeyInputMode",
+      "kUsingHotKeyRevLookup", "kUsingHotKeyInputMode",
     ])));
     return seeds;
   }

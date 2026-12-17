@@ -497,7 +497,7 @@ extension InputHandlerProtocol {
 
   /// 生成「正在輸入」狀態。相關的內容會被拿給狀態機械用來處理在電腦螢幕上顯示的內容。
   /// - Parameters:
-  ///   - sansReading: 不顯示組音區/組筆區。
+  ///   - sansReading: 不顯示讀音。
   ///   - guarded: 是否在該狀態的顯示文字為空的時候顯示替補空白字元，否則 InputMethodKit 無法正常攔截方向鍵事件。
   /// - Returns: 生成的「正在輸入」狀態。
   public func generateStateOfInputting(
@@ -1024,11 +1024,11 @@ extension InputHandlerProtocol {
     // 組字器（與空白鍵／Tab／Enter 同語義），再讓標點正常插入——未完成讀音不再擋下標點
     // 輸入（消除 A9B69908D 蜂鳴）。固化失敗（如無法展開成讀音桶的無效前綴）時維持
     // 既有蜂鳴行為。
-    if !isComposerOrCalligrapherEmpty, hasFuriousFrontPending {
+    if !isComposerEmpty, hasFuriousFrontPending {
       solidifyFuriousFrontReading()
     }
 
-    guard isComposerOrCalligrapherEmpty else {
+    guard isComposerEmpty else {
       // 注音沒敲完的情況下，無視標點輸入。
       errorCallback?("A9B69908D")
       return true
@@ -1046,7 +1046,7 @@ extension InputHandlerProtocol {
     session.switchState(inputting)
 
     // 從這一行之後開始，就是針對逐字選字模式的單獨處理。
-    guard prefs.useSCPCTypingMode, isComposerOrCalligrapherEmpty else { return true }
+    guard prefs.useSCPCTypingMode, isComposerEmpty else { return true }
 
     let candidateState = generateStateOfCandidates()
     switch candidateState.candidates.count {
@@ -1125,7 +1125,7 @@ extension InputHandlerProtocol {
 
     associatedPhrases: if !prefs.useSCPCTypingMode, prefs.associatedPhrasesEnabled {
       guard input.commonKeyModifierFlags == .shift else { break associatedPhrases }
-      guard isComposerOrCalligrapherEmpty else { break associatedPhrases }
+      guard isComposerEmpty else { break associatedPhrases }
       let associatedCandidates = associatesData()
       guard !associatedCandidates.isEmpty else { break associatedPhrases }
       session.switchState(State.ofAssociates(candidates: associatedCandidates))
@@ -1217,23 +1217,14 @@ extension InputHandlerProtocol {
     shiftBksp: if input.commonKeyModifierFlags == .shift {
       switch prefs.specifyShiftBackSpaceKeyBehavior {
       case 0:
-        if prefs.cassetteEnabled {
-          guard input.isShiftHeld, calligrapher.isEmpty else { break shiftBksp }
-          guard let prevReading = previousParsableCalligraph else { break shiftBksp }
-          // 此處刻意使用 Assembler 的 API（assembler.dropKey）以避免呼叫
-          // InputHandler 的 dropKey 中所包含的 KeyDropContext 回補邏輯。
-          try? assembler.dropKey(direction: .rear)
-          calligrapher = prevReading
-        } else {
-          guard input.isShiftHeld, isComposerOrCalligrapherEmpty else { break shiftBksp }
-          guard let prevReading = previousParsableReading else { break shiftBksp }
-          // prevReading 的內容分別是：「完整讀音」「去掉聲調的讀音」「是否有聲調」。
-          // 此處刻意使用 Assembler 的 API（assembler.dropKey）以避免呼叫
-          // InputHandler 的 dropKey 中所包含的 KeyDropContext 回補邏輯。
-          try? assembler.dropKey(direction: .rear)
-          prevReading.1.map(\.description).forEach {
-            composer.receiveKey(fromPhonabet: $0.unicodeScalars.first)
-          }
+        guard input.isShiftHeld, isComposerEmpty else { break shiftBksp }
+        guard let prevReading = previousParsableReading else { break shiftBksp }
+        // prevReading 的內容分別是：「完整讀音」「去掉聲調的讀音」「是否有聲調」。
+        // 此處刻意使用 Assembler 的 API（assembler.dropKey）以避免呼叫
+        // InputHandler 的 dropKey 中所包含的 KeyDropContext 回補邏輯。
+        try? assembler.dropKey(direction: .rear)
+        prevReading.1.map(\.description).forEach {
+          composer.receiveKey(fromPhonabet: $0.unicodeScalars.first)
         }
         session.switchState(generateStateOfInputting())
         return true
@@ -1256,7 +1247,7 @@ extension InputHandlerProtocol {
     default: break
     }
 
-    if isComposerOrCalligrapherEmpty {
+    if isComposerEmpty {
       if assembler.cursor <= 0 || actualSteps <= 0 {
         errorCallback?("9D69908D")
         return true
@@ -1272,27 +1263,13 @@ extension InputHandlerProtocol {
       }
     } else {
       _ = input.commonKeyModifierFlags == .option
-        ? clearComposerAndCalligrapher()
-        : letComposerAndCalligrapherDoBackSpace()
+        ? clearComposerAndBuffers()
+        : letComposerDoBackSpace()
     }
 
     switch isConsideredEmptyForNow {
     case false:
-      var result = generateStateOfInputting()
-      if prefs.cassetteEnabled,
-         let fetched = currentLM.lxQuerier.cassetteQuickSets(
-           for: calligrapher,
-           strategy: .configuredLookup
-         )?.split(separator: "\t") {
-        let quickSets: [CandidateInState] = fetched.enumerated().map {
-          (keyArray: ["_"], value: $0.element.description)
-        }
-        result.candidates = quickSets
-        // 角色由注入者寫入：這批候選「為什麼在這裡」只有注入者知道。
-        // 注入空清單時不寫——空清單不成候選容器，角色自會被 I1 收斂為 `.ofNone`。
-        if !quickSets.isEmpty { result.data.candidatePanelRole = .ofCassetteQuickSet }
-      }
-      session.switchState(result)
+      session.switchState(generateStateOfInputting())
     case true: session.switchState(State.ofAbortion())
     }
     return true
@@ -1334,7 +1311,7 @@ extension InputHandlerProtocol {
     default: break
     }
 
-    if isComposerOrCalligrapherEmpty {
+    if isComposerEmpty {
       if assembler.cursor >= assembler.length || actualSteps <= 0 {
         errorCallback?("9B69938D")
         return true
@@ -1349,7 +1326,7 @@ extension InputHandlerProtocol {
         }
       }
     } else {
-      clearComposerAndCalligrapher()
+      clearComposerAndBuffers()
     }
 
     let inputting = generateStateOfInputting()
@@ -1369,7 +1346,7 @@ extension InputHandlerProtocol {
     guard let session = session else { return false }
     let state = session.state
     guard state.type == .ofInputting else { return false }
-    if !isComposerOrCalligrapherEmpty { errorCallback?("9B6F908D") }
+    if !isComposerEmpty { errorCallback?("9B6F908D") }
     return true
   }
 
@@ -1382,7 +1359,7 @@ extension InputHandlerProtocol {
     let state = session.state
     guard state.type == .ofInputting else { return false }
 
-    if !isComposerOrCalligrapherEmpty {
+    if !isComposerEmpty {
       errorCallback?("ABC44080")
       return true
     }
@@ -1406,7 +1383,7 @@ extension InputHandlerProtocol {
     let state = session.state
     guard state.type == .ofInputting else { return false }
 
-    if !isComposerOrCalligrapherEmpty {
+    if !isComposerEmpty {
       errorCallback?("9B69908D")
       return true
     }
@@ -1442,7 +1419,7 @@ extension InputHandlerProtocol {
     guard state.type == .ofInputting else { return false }
 
     if !mixedAlphanumericalBuffer.isEmpty {
-      clearComposerAndCalligrapher()
+      clearComposerAndBuffers()
       if prefs.escToCleanInputBuffer {
         session.switchState(State.ofAbortion())
       } else {
@@ -1459,13 +1436,13 @@ extension InputHandlerProtocol {
       /// 此乃 macOS 內建注音輸入法預設之行為，但不太受 Windows 使用者群體之待見。
       session.switchState(State.ofAbortion())
     } else {
-      if isComposerOrCalligrapherEmpty {
+      if isComposerEmpty {
         let commitText = committableDisplayText(sansReading: true)
         session.switchState(State.ofCommitting(textToCommit: commitText))
         return true
       }
-      /// 如果注拼槽或組筆區不是空的話，則清空之。
-      clearComposerAndCalligrapher()
+      /// 如果注拼槽或緩衝區不是空的話，則清空之。
+      clearComposerAndBuffers()
       switch assembler.isEmpty {
       case false: session.switchState(generateStateOfInputting())
       case true: session.switchState(State.ofAbortion())
@@ -1482,7 +1459,7 @@ extension InputHandlerProtocol {
   /// 組合維持既有行為）。注拼槽為空時回傳 nil、交由既有流程處理：
   /// - Shift+前後方向鍵：僅狂拼 copilot 窗可見時先固化前方（成功後注拼槽清空），
   ///   再放行續走 Shift 標記流程；其餘情況直接放行、落回既有守衛
-  ///   （`!isComposerOrCalligrapherEmpty` 會以 errorCallback 退回）。
+  ///   （`!isComposerEmpty` 會以 errorCallback 退回）。
   /// - 無修飾前後方向鍵（W3 規則）：狂拼 copilot 窗可見 → 固化＋開出正常選字窗＋
   ///   同一事件交給 `handleCandidate` 導航候選高亮；否則直接 error 退回。
   private func handlePendingReadingCursorKeys(_ input: InputSignalProtocol) -> Bool? {
@@ -1525,7 +1502,7 @@ extension InputHandlerProtocol {
     // 狂拼 copilot 窗可見 → 固化＋開正常選字窗＋同一事件導航高亮；否則 error 退回。
     if let handled = handlePendingReadingCursorKeys(input) { return handled }
 
-    if !isComposerOrCalligrapherEmpty {
+    if !isComposerEmpty {
       errorCallback?("B3BA5257")
       return true
     }
@@ -1599,7 +1576,7 @@ extension InputHandlerProtocol {
     // 狂拼 copilot 窗可見 → 固化＋開正常選字窗＋同一事件導航高亮；否則 error 退回。
     if let handled = handlePendingReadingCursorKeys(input) { return handled }
 
-    if !isComposerOrCalligrapherEmpty {
+    if !isComposerEmpty {
       errorCallback?("6ED95318")
       return true
     }
@@ -1670,7 +1647,7 @@ extension InputHandlerProtocol {
   func revolveCandidate(reverseOrder: Bool, softRevolve: Bool = false) -> Bool {
     guard let session = session else { return false }
     let state = session.state
-    if isComposerOrCalligrapherEmpty,
+    if isComposerEmpty,
        assembler.isEmpty || assembler.assembledSentence.isEmpty { return false }
     guard state.type == .ofInputting else {
       guard state.type == .ofEmpty else {
@@ -1681,7 +1658,7 @@ extension InputHandlerProtocol {
       return false
     }
 
-    guard isComposerOrCalligrapherEmpty else {
+    guard isComposerEmpty else {
       errorCallback?("A2DAF7BC")
       return true
     }
@@ -1772,7 +1749,7 @@ extension InputHandlerProtocol {
     guard let session = session, session.state.type != .ofDeactivated else { return false }
     if alternative {
       if currentLM.lxQuerier.hasUnigrams(for: ["_punct_list"]) {
-        if isComposerOrCalligrapherEmpty, (try? assembler.insertKey("_punct_list")) != nil {
+        if isComposerEmpty, (try? assembler.insertKey("_punct_list")) != nil {
           // 一邊吃一邊屙（僅對位列黑名單的 App 用這招限制組字區長度）。
           let textToCommit = commitOverflownComposition
           var inputting = generateStateOfInputting()
@@ -1867,7 +1844,7 @@ extension InputHandlerProtocol {
     // 僅憑藉 state.hasComposition 的話，並不能真實把握組字器的狀況。
     // 另外，這裡不要用「!input.isFunctionKeyHeld」，
     // 否則會導致對上下左右鍵與翻頁鍵的判斷失效。
-    let notEmpty = state.hasComposition && !assembler.isEmpty && isComposerOrCalligrapherEmpty
+    let notEmpty = state.hasComposition && !assembler.isEmpty && isComposerEmpty
     let bannedModifiers: KBEvent.ModifierFlags = [.option, .shift, .command, .control]
     let noBannedModifiers = !input.isHoldingAny(bannedModifiers)
     var triggered = input.isCursorClockLeft || input.isCursorClockRight
@@ -2033,21 +2010,4 @@ extension InputHandlerProtocol {
     return true
   }
 
-  // MARK: - 處理磁帶模式的符號選單輸入
-
-  func handleCassetteSymbolTable(input: InputSignalProtocol) -> Bool {
-    guard let session = session else { return false }
-    guard prefs.cassetteEnabled else { return false }
-    let inputText = input.text
-    guard !inputText.isEmpty else { return false }
-    let queryString = calligrapher + inputText
-    let maybeResult = currentLM.cassetteSymbolDataFor(key: queryString)
-    guard let result = maybeResult else { return false }
-    let root = CandidateNode(name: queryString, symbols: result)
-    // 得在這裡先 commit buffer，不然會導致「在摁 ESC 離開符號選單時會重複輸入上一次的組字區的內容」的不當行為。
-    let textToCommit = committableDisplayText(sansReading: true)
-    session.switchState(State.ofCommitting(textToCommit: textToCommit))
-    session.switchState(State.ofSymbolTable(node: root))
-    return true
-  }
 }

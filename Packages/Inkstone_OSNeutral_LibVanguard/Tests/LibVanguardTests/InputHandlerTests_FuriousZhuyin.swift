@@ -90,7 +90,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     defer { testSession.resetInputHandler(forceComposerCleanup: true) }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.composer.ensureParser(arrange: .ofDachen)
@@ -118,7 +117,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testHandler.prefs.useSCPCTypingMode = false
       testSession.resetInputHandler(forceComposerCleanup: true)
     }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.composer.ensureParser(arrange: .ofDachen)
     testHandler.prefs.useSCPCTypingMode = false
@@ -1798,7 +1796,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     parser: Tekkon.MandarinParser = .ofDachen
   ) {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false // 免 POM 擾動置頂序。
@@ -1819,7 +1816,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// （免置頂序被擾動）、鍵盤排列為大千，並重置組字狀態。
   private func enterMixedAlnumZhuyinFuriousTestEnvironment() {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.mixedAlphanumericalEnabled = true
@@ -1835,7 +1831,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// 須能單獨取「狂打關」那一態（`InputHandlerTests_MixedAlnum` 之同名環境為 fileprivate）。
   private func enterMixedAlnumOnlyTestEnvironment() {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     testHandler.prefs.mixedAlphanumericalEnabled = true
@@ -1891,7 +1886,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   )
     -> [String] {
     guard let testHandler, let testSession else { return [] }
-    testHandler.prefs.cassetteEnabled = false
     testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
     testHandler.composer.ensureParser(arrange: parser)

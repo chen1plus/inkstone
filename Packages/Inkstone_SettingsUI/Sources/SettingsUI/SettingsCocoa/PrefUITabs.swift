@@ -11,7 +11,6 @@ public enum PrefUITabs: String, CaseIterable, Identifiable, Hashable {
   case tabOutput = "Output"
   case tabDictionary = "Dictionary"
   case tabPhrases = "Phrases"
-  case tabCassette = "Cassette"
   case tabKeyboard = "Keyboard"
   case tabClients = "Clients"
   case tabServices = "Services"
@@ -31,7 +30,6 @@ extension PrefUITabs {
     "Output": (Hans: "输出设定", Hant: "輸出設定", Ja: "出力設定"),
     "Dictionary": (Hans: "辞典设定", Hant: "辭典設定", Ja: "辞書設定"),
     "Phrases": (Hans: "语汇编辑", Hant: "語彙編輯", Ja: "辞書編集"),
-    "Cassette": (Hans: "磁带设定", Hant: "磁帶設定", Ja: "カセット設定"),
     "Keyboard": (Hans: "键盘设定", Hant: "鍵盤設定", Ja: "配列設定"),
     "Clients": (Hans: "客体设定", Hant: "客體設定", Ja: "客体設定"),
     "Services": (Hans: "服务设定", Hant: "服務設定", Ja: "サービス設定"),
@@ -47,11 +45,10 @@ extension PrefUITabs {
     case .tabOutput: return 40
     case .tabDictionary: return 50
     case .tabPhrases: return 60
-    case .tabCassette: return 70
-    case .tabKeyboard: return 80
-    case .tabClients: return 90
-    case .tabServices: return 100
-    case .tabDevZone: return 110
+    case .tabKeyboard: return 70
+    case .tabClients: return 80
+    case .tabServices: return 90
+    case .tabDevZone: return 100
     }
   }
 
@@ -73,7 +70,6 @@ extension PrefUITabs {
       case .tabOutput: VwrSettingsPaneOutput()
       case .tabDictionary: VwrSettingsPaneDictionary()
       case .tabPhrases: VwrSettingsPanePhrases()
-      case .tabCassette: VwrSettingsPaneCassette()
       case .tabKeyboard: VwrSettingsPaneKeyboard()
       case .tabClients: VwrSettingsPaneClients()
       case .tabServices: VwrSettingsPaneServices()
@@ -150,7 +146,7 @@ extension PrefUITabs {
   }
 
   private func cachedIcon(kind: IconKind) -> NSImage {
-    // 圖示係靜態資產；十二顆各校一次約 12ms，而側欄每次 `reloadData()` 都會重取一輪，故快取（P389）。
+    // 圖示係靜態資產；十一顆各校一次約 12ms，而側欄每次 `reloadData()` 都會重取一輪，故快取（P389）。
     if let cached = Self.cache[kind]?[self] { return cached }
     let note = "\(rawValue) Preferences" + " \(i18nTitle)"
     let legacyName = "PrefToolbar-\(rawValue)"

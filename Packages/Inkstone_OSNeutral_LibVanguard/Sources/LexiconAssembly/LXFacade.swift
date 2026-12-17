@@ -87,7 +87,6 @@ extension LXAssembly {
       /// true = 全形，false = 半形。
       public var numPadFWHWStatus: Bool?
 
-      public var isCassetteEnabled = false
       public var isPhraseReplacementEnabled = false
       public var isCNSEnabled = false
       public var isSymbolEnabled = false
@@ -114,7 +113,7 @@ extension LXAssembly {
       /// 是否抑制來自原廠核心辭典（TextMapTrie）的注音文（zhuyinwen）資料。
       ///
       /// 語意為「**狂打確實生效中**」——三個維度之合取（模式 ∧ 當前打字方式所屬那一側 ∧
-      /// 該側之狂打開關）。模式維度即「磁帶與逐字選字（SCPC）下狂打不生效 ⇒ 不抑制」，
+      /// 該側之狂打開關）。模式維度即「逐字選字（SCPC）下狂打不生效 ⇒ 不抑制」，
       /// 與 `typingMode` 之定義一致。唯一寫入端為 `syncPrefs()`；該判斷可續留本模組之
       /// 理由見該函式內之註。
       public var shouldSuppressFactoryZhuyinwenData = false
@@ -320,7 +319,7 @@ extension LXAssembly {
     /// 測試可注入專屬之後端，使整個實例之使用者資料讀寫一概不落地。
     public let locator: any UserDataLocator
 
-    /// 原廠核心辭典／磁帶／注音文三項資源之持有者（P316）。預設為行程級共享者；
+    /// 原廠核心辭典／注音文兩項資源之持有者（P316）。預設為行程級共享者；
     /// 注入專屬者即可令本實例之辭典狀態與他處無涉（測試即藉此並行）。
     public let factory: FactoryDictionary
 
@@ -342,25 +341,8 @@ extension LXAssembly {
 
     public var lxQuerier: LXQuerier { .init(lxFacade: self) }
 
-    public var isCassetteDataLoaded: Bool { factory.cassette.isLoaded }
-
-    public static func setCassetCandidateKeyValidator(_ validator: @Sendable @escaping (String) -> Bool) {
-      FactoryDictionary.shared.cassette.candidateKeysValidator = validator
-    }
-
-    /// 載入磁帶資料至行程級共享之辭典物件（歷史入口）。
-    public static func loadCassetteData(path: String) {
-      loadCassetteData(
-        path: path,
-        into: FactoryDictionary.shared,
-        useAsyncStrategy: asyncLoadingUserData,
-        locator: LXAssembly.userDataLocator
-      )
-    }
-
     public static func resetSharedResources(restoreAsyncLoadingStrategy: Bool = true) {
       disconnectFactoryDictionary()
-      FactoryDictionary.shared.cassette = LXCassette()
       FactoryDictionary.shared.plainBopomofo = LXPlainBopomofo()
       guard restoreAsyncLoadingStrategy else { return }
       asyncLoadingUserData = !OSUtils.isRunningUnitTests
@@ -387,26 +369,11 @@ extension LXAssembly {
       FactoryDictionary.shared.aftermarketTrie?.ensureReverseLookupIndex()
     }
 
-    public func setCassetCandidateKeyValidator(_ validator: @Sendable @escaping (String) -> Bool) {
-      factory.cassette.candidateKeysValidator = validator
-    }
-
-    /// 載入磁帶資料至**本實例**所持之辭典物件。
-    public func loadCassetteData(path: String) {
-      Self.loadCassetteData(
-        path: path,
-        into: factory,
-        useAsyncStrategy: asyncLoadingUserData,
-        locator: locator
-      )
-    }
-
     // MARK: Shared Resource Lifecycle
 
     /// 重置**本實例**所持之辭典資源。
     public func resetResources() {
       disconnectFactoryDictionary()
-      factory.cassette = LXCassette()
       factory.plainBopomofo = LXPlainBopomofo()
     }
 
@@ -421,7 +388,6 @@ extension LXAssembly {
       config.isCNSEnabled = prefs.cns11643Enabled
       config.isSymbolEnabled = prefs.symbolInputEnabled
       config.isSCPCEnabled = prefs.useSCPCTypingMode
-      config.isCassetteEnabled = prefs.cassetteEnabled
       config.filterNonCNSReadings = prefs.filterNonCNSReadingsForCHTInput
       config.filterFactoryKanjisOfNonCurrentInputMode = prefs.filterFactoryKanjisOfNonCurrentInputMode
       config.deltaOfCalendarYears = prefs.deltaOfCalendarYears
@@ -435,9 +401,9 @@ extension LXAssembly {
       // 此處之鏡像供持有本實例 `config` 之側讀到同一值。
       config.coreLexiconMMAPEnabled = prefs.coreLexiconMMAPEnabled
       // 注音文抑制：語意為「注音狂打確實生效中」。
-      // 磁帶與逐字選字（SCPC）下狂打不生效（`typingMode` 之定義），故該二模式下不得抑制；
+      // 逐字選字（SCPC）下狂打不生效（`typingMode` 之定義），故該模式下不得抑制；
       // 其餘以注音狂打開關為準（本函式於每一次分診之頂端被呼叫）。
-      let furiousModeInEffect = !prefs.cassetteEnabled && !prefs.useSCPCTypingMode
+      let furiousModeInEffect = !prefs.useSCPCTypingMode
       let furiousSideEnabled = prefs.furiousTypingEnabled4Zhuyin
       config.shouldSuppressFactoryZhuyinwenData = furiousModeInEffect && furiousSideEnabled
     }
@@ -856,19 +822,12 @@ extension LXAssembly {
 
     /// 歷史遺留之靜態入口：一律落在 `FactoryDictionary.shared`。
     /// 新碼請改走逐實例之 `factory`，否則「換一份辭典」仍會波及所有實例。
-    static var lxCassette: LXCassette {
-      get { FactoryDictionary.shared.cassette }
-      set { FactoryDictionary.shared.cassette = newValue }
-    }
-
     static var lxPlainBopomofo: LXPlainBopomofo {
       get { FactoryDictionary.shared.plainBopomofo }
       set { FactoryDictionary.shared.plainBopomofo = newValue }
     }
 
     static var factoryGeneration: Int { FactoryDictionary.shared.dictionaryGeneration }
-
-    static var cassetteGeneration: Int { FactoryDictionary.shared.cassetteGeneration }
 
     /// 內建（同捆）原廠核心辭典之轉發入口（`FactoryDictionary.shared.trie`）。
     /// 副廠核心辭典住 `FactoryDictionary.shared.aftermarketTrie`，不經此入口。
@@ -965,7 +924,7 @@ extension LXAssembly {
     ///
     /// 與完整版 `hasUnigramsFor` 的差異：
     /// - 跳過濾除表、語彙置換、InputToken 展開、DateTime、倚天排序等「後處理」步驟。
-    /// - user phrases / symbols / cassette 僅做 `hasUnigramsFor(key:)` hash lookup。
+    /// - user phrases / symbols 僅做 `hasUnigramsFor(key:)` hash lookup。
     ///
     /// 語義保證：若 `hasUnigramsForFast` 回傳 `false`，則 `hasUnigramsFor` / `unigramsFor` 必定也回傳空陣列；
     /// 若回傳 `true`，則 `unigramsFor` 至少會有一筆結果（可能在後處理階段被濾除，但 availability 意義上「存在」）。
@@ -981,59 +940,54 @@ extension LXAssembly {
 
       // MARK: 原廠核心辭典快速檢查
 
-      if !config.isCassetteEnabled
-        || (config.isCassetteEnabled && (keyArray.first?.hasPrefix("_") ?? false)) {
-        // lxPlainBopomofo 包含所有合法 BPMF 讀音，此檢查與 alwaysSupplyETenDOSUnigrams 無關：
-        // 該旗標控制的是候選字排序，而非讀音有效性。
-        if keyArray.count == 1,
-           let firstKey = keyArray.first,
-           factory.plainBopomofo.hasValuesFor(key: firstKey) {
-          return true
-        }
-
-        if hasFactoryCoreUnigramsFor(keyArray: keyArray) { return true }
-
-        // nonKanji: 若啟用假名抑制，須走完整查詢以正確過濾
-        if config.suppressFactoryUnigramsOfKanaSyllables {
-          if !factoryUnigramsFor(key: keyChain, keyArray: keyArray, entryType: .nonKanji).isEmpty {
-            return true
-          }
-        } else if hasFactoryUnigramsFor(keyArray: keyArray, entryType: .nonKanji) {
-          return true
-        }
-
-        if keyChain.hasPrefix("_"), keyChain.count > 1 {
-          if hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .letterPunctuations) {
-            return true
-          }
-          if lxFactoryPunctuation.hasUnigramsFor(keyArray: keyArray) { return true }
-        }
-
-        if config.isCNSEnabled,
-           hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .cns)
-           || hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .gbex) {
-          return true
-        }
-
-        if !config.bypassUserPhrasesData, config.isSymbolEnabled,
-           !config.isCassetteEnabled,
-           hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .symbolPhrases) {
-          return true
-        }
-
-        // 額外掛載的語言模組來源（多來源掛載）：預設為空，故對既有行為零影響。
-        if mountedSuppliersHasGrams(keyArray: keyArray, partiallyMatch: config.partialMatchEnabled) {
-          return true
-        }
+      // lxPlainBopomofo 包含所有合法 BPMF 讀音，此檢查與 alwaysSupplyETenDOSUnigrams 無關：
+      // 該旗標控制的是候選字排序，而非讀音有效性。
+      if keyArray.count == 1,
+         let firstKey = keyArray.first,
+         factory.plainBopomofo.hasValuesFor(key: firstKey) {
+        return true
       }
 
-      // MARK: User data / cassette 檢查
+      if hasFactoryCoreUnigramsFor(keyArray: keyArray) { return true }
+
+      // nonKanji: 若啟用假名抑制，須走完整查詢以正確過濾
+      if config.suppressFactoryUnigramsOfKanaSyllables {
+        if !factoryUnigramsFor(key: keyChain, keyArray: keyArray, entryType: .nonKanji).isEmpty {
+          return true
+        }
+      } else if hasFactoryUnigramsFor(keyArray: keyArray, entryType: .nonKanji) {
+        return true
+      }
+
+      if keyChain.hasPrefix("_"), keyChain.count > 1 {
+        if hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .letterPunctuations) {
+          return true
+        }
+        if lxFactoryPunctuation.hasUnigramsFor(keyArray: keyArray) { return true }
+      }
+
+      if config.isCNSEnabled,
+         hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .cns)
+         || hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .gbex) {
+        return true
+      }
+
+      if !config.bypassUserPhrasesData, config.isSymbolEnabled,
+         hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .symbolPhrases) {
+        return true
+      }
+
+      // 額外掛載的語言模組來源（多來源掛載）：預設為空，故對既有行為零影響。
+      if mountedSuppliersHasGrams(keyArray: keyArray, partiallyMatch: config.partialMatchEnabled) {
+        return true
+      }
+
+      // MARK: User data 檢查
 
       if !config.bypassUserPhrasesData {
         if lxUserPhrases.hasUnigramsFor(key: keyChain) { return true }
         if config.isSymbolEnabled, lxUserSymbols.hasUnigramsFor(key: keyChain) { return true }
       }
-      if config.isCassetteEnabled, factory.cassette.hasUnigramsFor(key: keyChain) { return true }
 
       // NumPad keys are dynamically generated by supplyNumPadUnigrams.
       if keyChain.hasPrefix("_NumPad_"), config.numPadFWHWStatus != nil { return true }
@@ -1154,81 +1108,76 @@ extension LXAssembly {
       rawAllUnigrams.reserveCapacity(Swift.max(16, flatKeyArray.count * 8))
       var factoryCoreUnigramsResult: [Homa.Gram] = []
 
-      if !config.isCassetteEnabled
-        || config.isCassetteEnabled && (flatKeyArray.first?.hasPrefix("_") ?? false) {
-        // 先給出 NumPad 的結果。
-        rawAllUnigrams += supplyNumPadUnigrams(key: keyChain, keyArray: flatKeyArray)
-        // 注音文資料等雜項資料。LXMisc 與 LXCore 的 score 在 (-10.0, 0.0) 這個區間內。
-        rawAllUnigrams += factoryUnigramsFor(
+      // 先給出 NumPad 的結果。
+      rawAllUnigrams += supplyNumPadUnigrams(key: keyChain, keyArray: flatKeyArray)
+      // 注音文資料等雜項資料。LXMisc 與 LXCore 的 score 在 (-10.0, 0.0) 這個區間內。
+      rawAllUnigrams += factoryUnigramsFor(
+        key: keyChain,
+        keyArray: flatKeyArray,
+        entryType: .zhuyinwen
+      )
+      // nonKanji 內容（假名、鴨蛋零等）對應普通讀音。
+      rawAllUnigrams += factoryUnigramsFor(
+        key: keyChain,
+        keyArray: flatKeyArray,
+        entryType: .nonKanji
+      )
+      // `_` 開頭的特殊 key（標點、半形標點、特殊符號）存放在 MISC 欄位。
+      if keyChain.hasPrefix("_"), keyChain.count > 1 {
+        let factoryPunctuation = factoryUnigramsFor(
           key: keyChain,
           keyArray: flatKeyArray,
-          entryType: .zhuyinwen
+          entryType: .letterPunctuations
         )
-        // nonKanji 內容（假名、鴨蛋零等）對應普通讀音。
-        rawAllUnigrams += factoryUnigramsFor(
-          key: keyChain,
-          keyArray: flatKeyArray,
-          entryType: .nonKanji
-        )
-        // `_` 開頭的特殊 key（標點、半形標點、特殊符號）存放在 MISC 欄位。
-        if keyChain.hasPrefix("_"), keyChain.count > 1 {
-          let factoryPunctuation = factoryUnigramsFor(
-            key: keyChain,
-            keyArray: flatKeyArray,
-            entryType: .letterPunctuations
-          )
-          rawAllUnigrams += factoryPunctuation
-          // P359：標點資料已移出原廠核心辭典；僅在辭典未供給時由子模組補上。
-          if factoryPunctuation.isEmpty {
-            rawAllUnigrams += lxFactoryPunctuation.unigramsFor(keyArray: flatKeyArray)
-          }
+        rawAllUnigrams += factoryPunctuation
+        // P359：標點資料已移出原廠核心辭典；僅在辭典未供給時由子模組補上。
+        if factoryPunctuation.isEmpty {
+          rawAllUnigrams += lxFactoryPunctuation.unigramsFor(keyArray: flatKeyArray)
         }
-        // 原廠核心辭典內容。
-        factoryCoreUnigramsResult = factoryCoreUnigramsFor(
-          key: keyChain,
-          keyArray: flatKeyArray,
-          perKeyEntryLimit: perKeyEntryLimit
-        )
-        // 與替代讀音路徑共用同一出口（判準取元圖自身之讀音）：單音節 demote、多讀音剔除。
-        if config.filterNonCNSReadings, !isCHS {
-          factoryCoreUnigramsResult = factoryCoreUnigramsResult.compactMap(cnsReadingFiltered)
-        }
-        if config.filterFactoryKanjisOfNonCurrentInputMode, flatKeyArray.count == 1 {
-          factoryCoreUnigramsResult.removeAll { thisUnigram in
-            guard let firstChar = thisUnigram.current.first else { return false }
-            // 查 contradictory mode（與當前模式相反）的特有字：
-            //   CHT 模式 (isCHS=false) → 查簡體特有 (isCHS: true)
-            //   CHS 模式 (isCHS=true)  → 查繁體特有 (isCHS: false)
-            return factory.plainBopomofo.isExclusive(
-              isCHS: !isCHS,
-              reading: keyChain,
-              target: firstChar
-            ) == true
-          }
-        }
-        // 正式追加原廠核心辭典檢索結果。
-        rawAllUnigrams += factoryCoreUnigramsResult
-
-        if config.isCNSEnabled {
-          rawAllUnigrams += supplementalCNSAndGBEXUnigramsFor(
-            key: keyChain,
-            keyArray: flatKeyArray,
-            supplyLimit: supplyLimit
-          )
-        }
-        // 額外掛載的語言模組來源（多來源掛載）：預設為空，故對既有行為零影響。
-        rawAllUnigrams += mountedSupplierGrams(keyArray: flatKeyArray, partiallyMatch: partiallyMatch)
       }
+      // 原廠核心辭典內容。
+      factoryCoreUnigramsResult = factoryCoreUnigramsFor(
+        key: keyChain,
+        keyArray: flatKeyArray,
+        perKeyEntryLimit: perKeyEntryLimit
+      )
+      // 與替代讀音路徑共用同一出口（判準取元圖自身之讀音）：單音節 demote、多讀音剔除。
+      if config.filterNonCNSReadings, !isCHS {
+        factoryCoreUnigramsResult = factoryCoreUnigramsResult.compactMap(cnsReadingFiltered)
+      }
+      if config.filterFactoryKanjisOfNonCurrentInputMode, flatKeyArray.count == 1 {
+        factoryCoreUnigramsResult.removeAll { thisUnigram in
+          guard let firstChar = thisUnigram.current.first else { return false }
+          // 查 contradictory mode（與當前模式相反）的特有字：
+          //   CHT 模式 (isCHS=false) → 查簡體特有 (isCHS: true)
+          //   CHS 模式 (isCHS=true)  → 查繁體特有 (isCHS: false)
+          return factory.plainBopomofo.isExclusive(
+            isCHS: !isCHS,
+            reading: keyChain,
+            target: firstChar
+          ) == true
+        }
+      }
+      // 正式追加原廠核心辭典檢索結果。
+      rawAllUnigrams += factoryCoreUnigramsResult
+
+      if config.isCNSEnabled {
+        rawAllUnigrams += supplementalCNSAndGBEXUnigramsFor(
+          key: keyChain,
+          keyArray: flatKeyArray,
+          supplyLimit: supplyLimit
+        )
+      }
+      // 額外掛載的語言模組來源（多來源掛載）：預設為空，故對既有行為零影響。
+      rawAllUnigrams += mountedSupplierGrams(keyArray: flatKeyArray, partiallyMatch: partiallyMatch)
 
       if !config.bypassUserPhrasesData, config.isSymbolEnabled {
         rawAllUnigrams += lxUserSymbols.unigramsFor(key: keyChain, keyArray: flatKeyArray)
-        if !config.isCassetteEnabled {
-          rawAllUnigrams += factoryUnigramsFor(
-            key: keyChain,
-            keyArray: flatKeyArray,
-            entryType: .symbolPhrases
-          )
-        }
+        rawAllUnigrams += factoryUnigramsFor(
+          key: keyChain,
+          keyArray: flatKeyArray,
+          entryType: .symbolPhrases
+        )
       }
 
       if !config.bypassUserPhrasesData {
@@ -1299,12 +1248,7 @@ extension LXAssembly {
       }
       rawAllUnigrams = expandedUnigrams
 
-      if config.isCassetteEnabled {
-        rawAllUnigrams.insert(
-          contentsOf: factory.cassette.unigramsFor(key: keyChain, keyArray: flatKeyArray),
-          at: 0
-        )
-      } else if config.isSCPCEnabled || config.alwaysSupplyETenDOSUnigrams {
+      if config.isSCPCEnabled || config.alwaysSupplyETenDOSUnigrams {
         rawAllUnigrams += factory.plainBopomofo.valuesFor(key: keyChain, isCHS: isCHS).map {
           Homa.Gram(
             keyArray: flatKeyArray,
@@ -1575,52 +1519,8 @@ extension LXAssembly {
       hasher.combine(config)
       hasher.combine(factory.dictionaryGeneration)
       hasher.combine(pomGeneration)
-      hasher.combine(factory.cassetteGeneration)
       hasher.combine(gramSupplyHub.generation)
       return hasher.finalize()
-    }
-
-    private static func loadCassetteData(
-      path: String,
-      into factory: FactoryDictionary,
-      useAsyncStrategy: Bool,
-      locator: any UserDataLocator
-    ) {
-      func load() {
-        if FileManager.default.isReadableFile(atPath: path) {
-          factory.cassette.clear()
-          factory.cassette.locator = locator
-          factory.cassette.open(path)
-          factory.bumpCassetteGeneration()
-          vCLMLog("lxCassette: \(factory.cassette.count) entries of data loaded from: \(path)")
-        } else {
-          // 載入失敗時磁帶內容未變，故不動世代計數器（非同步路徑亦同此語義）。
-          vCLMLog("lxCassette: File access failure: \(path)")
-        }
-      }
-      if !useAsyncStrategy {
-        load()
-      } else {
-        // CIN 解析經背景佇列調度、實際仍在 MainActor 上完成。
-        let validator = factory.cassette.candidateKeysValidator
-        LXAssembly.fileHandleQueue.async {
-          mainSync {
-            guard FileManager.default.isReadableFile(atPath: path) else {
-              vCLMLog("lxCassette: File access failure: \(path)")
-              return
-            }
-            var newCassette = LXCassette()
-            newCassette.candidateKeysValidator = validator
-            newCassette.locator = locator
-            newCassette.open(path)
-            let count = newCassette.count
-            asyncOnMain {
-              factory.cassette = newCassette
-              vCLMLog("lxCassette: \(count) entries of data loaded from: \(path)")
-            }
-          }
-        }
-      }
     }
 
     /// 計算給定 PossibleKey 陣列的笛卡爾積展開總數（飽和計算、超過預算即早停）。
@@ -1784,59 +1684,54 @@ extension LXAssembly {
       var rawAllUnigrams: [Homa.Gram] = []
       var factoryCoreUnigramsResult: [Homa.Gram] = []
 
-      if !config.isCassetteEnabled
-        || config.isCassetteEnabled && (flatKeyArray.first?.hasPrefix("_") ?? false) {
-        rawAllUnigrams += supplyNumPadUnigrams(key: keyChain, keyArray: flatKeyArray)
-        rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .zhuyinwen)
-        rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .nonKanji)
-        if keyChain.hasPrefix("_"), keyChain.count > 1 {
-          rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .letterPunctuations)
-        }
-        factoryCoreUnigramsResult = factoryChoppedCoreUnigramsFor(
-          keyArray: choppedKeyArray,
-          strategy: .configuredLookup,
-          perKeyEntryLimit: perKeyEntryLimit
-        )
-        // 判準一律以**元圖自身之讀音**為準（P369）。舊制以「查詢之任一展開變體符合即放行」：
-        // 桶查詢（單一注音前綴之全體補全）因此幾乎不可能 demote；而該式又須先展開笛卡爾積
-        // ⇒ 預算超閾時整段過濾被靜默略過（`!cartesianBudgetExceeded` 之守衛即其補丁）。
-        // 改以自身讀音之後，兩者一併收口，且不再依賴展開。
-        if config.filterNonCNSReadings, !isCHS {
-          factoryCoreUnigramsResult = factoryCoreUnigramsResult.compactMap(cnsReadingFiltered)
-        }
-        // 同型之第二處（P369 順帶收口）：原以「全部展開變體皆為反側特有」判之，超預算時
-        // `expandedKeyArrays` 為空 ⇒ `allSatisfy` 對空集合恆真 ⇒ 整批核心元圖被清空。
-        // 改以元圖自身之讀音判之，既不依賴展開、亦不再有空的空集合語義。
-        if config.filterFactoryKanjisOfNonCurrentInputMode, flatKeyArray.count == 1 {
-          factoryCoreUnigramsResult.removeAll { thisUnigram in
-            guard let firstChar = thisUnigram.current.first else { return false }
-            return factory.plainBopomofo.isExclusive(
-              isCHS: !isCHS,
-              reading: thisUnigram.keyArray.joined(separator: "-"),
-              target: firstChar
-            ) == true
-          }
-        }
-        rawAllUnigrams += factoryCoreUnigramsResult
-        if config.isCNSEnabled {
-          rawAllUnigrams += supplementalChoppedCNSAndGBEXUnigramsFor(
-            keyArray: choppedKeyArray,
-            supplyLimit: supplyLimit
-          )
-        }
-        // 額外掛載的語言模組來源（多來源掛載）：預設為空，故對既有行為零影響。
-        // 替代讀音路徑以 "&" 連讀鍵詢問，與原廠核心辭典的 chopped 路徑一致。
-        rawAllUnigrams += mountedSupplierGrams(keyArray: choppedKeyArray, partiallyMatch: partiallyMatch)
+      rawAllUnigrams += supplyNumPadUnigrams(key: keyChain, keyArray: flatKeyArray)
+      rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .zhuyinwen)
+      rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .nonKanji)
+      if keyChain.hasPrefix("_"), keyChain.count > 1 {
+        rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .letterPunctuations)
       }
+      factoryCoreUnigramsResult = factoryChoppedCoreUnigramsFor(
+        keyArray: choppedKeyArray,
+        strategy: .configuredLookup,
+        perKeyEntryLimit: perKeyEntryLimit
+      )
+      // 判準一律以**元圖自身之讀音**為準（P369）。舊制以「查詢之任一展開變體符合即放行」：
+      // 桶查詢（單一注音前綴之全體補全）因此幾乎不可能 demote；而該式又須先展開笛卡爾積
+      // ⇒ 預算超閾時整段過濾被靜默略過（`!cartesianBudgetExceeded` 之守衛即其補丁）。
+      // 改以自身讀音之後，兩者一併收口，且不再依賴展開。
+      if config.filterNonCNSReadings, !isCHS {
+        factoryCoreUnigramsResult = factoryCoreUnigramsResult.compactMap(cnsReadingFiltered)
+      }
+      // 同型之第二處（P369 順帶收口）：原以「全部展開變體皆為反側特有」判之，超預算時
+      // `expandedKeyArrays` 為空 ⇒ `allSatisfy` 對空集合恆真 ⇒ 整批核心元圖被清空。
+      // 改以元圖自身之讀音判之，既不依賴展開、亦不再有空的空集合語義。
+      if config.filterFactoryKanjisOfNonCurrentInputMode, flatKeyArray.count == 1 {
+        factoryCoreUnigramsResult.removeAll { thisUnigram in
+          guard let firstChar = thisUnigram.current.first else { return false }
+          return factory.plainBopomofo.isExclusive(
+            isCHS: !isCHS,
+            reading: thisUnigram.keyArray.joined(separator: "-"),
+            target: firstChar
+          ) == true
+        }
+      }
+      rawAllUnigrams += factoryCoreUnigramsResult
+      if config.isCNSEnabled {
+        rawAllUnigrams += supplementalChoppedCNSAndGBEXUnigramsFor(
+          keyArray: choppedKeyArray,
+          supplyLimit: supplyLimit
+        )
+      }
+      // 額外掛載的語言模組來源（多來源掛載）：預設為空，故對既有行為零影響。
+      // 替代讀音路徑以 "&" 連讀鍵詢問，與原廠核心辭典的 chopped 路徑一致。
+      rawAllUnigrams += mountedSupplierGrams(keyArray: choppedKeyArray, partiallyMatch: partiallyMatch)
 
       if !config.bypassUserPhrasesData, config.isSymbolEnabled {
         for subKeyArray in expandedKeyArrays {
           let subKeyChain = subKeyArray.joined(separator: "-")
           rawAllUnigrams += lxUserSymbols.unigramsFor(key: subKeyChain, keyArray: subKeyArray)
         }
-        if !config.isCassetteEnabled {
-          rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .symbolPhrases)
-        }
+        rawAllUnigrams += factoryChoppedUnigramsFor(keyArray: choppedKeyArray, entryType: .symbolPhrases)
       }
 
       if !config.bypassUserPhrasesData {
@@ -1904,15 +1799,7 @@ extension LXAssembly {
       }
       rawAllUnigrams = expandedUnigrams
 
-      if config.isCassetteEnabled {
-        for subKeyArray in expandedKeyArrays {
-          let subKeyChain = subKeyArray.joined(separator: "-")
-          rawAllUnigrams.insert(
-            contentsOf: factory.cassette.unigramsFor(key: subKeyChain, keyArray: subKeyArray),
-            at: 0
-          )
-        }
-      } else if config.isSCPCEnabled || config.alwaysSupplyETenDOSUnigrams {
+      if config.isSCPCEnabled || config.alwaysSupplyETenDOSUnigrams {
         for subKeyArray in expandedKeyArrays {
           let subKeyChain = subKeyArray.joined(separator: "-")
           rawAllUnigrams += factory.plainBopomofo.valuesFor(key: subKeyChain, isCHS: isCHS).map {

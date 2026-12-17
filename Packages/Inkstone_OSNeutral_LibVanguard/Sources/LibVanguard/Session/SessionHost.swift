@@ -129,7 +129,7 @@ public final class SessionHost {
 
   /// 繁簡轉換。
   public var crossConvert: (String) -> String = { $0 }
-  /// 依偏好設定執行的繁簡轉換（含磁帶模式與康熙/JIS 模式）。
+  /// 依偏好設定執行的繁簡轉換（含康熙/JIS 模式）。
   public var kanjiConversionIfRequired: (String) -> String = { $0 }
 
   // MARK: - UserPhrase / CandidateTextService 動作依賴
@@ -153,7 +153,7 @@ public final class SessionHost {
 // MARK: - 辭典資源（P316）
 
 extension SessionHost {
-  /// 本宿主所持之原廠核心辭典物件：`lexicon(for:)` 之兩份副本共享同一份 TextMap 與磁帶，
+  /// 本宿主所持之原廠核心辭典物件：`lexicon(for:)` 之兩份副本共享同一份 TextMap，
   /// 故「連上測試辭典」只影響本宿主，不再波及行程內其他宿主與其他測試套房。
   public var factoryDictionary: LexiconAssembly.FactoryDictionary {
     get {

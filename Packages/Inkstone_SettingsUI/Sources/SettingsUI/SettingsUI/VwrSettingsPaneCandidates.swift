@@ -54,7 +54,6 @@
 
         Section {
           UserDef.kShowCodePointInCandidateUI.renderUI()
-          UserDef.kShowReverseLookupInCandidateUI.renderUI()
           UserDef.kUseFixedCandidateOrderOnSelection.renderUI()
           UserDef.kConsolidateContextOnCandidateSelection.renderUI()
           UserDef.kCandidateNarrationToggleType.renderUI()

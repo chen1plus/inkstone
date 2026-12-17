@@ -61,7 +61,6 @@ public final class MockInputHandler: @MainActor InputHandlerProtocol {
   public var currentTypingMethod: TypingMethod = .factory
 
   public var strCodePointBuffer = ""
-  public var calligrapher = ""
   public var mixedAlnumConfig = MixedAlnumConfig()
   public var furiousConfig = FuriousTypingConfig() // 狂拼模式之執行期狀態
   public var composer: Tekkon.Composer = .init()
@@ -279,19 +278,11 @@ public final class MockSession: @MainActor SessionCoreProtocol {
     case .ofInputting where (0 ..< state.candidates.count).contains(index):
       // 狂打 copilot 窗：前方候選就地選字（與生產端 InputSession_Delegates 對應）。
       // 使用者顯式選字＝符合 POM 記憶的明確意志，故傳入 memorizePOM: true。
-      if inputHandler.isFuriousCopilotEligible {
-        let selectedValue = state.candidates[index]
-        inputHandler.confirmFuriousFrontCandidate(selectedValue, memorizePOM: true)
-        switchState(inputHandler.generateStateOfInputting())
-        return
-      }
-      let chosenStr = state.candidates[index].value
-      guard !chosenStr.isEmpty, chosenStr != inputHandler.currentLM.nullCandidateInCassette else {
-        vCTestLog("TEST SESSION ERROR: 907F9F64")
-        return
-      }
-      let strToCommitFirst = inputHandler.committableDisplayText(sansReading: true)
-      switchState(.ofCommitting(textToCommit: strToCommitFirst + chosenStr))
+      guard inputHandler.isFuriousCopilotEligible else { return }
+      let selectedValue = state.candidates[index]
+      inputHandler.confirmFuriousFrontCandidate(selectedValue, memorizePOM: true)
+      switchState(inputHandler.generateStateOfInputting())
+      return
     default: return
     }
   }
@@ -350,11 +341,6 @@ public final class MockSession: @MainActor SessionCoreProtocol {
 
   @discardableResult
   public func reverseLookup(for value: String) -> [String] {
-    // 與生產端 InputSession_Delegates 對應：狂拼讀音回顯已移交 unfinishedReading
-    // 專用資料源，反查欄位自此只走一般守衛路徑。
-    guard let inputHandler = inputHandler else { return [] }
-    if !inputHandler.prefs.showReverseLookupInCandidateUI { return [] }
-    if isVerticalTyping { return [] }
     return []
   }
 

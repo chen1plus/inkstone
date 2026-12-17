@@ -154,11 +154,6 @@ let mapKeyCodesANSIForTests: [String: UInt16] = [
   ".": 47, "/": 44, " ": 49,
 ]
 
-func cassetteURLForTests(_ fileNameStem: String, ext: String) -> URL? {
-  guard let path = LXATestsData.getCINPath4Tests(fileNameStem, ext: ext) else { return nil }
-  return URL(fileURLWithPath: path)
-}
-
 // MARK: - LibVanguardTestsRoot.InputHandlerTests
 
 // 歸入本測試目標唯一根 suite（見 `LibVanguardTests_Root.swift`）；各 suite 自持 `TestEnvironment`（P316），故可並行。
@@ -214,7 +209,7 @@ extension LibVanguardTestsRoot {
       // 如果要做與 KeyUp 有關的測試的話，需在 MainAssemblyTests 進行。
       guard let testHandler, let testSession else { return }
       // 使用 KBEvent 模擬輸入，類似 MainAssembly 的 typeSentenceOrCandidates
-      // 這樣可以正確處理注音、磁帶等各種輸入模式。
+      // 這樣可以正確處理注音等各種輸入模式。
       let isCandidateContainer = testSession.state.isCandidateContainer
       let stateType = testSession.state.type
       if !(

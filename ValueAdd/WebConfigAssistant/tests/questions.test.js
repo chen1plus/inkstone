@@ -5,9 +5,15 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { loadCore } = require('./core-loader');
 
-const ALL_TYPING = ['zhuyin', 'zhuyinmix', 'scpc', 'cin', 'unsure'];
+const ALL_TYPING = ['zhuyin', 'zhuyinmix', 'scpc', 'unsure'];
 // 來源清單一律取自執行期（不手抄——新增來源時本清單自動跟上）。
 const ALL_ORIGIN = loadCore().VCA.ORIGIN_VALUES.slice();
+// 磁帶模式已完全移除：其專屬 UserDef 鍵不得再出現於後設資料或題庫。
+const REMOVED_CASSETTE_KEYS = [
+  'kCassettePath', 'kCassetteEnabled', 'kForceCassetteChineseConversion',
+  'kShowTranslatedStrokesInCompositionBuffer', 'kShowReverseLookupInCandidateUI',
+  'kAutoCompositeWithLongestPossibleCassetteKey', 'kUsingHotKeyCassette',
+];
 
 function stepsFor(VCA, origin, typing, os, expressOnly) {
   return VCA.buildSteps(
@@ -78,6 +84,18 @@ test('題庫：背景頁收「來源」與「打字方式」兩個分支樞紐',
   const method = steps.filter(function (s) { return s.id === 'method'; })[0];
   assert.strictEqual(method.questions.map(function (q) { return q.id; }).indexOf('typing'), -1,
     '打字方式不應再出現於打字方式一頁');
+});
+
+test('題庫：已移除之磁帶模式鍵與 CIN 分支不再存在', function () {
+  const { VCA } = loadCore();
+  const asked = VCA.allQuestionKeys();
+  for (const key of REMOVED_CASSETTE_KEYS) {
+    assert.strictEqual(VCA.entryByKey(key), null, '後設資料仍有磁帶鍵：' + key);
+    assert.strictEqual(asked.indexOf(key), -1, '題庫仍有磁帶鍵：' + key);
+  }
+  assert.strictEqual(VCA.ORIGIN_VALUES.indexOf('cin'), -1, '來源仍有 CIN 字根');
+  assert.strictEqual(VCA.TYPING_VALUES.indexOf('cin'), -1, '打字方式仍有 CIN 字根');
+  assert.deepStrictEqual(VCA.TYPING_VALUES, ALL_TYPING);
 });
 
 test('題庫：起始配置之鍵與值皆落在題庫與後端之接受範圍內', function () {
@@ -257,20 +275,14 @@ test('題庫：分支依打字方式過濾', function () {
   const scpc = idsOf('scpc');
   assert.ok(scpc.indexOf('kUseSCPCTypingMode') >= 0);
   assert.ok(scpc.indexOf('kEnforceSingleLineCandidateWindowLayout4SCPC') >= 0);
-  assert.strictEqual(scpc.indexOf('kCassetteEnabled'), -1);
 
   const zhuyin = idsOf('zhuyin');
   assert.ok(zhuyin.indexOf('kKeyboardParser4Zhuyin') >= 0);
   assert.strictEqual(zhuyin.indexOf('kUseSCPCTypingMode'), -1);
 
-  const cin = idsOf('cin');
-  assert.ok(cin.indexOf('kCassetteEnabled') >= 0);
-  assert.ok(cin.indexOf('kForceCassetteChineseConversion') >= 0);
-  assert.strictEqual(cin.indexOf('kKeyboardParser4Zhuyin'), -1);
-
   // 「還不確定」一律出題（超集）。
   const unsure = idsOf('unsure');
-  for (const id of scpc.concat(zhuyin).concat(cin)) {
+  for (const id of scpc.concat(zhuyin)) {
     assert.ok(unsure.indexOf(id) >= 0, 'unsure 應為超集，卻缺：' + id);
   }
 });
@@ -388,7 +400,6 @@ test('題庫：「注音組句＋中英混打」為「注音組句」之手足',
   assert.deepStrictEqual(mixed, plain, '手足之題目集應與「注音組句」完全相同');
   assert.ok(mixed.indexOf('kKeyboardParser4Zhuyin') >= 0, '注音排列一題應在');
   assert.strictEqual(mixed.indexOf('kUseSCPCTypingMode'), -1, '不應帶出逐字選字之題目');
-  assert.strictEqual(mixed.indexOf('kCassetteEnabled'), -1, '不應帶出磁帶之題目');
 
   // 兩者之唯一差異：混打回退之推薦值。
   const questions = VCA.allQuestionsFor({ origin: 'newbie', typing: 'zhuyinmix' }, null);
@@ -540,9 +551,8 @@ test('起始配置：選字窗內之空白鍵除「全新使用者」外皆屬�
 test('題庫：選字鍵之逐來源預設值（事主 2026-09-25 裁定）', function () {
   const { VCA } = loadCore();
   // 事主之清單：微軟新注音／ㄅ半／小麥注音／奇摩／OpenVanilla／自然／華碩 ⇒ 123456789；
-  // CIN（所有字根類）⇒ 1234567890；macOS 內建注音／漢音 ⇒ 123456；其餘 ⇒ 123456。
+  // macOS 內建注音／漢音 ⇒ 123456；其餘 ⇒ 123456。
   const nine = ['msnewphonetic', 'mcbpmf', 'kimo', 'ov', 'goingime', 'asus'];
-  const ten = '1234567890';
   const six = '123456';
   for (const origin of ALL_ORIGIN) {
     for (const typing of ALL_TYPING) {
@@ -551,8 +561,6 @@ test('題庫：選字鍵之逐來源預設值（事主 2026-09-25 裁定）', fu
       // 期望值之優先序與 `effectiveRecommended()` 一致：typing 級 ＞ origin 級 ＞ 回退值。
       let expected = six;
       if (typing === 'scpc') expected = '123456789';
-      else if (typing === 'cin') expected = ten;
-      else if (origin === 'cin') expected = ten;
       else if (nine.indexOf(origin) >= 0) expected = '123456789';
       assert.strictEqual(actual, expected,
         origin + '/' + typing + ' 之選字鍵不符裁定：' + actual + '（應為 ' + expected + '）');
@@ -619,7 +627,7 @@ test('題庫：ㄅ半模式自動啟用關聯詞語（事主 2026-09-25 裁定�
 
 test('題庫：起始配置之封閉性——任兩組配置所寫入之鍵集完全相同（多人共用一台電腦時不互相殘留）', function () {
   const { VCA } = loadCore();
-  // 同一台電腦之人們可能有完全不同的打字習慣；此處以「磁帶派」與「注音組句派」為極端例。
+  // 同一台電腦之人們可能有完全不同的打字習慣；此處以「逐字選字派」與「注音組句派」為極端例。
   const profiles = [];
   for (const origin of ALL_ORIGIN) {
     for (const typing of ALL_TYPING) profiles.push({ origin: origin, typing: typing });
@@ -643,14 +651,14 @@ test('題庫：起始配置之封閉性——任兩組配置所寫入之鍵集�
         profile.origin + '/' + profile.typing + ' 之回歸值非出廠預設：' + raw);
     }
   }
-  // 極端例：磁帶派之先行套用，不應在注音派套用後殘留 CassetteEnabled。
-  const cin = VCA.starterFor({ origin: 'cin', typing: 'cin' }, 2700);
-  const zhuyin = VCA.starterFor({ origin: 'macoszhuyin', typing: 'zhuyin' }, 2700);
-  assert.strictEqual(cin.values['CassetteEnabled'], true);
-  assert.ok(zhuyin.keys.indexOf('CassetteEnabled') >= 0,
-    '注音派之配置亦須涵蓋磁帶鍵（否則前一位使用者之 true 會殘留而停用注音）');
-  assert.strictEqual(zhuyin.values['CassetteEnabled'], false);
-  assert.strictEqual(zhuyin.values['CandidateKeys'], VCA.entryByRawValue('CandidateKeys')['default']);
+  // 極端例：逐字選字派之先行套用，不應在注音組句派套用後殘留 UseSCPCTypingMode。
+  const scpcUser = VCA.starterFor({ origin: 'msnewphonetic', typing: 'scpc' }, 2700);
+  const zhuyinUser = VCA.starterFor({ origin: 'macoszhuyin', typing: 'zhuyin' }, 2700);
+  assert.strictEqual(scpcUser.values['UseSCPCTypingMode'], true);
+  assert.ok(zhuyinUser.keys.indexOf('UseSCPCTypingMode') >= 0,
+    '注音組句派之配置亦須涵蓋逐字選字鍵（否則前一位使用者之 true 會殘留而切換成逐字選字）');
+  assert.strictEqual(zhuyinUser.values['UseSCPCTypingMode'], false);
+  assert.strictEqual(zhuyinUser.values['CandidateKeys'], VCA.entryByRawValue('CandidateKeys')['default']);
   // 全集外之偏好一概不碰。
   for (const banned of ['CandidateListTextSize', 'UsingHotKeySCPC', '_DebugMode']) {
     assert.strictEqual(reference.keys.indexOf(banned), -1, '全集不得觸及：' + banned);
@@ -749,7 +757,7 @@ test('題庫：狂打開關之逐方案定值——注音各方案刻意關閉�
 test('題庫：全新使用者（newbie）現階段刻意停用狂打特性——該鍵指名關閉', function () {
   const { VCA } = loadCore();
   const KEYS = ['FuriousTypingEnabled4Zhuyin'];
-  const NEWBIE_TYPINGS = ['zhuyin', 'zhuyinmix', 'scpc', 'cin', 'unsure'];
+  const NEWBIE_TYPINGS = ['zhuyin', 'zhuyinmix', 'scpc', 'unsure'];
 
   // 來源級否決優先於打字方式級之一般規則：故 newbie ＋ 任何打字方式皆停用。
   for (const typing of NEWBIE_TYPINGS) {
@@ -770,6 +778,7 @@ test('題庫：全新使用者（newbie）現階段刻意停用狂打特性—�
   // 否決之鍵仍屬全集（否決＝指名為 false，而非不予輸出）。
   const universe = VCA.starterUniverse(2700).map(function (q) { return q.entry.rawValue; });
   for (const key of KEYS) assert.ok(universe.indexOf(key) >= 0, key + ' 不在全集內');
+});
 
 
 test('題庫：狂打開關之跨層體現（P271 第 1 項之查核固化物）', function () {
@@ -878,7 +887,7 @@ test('題庫：新來源之標籤（四語系）與其配置名（P271 第 3 項
   }
   // 與鄰近各項之標籤互異（免複製貼上之誤）。
   for (const lang of VCA.LANG_ORDER) {
-    for (const other of ['origin.opt.ov', 'origin.opt.newbie', 'origin.opt.cin']) {
+    for (const other of ['origin.opt.ov', 'origin.opt.newbie']) {
       assert.notStrictEqual(VCA.UI_STRINGS[lang][key], VCA.UI_STRINGS[lang][other],
         lang + ' 之新標籤與 ' + other + ' 相同');
     }
@@ -888,7 +897,6 @@ test('題庫：新來源之標籤（四語系）與其配置名（P271 第 3 項
   const starter = VCA.starterFor({ origin: NEW_ORIGIN, typing: 'zhuyin' }, 2700);
   assert.strictEqual(starter.origin, NEW_ORIGIN);
   assert.ok(starter.keys.length > 1);
-});
 
   // 否決表所載之鍵須存在於後設資料（防手抄漂移）。
   const vetoed = Object.keys(VCA.ORIGIN_VETOED_KEYS);

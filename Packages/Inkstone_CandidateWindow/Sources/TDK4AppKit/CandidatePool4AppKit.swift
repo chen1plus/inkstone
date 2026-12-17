@@ -10,7 +10,7 @@ extension TDK4AppKit {
   /// `textSize` 亦為其中一項：cell 之 `textDimension` 與 `keyAndPhraseWidth`（面積下限）
   /// 皆於建池時以當下字級定影，字級變更而不重建即令兩者停在舊值。
   /// `role` 亦為其中一項：角色的真源跟著狀態走，窗體只需比較值——少了它，兩個外觀參數
-  /// 恰好相同的角色（如一般選字窗與磁帶快選）會令去重守衛沿用舊角色的頁面契約。
+  /// 恰好相同的角色（如一般選字窗與符號選單）會令去重守衛沿用舊角色的頁面契約。
   struct CandidateDisplayConfig: Equatable {
     var maxLinesPerPage: Int
     var isExpanded: Bool
@@ -1633,7 +1633,7 @@ extension TDK4AppKit.CandidatePool4AppKit {
   func updateReadingDisambiguation() {
     readingDisambiguationResult = nil
     // 角色之頁面契約優先於逐格推導：符號選單之 `keyArray` 恆為 `[""]`，
-    // 逐格推導擋不住它（「`_` 開頭」那條護欄只擋得住磁帶快選）。
+    // 逐格推導擋不住它。
     guard role.showsReadingDisambiguation else { return }
     guard let currentCandidate = currentCandidate else { return }
     let currentKeyArray = currentCandidate.keyArray

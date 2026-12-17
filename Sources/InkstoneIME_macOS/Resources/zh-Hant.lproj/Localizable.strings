@@ -47,7 +47,7 @@
 "i18n:Common.PleaseSelect" = "請選擇…";
 "i18n:Common.PleaseTryAgain" = "請重試。";
 "i18n:Common.Reading" = "讀音";
-"i18n:Common.ReadingStroke" = "讀音/字根";
+"i18n:Common.ReadingStroke" = "讀音";
 "i18n:Common.Reload" = "重新載入";
 "i18n:Common.RemoveSelected" = "移除所選條目";
 "i18n:Common.ReplaceTo" = "置換 為";
@@ -93,7 +93,6 @@
 "i18n:IME.RAMUsedLabelHeader" = "[私有記憶體佔用量]";
 "i18n:InfoMessage.AlreadyLatestVersion" = "您正在使用目前最新的發行版。";
 "i18n:InfoMessage.AlreadyLatestVersionInkstone" = "目前使用的已經是最新版本。";
-"i18n:InfoMessage.DefaultsWriteCassettePath" = "defaults write com.ajarment.inputmethod.inkstone CassettePath -string \"~/不帶尾部斜槓的檔案路徑\"";
 "i18n:InfoMessage.DefaultsWriteUserDataFolder" = "defaults write com.ajarment.inputmethod.inkstone UserDataFolderSpecified -string \"~/帶尾部斜槓的資料夾路徑/\"";
 "i18n:InfoMessage.DeleteKeyNote" = "注意：Mac 鍵盤的「Delete ⌫」鍵在此被稱作「BackSpace 退格鍵 ⌫」以與 PC 鍵盤的真正的「Delete ⌦」鍵彼此區分開。若您想在沒有數字小鍵盤的 Mac 電腦上使用真正的「Delete ⌦」按鍵的話，請改用「Fn+⌫」。";
 "i18n:InfoMessage.DragTargetInstruction" = "請將您想要的目標從 Finder 拽到您剛才按下的按鈕或路徑欄位上。";
@@ -146,14 +145,10 @@
 "i18n:LanguageName.LocaleCodeJA" = "和文";
 "i18n:LanguageName.LocaleCodeZHHans" = "簡體中文";
 "i18n:LanguageName.LocaleCodeZHHant" = "繁體中文";
-"i18n:LXMgr.accessFailure.cassette.description" = "在啟用該模式之前，請事先正確設定磁帶檔案路徑。";
-"i18n:LXMgr.accessFailure.cassette.title" = "檔案存取失敗，或者路徑不合規。";
 "i18n:LXMgr.notification.AftermarketCoreLexiconLoadingComplete" = "副廠核心辭典載入完畢";
 "i18n:LXMgr.notification.AftermarketCoreLexiconLoadingStarted" = "副廠核心辭典載入中…";
 "i18n:LXMgr.notification.BundledCoreLexiconLoadingComplete" = "輸入法內建核心辭典載入完畢";
 "i18n:LXMgr.notification.BundledCoreLexiconLoadingStarted" = "輸入法內建核心辭典載入中…";
-"i18n:LXMgr.pathInvalidityFound.cassette.description" = "請開啟墨硯偏好設定以重新確認磁帶檔案路徑的設定。";
-"i18n:LXMgr.pathInvalidityFound.cassette.title" = "偵測到磁帶檔案存取問題";
 "i18n:LXMgr.pathInvalidityFound.iCloudDriveManagedPathAdvice" = "若這個路徑位於 iCloud 代管的「Documents」或「Desktop」內，請先將檔案或資料夾移到本機位置，再重新指定。若您不確定這兩個目錄目前是否由 iCloud Drive 代管，建議直接洽詢 Apple Support 協助確認設定。";
 "i18n:LXMgr.pathInvalidityFound.suggestVerifyingSystemPrivacySettings" = "您或許想檢查位於「系統設定 -> 隱私權與安全性 -> 檔案和檔案夾 -> 墨硯 (Inkstone)」下的權限設定。";
 "i18n:LXMgr.pathInvalidityFound.userDataFolder.description" = "請開啟墨硯偏好設定以重新確認使用者片語辭典目錄路徑的設定。";
@@ -314,7 +309,6 @@
 "i18n:StateOfInputting.Tooltip.MixedAlnumLatchedStateEntered" = "已進入英數閂滯狀態。";
 "i18n:StateOfInputting.Tooltip.MixedAlnumLatchedStateReleased" = "已解除英數閂滯狀態。";
 "i18n:StateOfInputting.Tooltip.PreviousIntonationOverridden" = "已覆寫游標身後的漢字的音調。";
-"i18n:StateOfInputting.Tooltip.QuickCandidates" = "快速候選";
 "i18n:StateOfInputting.Tooltip.RebootWarning" = "⚠︎ 這將重啟墨硯輸入法。";
 "i18n:StateOfInputting.Tooltip.StrokeFormat:%@" = "%@畫";
 "i18n:StateOfMarking.Tooltip.PhraseExistsBoostNerf:%@" = "「%@」已存在：\n　敲 Enter 以升權、敲 Shift+Command+Enter 以降權。";
@@ -355,7 +349,6 @@
 "i18n:TypingMode.i18nKey4InlineModeHint.ascii" = "ASCII 英數輸入";
 "i18n:TypingMode.i18nKey4InlineModeHint.asciiCpLk" = "Caps Lock 燈亮（英數可直接輸入）";
 "i18n:TypingMode.i18nKey4InlineModeHint.bopomofoKeyblock" = "注音打字模式";
-"i18n:TypingMode.i18nKey4InlineModeHint.cassette" = "磁帶模式";
 "i18n:TypingMode.i18nKey4InlineModeHint.zhuyinFuriousTyping" = "注音狂打";
 "i18n:Uninstaller.failureGuidance" = "墨硯在沙盒輸入法行程內無法自行將自身套件移到垃圾桶。您可以參閱 wiki 頁面的手動卸除說明。";
 "i18n:Uninstaller.openWikiPage" = "開啟卸除說明";
@@ -380,7 +373,6 @@
 "i18n:UserDef.kAlwaysUsePCBWithElectronBasedClients.shortTitle" = "對基於 Electron 技術構建的客體軟體一律強制啟用浮動組字窗";
 "i18n:UserDef.kAppleLanguages.description" = "變更輸入法介面語言，會自動重啟輸入法。";
 "i18n:UserDef.kAppleLanguages.shortTitle" = "介面語言:";
-"i18n:UserDef.kAutoCompositeWithLongestPossibleCassetteKey.shortTitle" = "在已經敲出最長可能碼的時候自動組字";
 "i18n:UserDef.kAutoCorrectReadingCombination.description" = "該功能在中英混合輸入回退時不起作用，以確保相容性。";
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "敲字時自動糾正讀音組合";
 "i18n:UserDef.kBasicKeyboardLayout.description" = "請選擇 macOS 基礎鍵盤佈局。注音打字時，按鍵一律依標準鍵位翻譯，螢幕鍵盤亦隨之顯示。";
@@ -401,17 +393,13 @@
 "i18n:UserDef.kCandidateNarrationToggleType.option.1" = "總是開啟";
 "i18n:UserDef.kCandidateNarrationToggleType.option.2" = "僅在 VoiceOver 開啟時";
 "i18n:UserDef.kCandidateNarrationToggleType.shortTitle" = "候選字詞唸讀模式:";
-"i18n:UserDef.kCandidateStateJKHLBehavior.description" = "⚠︎ 關於這些特定的組字區游標移動鍵：1) 這將自動禁止 JKHL 用作選字鍵；2) 該功能在磁帶模式的「%quick」快速選字狀態下無效。";
+"i18n:UserDef.kCandidateStateJKHLBehavior.description" = "⚠︎ 關於這些特定的組字區游標移動鍵：這將自動禁止 JKHL 用作選字鍵。";
 "i18n:UserDef.kCandidateStateJKHLBehavior.option.0" = "未指派";
 "i18n:UserDef.kCandidateStateJKHLBehavior.option.1" = "JK 移動組字區游標；HL 翻選字窗行列";
 "i18n:UserDef.kCandidateStateJKHLBehavior.option.2" = "HL 移動組字區游標；JK 翻選字窗行列";
 "i18n:UserDef.kCandidateStateJKHLBehavior.shortTitle" = "選字窗內的 JKHL 鍵行為:";
-"i18n:UserDef.kCandidateWindowShowOnlyOneLine.description" = "田所選字窗在預設情況下會顯示四列/四行候選字，提供類似於 macOS 內建中文輸入法（macOS 10.9 起算）以及微軟新注音輸入法那樣的選字窗排版體驗。然而，部分使用者受老花眼所困擾，需要以較大字號來顯示候選字。這種情況下，多行/多列的選字窗可能會佔用過多的螢幕空間，也就需要這麼一個選項來停用這個特性。需注意：如果當前文字輸入環境是縱排輸入的話，田所選字窗會始終使用單列/單行來顯示候選字、而無視該選項。因為單行/單列選字窗的面積不夠，所以最多只會顯示一筆字根反查結果。";
+"i18n:UserDef.kCandidateWindowShowOnlyOneLine.description" = "田所選字窗在預設情況下會顯示四列/四行候選字，提供類似於 macOS 內建中文輸入法（macOS 10.9 起算）以及微軟新注音輸入法那樣的選字窗排版體驗。然而，部分使用者受老花眼所困擾，需要以較大字號來顯示候選字。這種情況下，多行/多列的選字窗可能會佔用過多的螢幕空間，也就需要這麼一個選項來停用這個特性。需注意：如果當前文字輸入環境是縱排輸入的話，田所選字窗會始終使用單列/單行來顯示候選字、而無視該選項。";
 "i18n:UserDef.kCandidateWindowShowOnlyOneLine.shortTitle" = "僅以單行/單列來陳列候選字";
-"i18n:UserDef.kCassetteEnabled.description" = "磁帶模式類似於雅虎奇摩輸入法的 CIN 支援模式，允許使用者藉由 CIN 表格檔案擴充自己想要的筆畫輸入法（比如五筆、倉頡、嘸蝦米，等）。然而，因為墨硯不打算為了這個功能而犧牲注音輸入的體驗，所以這個磁帶模式的體驗對於已經習慣 RIME 或者 OpenVanilla 的人群而言可能會稍微麻煩一些。";
-"i18n:UserDef.kCassetteEnabled.shortTitle" = "啟用磁帶模式，會停用注音輸入";
-"i18n:UserDef.kCassettePath.description" = "請指定您要使用的 CIN 磁帶檔案。無效值會被忽略。\n\n⚠️💀 請避免使用由 iCloud 代管的「Documents」與「Desktop」目錄。這些位置的 sandbox bookmark 可能會在重新開機或系統更新後失效。必要時請先把檔案移到本機資料夾。";
-"i18n:UserDef.kCassettePath.shortTitle" = "磁帶檔案路徑";
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.description" = "這種濫用會導致系統內的所有第三方輸入法全都無法正常使用（在輸入法選單內會變成灰色）。針對需要填寫敏感資料的場合，使用 SecureEventInput 無可厚非。但是，用 EnableSecureEventInput() 開啟該模式之後，就有義務在輸入窗格失焦的那一刻呼叫 DisableSecureEventInput() 來結束這種狀態。這種狀態還常見於後檯輔助 App 當中、或者某個 App 在叫出該模式之後失去回應（這樣的話，哪怕被切換到後檯，SecureEventInput 也不會自動解除）。";
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.shortTitle" = "主動偵測正在濫用 SecureEventInput API 的後檯執行緒";
 "i18n:UserDef.kCheckUpdateAutomatically.shortTitle" = "自動檢查軟體更新";
@@ -446,7 +434,7 @@
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.shortTitle" = "對所有單漢字候選字強制施加倚天中文DOS系統排序";
 "i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.description" = "啟用後，逐字選字模式（SCPC）將始終使用單行選字窗佈局。";
 "i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.shortTitle" = "對逐字選字模式強制單行選字窗佈局";
-"i18n:UserDef.kEscToCleanInputBuffer.description" = "若取消勾選，則 ESC 鍵會先嘗試清除未組成的讀音/字根；\n如果沒有未組成的讀音/字根的話，則會遞交當前組字區的內容。";
+"i18n:UserDef.kEscToCleanInputBuffer.description" = "若取消勾選，則 ESC 鍵會先嘗試清除未組成的讀音；\n如果沒有未組成的讀音的話，則會遞交當前組字區的內容。";
 "i18n:UserDef.kEscToCleanInputBuffer.shortTitle" = "敲 ESC 鍵以清空整個組字緩衝區";
 "i18n:UserDef.kExternalRerankerDisabledClients.description" = "以下 App 的 bundle identifier 將不使用外部候選字重排模型；即使全域開啟，這些 App 中也不會啟用。";
 "i18n:UserDef.kExternalRerankerDisabledClients.shortTitle" = "停用外部候選字重排模型的 App";
@@ -458,13 +446,7 @@
 "i18n:UserDef.kFilterFactoryKanjisOfNonCurrentInputMode.shortTitle" = "濾除掉與輸入模式不相符的漢字候選";
 "i18n:UserDef.kFilterNonCNSReadingsForCHTInput.description" = "對於單漢字候選字，不符合全字庫讀音的結果將被降權至候選字列表尾端，而非完全移除。";
 "i18n:UserDef.kFilterNonCNSReadingsForCHTInput.shortTitle" = "僅繁體中文: 原廠核心辭典僅傳回符合全字庫讀音的結果";
-"i18n:UserDef.kForceCassetteChineseConversion.description" = "該轉換僅對磁帶模式有影響，會將鍵入的內容根據該選項與當前的簡繁體模式來轉換。";
-"i18n:UserDef.kForceCassetteChineseConversion.option.0" = "對磁帶模式禁用繁簡轉換";
-"i18n:UserDef.kForceCassetteChineseConversion.option.1" = "依當前簡繁模式強制轉換";
-"i18n:UserDef.kForceCassetteChineseConversion.option.2" = "僅在簡體模式轉換至簡體";
-"i18n:UserDef.kForceCassetteChineseConversion.option.3" = "僅在繁體模式轉換至繁體";
-"i18n:UserDef.kForceCassetteChineseConversion.shortTitle" = "繁簡轉換:";
-"i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description" = "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對磁帶、逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。";
+"i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description" = "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。";
 "i18n:UserDef.kFuriousTypingEnabled4Zhuyin.shortTitle" = "啟用注音狂打（連續注音打字）";
 "i18n:UserDef.kHalfWidthPunctuationEnabled.shortTitle" = "啟用半形標點";
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ 該功能當且僅當目前的排版字型不支援縱排標點動態顯示轉義的情況下才有用。一旦使用了，所有敲出去的標點都會被永久轉換為靜態縱排標點：哪怕當前編輯器的排版模式已經改成橫排，這些已經輸入的標點也都還是縱排標點字元。";
@@ -480,7 +462,7 @@
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.shortTitle" = "橫向多列選字窗最低單元寬度:";
 "i18n:UserDef.kMixedAlnumJudgeReadingsBySequentialRawKeyOrder.description" = "該選項決定中英混打模式如何判定「整段輸入是否為一個讀音」，需先啟用上方的「啟用中英混合輸入回退」才有作用；本選項預設啟用。\n- 啟用時：判準為「依槽序鍵入之原始按鍵序」。動態注音排列（大千26、倚天26、許氏、星光、劉氏等）之合法編碼本即跨鍵改寫槽值（如大千26 之 `qquu`＝ㄅㄚ），故委由注拼引擎判定該段是否為一個打得出來的讀音；靜態注音排列則維持「鍵數 == 佔用槽數」之計數式，其中冗餘鍵即「ASCII 前綴 ＋ 注音後綴」之分界。\n- 停用後（回到舊制之判定），後果有二：①純英文字母之短令牌（如 `ls`／`ln`／`lc`／`mv`）不再被視為英文意圖，而會重新被當作注音吸收（於空白鍵確認時組出該讀音之候選字，而非遞交 `ls `）。②動態注音排列不再委由引擎層判定——大千26 因碼長不定而不適用該檢定，故其合法多寫編碼不再被吸收為單一讀音（`qquu` 這類內容會留在 ASCII 緩衝、於按下空白鍵時以 `qquu ` 遞交）；其餘動態排列改以「鍵數 == 佔用槽數」判定（倚天26 之 `ge`＝ㄐㄧ 仍如常）。\n- 若您希望在中英混打時維持聲韻並擊等「不需要嚴格按照順序敲注音」的特性的話，請停用本選項；否則請維持啟用。";
 "i18n:UserDef.kMixedAlnumJudgeReadingsBySequentialRawKeyOrder.shortTitle" = "依槽序鍵入判定讀音";
-"i18n:UserDef.kMixedAlphanumericalEnabled.description" = "該功能專為已適應某電腦廠牌輸入法打字體驗的使用者設計。該功能會優先將目前注音排列可覆蓋的 ASCII 按鍵暫時視為注音輸入；當整段序列不再構成可發音讀音時，再回退為原始 ASCII。若使用磁帶模式，則該功能不可用。若已啟用該功能，您可能需要到辭典設定頁確認是否要篩除某些可能影響打字體驗的原廠核心辭典查詢結果。若有半形標點輸入需求，請開啟半形標點模式。另請注意：本功能可與「注音狂打」同時啟用——此時該緩衝區即注音狂打之未完成讀音，候選窗會即時列出該讀音之候選；空白鍵則用於確認該讀音。";
+"i18n:UserDef.kMixedAlphanumericalEnabled.description" = "該功能專為已適應某電腦廠牌輸入法打字體驗的使用者設計。該功能會優先將目前注音排列可覆蓋的 ASCII 按鍵暫時視為注音輸入；當整段序列不再構成可發音讀音時，再回退為原始 ASCII。若已啟用該功能，您可能需要到辭典設定頁確認是否要篩除某些可能影響打字體驗的原廠核心辭典查詢結果。若有半形標點輸入需求，請開啟半形標點模式。另請注意：本功能可與「注音狂打」同時啟用——此時該緩衝區即注音狂打之未完成讀音，候選窗會即時列出該讀音之候選；空白鍵則用於確認該讀音。";
 "i18n:UserDef.kMixedAlphanumericalEnabled.shortTitle" = "啟用中英混合輸入回退";
 "i18n:UserDef.kNumPadCharInputBehavior.description" = "指定數字小鍵盤的輸入行為。";
 "i18n:UserDef.kNumPadCharInputBehavior.option.0" = "始終以半形文字直接遞交";
@@ -500,7 +482,7 @@
 "i18n:UserDef.kPreferredRevolverForceLevel.option.1" = "僅在 (Shift+)Space 輪替時啟用弱輪替";
 "i18n:UserDef.kPreferredRevolverForceLevel.option.2" = "一律使用弱輪替 (優先保護已選內容)";
 "i18n:UserDef.kPreferredRevolverForceLevel.shortTitle" = "就地輪替強度偏好";
-"i18n:UserDef.kReadingNarrationCoverage.description" = "這會將您的組音區的內容唸出來。該功能對磁帶模式無效。";
+"i18n:UserDef.kReadingNarrationCoverage.description" = "這會將您的組音區的內容唸出來。";
 "i18n:UserDef.kReadingNarrationCoverage.option.0" = "不唸讀";
 "i18n:UserDef.kReadingNarrationCoverage.option.1" = "僅在用聲調鍵確認時";
 "i18n:UserDef.kReadingNarrationCoverage.option.2" = "實時唸讀組音區的任何變化";
@@ -537,10 +519,6 @@
 "i18n:UserDef.kShowNotificationsWhenTogglingEisu.shortTitle" = "以 JIS 英數鍵切換輸入法/中英模式時顯示通知";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.description" = "☠️ 這可能會讓您難以快速識別目前的 ASCII 模式開/關狀態。";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.shortTitle" = "以 Shift 切換輸入法/中英模式時顯示通知";
-"i18n:UserDef.kShowReverseLookupInCandidateUI.description" = "反查結果取自 CIN 磁帶模組。";
-"i18n:UserDef.kShowReverseLookupInCandidateUI.shortTitle" = "在選字窗內顯示可用的字根反查結果";
-"i18n:UserDef.kShowTranslatedStrokesInCompositionBuffer.description" = "不啟用該選項的話，在組字區內的字根將會以原始鍵盤按鍵名稱來顯示。所有關於字根的定義，均請洽 CIN 磁帶檔案內的「%keyname」章節。";
-"i18n:UserDef.kShowTranslatedStrokesInCompositionBuffer.shortTitle" = "在組字區內顯示字根、而非原始鍵盤碼";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.description" = "指定空白鍵是呼出選字窗、插入空白字元、輪替候選字、還是將空白字元插入內文組字區。\n選擇「輪替候選字」時，Shift+Space 會反向輪替。\n選擇「插入空白字元（內文組字區）」時，Shift+Space 會插入全形空白。\n惟啟用「中英混合輸入回退」時，「插入空白字元（內文組字區）」概以「先遞交當前內容、再插入空白字元」解讀。\n組字區為空時，空白鍵一概直接送出空白字元（不因本選項而異）：「插入空白字元（內文組字區）」只在組字區已有內容時才把空白插進組字區。";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.-1" = "插入空白字元（內文組字區）";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.0" = "先遞交當前內容、再插入空白字元";
@@ -551,7 +529,7 @@
 "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.0" = "不指定";
 "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.1" = "深色模式";
 "i18n:UserDef.kSpecifiedNotifyUIColorScheme.shortTitle" = "通知飄窗配色外觀:";
-"i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.description" = "在磁帶模式下，該熱鍵組合將不再遞交點字陣列（屆時會改為遞交括弧註解標記）。如另有對點字/盲文功能的更專業的需求的話，請考慮使用專門的點字/盲文工具軟體。若要使用「ButKo BPMFVS」或「點字 / 盲文 ASCII」功能，目前電腦另須安裝符合相關標準的專用字型，方可確保相關資訊得以正常顯示。";
+"i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.description" = "如另有對點字/盲文功能的更專業的需求的話，請考慮使用專門的點字/盲文工具軟體。若要使用「ButKo BPMFVS」或「點字 / 盲文 ASCII」功能，目前電腦另須安裝符合相關標準的專用字型，方可確保相關資訊得以正常顯示。";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.0" = "遞交括弧註解標記";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.1" = "遞交 HTML Ruby 註解標記";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.2" = "遞交國語點字 (1947)";
@@ -589,7 +567,7 @@
 "i18n:UserDef.kSymbolInputEnabled.shortTitle" = "啟用包括少許繪文字在內的符號輸入支援";
 "i18n:UserDef.kTogglingAlphanumericalModeWithLShift.shortTitle" = "允許使用左側的 Shift 鍵切換英數輸入模式";
 "i18n:UserDef.kTogglingAlphanumericalModeWithRShift.shortTitle" = "允許使用右側的 Shift 鍵切換英數輸入模式";
-"i18n:UserDef.kTrimUnfinishedReadingsOnCommit.shortTitle" = "在遞交時清理未完成拼寫的讀音或字根";
+"i18n:UserDef.kTrimUnfinishedReadingsOnCommit.shortTitle" = "在遞交時清理未完成拼寫的讀音";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.description" = "指定 Shift+字母鍵 的行為。";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.0" = "直接鍵入內文組字區";
 "i18n:UserDef.kUpperCaseLetterKeyBehavior.option.1" = "始終直接遞交小寫字母";
@@ -622,7 +600,6 @@
 "i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.description" = "啟用後，在選字窗可見時按空白鍵將確認高亮候選字。僅逐字選字模式（SCPC）下生效。";
 "i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.shortTitle" = "在逐字選字模式當中使用空白鍵確認當前高亮候選字";
 "i18n:UserDef.kUsingHotKeyAssociates.shortTitle" = "關聯詞語模式";
-"i18n:UserDef.kUsingHotKeyCassette.shortTitle" = "CIN 磁帶模式";
 "i18n:UserDef.kUsingHotKeyCNS.shortTitle" = "CNS+GBEX 模式";
 "i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle" = "大寫漢字數字輸出";
 "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle" = "半形標點模式";

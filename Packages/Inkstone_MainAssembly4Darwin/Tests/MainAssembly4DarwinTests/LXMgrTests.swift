@@ -8,8 +8,8 @@ import Testing
 
 /// LXMgr（Darwin 宿主的使用者資料管理器）單元測試。
 ///
-/// 收納原 `MainAssemblyTests` 的 001 家族——使用者資料沙盒 IO、磁帶快取路徑與退路、
-/// iCloud 指引、符號連結解析、使用者資料夾規格空值判定——與原 `LXMgrMigrateTests`
+/// 收納原 `MainAssemblyTests` 的 001 家族——使用者資料沙盒 IO、路徑失效之 iCloud 指引、
+/// 符號連結解析、使用者資料夾規格空值判定——與原 `LXMgrMigrateTests`
 /// 的位元組級使用者資料遷移。測試編號沿用原檔，便於與歷史紀錄對照。
 @Suite(.serialized)
 final class LXMgrTests {
@@ -72,114 +72,23 @@ final class LXMgrTests {
   }
 
   @Test
-  func test012_LXMgr_CassetteCacheUsesUnitTestSandbox() {
-    let expectedURL = LXMgr.unitTestDataURL(isDefaultFolder: true).appendingPathComponent("Cassettes")
-    #expect(LXMgr.cassetteCacheDirectoryURL.path == expectedURL.path)
-  }
-
-  @Test
-  func test013_LXMgr_CassettePathFallsBackToCachedCopy() throws {
-    let fileManager = FileManager.default
-    let externalURL = LXMgr.unitTestDataURL(isDefaultFolder: false)
-      .appendingPathComponent("phase25-fallback-\(UUID().uuidString).cin2")
-    let cacheURL = LXMgr.cassetteCacheDirectoryURL.appendingPathComponent(externalURL.lastPathComponent)
-
-    defer {
-      try? fileManager.removeItem(at: externalURL)
-      try? fileManager.removeItem(at: cacheURL)
-      LXMgr.resetCassettePath()
-    }
-
-    try fileManager.createDirectory(
-      at: LXMgr.cassetteCacheDirectoryURL,
-      withIntermediateDirectories: true
-    )
-    try Data("phase25-fallback".utf8).write(to: externalURL, options: [.atomic])
-    #expect(LXMgr.importCassetteFileToCache(from: externalURL))
-
-    PrefMgr.shared.cassettePath = externalURL.path
-    try fileManager.removeItem(at: externalURL)
-
-    #expect(LXMgr.cassettePath() == cacheURL.path)
-
-    // Verify that a path-invalidity alert was captured (instead of a blocking modal).
-    let cassetteAlerts = LXMgr.recordedPathInvalidityAlerts.filter {
-      $0.infoText.contains(externalURL.lastPathComponent)
-    }
-    #expect(
-      !cassetteAlerts.isEmpty,
-      "Expected a cassette-path-invalidity alert for \(externalURL.lastPathComponent)."
-    )
-  }
-
-  @Test
-  func test014_LXMgr_ResetCassettePathKeepsDirectCacheSource() throws {
-    let fileManager = FileManager.default
-    let cacheURL = LXMgr.cassetteCacheDirectoryURL
-      .appendingPathComponent("phase25-direct-cache-\(UUID().uuidString).cin2")
-
-    defer {
-      try? fileManager.removeItem(at: cacheURL)
-      LXMgr.resetCassettePath()
-    }
-
-    try fileManager.createDirectory(
-      at: LXMgr.cassetteCacheDirectoryURL,
-      withIntermediateDirectories: true
-    )
-    try Data("phase25-direct-cache".utf8).write(to: cacheURL, options: [.atomic])
-
-    PrefMgr.shared.cassettePath = cacheURL.path
-    LXMgr.resetCassettePath()
-
-    #expect(fileManager.fileExists(atPath: cacheURL.path))
-  }
-
-  @Test
-  func test015_LXMgr_ResetCassettePathRemovesImportedCacheCopy() throws {
-    let fileManager = FileManager.default
-    let externalURL = LXMgr.unitTestDataURL(isDefaultFolder: false)
-      .appendingPathComponent("phase25-reset-\(UUID().uuidString).cin2")
-    let cacheURL = LXMgr.cassetteCacheDirectoryURL.appendingPathComponent(externalURL.lastPathComponent)
-
-    defer {
-      try? fileManager.removeItem(at: externalURL)
-      try? fileManager.removeItem(at: cacheURL)
-      LXMgr.resetCassettePath()
-    }
-
-    try fileManager.createDirectory(
-      at: LXMgr.cassetteCacheDirectoryURL,
-      withIntermediateDirectories: true
-    )
-    try Data("phase25-reset".utf8).write(to: externalURL, options: [.atomic])
-    #expect(LXMgr.importCassetteFileToCache(from: externalURL))
-
-    PrefMgr.shared.cassettePath = externalURL.path
-    LXMgr.resetCassettePath()
-
-    #expect(fileManager.fileExists(atPath: externalURL.path))
-    #expect(!fileManager.fileExists(atPath: cacheURL.path))
-  }
-
-  @Test
-  func test016_LXMgr_CassetteAccessFailureAddsICloudGuidanceForCloudDocsPaths() {
+  func test016_LXMgr_UserDataFolderInvalidityAddsICloudGuidanceForCloudDocsPaths() {
     let mirroredPath = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
       .appendingPathComponent("Library", isDirectory: true)
       .appendingPathComponent("Mobile Documents", isDirectory: true)
       .appendingPathComponent("com~apple~CloudDocs", isDirectory: true)
-      .appendingPathComponent("phase25-guidance.cin2")
+      .appendingPathComponent("phase25-guidance")
       .path
     let advice = "i18n:LXMgr.pathInvalidityFound.iCloudDriveManagedPathAdvice".i18n
     let privacySuggestion = "i18n:LXMgr.pathInvalidityFound.suggestVerifyingSystemPrivacySettings".i18n
-    let description = LXMgr.cassetteAccessFailureDescription(path: mirroredPath)
+    let description = LXMgr.userDataFolderInvalidityDescription(path: mirroredPath)
 
     #expect(description.contains(advice))
     #expect(description.contains(privacySuggestion))
   }
 
   @Test
-  func test017_LXMgr_CassetteAccessFailureAddsICloudGuidanceForMirroredFoldersWhenSyncEnabled() {
+  func test017_LXMgr_UserDataFolderInvalidityAddsICloudGuidanceForMirroredFoldersWhenSyncEnabled() {
     let originalOverride = LXMgr.iCloudPathDetectionOverride
     LXMgr.iCloudPathDetectionOverride = { candidatePath in
       candidatePath.contains("/Documents/")
@@ -188,29 +97,29 @@ final class LXMgrTests {
 
     let mirroredPath = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
       .appendingPathComponent("Documents", isDirectory: true)
-      .appendingPathComponent("phase25-mirrored-guidance.cin2")
+      .appendingPathComponent("phase25-mirrored-guidance")
       .path
     let advice = "i18n:LXMgr.pathInvalidityFound.iCloudDriveManagedPathAdvice".i18n
     let privacySuggestion = "i18n:LXMgr.pathInvalidityFound.suggestVerifyingSystemPrivacySettings".i18n
-    let description = LXMgr.cassetteAccessFailureDescription(path: mirroredPath)
+    let description = LXMgr.userDataFolderInvalidityDescription(path: mirroredPath)
 
     #expect(description.contains(advice))
     #expect(description.contains(privacySuggestion))
   }
 
   @Test
-  func test018_LXMgr_CassetteAccessFailureSkipsICloudGuidanceOutsideMirroredFolders() {
+  func test018_LXMgr_UserDataFolderInvaliditySkipsICloudGuidanceOutsideMirroredFolders() {
     let originalOverride = LXMgr.iCloudPathDetectionOverride
     LXMgr.iCloudPathDetectionOverride = { _ in false }
     defer { LXMgr.iCloudPathDetectionOverride = originalOverride }
 
     let localPath = LXMgr.unitTestDataURL(isDefaultFolder: false)
-      .appendingPathComponent("phase25-local-guidance.cin2")
+      .appendingPathComponent("phase25-local-guidance")
       .path
-    let base = "i18n:LXMgr.accessFailure.cassette.description".i18n
+    let base = "i18n:LXMgr.pathInvalidityFound.userDataFolder.description".i18n
     let advice = "i18n:LXMgr.pathInvalidityFound.iCloudDriveManagedPathAdvice".i18n
     let privacySuggestion = "i18n:LXMgr.pathInvalidityFound.suggestVerifyingSystemPrivacySettings".i18n
-    let description = LXMgr.cassetteAccessFailureDescription(path: localPath)
+    let description = LXMgr.userDataFolderInvalidityDescription(path: localPath)
 
     #expect(description.contains(base))
     #expect(!description.contains(advice))
@@ -218,18 +127,18 @@ final class LXMgrTests {
   }
 
   @Test
-  func test019_LXMgr_ResolveUserSpecifiedURLResolvesCassetteSymlink() throws {
+  func test019_LXMgr_ResolveUserSpecifiedURLResolvesSymlink() throws {
     let fileManager = FileManager.default
     let baseURL = LXMgr.unitTestDataURL(isDefaultFolder: false)
-    let targetURL = baseURL.appendingPathComponent("phase25-real-\(UUID().uuidString).cin2")
-    let symlinkURL = baseURL.appendingPathComponent("phase25-link-\(UUID().uuidString).cin2")
+    let targetURL = baseURL.appendingPathComponent("resolve-symlink-real-\(UUID().uuidString).txt")
+    let symlinkURL = baseURL.appendingPathComponent("resolve-symlink-link-\(UUID().uuidString).txt")
 
     defer {
       try? fileManager.removeItem(at: symlinkURL)
       try? fileManager.removeItem(at: targetURL)
     }
 
-    try Data("phase25-symlink-target".utf8).write(to: targetURL, options: [.atomic])
+    try Data("resolve-symlink-target".utf8).write(to: targetURL, options: [.atomic])
     try fileManager.createSymbolicLink(atPath: symlinkURL.path, withDestinationPath: targetURL.path)
 
     let resolvedURL = LXMgr.resolveUserSpecifiedURL(symlinkURL)

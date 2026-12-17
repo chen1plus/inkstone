@@ -1200,22 +1200,11 @@ struct TDK4AppKitTests {
     symbolMenu.updateReadingDisambiguation()
     #expect(symbolMenu.readingDisambiguationResult == nil)
 
-    // 磁帶快選：角色本身允許，但 `_` 前綴之護欄仍擋（維持既有行為）。
-    let cassette: [CandidateInState] = [
-      (keyArray: ["_"], value: "測"),
-      (keyArray: ["_"], value: "測"),
-    ]
-    let quickSet = TDK4AppKit.CandidatePool4AppKit(
-      candidates: cassette, lines: 4, isExpanded: true,
-      selectionKeys: "12", layout: .horizontal, role: .ofCassetteQuickSet
-    )
-    quickSet.updateReadingDisambiguation()
-    #expect(quickSet.readingDisambiguationResult == nil)
   }
 
   /// 驗證：角色已併入 `reloadData` 之去重鍵。
   ///
-  /// 反證：一般選字窗與磁帶快選之六項外觀參數可以全同，角色卻是兩者唯一之差
+  /// 反證：一般選字窗與狂打 copilot 窗之外觀參數可以全同，角色卻是兩者唯一之差
   /// ⇒ 不含角色之組態會令窗沿用舊角色之頁面契約。
   @Test
   func testDisplayConfigTreatsRoleAsPartOfTheDedupeKey() throws {
@@ -1224,7 +1213,7 @@ struct TDK4AppKitTests {
       layout: .horizontal, locale: "zh-Hant", textSize: 16, role: .ofCandidates
     )
     var withOtherRole = base
-    withOtherRole.role = .ofCassetteQuickSet
+    withOtherRole.role = .ofFuriousCopilot
     #expect(base != withOtherRole)
   }
 

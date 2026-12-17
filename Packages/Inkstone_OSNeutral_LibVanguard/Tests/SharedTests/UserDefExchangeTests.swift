@@ -113,13 +113,13 @@ final class UserDefExchangeTests {
   func testImportFromDictionary() {
     let result = UserDef.importFromDictionary([
       UserDef.kUseRearCursorMode.rawValue: true,
-      UserDef.kCassettePath.rawValue: "/tmp/whatever",
+      UserDef.kUserDataFolderSpecified.rawValue: "/tmp/whatever",
       UserDef.kCandidateListTextSize.rawValue: 9_999,
       "Nope": 1,
     ], store: store)
     #expect(result.successes == [UserDef.kUseRearCursorMode.rawValue])
     let reasons = Dictionary(uniqueKeysWithValues: result.failures.map { ($0.key, $0.reason) })
-    #expect(reasons[UserDef.kCassettePath.rawValue] == "Blacklisted key")
+    #expect(reasons[UserDef.kUserDataFolderSpecified.rawValue] == "Blacklisted key")
     #expect(reasons["Nope"] == "Unknown key")
     #expect(reasons[UserDef.kCandidateListTextSize.rawValue] != nil)
     #expect(store.object(forKey: UserDef.kUseRearCursorMode.rawValue) as? Bool == true)
@@ -133,7 +133,7 @@ final class UserDefExchangeTests {
     {
       "UseRearCursorMode": true,
       "CandidateListTextSize": 9999,
-      "CassettePath": "/tmp/whatever",
+      "UserDataFolderSpecified": "/tmp/whatever",
       "Nope": 1
     }
     """
@@ -204,7 +204,10 @@ final class UserDefExchangeTests {
     #expect(outOfRange.result.failures.first?.key == UserDef.kCandidateListTextSize.rawValue)
 
     // 黑名單不算差異。
-    let blacklisted = UserDef.diffAgainstCurrent([UserDef.kCassettePath.rawValue: "/tmp/whatever"], store: store)
+    let blacklisted = UserDef.diffAgainstCurrent(
+      [UserDef.kUserDataFolderSpecified.rawValue: "/tmp/whatever"],
+      store: store
+    )
     #expect(blacklisted.changed.isEmpty)
     #expect(blacklisted.result.failures.count == 1)
     #expect(blacklisted.result.failures.first?.reason == "Blacklisted key")
@@ -222,9 +225,9 @@ final class UserDefExchangeTests {
 
   /// 不變式：**凡 `metaData.options` 宣告之選項值，逐鍵驗證皆須接受**。
   ///
-  /// 動機（2026-09-24，Phase 241 施工時查得之既有缺陷）：三條鍵之 `options` 曾超出
+  /// 動機（2026-09-24，Phase 241 施工時查得之既有缺陷）：兩條鍵之 `options` 曾超出
   /// `validNumeralValueRange`（`kSpecifiedNotifyUIColorScheme` 之 -1、
-  /// `kForceCassetteChineseConversion` 之 3、`kNumPadCharInputBehavior` 之 3／4／5），
+  /// `kNumPadCharInputBehavior` 之 3／4／5），
   /// 而 `validateAndApply` 對整數一律以該值域把關 ⇒ **連 app 自己匯出的偏好包都會被拒**
   /// （使用者於介面內選了那些選項、匯出後再匯入即失敗）。本測試即以「選項 ⊆ 值域」為不變式，
   /// 使日後新增選項而忘了放寬值域時當場轉紅。
@@ -245,16 +248,14 @@ final class UserDefExchangeTests {
     #expect(checked >= 40, "受檢之選項數過少：\(checked)")
   }
 
-  /// 三條曾與值域不一致之鍵，其值域之現行定版（絆線：日後動值域即會轉紅、須複查本註）。
+  /// 兩條曾與值域不一致之鍵，其值域之現行定版（絆線：日後動值域即會轉紅、須複查本註）。
   @Test
   func testFormerlyMismatchedRanges() {
     #expect(UserDef.kSpecifiedNotifyUIColorScheme.validNumeralValueRange == -1 ... 1)
-    #expect(UserDef.kForceCassetteChineseConversion.validNumeralValueRange == 0 ... 3)
     #expect(UserDef.kNumPadCharInputBehavior.validNumeralValueRange == 0 ... 5)
     // 逐鍵驗證亦須接受其值域之兩端。
     for (userDef, range) in [
       (UserDef.kSpecifiedNotifyUIColorScheme, -1 ... 1),
-      (UserDef.kForceCassetteChineseConversion, 0 ... 3),
       (UserDef.kNumPadCharInputBehavior, 0 ... 5),
     ] {
       for value in [range.lowerBound, range.upperBound] {

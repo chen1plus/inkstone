@@ -74,7 +74,7 @@ namespace VCA {
       "step.starter.title": "起始配置",
       "step.starter.intro": "墨硯針對您原本使用的輸入法，準備了一組建議先套用的設定；套用之後，您可以直接產生配置包，也可以繼續逐項微調。",
       "step.method.title": "打字方式",
-      "step.method.intro": "墨硯支援注音組句、注音逐字選字（「ㄅ半」）與 CIN 字根（行列、倉頡、嘸蝦米……）。",
+      "step.method.intro": "墨硯支援注音組句、注音逐字選字（「ㄅ半」）。",
       "step.rhythm.title": "打字節奏與聲調",
       "step.rhythm.intro": "這些選項決定墨硯如何處理聲調、讀音糾正與未完成的拼寫。",
       "step.keys.title": "按鍵行為",
@@ -121,7 +121,6 @@ namespace VCA {
       "origin.opt.goingime": "自然輸入法",
       "origin.opt.asus": "華碩／ASUS",
       "origin.opt.rimezhuyin": "Rime 注音 / 搜狗注音 / 超注音",
-      "origin.opt.cin": "行列三十／倉頡／嘸蝦米等字根輸入法",
       "origin.opt.newbie": "我是全新使用者",
 
       // 自訂題目：打字方式
@@ -131,7 +130,6 @@ namespace VCA {
       "typing.opt.zhuyin": "注音組句（打一整串再選字）",
       "typing.opt.zhuyinmix": "注音組句＋中英混打",
       "typing.opt.scpc": "注音逐字選字（倚天中文 DOS 系統「ㄅ半」派）",
-      "typing.opt.cin": "CIN 字根（行列、倉頡、嘸蝦米……）",
       "typing.opt.unsure": "還不確定／其他",
 
       // 起始配置頁
@@ -235,7 +233,7 @@ namespace VCA {
       "step.starter.title": "起始配置",
       "step.starter.intro": "墨砚针对您原本使用的输入法，准备了一组建议先套用的设定；套用之后，您可以直接产生配置包，也可以继续逐项微调。",
       "step.method.title": "打字方式",
-      "step.method.intro": "墨砚支援注音组句、注音逐字选字（「ㄅ半」）与 CIN 字根（行列、仓颉、呒虾米……）。",
+      "step.method.intro": "墨砚支援注音组句、注音逐字选字（「ㄅ半」）。",
       "step.rhythm.title": "打字节奏与声调",
       "step.rhythm.intro": "这些选项决定墨砚如何处理声调、读音纠正与未完成的拼写。",
       "step.keys.title": "按键行为",
@@ -282,7 +280,6 @@ namespace VCA {
       "origin.opt.goingime": "自然输入法",
       "origin.opt.asus": "华硕／ASUS",
       "origin.opt.rimezhuyin": "Rime 注音 / 搜狗注音 / 超注音",
-      "origin.opt.cin": "行列三十／仓颉／呒虾米等字根输入法",
       "origin.opt.newbie": "我是全新使用者",
 
       // 自订题目：打字方式
@@ -292,7 +289,6 @@ namespace VCA {
       "typing.opt.zhuyin": "注音组句（打一整串再选字）",
       "typing.opt.zhuyinmix": "注音组句＋中英混打",
       "typing.opt.scpc": "注音逐字选字（倚天中文 DOS 系统「ㄅ半」派）",
-      "typing.opt.cin": "CIN 字根（行列、仓颉、呒虾米……）",
       "typing.opt.unsure": "还不确定／其他",
 
       // 自订题目：选字窗字型
@@ -398,7 +394,7 @@ namespace VCA {
       "step.starter.title": "Starter profile",
       "step.starter.intro": "For the input method you came from, Inkstone keeps a set of settings worth applying first. Apply it and you may produce your profile right away, or keep fine-tuning item by item.",
       "step.method.title": "How do you type?",
-      "step.method.intro": "Inkstone supports Zhuyin sentence composition, Zhuyin per-character selection (the classic \"Bopomofo half\" style), and CIN tables (Array30, Cangjie, Boshiamy, …).",
+      "step.method.intro": "Inkstone supports Zhuyin sentence composition, Zhuyin per-character selection (the classic \"Bopomofo half\" style).",
       "step.rhythm.title": "Typing rhythm and tones",
       "step.rhythm.intro": "These options decide how Inkstone treats tones, reading correction, and unfinished spellings.",
       "step.keys.title": "Key behaviours",
@@ -445,7 +441,6 @@ namespace VCA {
       "origin.opt.goingime": "Going IME",
       "origin.opt.asus": "ASUS",
       "origin.opt.rimezhuyin": "Rime Zhuyin / Sogou Zhuyin / Chaozhuyin",
-      "origin.opt.cin": "CIN tables (Array30, Cangjie, Boshiamy, …)",
       "origin.opt.newbie": "I am a brand-new user",
 
       // Custom question: typing method
@@ -455,7 +450,6 @@ namespace VCA {
       "typing.opt.zhuyin": "Zhuyin sentence composition",
       "typing.opt.zhuyinmix": "Zhuyin sentence composition + mixed Chinese/English",
       "typing.opt.scpc": "Zhuyin per-character selection (ETen Chinese DOS \"Bo-Ban\")",
-      "typing.opt.cin": "CIN tables (Array30, Cangjie, Boshiamy, …)",
       "typing.opt.unsure": "Not sure / something else",
 
       // Custom question: candidate font (that key has no readable label inside the app)
@@ -561,7 +555,7 @@ namespace VCA {
       "step.starter.title": "開始時の設定",
       "step.starter.intro": "以前お使いだった入力方法に合わせて、墨硯には先に適用しておきたい設定のひとそろいがあります。適用すればそのまま配置データを生成できますし、項目ごとに微調整を続けることもできます。",
       "step.method.title": "入力方法",
-      "step.method.intro": "墨硯は注音による文節入力、注音の逐字選択（いわゆる「ㄅ半」）、CIN テーブル（行列、倉頡、嘸蝦米など）に対応しています。",
+      "step.method.intro": "墨硯は注音による文節入力、注音の逐字選択（いわゆる「ㄅ半」）に対応しています。",
       "step.rhythm.title": "入力のリズムと声調",
       "step.rhythm.intro": "これらの項目は、声調・読みの自動修正・未完成の綴りを墨硯がどう扱うかを決めます。",
       "step.keys.title": "キーの動作",
@@ -608,7 +602,6 @@ namespace VCA {
       "origin.opt.goingime": "自然輸入法",
       "origin.opt.asus": "ASUS",
       "origin.opt.rimezhuyin": "Rime 注音／Sogou 注音／超注音",
-      "origin.opt.cin": "CIN テーブル（行列三十・倉頡・嘸蝦米など）",
       "origin.opt.newbie": "まったくの初心者です",
 
       // 独自の設問：入力方法
@@ -618,7 +611,6 @@ namespace VCA {
       "typing.opt.zhuyin": "注音で文節入力（まとめて打ってから選ぶ）",
       "typing.opt.zhuyinmix": "注音で文節入力＋中国語と英数の混在入力",
       "typing.opt.scpc": "注音で漢字１つずつ全候補選択（ETen DOS 中国語漢字システムの「ㄅ半」派）",
-      "typing.opt.cin": "CIN テーブル（行列・倉頡・嘸蝦米など）",
       "typing.opt.unsure": "未定／その他",
 
       // 独自の設問：候補ウィンドウのフォント

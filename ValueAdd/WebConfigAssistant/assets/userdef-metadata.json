@@ -1,5 +1,5 @@
 {
-  "count" : 125,
+  "count" : 118,
   "entries" : [
     {
       "default" : false,
@@ -462,38 +462,6 @@
       "optionsKind" : null,
       "range" : null,
       "rawValue" : "MostRecentInputMode",
-      "type" : "string"
-    },
-    {
-      "default" : "",
-      "defaultsType" : "string",
-      "exchangeBlacklisted" : true,
-      "key" : "kCassettePath",
-      "labels" : {
-        "en" : {
-          "description" : "Choose your desired cassette file path. Invalid paths will be ignored.\n\n⚠️💀 Avoid iCloud-hosted “Documents” and “Desktop” folders. Their sandbox bookmarks may stop working after reboot or system updates. Move the file to a local folder first if needed.",
-          "shortTitle" : "Cassette file path"
-        },
-        "ja" : {
-          "description" : "使いたい CIN カセットファイルをご指定ください。無効な設定は無視されます。\n\n⚠️💀 iCloud で管理されている「Documents」と「Desktop」は避けてください。これらの sandbox bookmark は、再起動やシステム更新の後で再利用できなくなることがあります。必要なら、先にローカルフォルダへ移動してください。",
-          "shortTitle" : "カセットファイルの指定"
-        },
-        "zh-Hans" : {
-          "description" : "请指定您要使用的 CIN 磁带档案。无效值会被忽略。\n\n⚠️💀 请避免使用由 iCloud 代管的「Documents」与「Desktop」目录。这些位置的 sandbox bookmark 可能会在重新开机或系统更新后失效。必要时请先把档案移到本机资料夹。",
-          "shortTitle" : "磁带档案路径"
-        },
-        "zh-Hant" : {
-          "description" : "請指定您要使用的 CIN 磁帶檔案。無效值會被忽略。\n\n⚠️💀 請避免使用由 iCloud 代管的「Documents」與「Desktop」目錄。這些位置的 sandbox bookmark 可能會在重新開機或系統更新後失效。必要時請先把檔案移到本機資料夾。",
-          "shortTitle" : "磁帶檔案路徑"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "CassettePath",
       "type" : "string"
     },
     {
@@ -1174,19 +1142,19 @@
       "key" : "kCandidateWindowShowOnlyOneLine",
       "labels" : {
         "en" : {
-          "description" : "Tadokoro candidate window shows 4 rows \/ columns by default, providing similar experiences from Microsoft New Phonetic IME and macOS bult-in Chinese IME (since macOS 10.9). However, for some users who have presbyopia, they prefer giant candidate font sizes, resulting a concern that multiple rows \/ columns of candidates can make the candidate window looks too big, hence this option. Note that this option will be dismissed if the typing context is vertical, forcing the candidates to be shown in only one row \/ column. Only one reverse-lookup result can be made available in single row \/ column mode due to reduced candidate window size.",
+          "description" : "Tadokoro candidate window shows 4 rows \/ columns by default, providing similar experiences from Microsoft New Phonetic IME and macOS bult-in Chinese IME (since macOS 10.9). However, for some users who have presbyopia, they prefer giant candidate font sizes, resulting a concern that multiple rows \/ columns of candidates can make the candidate window looks too big, hence this option. Note that this option will be dismissed if the typing context is vertical, forcing the candidates to be shown in only one row \/ column.",
           "shortTitle" : "Use only one row \/ column in candidate window"
         },
         "ja" : {
-          "description" : "田所候補陳列ウィンドウは普段４つの行・列で文字候補を陳列しています。ただ、老眼の患者には、大きなる文字候補サイズが必要であり、複数の行・列の文字候補陳列ウィンドウのサイズも大きくなります。この場合、文字候補を１つ行・列だけにすれば、候補陳列ウィンドウのサイズを多少縮むことはできます。従って、このオプションを提供しました。ただ、注意点は２つ：１）縦書きの時には、このオプションは無視され、文字候補はずっと１つ行・列にされます；２）１つ行・列だけで文字候補を陳列する場合、候補陳列ウィンドウのサイズは不足で、表示できる逆引参照の結果は１つだけです。",
+          "description" : "田所候補陳列ウィンドウは普段４つの行・列で文字候補を陳列しています。ただ、老眼の患者には、大きなる文字候補サイズが必要であり、複数の行・列の文字候補陳列ウィンドウのサイズも大きくなります。この場合、文字候補を１つ行・列だけにすれば、候補陳列ウィンドウのサイズを多少縮むことはできます。従って、このオプションを提供しました。ただ、注意点は１つ：縦書きの時には、このオプションは無視され、文字候補はずっと１つ行・列にされます。",
           "shortTitle" : "ただ１つ行・列で文字候補を陳列"
         },
         "zh-Hans" : {
-          "description" : "田所选字窗在预设情况下会显示四列\/四行候选字，提供类似于 macOS 内建中文输入法（macOS 10.9 起算）以及微软新注音输入法那样的选字窗排版体验。然而，部分使用者受老花眼所困扰，需要以较大字号来显示候选字。这种情况下，多行\/多列的选字窗可能会占用过多的荧幕空间，也就需要这么一个选项来停用这个特性。需注意：如果当前文字输入环境是纵排输入的话，田所选字窗会始终使用单列\/单行来显示候选字、而无视该选项。因为单行\/单列选字窗的面积不够，所以最多只会显示一笔字根反查结果。",
+          "description" : "田所选字窗在预设情况下会显示四列\/四行候选字，提供类似于 macOS 内建中文输入法（macOS 10.9 起算）以及微软新注音输入法那样的选字窗排版体验。然而，部分使用者受老花眼所困扰，需要以较大字号来显示候选字。这种情况下，多行\/多列的选字窗可能会占用过多的荧幕空间，也就需要这么一个选项来停用这个特性。需注意：如果当前文字输入环境是纵排输入的话，田所选字窗会始终使用单列\/单行来显示候选字、而无视该选项。",
           "shortTitle" : "仅以单行\/单列来陈列候选字"
         },
         "zh-Hant" : {
-          "description" : "田所選字窗在預設情況下會顯示四列\/四行候選字，提供類似於 macOS 內建中文輸入法（macOS 10.9 起算）以及微軟新注音輸入法那樣的選字窗排版體驗。然而，部分使用者受老花眼所困擾，需要以較大字號來顯示候選字。這種情況下，多行\/多列的選字窗可能會佔用過多的螢幕空間，也就需要這麼一個選項來停用這個特性。需注意：如果當前文字輸入環境是縱排輸入的話，田所選字窗會始終使用單列\/單行來顯示候選字、而無視該選項。因為單行\/單列選字窗的面積不夠，所以最多只會顯示一筆字根反查結果。",
+          "description" : "田所選字窗在預設情況下會顯示四列\/四行候選字，提供類似於 macOS 內建中文輸入法（macOS 10.9 起算）以及微軟新注音輸入法那樣的選字窗排版體驗。然而，部分使用者受老花眼所困擾，需要以較大字號來顯示候選字。這種情況下，多行\/多列的選字窗可能會佔用過多的螢幕空間，也就需要這麼一個選項來停用這個特性。需注意：如果當前文字輸入環境是縱排輸入的話，田所選字窗會始終使用單列\/單行來顯示候選字、而無視該選項。",
           "shortTitle" : "僅以單行\/單列來陳列候選字"
         }
       },
@@ -1353,19 +1321,19 @@
       "key" : "kCandidateStateJKHLBehavior",
       "labels" : {
         "en" : {
-          "description" : "⚠︎ Regarding these specific composition-buffer-cursor-flipping-keys: 1) This will automatically prevent JKHL to be used as candidate keys; 2) They won't work with '%quick' candidates in cassette mode.",
+          "description" : "⚠︎ Regarding these specific composition-buffer-cursor-flipping-keys: This will automatically prevent JKHL to be used as candidate keys.",
           "shortTitle" : "JKHL key behavior in candidate window:"
         },
         "ja" : {
-          "description" : "⚠︎ 入力緩衝列カーソル移動用キーについて：1) JKHL は言選り用キー陣列から自動的に外されます；2) カセットモードの「%quick」による早速候補入力状態では利用できません。",
+          "description" : "⚠︎ 入力緩衝列カーソル移動用キーについて：JKHL は言選り用キー陣列から自動的に外されます。",
           "shortTitle" : "候補陳列ウィンドウでのJKHLキーの動作:"
         },
         "zh-Hans" : {
-          "description" : "⚠︎ 关于这些特定的组字区游标移动键：1) 这将自动禁止 JKHL 用作选字键；2) 该功能在磁带模式的「%quick」快速选字状态下无效。",
+          "description" : "⚠︎ 关于这些特定的组字区游标移动键：这将自动禁止 JKHL 用作选字键。",
           "shortTitle" : "选字窗内的 JKHL 键行为:"
         },
         "zh-Hant" : {
-          "description" : "⚠︎ 關於這些特定的組字區游標移動鍵：1) 這將自動禁止 JKHL 用作選字鍵；2) 該功能在磁帶模式的「%quick」快速選字狀態下無效。",
+          "description" : "⚠︎ 關於這些特定的組字區游標移動鍵：這將自動禁止 JKHL 用作選字鍵。",
           "shortTitle" : "選字窗內的 JKHL 鍵行為:"
         }
       },
@@ -1650,54 +1618,22 @@
       "default" : false,
       "defaultsType" : "bool",
       "exchangeBlacklisted" : false,
-      "key" : "kCassetteEnabled",
-      "labels" : {
-        "en" : {
-          "description" : "Cassette mode is similar to the CIN support of the Yahoo! KeyKey IME, allowing users to use their own CIN tables to implement their stroked-based input schema (e.g. Wubi, Cangjie, Boshiamy, etc.) as a plan-B in Inkstone IME. However, since Inkstone won't compromise its phonabet input mode experience for this cassette mode, users might not feel comfortable enough comparing to their experiences with RIME (recommended) or OpenVanilla (deprecated).",
-          "shortTitle" : "Enable cassette mode, suppressing phonabet input"
-        },
-        "ja" : {
-          "description" : "カセットモードは、CIN ファイルを用いて、（五筆や倉頡や嘸蝦米などのような）筆画入力を機能拡張できるモードである。ですが、単なる予備機能として提供したもののため、使いやすいかどうか、RIME や OpenVanilla などに比べられないかもしれん。",
-          "shortTitle" : "カセットモードを起用（注音入力はこのモードで使えぬ）"
-        },
-        "zh-Hans" : {
-          "description" : "磁带模式类似于雅虎奇摩输入法的 CIN 支援模式，允许使用者借由 CIN 表格档案扩充自己想要的笔画输入法（比如五笔、仓颉、呒虾米，等）。然而，因为墨砚不打算为了这个功能而牺牲注音输入的体验，所以这个磁带模式的体验对于已经习惯 RIME 或者 OpenVanilla 的人群而言可能会稍微麻烦一些。",
-          "shortTitle" : "启用磁带模式，会停用注音输入"
-        },
-        "zh-Hant" : {
-          "description" : "磁帶模式類似於雅虎奇摩輸入法的 CIN 支援模式，允許使用者藉由 CIN 表格檔案擴充自己想要的筆畫輸入法（比如五筆、倉頡、嘸蝦米，等）。然而，因為墨硯不打算為了這個功能而犧牲注音輸入的體驗，所以這個磁帶模式的體驗對於已經習慣 RIME 或者 OpenVanilla 的人群而言可能會稍微麻煩一些。",
-          "shortTitle" : "啟用磁帶模式，會停用注音輸入"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "CassetteEnabled",
-      "type" : "bool"
-    },
-    {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
       "key" : "kMixedAlphanumericalEnabled",
       "labels" : {
         "en" : {
-          "description" : "This feature is designed for users who are already accustomed to the typing experience offered by a certain Smart Input software from a PC vendor. It treats parser-covered ASCII keys as provisional phonetic input first, then falls back to raw ASCII when the sequence is no longer a pronounceable reading. This feature is unavailable in cassette mode. If this typing fallback is enabled, you may also want to check the Dictionary settings page to decide whether to filter out certain factory core lexicon query results that could affect your typing experience. If you need half-width punctuation input, please toggle the Half-Width Phuctuation Mode to ON. Note that this fallback can be enabled together with the Furious Zhuyin mode: its buffer then serves as that mode's pending reading, the candidate window lists candidates for that reading, and the space bar confirms it.",
+          "description" : "This feature is designed for users who are already accustomed to the typing experience offered by a certain Smart Input software from a PC vendor. It treats parser-covered ASCII keys as provisional phonetic input first, then falls back to raw ASCII when the sequence is no longer a pronounceable reading. If this typing fallback is enabled, you may also want to check the Dictionary settings page to decide whether to filter out certain factory core lexicon query results that could affect your typing experience. If you need half-width punctuation input, please toggle the Half-Width Phuctuation Mode to ON. Note that this fallback can be enabled together with the Furious Zhuyin mode: its buffer then serves as that mode's pending reading, the candidate window lists candidates for that reading, and the space bar confirms it.",
           "shortTitle" : "Enable mixed Chinese-English typing fallback"
         },
         "ja" : {
-          "description" : "この機能は、『とあるパソコン会社のインテリ入力』の入力体験に既に慣れているユーザーに向けて設計されています。この機能は現在の注音解析器で扱える ASCII キーは、まず暫定的な注音入力として扱います。入力列が発音可能な読みとして成立しなくなった時点で、raw ASCII にフォールバックします。カセットモードでは、この機能は利用できません。この機能を有効にしている場合は、辞書設定ページで、入力体験に影響しうる一部の内蔵核心辞書の検索結果を除外するかどうかを確認しておくとよいでしょう。半角約物の入力が必要な場合は、半角句読モードをオンにしてください。なお、本機能は「注音狂打ち」と同時に有効にできます。その場合、本機能のバッファが注音狂打ちの未確定の読みとなり、候補ウィンドウにその読みの候補が即時表示されます。スペースキーはその読みの確定に使われます。",
+          "description" : "この機能は、『とあるパソコン会社のインテリ入力』の入力体験に既に慣れているユーザーに向けて設計されています。この機能は現在の注音解析器で扱える ASCII キーは、まず暫定的な注音入力として扱います。入力列が発音可能な読みとして成立しなくなった時点で、raw ASCII にフォールバックします。この機能を有効にしている場合は、辞書設定ページで、入力体験に影響しうる一部の内蔵核心辞書の検索結果を除外するかどうかを確認しておくとよいでしょう。半角約物の入力が必要な場合は、半角句読モードをオンにしてください。なお、本機能は「注音狂打ち」と同時に有効にできます。その場合、本機能のバッファが注音狂打ちの未確定の読みとなり、候補ウィンドウにその読みの候補が即時表示されます。スペースキーはその読みの確定に使われます。",
           "shortTitle" : "中英混在入力のフォールバックを有効化"
         },
         "zh-Hans" : {
-          "description" : "该功能专为已适应某电脑厂牌输入法打字体验的使用者设计。该功能会优先将目前注音排列可覆盖的 ASCII 按键暂时视为注音输入；当整段序列不再构成可发音读音时，再回退为原始 ASCII。若使用磁带模式，则该功能不可用。若已启用该功能，您可能需要到辞典设定页确认是否要筛除某些可能影响打字体验的原厂核心辞典查询结果。若有半形标点输入需求，请开启半形标点模式。另请注意：本功能可与「注音狂打」同时启用——此时该缓冲区即注音狂打之未完成读音，候选窗会即时列出该读音之候选；空白键则用于确认该读音。",
+          "description" : "该功能专为已适应某电脑厂牌输入法打字体验的使用者设计。该功能会优先将目前注音排列可覆盖的 ASCII 按键暂时视为注音输入；当整段序列不再构成可发音读音时，再回退为原始 ASCII。若已启用该功能，您可能需要到辞典设定页确认是否要筛除某些可能影响打字体验的原厂核心辞典查询结果。若有半形标点输入需求，请开启半形标点模式。另请注意：本功能可与「注音狂打」同时启用——此时该缓冲区即注音狂打之未完成读音，候选窗会即时列出该读音之候选；空白键则用于确认该读音。",
           "shortTitle" : "启用中英混合输入回退"
         },
         "zh-Hant" : {
-          "description" : "該功能專為已適應某電腦廠牌輸入法打字體驗的使用者設計。該功能會優先將目前注音排列可覆蓋的 ASCII 按鍵暫時視為注音輸入；當整段序列不再構成可發音讀音時，再回退為原始 ASCII。若使用磁帶模式，則該功能不可用。若已啟用該功能，您可能需要到辭典設定頁確認是否要篩除某些可能影響打字體驗的原廠核心辭典查詢結果。若有半形標點輸入需求，請開啟半形標點模式。另請注意：本功能可與「注音狂打」同時啟用——此時該緩衝區即注音狂打之未完成讀音，候選窗會即時列出該讀音之候選；空白鍵則用於確認該讀音。",
+          "description" : "該功能專為已適應某電腦廠牌輸入法打字體驗的使用者設計。該功能會優先將目前注音排列可覆蓋的 ASCII 按鍵暫時視為注音輸入；當整段序列不再構成可發音讀音時，再回退為原始 ASCII。若已啟用該功能，您可能需要到辭典設定頁確認是否要篩除某些可能影響打字體驗的原廠核心辭典查詢結果。若有半形標點輸入需求，請開啟半形標點模式。另請注意：本功能可與「注音狂打」同時啟用——此時該緩衝區即注音狂打之未完成讀音，候選窗會即時列出該讀音之候選；空白鍵則用於確認該讀音。",
           "shortTitle" : "啟用中英混合輸入回退"
         }
       },
@@ -1781,19 +1717,19 @@
       "key" : "kFuriousTypingEnabled4Zhuyin",
       "labels" : {
         "en" : {
-          "description" : "This mode accommodates users who want to type Zhuyin continuously from incomplete readings. Only takes effect with Zhuyin keyboards (any Zhuyin layout); cassette mode, SCPC (select-candidate-per-character) mode, and the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type Zhuyin symbols continuously to compose sentences: whenever the current syllable is finished and the next key belongs to a new syllable, that syllable is written into the composing buffer automatically, with no need to confirm each syllable with a tone key or the space bar (space stays the first-tone key in this mode; Tab, Enter and punctuation are what solidify a pending reading). Single initials work too: a run of single Zhuyin symbols is treated as a shorthand, and the candidate window lists whole-word candidates for it, longest first (ㄍㄋㄋ gives 狗男女). Shift plus a selection key chooses in place, and the pending syllable stays visible at the top of the candidate window. When the mixed Chinese-English typing fallback is also enabled, its ASCII buffer serves as this mode's pending reading: the candidate window and the front preview keep working, while automatic syllable chopping and the shorthand are handled by that fallback. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
+          "description" : "This mode accommodates users who want to type Zhuyin continuously from incomplete readings. Only takes effect with Zhuyin keyboards (any Zhuyin layout); SCPC (select-candidate-per-character) mode and the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type Zhuyin symbols continuously to compose sentences: whenever the current syllable is finished and the next key belongs to a new syllable, that syllable is written into the composing buffer automatically, with no need to confirm each syllable with a tone key or the space bar (space stays the first-tone key in this mode; Tab, Enter and punctuation are what solidify a pending reading). Single initials work too: a run of single Zhuyin symbols is treated as a shorthand, and the candidate window lists whole-word candidates for it, longest first (ㄍㄋㄋ gives 狗男女). Shift plus a selection key chooses in place, and the pending syllable stays visible at the top of the candidate window. When the mixed Chinese-English typing fallback is also enabled, its ASCII buffer serves as this mode's pending reading: the candidate window and the front preview keep working, while automatic syllable chopping and the shorthand are handled by that fallback. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
           "shortTitle" : "Enable Furious Zhuyin (continuous zhuyin)"
         },
         "ja" : {
-          "description" : "この機能は、不完全な読みのまま連続して注音を入力したいユーザーのために提供されています。注音入力（任意の注音配列）でのみ有効です（カセットモード、SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力には適用されません）。有効にすると、注音符号を連続して入力するだけで組句できます。現在の音節を入力し終えたところで次のキーが新しい音節に属する場合、その音節は自動的に組字器へ書き込まれ、音節ごとに声調キーやスペースキーで確定する必要はありません（スペースは本モードでも陰平キーです。前方の読みの確定には Tab／Enter／句読点が使えます）。声母だけの入力も可能です。連続した単一の注音符号は略打ちとして扱われ、候補ウィンドウに語の候補が即時表示されます（長い語が優先。例：ㄍㄋㄋ で「狗男女」）。Shift+選択キーでその場選択でき、未確定の音節は候補ウィンドウの上部に表示されます。中英混在入力のフォールバックも有効にしている場合、その ASCII バッファが本モードの未確定の読みとなります。候補ウィンドウと前方プレビューはそのまま機能し、自動音節分割と略打ちはそのフォールバック側が担います。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。",
+          "description" : "この機能は、不完全な読みのまま連続して注音を入力したいユーザーのために提供されています。注音入力（任意の注音配列）でのみ有効です（SCPC（一文字ずつ候補選択）モード、コードポイント入力、漢音キーボード符号入力、ローマ数字入力には適用されません）。有効にすると、注音符号を連続して入力するだけで組句できます。現在の音節を入力し終えたところで次のキーが新しい音節に属する場合、その音節は自動的に組字器へ書き込まれ、音節ごとに声調キーやスペースキーで確定する必要はありません（スペースは本モードでも陰平キーです。前方の読みの確定には Tab／Enter／句読点が使えます）。声母だけの入力も可能です。連続した単一の注音符号は略打ちとして扱われ、候補ウィンドウに語の候補が即時表示されます（長い語が優先。例：ㄍㄋㄋ で「狗男女」）。Shift+選択キーでその場選択でき、未確定の音節は候補ウィンドウの上部に表示されます。中英混在入力のフォールバックも有効にしている場合、その ASCII バッファが本モードの未確定の読みとなります。候補ウィンドウと前方プレビューはそのまま機能し、自動音節分割と略打ちはそのフォールバック側が担います。本モードでは、内蔵核心辞書内の注音文（注音符号の文字列）データを濾過します。",
           "shortTitle" : "注音狂打ちを有効化（連続注音入力）"
         },
         "zh-Hans" : {
-          "description" : "本开关是为了方便需要以不完整的读音连续进行注音打字的使用者。仅对注音输入（任一注音排列）生效；对磁带、逐字选字（SCPC）、内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续键入注音符号即可组句：每当当前音节已经打完、而下一键属于新音节时，该音节会自动写入组字器，无需逐音节敲声调或空白键确认（空白键在此模式下仍是阴平键；固化前方读音另有 Tab、Enter 与标点三途）。只敲声母亦可：连续的单一注音符号会被视为简拼，候选窗即时列出整词候选、长词优先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+选字键」就地选字；未完成之音节仍显示于候选窗顶部。若同时启用「中英混合输入回退」，则该回退之 ASCII 缓冲区即本模式之未完成读音：候选窗与前方预览照常运作，惟自动切音节与简拼交由该回退处置。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
+          "description" : "本开关是为了方便需要以不完整的读音连续进行注音打字的使用者。仅对注音输入（任一注音排列）生效；对逐字选字（SCPC）、内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续键入注音符号即可组句：每当当前音节已经打完、而下一键属于新音节时，该音节会自动写入组字器，无需逐音节敲声调或空白键确认（空白键在此模式下仍是阴平键；固化前方读音另有 Tab、Enter 与标点三途）。只敲声母亦可：连续的单一注音符号会被视为简拼，候选窗即时列出整词候选、长词优先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+选字键」就地选字；未完成之音节仍显示于候选窗顶部。若同时启用「中英混合输入回退」，则该回退之 ASCII 缓冲区即本模式之未完成读音：候选窗与前方预览照常运作，惟自动切音节与简拼交由该回退处置。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
           "shortTitle" : "启用注音狂打（连续注音打字）"
         },
         "zh-Hant" : {
-          "description" : "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對磁帶、逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
+          "description" : "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
           "shortTitle" : "啟用注音狂打（連續注音打字）"
         }
       },
@@ -2051,19 +1987,19 @@
       "key" : "kEscToCleanInputBuffer",
       "labels" : {
         "en" : {
-          "description" : "If unchecked, the ESC key will try cleaning the unfinished readings \/ strokes first, and will commit the current composition buffer if there's no unfinished readings \/ strokes.",
+          "description" : "If unchecked, the ESC key will try cleaning the unfinished readings first, and will commit the current composition buffer if there's no unfinished readings.",
           "shortTitle" : "Use ESC key to clear the entire input buffer"
         },
         "ja" : {
-          "description" : "未チェックの場合、ESC キーはまず未完成の音読\/筆画を消す。\n未完成の音読\/筆画がない場合、全緩衝列をそのまま送り出す。",
+          "description" : "未チェックの場合、ESC キーはまず未完成の音読を消す。\n未完成の音読がない場合、全緩衝列をそのまま送り出す。",
           "shortTitle" : "ESC キーで入力緩衝列を消す"
         },
         "zh-Hans" : {
-          "description" : "若取消勾选，则 ESC 键会先尝试清除未组成的读音\/字根；\n如果没有未组成的读音\/字根的话，则会递交当前组字区的内容。",
+          "description" : "若取消勾选，则 ESC 键会先尝试清除未组成的读音；\n如果没有未组成的读音的话，则会递交当前组字区的内容。",
           "shortTitle" : "敲 ESC 键以清空整个组字缓冲区"
         },
         "zh-Hant" : {
-          "description" : "若取消勾選，則 ESC 鍵會先嘗試清除未組成的讀音\/字根；\n如果沒有未組成的讀音\/字根的話，則會遞交當前組字區的內容。",
+          "description" : "若取消勾選，則 ESC 鍵會先嘗試清除未組成的讀音；\n如果沒有未組成的讀音的話，則會遞交當前組字區的內容。",
           "shortTitle" : "敲 ESC 鍵以清空整個組字緩衝區"
         }
       },
@@ -2438,19 +2374,19 @@
       "key" : "kSpecifyCmdOptCtrlEnterBehavior",
       "labels" : {
         "en" : {
-          "description" : "This hotkey commits bracketed annotation instead of braille sequence if cassette mode is enabled. Also, please consider using those dedicated braille utility softwares if you have more professional necessities. Using ButKo BPMFVS \/ Braille ASCII also requires a standards-compliant font to be installed on this computer; otherwise, the related information may not display correctly.",
+          "description" : "Please consider using those dedicated braille utility softwares if you have more professional necessities. Using ButKo BPMFVS \/ Braille ASCII also requires a standards-compliant font to be installed on this computer; otherwise, the related information may not display correctly.",
           "shortTitle" : "Command+Option+Ctrl+Enter:"
         },
         "ja" : {
-          "description" : "カセットモードがONにした場合、このショートカットで点字を送り出すのはできなくて、代わりに「発音表記（丸括弧仕様）」を送り出します。尚、他の点字機能のご希望の場合、他の特別の点字ツールソフトのご使用はお薦めです。「ButKo BPMFVS」或いは「点字 ASCII」機能を利用するには、このコンピュータに規格準拠の専用フォントがインストールされている必要があります。そうでない場合、関連情報が正しく表示されないことがあります。",
+          "description" : "尚、他の点字機能のご希望の場合、他の特別の点字ツールソフトのご使用はお薦めです。「ButKo BPMFVS」或いは「点字 ASCII」機能を利用するには、このコンピュータに規格準拠の専用フォントがインストールされている必要があります。そうでない場合、関連情報が正しく表示されないことがあります。",
           "shortTitle" : "Command+Option+Ctrl+Enter:"
         },
         "zh-Hans" : {
-          "description" : "在磁带模式下，该热键组合将不再递交点字阵列（届时会改为递交括弧注解标记）。如另有对点字\/盲文功能的更专业的需求的话，请考虑使用专门的点字\/盲文工具软体。若要使用「ButKo BPMFVS」或「点字 \/ 盲文 ASCII」功能，目前电脑另须安装符合相关标准的专用字型，方可确保相关资讯得以正常显示。",
+          "description" : "如另有对点字\/盲文功能的更专业的需求的话，请考虑使用专门的点字\/盲文工具软体。若要使用「ButKo BPMFVS」或「点字 \/ 盲文 ASCII」功能，目前电脑另须安装符合相关标准的专用字型，方可确保相关资讯得以正常显示。",
           "shortTitle" : "Command+Option+Ctrl+Enter:"
         },
         "zh-Hant" : {
-          "description" : "在磁帶模式下，該熱鍵組合將不再遞交點字陣列（屆時會改為遞交括弧註解標記）。如另有對點字\/盲文功能的更專業的需求的話，請考慮使用專門的點字\/盲文工具軟體。若要使用「ButKo BPMFVS」或「點字 \/ 盲文 ASCII」功能，目前電腦另須安裝符合相關標準的專用字型，方可確保相關資訊得以正常顯示。",
+          "description" : "如另有對點字\/盲文功能的更專業的需求的話，請考慮使用專門的點字\/盲文工具軟體。若要使用「ButKo BPMFVS」或「點字 \/ 盲文 ASCII」功能，目前電腦另須安裝符合相關標準的專用字型，方可確保相關資訊得以正常顯示。",
           "shortTitle" : "Command+Option+Ctrl+Enter:"
         }
       },
@@ -2858,19 +2794,19 @@
       "key" : "kReadingNarrationCoverage",
       "labels" : {
         "en" : {
-          "description" : "This reads your typed phonabets aloud. Only works with non-cassette Mode.",
+          "description" : "This reads your typed phonabets aloud.",
           "shortTitle" : "Reading composer contents to narrate"
         },
         "ja" : {
-          "description" : "音読組立緩衝列の内容の変化を朗読。該功能對磁帶模式無效。",
+          "description" : "音読組立緩衝列の内容の変化を朗読。",
           "shortTitle" : "音読組立の朗読"
         },
         "zh-Hans" : {
-          "description" : "这会将您的组音区的内容念出来。该功能对磁带模式无效。",
+          "description" : "这会将您的组音区的内容念出来。",
           "shortTitle" : "要念读的组音区内容"
         },
         "zh-Hant" : {
-          "description" : "這會將您的組音區的內容唸出來。該功能對磁帶模式無效。",
+          "description" : "這會將您的組音區的內容唸出來。",
           "shortTitle" : "要唸讀的組音區內容"
         }
       },
@@ -3416,16 +3352,16 @@
       "key" : "kTrimUnfinishedReadingsOnCommit",
       "labels" : {
         "en" : {
-          "shortTitle" : "Trim unfinished readings \/ strokes on commit"
+          "shortTitle" : "Trim unfinished readings on commit"
         },
         "ja" : {
-          "shortTitle" : "送り出す緩衝列内容から未完成な音読み\/筆組みを除く"
+          "shortTitle" : "送り出す緩衝列内容から未完成な音読みを除く"
         },
         "zh-Hans" : {
-          "shortTitle" : "在递交时清理未完成拼写的读音或字根"
+          "shortTitle" : "在递交时清理未完成拼写的读音"
         },
         "zh-Hant" : {
-          "shortTitle" : "在遞交時清理未完成拼寫的讀音或字根"
+          "shortTitle" : "在遞交時清理未完成拼寫的讀音"
         }
       },
       "metadataPending" : false,
@@ -3505,146 +3441,6 @@
       "default" : true,
       "defaultsType" : "bool",
       "exchangeBlacklisted" : false,
-      "key" : "kShowTranslatedStrokesInCompositionBuffer",
-      "labels" : {
-        "en" : {
-          "description" : "All strokes in the composition buffer will be shown as ASCII keyboard characters unless this option is enabled. Stroke is definable in the “%keyname” section of the CIN file.",
-          "shortTitle" : "Show translated strokes in composition buffer"
-        },
-        "ja" : {
-          "description" : "これをチェックしないと、全ての筆画は ASCII キーネームで入力緩衝列で表示してしまうことになる。CIN ファイルの「%keyname」というところで筆画の定義はできる。",
-          "shortTitle" : "原始キーネームでなく、筆画を入力緩衝列で表示する"
-        },
-        "zh-Hans" : {
-          "description" : "不启用该选项的话，在组字区内的字根将会以原始键盘按键名称来显示。所有关于字根的定义，均请洽 CIN 磁带档案内的「%keyname」章节。",
-          "shortTitle" : "在组字区内显示字根、而非原始键盘码"
-        },
-        "zh-Hant" : {
-          "description" : "不啟用該選項的話，在組字區內的字根將會以原始鍵盤按鍵名稱來顯示。所有關於字根的定義，均請洽 CIN 磁帶檔案內的「%keyname」章節。",
-          "shortTitle" : "在組字區內顯示字根、而非原始鍵盤碼"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "ShowTranslatedStrokesInCompositionBuffer",
-      "type" : "bool"
-    },
-    {
-      "default" : 0,
-      "defaultsType" : "integer",
-      "exchangeBlacklisted" : false,
-      "key" : "kForceCassetteChineseConversion",
-      "labels" : {
-        "en" : {
-          "description" : "This conversion only affects the cassette module, converting typed contents to either Simplified Chinese or Traditional Chinese in accordance with this setting and your current input mode.",
-          "shortTitle" : "Chinese Conversion:"
-        },
-        "ja" : {
-          "description" : "この転換はカセットモードだけに使える転換であり、転換結果はこの設定と入力モード次第である。",
-          "shortTitle" : "繁体字・簡体字変換:"
-        },
-        "zh-Hans" : {
-          "description" : "该转换仅对磁带模式有影响，会将键入的内容根据该选项与当前的简繁体模式来转换。",
-          "shortTitle" : "繁简转换:"
-        },
-        "zh-Hant" : {
-          "description" : "該轉換僅對磁帶模式有影響，會將鍵入的內容根據該選項與當前的簡繁體模式來轉換。",
-          "shortTitle" : "繁簡轉換:"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : [
-        {
-          "i18nKey" : "i18n:UserDef.kForceCassetteChineseConversion.option.0",
-          "labels" : {
-            "en" : "Disable forced conversion for cassette outputs",
-            "ja" : "カセットモードによる漢字出力の簡繁転換を行わずにする",
-            "zh-Hans" : "对磁带模式禁用繁简转换",
-            "zh-Hant" : "對磁帶模式禁用繁簡轉換"
-          },
-          "value" : 0
-        },
-        {
-          "i18nKey" : "i18n:UserDef.kForceCassetteChineseConversion.option.1",
-          "labels" : {
-            "en" : "Enforce conversion in both input modes",
-            "ja" : "カセットモードによる漢字出力の簡体繁体転換を常に行う",
-            "zh-Hans" : "依当前简繁模式强制转换",
-            "zh-Hant" : "依當前簡繁模式強制轉換"
-          },
-          "value" : 1
-        },
-        {
-          "i18nKey" : "i18n:UserDef.kForceCassetteChineseConversion.option.2",
-          "labels" : {
-            "en" : "Only enforce conversion in Simplified Chinese mode",
-            "ja" : "簡体モードだけの場合、カセットモードの漢字出力転換を",
-            "zh-Hans" : "仅在简体模式转换至简体",
-            "zh-Hant" : "僅在簡體模式轉換至簡體"
-          },
-          "value" : 2
-        },
-        {
-          "i18nKey" : "i18n:UserDef.kForceCassetteChineseConversion.option.3",
-          "labels" : {
-            "en" : "Only enforce conversion in Traditional Chinese mode",
-            "ja" : "繁体モードだけの場合、カセットモードの漢字出力転換を",
-            "zh-Hans" : "仅在繁体模式转换至繁体",
-            "zh-Hant" : "僅在繁體模式轉換至繁體"
-          },
-          "value" : 3
-        }
-      ],
-      "optionsKind" : "labels",
-      "range" : [
-        0,
-        3
-      ],
-      "rawValue" : "ForceCassetteChineseConversion",
-      "type" : "integer"
-    },
-    {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kShowReverseLookupInCandidateUI",
-      "labels" : {
-        "en" : {
-          "description" : "The lookup results are supplied by the CIN cassette module.",
-          "shortTitle" : "Show available reverse-lookup results in candidate window"
-        },
-        "ja" : {
-          "description" : "逆引参照の結果は CIN カセットモジュールから提供。",
-          "shortTitle" : "候補陳列ウィンドウで可能な逆引参照結果を示す"
-        },
-        "zh-Hans" : {
-          "description" : "反查结果取自 CIN 磁带模组。",
-          "shortTitle" : "在选字窗内显示可用的字根反查结果"
-        },
-        "zh-Hant" : {
-          "description" : "反查結果取自 CIN 磁帶模組。",
-          "shortTitle" : "在選字窗內顯示可用的字根反查結果"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "ShowReverseLookupInCandidateUI",
-      "type" : "bool"
-    },
-    {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
       "key" : "kShowCodePointInCandidateUI",
       "labels" : {
         "en" : {
@@ -3667,34 +3463,6 @@
       "optionsKind" : null,
       "range" : null,
       "rawValue" : "ShowCodePointInCandidateUI",
-      "type" : "bool"
-    },
-    {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kAutoCompositeWithLongestPossibleCassetteKey",
-      "labels" : {
-        "en" : {
-          "shortTitle" : "Auto-composite when the longest possible key is formed"
-        },
-        "ja" : {
-          "shortTitle" : "最長可能キーができた場合、文字を組み立つ"
-        },
-        "zh-Hans" : {
-          "shortTitle" : "在已经敲出最长可能码的时候自动组字"
-        },
-        "zh-Hant" : {
-          "shortTitle" : "在已經敲出最長可能碼的時候自動組字"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "AutoCompositeWithLongestPossibleCassetteKey",
       "type" : "bool"
     },
     {
@@ -4405,34 +4173,6 @@
       "optionsKind" : null,
       "range" : null,
       "rawValue" : "UsingHotKeyCurrencyNumerals",
-      "type" : "bool"
-    },
-    {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kUsingHotKeyCassette",
-      "labels" : {
-        "en" : {
-          "shortTitle" : "CIN Cassette Mode"
-        },
-        "ja" : {
-          "shortTitle" : "CIN カセットモード"
-        },
-        "zh-Hans" : {
-          "shortTitle" : "CIN 磁带模式"
-        },
-        "zh-Hant" : {
-          "shortTitle" : "CIN 磁帶模式"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "UsingHotKeyCassette",
       "type" : "bool"
     },
     {

@@ -6,15 +6,12 @@ import Foundation
 
 // MARK: - TypingMode
 
-/// 打字模式枚舉：描述「factory 輸入方法」之下（即注音／磁帶系）的輸入風格。
+/// 打字模式枚舉：描述「factory 輸入方法」之下（即注音系）的輸入風格。
 ///
 /// 注意：`TypingMethod`（factory／codePoint／haninKeyboardSymbol／romanNumerals）
 /// 是另一層「輸入方法」概念，兩者勿混淆。本枚舉僅在 `currentTypingMethod == .factory`
 /// 時有意義。
 public enum TypingMode: String, Equatable {
-  /// 磁帶（Cin Cassette）模式：以使用者提供的鍵盤對照表輸入（部首筆畫等由磁帶承載；
-  /// 雙拼已有原生實作，不復倚賴磁帶）。
-  case cassette
   /// 注音鍵盤模式（Bopomofo Keyblock）。
   case bopomofoKeyblock
   /// 狂注模式（Furious Zhuyin Typing）：注音鍵盤＋快速自動切音節組句。
@@ -36,8 +33,7 @@ public enum TypingMode: String, Equatable {
 extension InputHandlerProtocol {
   /// 當前打字模式（於 `currentTypingMethod == .factory` 時才有意義）。
   ///
-  /// 判定順序：磁帶優先於一切；狂打要求狂打開關＋非逐字選字；
-  /// 其餘為注音鍵盤模式。
+  /// 判定順序：狂打要求狂打開關＋非逐字選字；其餘為注音鍵盤模式。
   ///
   /// - Important: **注音側與「中英混合輸入回退」可以並存**（P273 起；P258–P272 期間
   ///   前者被後者否決）。兩者對**同一批 ASCII 按鍵**各執一義：回退把該批按鍵先當注音、
@@ -48,7 +44,6 @@ extension InputHandlerProtocol {
   ///   的緩衝區提早固化，與回退「先吸收、整段不成立才回退」之語義相衝（見
   ///   `isZhuyinFuriousTypingModeEffective`）。
   public var typingMode: TypingMode {
-    if prefs.cassetteEnabled { return .cassette }
     if prefs.furiousTypingEnabled4Zhuyin, !prefs.useSCPCTypingMode {
       return .zhuyinFuriousTyping
     }

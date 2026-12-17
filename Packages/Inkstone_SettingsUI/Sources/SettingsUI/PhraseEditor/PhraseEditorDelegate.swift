@@ -2,7 +2,6 @@ import Foundation
 
 public protocol PhraseEditorDelegate: AnyObject {
   var currentInputMode: Shared.InputMode { get }
-  var isCassetteModeEnabledInLM: Bool { get set }
   func retrieveData(mode: Shared.InputMode, type: LXAssembly.ReplaceableUserDataType) -> String
   @discardableResult
   func saveData(
@@ -18,10 +17,4 @@ public protocol PhraseEditorDelegate: AnyObject {
     using: FileOpenMethod
   )
   func tagOverrides(in strProcessed: inout String, mode: Shared.InputMode)
-  func performAsyncTaskBypassingCassetteMode<T>(
-    _ task: @escaping (@escaping () -> ()) throws -> T
-  ) rethrows -> T
-  func performSyncTaskBypassingCassetteMode<T>(
-    _ task: () throws -> T
-  ) rethrows -> T
 }

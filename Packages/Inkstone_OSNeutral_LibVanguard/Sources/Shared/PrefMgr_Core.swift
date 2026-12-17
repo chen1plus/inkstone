@@ -50,7 +50,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _externalRerankerManifestPath.store = store
     _externalRerankerDisabledClients.store = store
     _replaceSymbolMenuNodeWithUserSuppliedData.store = store
-    _cassettePath.store = store
     _userDataFolderSpecified.store = store
     _appleLanguages.store = store
     _keyboardParser4Zhuyin.store = store
@@ -93,11 +92,7 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _trimUnfinishedReadingsOnCommit.store = store
     _alwaysShowTooltipTextsHorizontally.store = store
     _clientsIMKTextInputIncapable.store = store
-    _showTranslatedStrokesInCompositionBuffer.store = store
-    _forceCassetteChineseConversion.store = store
-    _showReverseLookupInCandidateUI.store = store
     _showCodePointInCandidateUI.store = store
-    _autoCompositeWithLongestPossibleCassetteKey.store = store
     _shareAlphanumericalModeStatusAcrossClients.store = store
     _phraseEditorAutoReloadExternalModifications.store = store
     _classicHaninKeyboardSymbolModeShortcutEnabled.store = store
@@ -130,7 +125,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _usingHotKeyKanjiConversionMode.store = store
     _usingHotKeyHalfWidthPunctuation.store = store
     _usingHotKeyCurrencyNumerals.store = store
-    _usingHotKeyCassette.store = store
     _usingHotKeyRevLookup.store = store
     _usingHotKeyInputMode.store = store
     _mixedAlphanumericalEnabled.store = store
@@ -145,7 +139,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _togglingAlphanumericalModeWithRShift.store = store
     _cns11643Enabled.store = store
     _symbolInputEnabled.store = store
-    _cassetteEnabled.store = store
     _suppressFactoryUnigramsOfKanaSyllables.store = store
     _candidateKeys.store = store
     _useSCPCTypingMode.store = store
@@ -250,9 +243,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kReplaceSymbolMenuNodeWithUserSuppliedData)
   public var replaceSymbolMenuNodeWithUserSuppliedData: Bool
-
-  @AppProperty(userDef: .kCassettePath)
-  public var cassettePath: String
 
   @AppProperty(userDef: .kUserDataFolderSpecified)
   public var userDataFolderSpecified: String
@@ -380,20 +370,8 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kClientsIMKTextInputIncapable)
   public var clientsIMKTextInputIncapable: [String: Bool]
 
-  @AppProperty(userDef: .kShowTranslatedStrokesInCompositionBuffer)
-  public var showTranslatedStrokesInCompositionBuffer: Bool
-
-  @AppProperty(userDef: .kForceCassetteChineseConversion)
-  public var forceCassetteChineseConversion: Int
-
-  @AppProperty(userDef: .kShowReverseLookupInCandidateUI)
-  public var showReverseLookupInCandidateUI: Bool
-
   @AppProperty(userDef: .kShowCodePointInCandidateUI)
   public var showCodePointInCandidateUI: Bool
-
-  @AppProperty(userDef: .kAutoCompositeWithLongestPossibleCassetteKey)
-  public var autoCompositeWithLongestPossibleCassetteKey: Bool
 
   @AppProperty(userDef: .kShareAlphanumericalModeStatusAcrossClients)
   public var shareAlphanumericalModeStatusAcrossClients: Bool
@@ -499,9 +477,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kUsingHotKeyCurrencyNumerals)
   public var usingHotKeyCurrencyNumerals: Bool
 
-  @AppProperty(userDef: .kUsingHotKeyCassette)
-  public var usingHotKeyCassette: Bool
-
   @AppProperty(userDef: .kUsingHotKeyRevLookup)
   public var usingHotKeyRevLookup: Bool
 
@@ -573,11 +548,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kSymbolInputEnabled)
   public var symbolInputEnabled: Bool {
-    didSet { didAskForSyncingLMPrefs?() }
-  }
-
-  @AppProperty(userDef: .kCassetteEnabled)
-  public var cassetteEnabled: Bool {
     didSet { didAskForSyncingLMPrefs?() }
   }
 

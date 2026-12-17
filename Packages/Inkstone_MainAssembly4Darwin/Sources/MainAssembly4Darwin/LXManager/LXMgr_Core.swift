@@ -19,7 +19,6 @@ public final class LXMgr {
 
   deinit {
     observationDataFolderInvalidity?.invalidate()
-    observationCassettePathInvalidity?.invalidate()
   }
 
   // MARK: Public
@@ -147,25 +146,6 @@ public final class LXMgr {
     }
   }
 
-  /// 載入磁帶資料。
-  /// - Remark: cassettePath() 會在輸入法停用磁帶時直接返回
-  public static func loadCassetteData() {
-    LXAssembly.LXFacade.setCassetCandidateKeyValidator {
-      CandidateKey.validate(keys: $0) == nil
-    }
-    let resolvedPath = cassettePath()
-    // If the external path was resolved successfully, refresh the internal cache
-    // so that the cache stays up-to-date for future fallback (e.g. after reboot when
-    // iCloud Drive bookmark becomes stale).
-    if !resolvedPath.isEmpty {
-      let rawPath = PrefMgr.shared.cassettePath.expandingTildeInPath
-      if resolvedPath == rawPath {
-        importCassetteFileToCache(from: URL(fileURLWithPath: rawPath))
-      }
-    }
-    LXAssembly.LXFacade.loadCassetteData(path: resolvedPath)
-  }
-
   public static func loadUserPhrasesData(
     type: LXAssembly.ReplaceableUserDataType? = nil,
     async: Bool? = nil
@@ -251,20 +231,12 @@ public final class LXMgr {
     userPhrase: String,
     mode: Shared.InputMode,
     keyArray: [String],
-    factoryDictionaryOnly: Bool = false,
-    cassetteModeAlreadyBypassed: Bool = false
+    factoryDictionaryOnly: Bool = false
   )
     -> Bool {
-    if cassetteModeAlreadyBypassed {
-      return mode.lexicon.lxQuerier.hasKeyValuePairFor(
-        keyArray: keyArray, value: userPhrase, factoryDictionaryOnly: factoryDictionaryOnly
-      )
-    }
-    return shared.performSyncTaskBypassingCassetteMode {
-      mode.lexicon.lxQuerier.hasKeyValuePairFor(
-        keyArray: keyArray, value: userPhrase, factoryDictionaryOnly: factoryDictionaryOnly
-      )
-    }
+    mode.lexicon.lxQuerier.hasKeyValuePairFor(
+      keyArray: keyArray, value: userPhrase, factoryDictionaryOnly: factoryDictionaryOnly
+    )
   }
 
   public static func checkIfPhrasePairIsFiltered(
@@ -443,7 +415,6 @@ public final class LXMgr {
   // MARK: - Broadcaster Observers
 
   private var observationDataFolderInvalidity: NSKeyValueObservation?
-  private var observationCassettePathInvalidity: NSKeyValueObservation?
 
   private static func ensureDirectoryExists(_ url: URL) {
     do {
@@ -467,21 +438,6 @@ public final class LXMgr {
           self.callModalAlert(
             msg: "i18n:LXMgr.pathInvalidityFound.userDataFolder.title".i18n,
             infoText: Self.userDataFolderInvalidityDescription(path: path)
-          )
-        }
-      }
-
-    observationCassettePathInvalidity = Broadcaster.shared
-      .observe(\.lxMgrCassettePathInvalidityConfirmed, options: [.new, .old]) { _, change in
-        let newValue = change.newValue ?? nil
-        let oldValue = change.oldValue ?? nil
-        // 若新舊值未實際變化（兩者皆為 nil，或字串完全相同），則不做任何處理。
-        if oldValue == newValue { return }
-        guard let path = newValue, !path.isEmpty else { return }
-        asyncOnMain(bypassAsync: OSUtils.isRunningUnitTests) {
-          self.callModalAlert(
-            msg: "i18n:LXMgr.pathInvalidityFound.cassette.title".i18n,
-            infoText: Self.cassettePathInvalidityDescription(path: path)
           )
         }
       }

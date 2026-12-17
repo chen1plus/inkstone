@@ -5,19 +5,6 @@ import Foundation
 extension LXMgr: PhraseEditorDelegate {
   public var currentInputMode: Shared.InputMode { IMEApp.currentInputMode }
 
-  public var isCassetteModeEnabledInLM: Bool {
-    get {
-      IMEApp.currentInputMode.lexicon.config.isCassetteEnabled
-    }
-    set {
-      Shared.InputMode.allCases.forEach {
-        $0.lexicon.setOptions { config in
-          config.isCassetteEnabled = newValue
-        }
-      }
-    }
-  }
-
   public func openPhraseFile(
     mode: Shared.InputMode,
     type: LXAssembly.ReplaceableUserDataType,
@@ -80,14 +67,11 @@ extension LXMgr: PhraseEditorDelegate {
   }
 
   public func tagOverrides(in strProcessed: inout String, mode: Shared.InputMode) {
-    performSyncTaskBypassingCassetteMode {
-      strProcessed = Self.applyOverrideTags(to: strProcessed) { value, keyArray in
-        Self.checkIfPhrasePairExists(
-          userPhrase: value, mode: mode, keyArray: keyArray,
-          factoryDictionaryOnly: true,
-          cassetteModeAlreadyBypassed: true
-        )
-      }
+    strProcessed = Self.applyOverrideTags(to: strProcessed) { value, keyArray in
+      Self.checkIfPhrasePairExists(
+        userPhrase: value, mode: mode, keyArray: keyArray,
+        factoryDictionaryOnly: true
+      )
     }
   }
 
@@ -129,51 +113,5 @@ extension LXMgr: PhraseEditorDelegate {
       if body.prefix(5).lowercased() == "ngram" { return true }
     }
     return false
-  }
-
-  public func performAsyncTaskBypassingCassetteMode<T>(
-    _ task: @escaping (@escaping () -> ()) throws -> T
-  ) rethrows
-    -> T {
-    if !PrefMgr.shared.cassetteEnabled {
-      return try task {}
-    }
-    Shared.InputMode.allCases.forEach {
-      $0.lexicon.setOptions { config in
-        config.isCassetteEnabled = false
-      }
-    }
-    func trailingOp() {
-      let cassetteEnabled = PrefMgr.shared.cassetteEnabled
-      Shared.InputMode.allCases.forEach {
-        $0.lexicon.setOptions { config in
-          config.isCassetteEnabled = cassetteEnabled
-        }
-      }
-    }
-    return try task(trailingOp)
-  }
-
-  public func performSyncTaskBypassingCassetteMode<T>(
-    _ task: () throws -> T
-  ) rethrows
-    -> T {
-    if !PrefMgr.shared.cassetteEnabled {
-      return try task()
-    }
-    Shared.InputMode.allCases.forEach {
-      $0.lexicon.setOptions { config in
-        config.isCassetteEnabled = false
-      }
-    }
-    defer {
-      let cassetteEnabled = PrefMgr.shared.cassetteEnabled
-      Shared.InputMode.allCases.forEach {
-        $0.lexicon.setOptions { config in
-          config.isCassetteEnabled = cassetteEnabled
-        }
-      }
-    }
-    return try task()
   }
 }

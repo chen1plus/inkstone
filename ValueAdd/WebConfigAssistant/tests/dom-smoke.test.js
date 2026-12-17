@@ -357,7 +357,6 @@ test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', funct
   const methodText = contentOf(dom).textContent;
   assert.ok(methodText.indexOf('模擬 90 年代前期注音逐字選字輸入風格') >= 0, 'SCPC 分支題目應出現');
   assert.ok(methodText.indexOf('注音排列') >= 0, '注音排列一題應出現');
-  assert.strictEqual(methodText.indexOf('磁帶'), -1, '磁帶一題應被分支濾除');
 
   // 逐頁勾「以推薦值補齊」：配置包即應含各頁之處方。
   assert.ok(tickFill(dom), '打字方式一頁應有「以推薦值補齊」之核取項');
@@ -396,9 +395,6 @@ test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', funct
   // 未勾「以推薦值補齊」之頁面（進階）：一個鍵都不得輸出。
   assert.strictEqual(typeof parsed['_DebugMode'], 'undefined');
   assert.strictEqual(typeof parsed['UsingHotKeySCPC'], 'undefined');
-  // 分支題目（磁帶）之**作答**不得出現；惟該鍵屬起始配置之鍵全集，故以
-  // 「回歸出廠預設」之身分入包（此即封閉性：換人套用時不留前一位使用者之痕跡）。
-  assert.strictEqual(parsed['CassetteEnabled'], false, '回歸段應為出廠預設');
   // 全集之外者仍一概不碰（進階頁未勾「以推薦值補齊」者亦然）。
   assert.strictEqual(typeof parsed['_DebugMode'], 'undefined');
 
@@ -471,12 +467,12 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
     '不得對使用者印出 rawValue');
 
   // ② 逐項取消：該鍵不得寫入，其餘仍在。
-  boxes['CassetteEnabled'].click();
-  assert.strictEqual(resetBoxes(dom)['CassetteEnabled'].checked, false);
+  boxes['MixedAlphanumericalEnabled'].click();
+  assert.strictEqual(resetBoxes(dom)['MixedAlphanumericalEnabled'].checked, false);
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項的回歸') >= 0, '說明應隨之改口');
   clickNext(dom); // 摘要
   const partial = presetObject(dom);
-  assert.strictEqual(typeof partial['CassetteEnabled'], 'undefined', '取消者不得寫入');
+  assert.strictEqual(typeof partial['MixedAlphanumericalEnabled'], 'undefined', '取消者不得寫入');
   assert.strictEqual(partial['UseSCPCTypingMode'], true, '指名者仍須寫入');
   assert.strictEqual(partial['AssociatedPhrasesEnabled'], true, '未取消之回歸項仍須寫入');
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項的回歸出廠預設') >= 0,
@@ -506,7 +502,7 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
   clickNext(dom); // 摘要
   const closed = presetObject(dom);
   assert.strictEqual(Object.keys(closed).length - 1, starter.keys.length, '全選時應寫入全集');
-  assert.strictEqual(closed['CassetteEnabled'], false, '回歸段應回歸出廠預設');
+  assert.strictEqual(closed['MixedAlphanumericalEnabled'], false, '回歸段應回歸出廠預設');
 });
 
 test('冒煙：指名段亦為逐項核取清單（預設全選、可逐項取消）', function () {
@@ -537,7 +533,7 @@ test('冒煙：指名段亦為逐項核取清單（預設全選、可逐項取�
   const partial = presetObject(dom);
   assert.strictEqual(typeof partial['UseSCPCTypingMode'], 'undefined', '取消之指名項不得寫入');
   assert.strictEqual(partial['CandidateKeys'], '123456789', '其餘指名項仍須寫入');
-  assert.strictEqual(partial['CassetteEnabled'], false, '回歸段未動，仍應寫入');
+  assert.strictEqual(partial['MixedAlphanumericalEnabled'], false, '回歸段未動，仍應寫入');
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項指名項目') >= 0,
     '摘要頁亦應載明取消之指名項');
 

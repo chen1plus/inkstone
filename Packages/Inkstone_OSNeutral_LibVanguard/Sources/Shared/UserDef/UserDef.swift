@@ -36,7 +36,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kSecurityAgentAbnormalDeathStreak = "_SecurityAgent_AbnormalDeathStreak"
   case kDeltaOfCalendarYears = "DeltaOfCalendarYears"
   case kMostRecentInputMode = "MostRecentInputMode"
-  case kCassettePath = "CassettePath"
   case kUserDataFolderSpecified = "UserDataFolderSpecified"
   case kCheckUpdateAutomatically = "CheckUpdateAutomatically"
   /// 是否盡量使用副廠核心辭典（舊稱「外置原廠辭典」）。
@@ -76,7 +75,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kUseHorizontalCandidateList = "UseHorizontalCandidateList"
   case kMinCellWidthForHorizontalMatrix = "MinCellWidthForHorizontalMatrix"
   case kSpaceKeyBehaviorAgainstICB = "SpaceKeyBehaviorAgainstICB"
-  case kCassetteEnabled = "CassetteEnabled"
   case kMixedAlphanumericalEnabled = "MixedAlphanumericalEnabled"
   case kMixedAlnumJudgeReadingsBySequentialRawKeyOrder = "MixedAlnumJudgeReadingsBySequentialRawKeyOrder"
   case kEnableLatchedAlnumStateInMixedAlnumMode = "EnableLatchedAlnumStateInMixedAlnumMode"
@@ -121,11 +119,7 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kTrimUnfinishedReadingsOnCommit = "TrimUnfinishedReadingsOnCommit"
   case kAlwaysShowTooltipTextsHorizontally = "AlwaysShowTooltipTextsHorizontally"
   case kClientsIMKTextInputIncapable = "ClientsIMKTextInputIncapable"
-  case kShowTranslatedStrokesInCompositionBuffer = "ShowTranslatedStrokesInCompositionBuffer"
-  case kForceCassetteChineseConversion = "ForceCassetteChineseConversion"
-  case kShowReverseLookupInCandidateUI = "ShowReverseLookupInCandidateUI"
   case kShowCodePointInCandidateUI = "ShowCodePointInCandidateUI"
-  case kAutoCompositeWithLongestPossibleCassetteKey = "AutoCompositeWithLongestPossibleCassetteKey"
   case kShareAlphanumericalModeStatusAcrossClients = "ShareAlphanumericalModeStatusAcrossClients"
   case kPhraseEditorAutoReloadExternalModifications = "PhraseEditorAutoReloadExternalModifications"
   case kClassicHaninKeyboardSymbolModeShortcutEnabled =
@@ -153,7 +147,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kUsingHotKeyKanjiConversionMode = "UsingHotKeyKanjiConversionMode"
   case kUsingHotKeyHalfWidthPunctuation = "UsingHotKeyHalfWidthPunctuation"
   case kUsingHotKeyCurrencyNumerals = "UsingHotKeyCurrencyNumerals"
-  case kUsingHotKeyCassette = "UsingHotKeyCassette"
   case kUsingHotKeyRevLookup = "UsingHotKeyRevLookup"
   case kUsingHotKeyInputMode = "UsingHotKeyInputMode"
   case kFilterFactoryKanjisOfNonCurrentInputMode = "FilterFactoryKanjisOfNonCurrentInputMode"
@@ -264,7 +257,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   /// 包括：Sandbox 相關路徑、介面語言設定、暫態旗標等。
   public static let jsonExchangeBlacklist: Set<UserDef> = [
     .kUserDataFolderSpecified,
-    .kCassettePath,
     .kAppleLanguages,
     .kFailureFlagForPOMObservation,
     .kMostRecentInputMode,
@@ -626,9 +618,6 @@ extension UserDef {
     // 通知飄窗配色：-1 為淺色、0 為不指定、1 為深色（選項與 `metaData.options` 一致）。
     // 不得寫成 `0 ... 2`：那會把 -1 夾成 0、令「淺色模式」失效。
     case .kSpecifiedNotifyUIColorScheme: -1 ... 1
-    // 繁簡轉換：0 不轉換、1 全轉換、2 僅轉簡、3 僅轉繁。
-    // 不得寫成 `0 ... 2`：那會令選項 3（僅轉繁）於匯入時被拒、於和解時被夾成 2。
-    case .kForceCassetteChineseConversion: 0 ... 3
     // 數字小鍵盤：0…5 皆有實際行為（見 `InputHandler_HandleStates.swift` 之 `triagePrefs`）。
     // 不得寫成 `0 ... 2`：那會令選項 3／4／5 於匯入時被拒、於和解時被夾成 2。
     case .kNumPadCharInputBehavior: 0 ... 5
@@ -706,7 +695,6 @@ extension UserDef {
     case .kDisableIMKSwiftControllerDelayedDeallocation: return .bool(false)
     case .kDeltaOfCalendarYears: return .integer(-2_000)
     case .kMostRecentInputMode: return .string("")
-    case .kCassettePath: return .string("")
     case .kUserDataFolderSpecified: return .string("")
     case .kCheckUpdateAutomatically: return .bool(false)
     case .kUseAftermarketCoreLexicon: return .bool(false)
@@ -737,7 +725,6 @@ extension UserDef {
     case .kUseHorizontalCandidateList: return .bool(true)
     case .kMinCellWidthForHorizontalMatrix: return .integer(0)
     case .kSpaceKeyBehaviorAgainstICB: return .integer(1)
-    case .kCassetteEnabled: return .bool(false)
     case .kMixedAlphanumericalEnabled: return .bool(false)
     case .kMixedAlnumJudgeReadingsBySequentialRawKeyOrder: return .bool(true)
     case .kEnableLatchedAlnumStateInMixedAlnumMode: return .bool(false)
@@ -782,11 +769,7 @@ extension UserDef {
     case .kTrimUnfinishedReadingsOnCommit: return .bool(true)
     case .kAlwaysShowTooltipTextsHorizontally: return .bool(false)
     case .kClientsIMKTextInputIncapable: return .dictionary(Self.defaultValue4ClientsIMKTextInputIncapable)
-    case .kShowTranslatedStrokesInCompositionBuffer: return .bool(true)
-    case .kForceCassetteChineseConversion: return .integer(0)
-    case .kShowReverseLookupInCandidateUI: return .bool(true)
     case .kShowCodePointInCandidateUI: return .bool(true)
-    case .kAutoCompositeWithLongestPossibleCassetteKey: return .bool(true)
     case .kShareAlphanumericalModeStatusAcrossClients: return .bool(false)
     case .kPhraseEditorAutoReloadExternalModifications: return .bool(true)
     case .kClassicHaninKeyboardSymbolModeShortcutEnabled: return .bool(false)
@@ -808,7 +791,6 @@ extension UserDef {
     case .kUsingHotKeyKanjiConversionMode: return .bool(true)
     case .kUsingHotKeyHalfWidthPunctuation: return .bool(true)
     case .kUsingHotKeyCurrencyNumerals: return .bool(true)
-    case .kUsingHotKeyCassette: return .bool(true)
     case .kUsingHotKeyRevLookup: return .bool(true)
     case .kUsingHotKeyInputMode: return .bool(true)
     case .kFilterFactoryKanjisOfNonCurrentInputMode: return .bool(false)
@@ -875,10 +857,6 @@ extension UserDef {
       )
     case .kDeltaOfCalendarYears: return nil
     case .kMostRecentInputMode: return nil
-    case .kCassettePath: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kCassettePath.shortTitle",
-        description: "i18n:UserDef.kCassettePath.description"
-      )
     case .kUserDataFolderSpecified: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kUserDataFolderSpecified.shortTitle",
         description: "i18n:UserDef.kUserDataFolderSpecified.description"
@@ -1051,10 +1029,6 @@ extension UserDef {
           1: "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.1",
           2: "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.2",
         ]
-      )
-    case .kCassetteEnabled: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kCassetteEnabled.shortTitle",
-        description: "i18n:UserDef.kCassetteEnabled.description"
       )
     case .kMixedAlphanumericalEnabled: return .init(
         userDef: self,
@@ -1308,31 +1282,8 @@ extension UserDef {
         description: "i18n:UserDef.kAlwaysShowTooltipTextsHorizontally.description"
       )
     case .kClientsIMKTextInputIncapable: return .init(userDef: self)
-    case .kShowTranslatedStrokesInCompositionBuffer: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kShowTranslatedStrokesInCompositionBuffer.shortTitle",
-        description: "i18n:UserDef.kShowTranslatedStrokesInCompositionBuffer.description"
-      )
-    case .kForceCassetteChineseConversion: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kForceCassetteChineseConversion.shortTitle",
-        description: "i18n:UserDef.kForceCassetteChineseConversion.description",
-        options: [
-          0: "i18n:UserDef.kForceCassetteChineseConversion.option.0",
-          1: "i18n:UserDef.kForceCassetteChineseConversion.option.1",
-          2: "i18n:UserDef.kForceCassetteChineseConversion.option.2",
-          3: "i18n:UserDef.kForceCassetteChineseConversion.option.3",
-        ]
-      )
-    case .kShowReverseLookupInCandidateUI: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kShowReverseLookupInCandidateUI.shortTitle",
-        description: "i18n:UserDef.kShowReverseLookupInCandidateUI.description"
-      )
     case .kShowCodePointInCandidateUI: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kShowCodePointInCandidateUI.shortTitle"
-      )
-    case .kAutoCompositeWithLongestPossibleCassetteKey: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kAutoCompositeWithLongestPossibleCassetteKey.shortTitle"
       )
     case .kShareAlphanumericalModeStatusAcrossClients: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.shortTitle",
@@ -1413,7 +1364,6 @@ extension UserDef {
         userDef: self,
         shortTitle: "i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle"
       )
-    case .kUsingHotKeyCassette: return .init(userDef: self, shortTitle: "i18n:UserDef.kUsingHotKeyCassette.shortTitle")
     case .kUsingHotKeyRevLookup: return .init(
         userDef: self,
         shortTitle: "i18n:UserDef.kUsingHotKeyRevLookup.shortTitle"

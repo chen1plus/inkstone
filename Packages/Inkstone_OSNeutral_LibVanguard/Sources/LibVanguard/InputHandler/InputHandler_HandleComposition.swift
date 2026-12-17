@@ -22,7 +22,7 @@ extension InputHandlerProtocol {
       return HaninSymbolTypewriter(self).handle(input)
     case .factory where hardRequirementMet:
       // 分派依兩軸（自 P273 起明確）：
-      // ① **打字模式**：磁帶優先於一切；其餘看狂打開關與注拼槽之鍵盤家族（`typingMode`）。
+      // ① **打字模式**：看狂打開關與注拼槽之鍵盤家族（`typingMode`）。
       // ② **注音鍵盤家族之接管者**：中英混合輸入回退啟用時，ASCII 按鍵一律由
       //    `MixedAlphanumericalTypewriter` 逐鍵接管（它本即「該批按鍵之消化器」）。
       //    此軸**先於**①，故回退與注音狂打並存時——`typingMode` 為 `.zhuyinFuriousTyping`
@@ -37,8 +37,6 @@ extension InputHandlerProtocol {
         return MixedAlphanumericalTypewriter(self).handle(input)
       }
       switch typingMode {
-      case .cassette:
-        return CassetteTypewriter(self).handle(input)
       case .bopomofoKeyblock, .zhuyinFuriousTyping:
         return BPMFFullMatchTypewriter(self).handle(input)
       }

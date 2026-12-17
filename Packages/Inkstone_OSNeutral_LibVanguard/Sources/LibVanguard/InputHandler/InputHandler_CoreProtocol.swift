@@ -45,7 +45,6 @@ public protocol InputHandlerProtocol: AnyObject {
   var currentTypingMethod: TypingMethod { get set }
 
   var strCodePointBuffer: String { get set } // 內碼輸入專用組碼區
-  var calligrapher: String { get set } // 磁帶專用組筆區
   var mixedAlnumConfig: MixedAlnumConfig { get set } // 中英混打模式之執行期狀態
   var furiousConfig: FuriousTypingConfig { get set } // 狂拼模式之執行期狀態
   var composer: Tekkon.Composer { get set } // 注拼槽
@@ -217,7 +216,7 @@ extension InputHandlerProtocol {
   public var keySeparator: String { assembler.separator }
 
   public func clear() {
-    clearComposerAndCalligrapher()
+    clearComposerAndBuffers()
     // 閂滯旗標不隨 `clear()` 清除：`switchState(.ofCommitting)` 亦會呼叫本函式，
     // 而閂滯於英打時每一顆 ASCII 按鍵都即刻遞交、也就都會走一次 `clear()`。
     // 閂滯之解除一律走 `releaseLatchedAlnumState(announce:)`。
@@ -470,8 +469,7 @@ extension InputHandlerProtocol {
       && !prefs.mixedAlphanumericalEnabled
   }
 
-  public func clearComposerAndCalligrapher() {
-    calligrapher.removeAll()
+  public func clearComposerAndBuffers() {
     composer.clear()
     // 僅重設內容：閂滯旗標之生命週期與緩衝區不同（見 `MixedAlnumConfig` 之註解）。
     mixedAlnumConfig.resetContent()
@@ -510,7 +508,7 @@ extension InputHandlerProtocol {
     (try? assembler.assignNodes(updateBehavior: .refreshExisting)) != nil
   }
 
-  /// 警告：該參數僅代指組音區/組筆區域與組字區在目前狀態下被視為「空」。
+  /// 警告：該參數僅代指注拼槽與組字區在目前狀態下被視為「空」。
   public var isConsideredEmptyForNow: Bool {
     switch currentTypingMethod {
     case .haninKeyboardSymbol:
@@ -519,7 +517,7 @@ extension InputHandlerProtocol {
       strCodePointBuffer.isEmpty
     case .factory:
       assembler.isEmpty
-        && isComposerOrCalligrapherEmpty
+        && isComposerEmpty
     }
   }
 
@@ -554,10 +552,10 @@ extension InputHandlerProtocol {
 
   // MARK: - Extracted methods and functions (Tekkon).
 
-  var isComposerOrCalligrapherEmpty: Bool {
+  var isComposerEmpty: Bool {
     if !strCodePointBuffer.isEmpty { return false }
     if !mixedAlphanumericalBuffer.isEmpty { return false }
-    return prefs.cassetteEnabled ? calligrapher.isEmpty : composer.isEmpty
+    return composer.isEmpty
   }
 
   /// 獲取與當前注音排列有關的標點索引鍵，以英數下畫線「_」結尾。
@@ -568,14 +566,6 @@ extension InputHandlerProtocol {
   /// 當前實際採用之注拼槽排列。
   var currentKeyboardParserType: KeyboardParser {
     KeyboardParser(rawValue: prefs.keyboardParser) ?? .ofStandard
-  }
-
-  /// 返回前一個游標位置的可解析的漢字筆畫。
-  /// 返回的內容分別是：「完整讀音」「去掉聲調的讀音」「是否有聲調」。
-  var previousParsableCalligraph: String? {
-    if assembler.cursor == 0 { return nil }
-    let cursorPrevious = max(assembler.cursor - 1, 0)
-    return assembler.actualKeys[cursorPrevious]
   }
 
   /// 返回前一個游標位置的可解析的漢字讀音。
@@ -599,7 +589,6 @@ extension InputHandlerProtocol {
 
   var readingForDisplay: String {
     let currentReading = inlineReadingForCompositionBuffer
-    guard !prefs.cassetteEnabled else { return currentReading }
     return currentReading.isEmpty ? mixedAlphanumericalBuffer : currentReading
   }
 
@@ -612,26 +601,16 @@ extension InputHandlerProtocol {
   /// 與 `readingForDisplay` 之差別：本值不做「注拼槽為空時回退為混輸 ASCII 緩衝**原文**」
   /// 的處置——回退者僅及該緩衝之**讀音**量測。
   var inlineReadingPreview: String {
-    // 磁帶模式之讀音鍵不是注音：沿用組字區呈現。
-    guard !prefs.cassetteEnabled else {
-      return inlineReadingForCompositionBuffer
-    }
     if let pending = mixedAlnumBufferPendingReading {
       return pending
     }
     return composer.getComposition()
   }
 
-  /// 注拼槽（磁帶模式下為組筆區）當前內容之原始讀音，供組字區顯示使用。
+  /// 注拼槽當前內容之原始讀音，供組字區顯示使用。
   /// 不含 Tooltip 之教科書式標調轉換。
   private var inlineReadingForCompositionBuffer: String {
-    if !prefs.cassetteEnabled {
-      return composer.getInlineCompositionForDisplay()
-    }
-    if !prefs.showTranslatedStrokesInCompositionBuffer { return calligrapher }
-    return calligrapher.map(\.description).map {
-      currentLM.convertCassetteKeyToDisplay(char: $0)
-    }.joined()
+    composer.getInlineCompositionForDisplay()
   }
 
   func isInvalidEdgeCursorSituation(givenCursor: Int? = nil) -> Bool {
@@ -750,10 +729,9 @@ extension InputHandlerProtocol {
     if currentTypingMethod == .factory,
        let eTenCandidates = segregateCandidatesForETenDOS(from: arrCandidates) {
       // 使用者自訂候選序：其優先權高於倚天中文 DOS 之候選序。
-      // 逐字選字（SCPC）與磁帶模式下不生效：前者之倚天序即其肌肉記憶本體，
-      // 後者之候選由磁帶供給，皆不容使用者序介入。
+      // 逐字選字（SCPC）模式下不生效：其倚天序即其肌肉記憶本體，不容使用者序介入。
       let userSequence: [String] = {
-        guard !prefs.useSCPCTypingMode, typingMode != .cassette else { return [] }
+        guard !prefs.useSCPCTypingMode else { return [] }
         return currentLM.lxQuerier.candidateSequenceValues(for: eTenCandidates.reading)
       }()
       if !userSequence.isEmpty {
@@ -1038,10 +1016,8 @@ extension InputHandlerProtocol {
     return suggestedScore > existingScore + requiredMargin
   }
 
-  func letComposerAndCalligrapherDoBackSpace() {
-    _ = prefs.cassetteEnabled
-      ? calligrapher = String(calligrapher.dropLast(1))
-      : composer.doBackSpace()
+  func letComposerDoBackSpace() {
+    composer.doBackSpace()
   }
 
   /// 生成標點符號索引鍵頭。

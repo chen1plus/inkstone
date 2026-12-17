@@ -10,7 +10,7 @@ import Testing
 ///
 /// - Important: **本測試目標內所有測試一律關在此根之下。** 本根**不再**標 `.serialized`（P316）：
 ///   各 suite 自持其執行環境（`TestEnvironment`：辭典、宿主、偏好容器皆逐用例一份），
-///   故並行執行互不相擾；`SessionHost.shared`、`LXFacade` 的辭典／磁帶／注音文
+///   故並行執行互不相擾；`SessionHost.shared`、`LXFacade` 的辭典／注音文
 ///   與 `OSUtils.defaultsStore` 皆不再被測試改寫。
 ///   P315 之前那些「handler 狀態殘留」型偶發失敗之成因已隨之消失。
 ///

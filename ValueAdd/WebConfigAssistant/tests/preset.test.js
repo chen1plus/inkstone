@@ -66,7 +66,6 @@ test('配置包：黑名單鍵一律不輸出、且入列 rejected', function ()
   const { VCA } = loadCore();
   const result = build(VCA, {
     AppleLanguages: 'zh-Hant',
-    CassettePath: '/tmp/x.cin',
     UserDataFolderSpecified: '/tmp',
     MostRecentInputMode: 'zhuyin',
     _FailureFlag_POMObservation: false,
@@ -74,7 +73,7 @@ test('配置包：黑名單鍵一律不輸出、且入列 rejected', function ()
   });
   const keys = Object.keys(result.object);
   assert.deepStrictEqual(keys, [VCA.META_KEY]);
-  assert.strictEqual(result.rejected.length, 6);
+  assert.strictEqual(result.rejected.length, 5);
   for (const item of result.rejected) {
     assert.strictEqual(item.reason, 'Blacklisted key');
   }

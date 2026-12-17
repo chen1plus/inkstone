@@ -300,7 +300,7 @@ extension InputHandlerProtocol {
       // 放行給系統。
       // 惟**不得靜默**：靜默會令使用者以為功能鍵故障，故比照終末處理發一次蜂鳴。用碼取
       // `F1F20BEE`——與終末處理之泛用碼 `A9BFF20E` 有別，俾便自紀錄分辨兩者。
-      if input.isFunctionKey, state.hasComposition || !isComposerOrCalligrapherEmpty {
+      if input.isFunctionKey, state.hasComposition || !isComposerEmpty {
         vCLog(
           "Blocked function key: charCode: \(input.charCode), keyCode: \(input.keyCode)"
         )
@@ -332,7 +332,7 @@ extension InputHandlerProtocol {
         return revolveTypingMethod(to: .haninKeyboardSymbol)
       }
 
-      // 注音/磁帶按鍵輸入與漢音鍵盤符號輸入處理。
+      // 注音按鍵輸入與漢音鍵盤符號輸入處理。
       if let compositionHandled = handleComposition(input: input) {
         return compositionHandled
       }
@@ -363,17 +363,6 @@ extension InputHandlerProtocol {
       // 根據 keyCode 進行分診處理。
       if let keyCodeTriaged = triageByKeyCode() { return keyCodeTriaged }
 
-      // 磁帶模式：如果有定義 keysToDirectlyCommit 的話，對符合條件的輸入訊號不再作處理。
-      var cinDirectlyCommit = prefs.cassetteEnabled && !currentLM.keysToDirectlyCommit.isEmpty
-      cinDirectlyCommit = cinDirectlyCommit && [.ofInputting, .ofEmpty].contains(state.type)
-      cinDirectlyCommit = cinDirectlyCommit && currentLM.keysToDirectlyCommit.contains(input.text)
-      if cinDirectlyCommit,
-         let quickPhraseKey = currentLM.cassetteQuickPhraseCommissionKey,
-         quickPhraseKey == input.text {
-        cinDirectlyCommit = false
-      }
-      guard !cinDirectlyCommit else { break triageByState }
-
       // 全形/半形阿拉伯數字輸入。
       if handleArabicNumeralInputs(input: input) { return true }
 
@@ -396,7 +385,7 @@ extension InputHandlerProtocol {
     // 否則的話，可能會導致輸入法行為異常：部分應用會阻止輸入法完全攔截某些按鍵訊號。
     // 砍掉這一段會導致「F1-F12 按鍵干擾組字區」的問題。
     // 暫時只能先恢復這段，且補上偵錯彙報機制，方便今後排查故障。
-    if state.hasComposition || !isComposerOrCalligrapherEmpty {
+    if state.hasComposition || !isComposerEmpty {
       // 既然此處已確認「輸入法自身無任何處理」，則 Command 系熱鍵必須交還客體：本段是
       // 「誰都沒認領」的終點，故交還不會奪走輸入法自己的任何功能。攔截的意義只在於不讓
       // 文字資料漏進客體文件、以免組字區與文件失去同步——Command 系組合鍵沒有這個顧慮。
@@ -426,7 +415,7 @@ extension InputHandlerProtocol {
   /// `trimUnfinishedReadingsOnCommit` 決定，不另立判準。無未遞交內容時本函式不動作。
   private func releaseUnclaimedCommandChord() {
     guard let session else { return }
-    guard session.state.hasComposition || !isComposerOrCalligrapherEmpty else { return }
+    guard session.state.hasComposition || !isComposerEmpty else { return }
     session.resetInputHandler()
   }
 

@@ -91,12 +91,6 @@ extension InputHandlerProtocol {
       return true
     }
 
-    // MARK: 簡碼候選時對 BackSpace 的特殊處理
-
-    if input.isBackSpace, prefs.cassetteEnabled, state.type == .ofInputting {
-      return handleBackSpace(input: input)
-    }
-
     // MARK: 取消選字 (Cancel Candidate)
 
     let dismissingCandidateWindow =
@@ -276,12 +270,11 @@ extension InputHandlerProtocol {
     var index: Int?
     var shaltShiftHold = [.ofAssociates].contains(state.type)
     if state.type == .ofInputting {
-      let cassetteShift = currentLM.areCassetteCandidateKeysShiftHeld
       // 狂打 copilot 窗：前方候選就地選字亦以 Shift+選字鍵觸發（逐字選字模式停用時）。
       // 用 copilot 之閘而非 `isFuriousTypingModeEffective`：回退與注音狂打並存時後者為真、
       // 而本窗仍可顯示（其 Shift 提示與就地選字皆須成立）。
       let furiousShift = isFuriousCopilotEligible
-      shaltShiftHold = shaltShiftHold || cassetteShift || furiousShift
+      shaltShiftHold = shaltShiftHold || furiousShift
     }
     let matched: String = (shaltShiftHold ? input.inputTextIgnoringModifiers ?? "" : inputText)
       .lowercased()
@@ -304,16 +297,13 @@ extension InputHandlerProtocol {
 
     // MARK: 逐字選字模式的處理 (SCPC Mode Processing)
 
-    // 這裡得排除掉 .ofInputting 模式，否則會在有 `%quick` 結果的情況下無法正常鍵入一個完整的漢字讀音/字根。
+    // 這裡得排除掉 .ofInputting 模式（狂打 copilot 候選窗），否則無法正常鍵入一個完整的漢字讀音。
     if prefs.useSCPCTypingMode, state.type != .ofInputting {
       /// 檢查：
       /// - 是否是針對當前注音排列/拼音輸入種類專門提供的標點符號。
       /// - 是否是需要摁修飾鍵才可以輸入的那種標點符號。
 
-      let isInputValid: Bool =
-        prefs.cassetteEnabled
-          ? currentLM.isThisCassetteKeyAllowed(key: inputText) : composer
-          .inputValidityCheck(key: input.charCode)
+      let isInputValid: Bool = composer.inputValidityCheck(key: input.charCode)
 
       var shouldAutoSelectCandidate = isInputValid
       if let punctuationNamePrefix = generatePunctuationNamePrefix(withKeyCondition: input) {
@@ -355,7 +345,7 @@ extension InputHandlerProtocol {
       }
     }
 
-    if state.type == .ofInputting { return false } // `%quick`
+    if state.type == .ofInputting { return false } // 狂打 copilot 候選窗。
 
     // 選字窗內未認領的 Command 系熱鍵：此處靜默回報「未認領」（不發蜂鳴），
     // 交由分診端先遞交既有內容、再把事件交還客體（見 `releaseUnclaimedCommandChord()`）。

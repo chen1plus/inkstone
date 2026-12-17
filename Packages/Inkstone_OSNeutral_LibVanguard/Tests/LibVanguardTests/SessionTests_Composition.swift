@@ -32,7 +32,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
     #expect(testClientProxy.toString() == bufferedState.displayedText)
     #expect(testSession.state.type == .ofEmpty)
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
   }
 
   @Test("SS-Composition-002 Switch state empty commits raw text without BPMFVS leak")
@@ -67,7 +67,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
     #expect(testClientProxy.toString() == "咱地")
     #expect(testSession.state.type == .ofEmpty)
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
   }
 
   @Test("SS-Composition-003 SCPC selection commits raw text without BPMFVS leak")
@@ -103,6 +103,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
     #expect(testClientProxy.toString() == "咱")
     #expect(testSession.state.type == .ofEmpty)
-    #expect(testHandler.isComposerOrCalligrapherEmpty)
+    #expect(testHandler.isComposerEmpty)
   }
 }

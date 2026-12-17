@@ -164,21 +164,6 @@ extension LXMgr {
     return true
   }
 
-  // 檢查給定的磁帶目錄是否存在讀入合規性、且是否為指定格式。
-  public static func checkCassettePathValidity(_ cassettePath: String?) -> Bool {
-    var isFolder = ObjCBool(true)
-    let isExist = FileManager.default.fileExists(atPath: cassettePath ?? "", isDirectory: &isFolder)
-    // The above "&" mutates the "isFolder" value to the real one received by the "isExist".
-    let isReadable = FileManager.default.isReadableFile(atPath: cassettePath ?? "")
-    let result = !isFolder.boolValue && isExist && isReadable
-    if !result {
-      Broadcaster.shared.confirmLmMgrCassettePathInvalidity(cassettePath ?? "")
-    } else {
-      Broadcaster.shared.clearLmMgrCassettePathInvalidity()
-    }
-    return result
-  }
-
   // 檢查給定的目錄是否存在寫入合規性、且糾偏，不接受任何傳入變數。
   public static var userDataFolderExists: Bool {
     let folderPath = Self.dataFolderPath(isDefaultFolder: false)
@@ -264,82 +249,9 @@ extension LXMgr {
     return userDictPathDefault
   }
 
-  public static func cassettePath() -> String {
-    let rawCassettePath = PrefMgr.shared.cassettePath.expandingTildeInPath
-    if OSUtils.defaultsStore.object(forKey: UserDef.kCassettePath.rawValue) != nil {
-      BookmarkManager.shared.loadBookmarks()
-      if Self.checkCassettePathValidity(rawCassettePath) { return rawCassettePath }
-      // External path failed (e.g. iCloud Drive bookmark stale); try internal cache.
-      let cached = Self.cachedCassetteFilePath(for: rawCassettePath)
-      if Self.isFileReadable(cached) {
-        Broadcaster.shared.clearLmMgrCassettePathInvalidity()
-        return cached
-      }
-      OSUtils.defaultsStore.removeObject(forKey: UserDef.kCassettePath.rawValue)
-    }
-    return ""
-  }
-
   public static func resolveUserSpecifiedURL(_ url: URL) -> URL {
     guard url.isFileURL else { return url }
     return url.resolvingSymlinksInPath().standardizedFileURL
-  }
-
-  // MARK: - Cassette file internal cache (iCloud Drive bookmark workaround)
-
-  /// Directory for cached cassette files inside App Support (no bookmark needed).
-  public static var cassetteCacheDirectoryURL: URL {
-    if OSUtils.isRunningUnitTests {
-      return unitTestDataURL(isDefaultFolder: true).appendingPathComponent("Cassettes")
-    }
-    return appSupportURL.appendingPathComponent("Inkstone/Cassettes")
-  }
-
-  /// Import (copy) a cassette file to the internal cache directory.
-  /// Returns `true` on success. Silently skips if source and destination are the same file.
-  @discardableResult
-  public static func importCassetteFileToCache(from sourceURL: URL) -> Bool {
-    let cacheDir = cassetteCacheDirectoryURL
-    do {
-      try FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-    } catch {
-      return false
-    }
-    let destURL = cacheDir.appendingPathComponent(sourceURL.lastPathComponent)
-    guard sourceURL.path != destURL.path else { return true }
-    do {
-      if FileManager.default.fileExists(atPath: destURL.path) {
-        try FileManager.default.removeItem(at: destURL)
-      }
-      try FileManager.default.copyItem(at: sourceURL, to: destURL)
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  /// Returns the cached cassette file path derived from an external path's filename.
-  private static func cachedCassetteFilePath(for externalPath: String) -> String {
-    guard !externalPath.isEmpty else { return "" }
-    let fileName = URL(fileURLWithPath: externalPath).lastPathComponent
-    guard !fileName.isEmpty else { return "" }
-    return cassetteCacheDirectoryURL.appendingPathComponent(fileName).path
-  }
-
-  /// Check if a file is readable without firing broadcaster side effects.
-  private static func isFileReadable(_ path: String) -> Bool {
-    guard !path.isEmpty else { return false }
-    var isFolder = ObjCBool(true)
-    let exists = FileManager.default.fileExists(atPath: path, isDirectory: &isFolder)
-    return exists && !isFolder.boolValue && FileManager.default.isReadableFile(atPath: path)
-  }
-
-  public static func cassetteAccessFailureDescription(path: String? = nil) -> String {
-    pathGuidanceDescription(baseKey: "i18n:LXMgr.accessFailure.cassette.description", path: path)
-  }
-
-  public static func cassettePathInvalidityDescription(path: String? = nil) -> String {
-    pathGuidanceDescription(baseKey: "i18n:LXMgr.pathInvalidityFound.cassette.description", path: path)
   }
 
   public static func userDataFolderInvalidityDescription(path: String? = nil) -> String {
@@ -493,21 +405,6 @@ extension LXMgr {
       forKey: UserDef.kUserDataFolderSpecified.rawValue
     )
     Self.initUserLexicons()
-  }
-
-  public static func resetCassettePath() {
-    // 停止先前的 security-scope 存取，以避免權限或資源洩漏
-    BookmarkManager.shared.stopAllSecurityScopedAccesses()
-    // Clean up cached cassette file before clearing the path.
-    let rawPath = PrefMgr.shared.cassettePath.expandingTildeInPath
-    if !rawPath.isEmpty {
-      let cached = cachedCassetteFilePath(for: rawPath)
-      if !cached.isEmpty, cached != rawPath {
-        try? FileManager.default.removeItem(atPath: cached)
-      }
-    }
-    OSUtils.defaultsStore.set("", forKey: UserDef.kCassettePath.rawValue)
-    Self.loadCassetteData()
   }
 
   // MARK: - 寫入使用者檔案
