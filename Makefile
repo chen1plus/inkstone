@@ -41,11 +41,6 @@ shortcutsCheck:
 shortcutsList:
 	@export LC_ALL=C; "$(SHORTCUTS_GENERATOR)" --list
 
-ifdef ARCHS
-BUILD_SETTINGS += ARCHS="$(ARCHS)"
-BUILD_SETTINGS += ONLY_ACTIVE_ARCH=NO
-endif
-
 # ── SPM-based build targets ──────────────────────────────────────────
 
 spmDebug:
@@ -231,15 +226,6 @@ debug: lexiconModern
 	@echo "Building and assembling app bundles (Debug)..."
 	swift package --allow-writing-to-package-directory bundle-apps -- --debug
 
-# ── Xcode-based build targets (legacy, requires Inkstone.xcodeproj) ──
-
-xcode-debug:
-	@echo "Building debug configuration"
-	xcodebuild build \
-	-project Inkstone.xcodeproj \
-	-scheme Inkstone \
-	-configuration Debug
-
 DSTROOT = /Library/Input Methods
 VC_APP_ROOT = $(DSTROOT)/Inkstone.app
 
@@ -312,12 +298,6 @@ clean-spm:
 	find . -name ".build" -exec rm -rf {} \;
 	rm -rf ./Packages/Build
 
-xcode-clean:
-	xcodebuild -project Inkstone.xcodeproj -scheme Inkstone -configuration Debug $(BUILD_SETTINGS) clean || true
-	xcodebuild -project Inkstone.xcodeproj -scheme Inkstone -configuration Release $(BUILD_SETTINGS) clean || true
-	xcodebuild -project Inkstone.xcodeproj -scheme InkstoneDebuggable -configuration Debug $(BUILD_SETTINGS) clean || true
-	xcodebuild -project Inkstone.xcodeproj -scheme InkstoneDebuggable -configuration Release $(BUILD_SETTINGS) clean || true
-
 gitclean:
 	git clean -fdx
 
@@ -342,9 +322,6 @@ gc:
 test: lexiconModern
 	swift build --cache-path "$(CURDIR)/.build/cache"
 	swift test --package-path ./Packages/Inkstone_OSNeutral_LibVanguard --cache-path "$(CURDIR)/.build/cache"
-
-xcode-test:
-	xcodebuild -project Inkstone.xcodeproj -scheme Inkstone -configuration Debug test
 
 .PHONY: gitrelease
 
