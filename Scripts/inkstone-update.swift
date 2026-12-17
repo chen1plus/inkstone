@@ -433,8 +433,9 @@ if let pbx = locatePbxproj(at: repoPath) {
 
 func bumpTagFromProject(version: String) -> String {
   let tag = version.components(separatedBy: "-").first ?? version
-  // 解析 semver: major.minor.patch
-  let comps = tag.split(separator: ".").map { Int($0) ?? 0 }
+  // 解析 semver: major.minor.patch（容忍舊制裸版號或 `v` 前綴）
+  let numericTag = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+  let comps = numericTag.split(separator: ".").map { Int($0) ?? 0 }
   let major = comps.count > 0 ? comps[0] : 0
   let minor = comps.count > 1 ? comps[1] : 0
   var patch = comps.count > 2 ? comps[2] : 0
@@ -445,16 +446,20 @@ func bumpTagFromProject(version: String) -> String {
 let newTag: String
 
 if let userVersion = targetVersion {
-  // Use the manually specified version (any suffix is dropped; tags carry no suffix).
-  newTag = userVersion.components(separatedBy: "-").first ?? userVersion
+  // Use the manually specified version (any leading `v` and suffix are dropped;
+  // the release tag always carries a single `v` prefix).
+  let normalized = userVersion.hasPrefix("v") ? String(userVersion.dropFirst()) : userVersion
+  newTag = normalized.components(separatedBy: "-").first ?? normalized
   print("Using manually specified version: \(newTag)")
 } else {
   newTag = bumpTagFromProject(version: currentVer)
-  print("New tag: \(newTag)")
+  print("New version: \(newTag)")
 }
 
 // 4) 計算 build number: major*1000 + minor*100 + patch*10
 let base = newTag.components(separatedBy: "-").first ?? newTag
+let releaseTag = "v" + base
+print("Release tag: \(releaseTag)")
 let parts = base.split(separator: ".").map { Int($0) ?? 0 }
 let major = parts.count > 0 ? parts[0] : 0
 let minor = parts.count > 1 ? parts[1] : 0
@@ -557,14 +562,14 @@ if FileManager.default.fileExists(atPath: repoPath + "/BuildVersionSpecifier.swi
 
 // 6) 建立 tag
 if dryRun {
-  print("dry-run: skipping tag creation for \(newTag)")
+  print("dry-run: skipping tag creation for \(releaseTag)")
 } else {
-  let tagResult = Shell.runExec("/usr/bin/git", args: ["tag", "-f", newTag], cwd: repoPath)
+  let tagResult = Shell.runExec("/usr/bin/git", args: ["tag", "-f", releaseTag], cwd: repoPath)
   if tagResult.status != 0 {
-    print("Error: Failed to create tag \(newTag): \(tagResult.output)")
+    print("Error: Failed to create tag \(releaseTag): \(tagResult.output)")
     exit(8)
   }
-  print("Tag \(newTag) created/updated.")
+  print("Tag \(releaseTag) created/updated.")
 }
 
 // 7) 回復 Update-Info.plist 在版本提交時的變更（僅限該檔案）。若可能則使用最後一個 [VersionUp] 提交的 parent commit
@@ -603,7 +608,7 @@ if FileManager.default.fileExists(atPath: repoPath + "/\(updateInfoPath)") {
       cwd: repoPath
     )
     if revertResult.status != 0 || suppressAdd.status != 0 || suppressCommit.status != 0 {
-      print("Error: Failed to commit [SUPPRESSOR] (tag \(newTag) is already created).")
+      print("Error: Failed to commit [SUPPRESSOR] (tag \(releaseTag) is already created).")
       print("  Revert: \(revertResult.output)")
       print("  Add: \(suppressAdd.output)")
       print("  Commit: \(suppressCommit.output)")

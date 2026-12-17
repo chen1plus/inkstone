@@ -25,7 +25,8 @@ Version SSOT: `Release-Version.plist`. No `make release`/`pkg-signed`/
 
 Patch bump by default (5.1.5 → 5.1.6), else the user-named version (`-suffix`
 dropped). Build = `major*1000 + minor*100 + patch*10` (5.1.6 → 5160, 5.2.0 →
-5200), computed by the script. Tag = version, no `v` (e.g. `5.1.6`).
+5200), computed by the script. Tag = `v` + version (e.g. `v6.0.0`); release
+title = `Inkstone ` + version without `v` (e.g. `Inkstone 6.0.0`).
 
 ## 3. Draft release notes (before any repo change)
 
@@ -54,21 +55,22 @@ Scripts/inkstone-update.swift --path . --target-version <version>
 `BuildVersionSpecifier.swift` (`Inkstone.xcodeproj/project.pbxproj`,
 `Update-Info.plist`, `Release-Version.plist`,
 `ValueAdd/WebConfigAssistant/version.txt`), commits `[VersionUp] <version> GM
-Build <build>.`, tags, then commits `[SUPPRESSOR]` reverting
+Build <build>.`, tags it `v<version>`, then commits `[SUPPRESSOR]` reverting
 `Update-Info.plist`. It never pushes; keep any `DictionaryData - <date>`
 commit it makes.
 
 Verify before pushing: new version in `Release-Version.plist` and
-`project.pbxproj`, `git tag --list <version>` lists the tag; on failure stop,
-don't push. Sandbox `sandbox_apply` failure in `swift package resolve`: rerun
-with `SWIFT_EXTRA_FLAGS=--disable-sandbox`.
+`project.pbxproj`, `git tag --list v<version>` lists the tag and it points to
+the `[VersionUp]` commit; on failure stop, don't push. Sandbox `sandbox_apply`
+failure in `swift package resolve`: rerun with
+`SWIFT_EXTRA_FLAGS=--disable-sandbox`.
 
 ## 5. Publish
 
 ```sh
 git push origin main
-git push origin <version>
-gh release create <version> --title "<version>" --notes-file <notes-file>
+git push origin v<version>
+gh release create v<version> --title "Inkstone <version>" --notes-file <notes-file>
 ```
 
 Notes file outside the repo, approved text unchanged. No `--draft` or
@@ -76,8 +78,8 @@ Notes file outside the repo, approved text unchanged. No `--draft` or
 
 ## 6. Verify and report
 
-`gh release view <version> --json url,isDraft,tagName,name`; report URL, tag,
-commit SHA. If a step failed, say plainly what published and what did not.
-Never rewrite `main` or force-push a published tag. Also stop for any
-preflight failure, missing `gh`/network auth, failed version-stamp check, or
-an existing tag/release for the version.
+`gh release view v<version> --json url,isDraft,tagName,name`; report URL, tag,
+release title (`Inkstone <version>`), commit SHA. If a step failed, say plainly
+what published and what did not. Never rewrite `main` or force-push a published
+tag. Also stop for any preflight failure, missing `gh`/network auth, failed
+version-stamp check, or an existing `v<version>` tag/release for the version.
