@@ -74,7 +74,7 @@ I. 其他保護邏輯
 原則：
 
 1. 只要可由 `KBEvent` / `NSEvent` 模擬且結果純邏輯可驗證者，皆適合寫成單元測試。上節凡標註「[適合測試]」的項目即為候選；輸入流程核心（InputHandler / SessionCtl）優先。
-2. 涉及 Modifier 單擊偵測（如 CapsLock 通知、Shift-Eisu）必須蒐集一套 Raw Events 才能在單元測試重現，因此標記為 [錄放]。
+2. 涉及 Modifier 單擊偵測（如 CapsLock 通知、Shift 英數切換）必須蒐集一套 Raw Events 才能在單元測試重現，因此標記為 [錄放]。
 
 ---
 
@@ -90,11 +90,9 @@ I. 其他保護邏輯
   - 213 驗證候選預覽即時更新；214 驗證 `dodgeInvalidEdgeCursorForCandidateState`；215–216 覆蓋關聯詞語觸發（逐字選字模式 / 非逐字模式）。
 
 尚未覆蓋（建議優先於 MainAssemblyTests 補齊）：
-1. Caps Lock 通知與 Shift-Eisu 聯動（SessionCtl.handleKeyDown CapsLock 區段）。[錄放]
+1. Caps Lock 通知與 Shift 英數模式聯動（SessionCtl.handleKeyDown CapsLock 區段）。[錄放]
    - 需 flagsChanged 原始事件重播，模擬通知開關與 Shift 互動。
-2. JIS 英數鍵切換（SessionCtl.handleKeyDown）。[錄放]
-   - 應返回 true 並切換英數模式（Photoshop 相容行為）。
-3. Emacs 按鍵轉換及動態拉丁佈局轉換（SessionCtl.handleKeyDown）。[錄放]
+2. Emacs 按鍵轉換及動態拉丁佈局轉換（SessionCtl.handleKeyDown）。[錄放]
    - 需錄製對應 Raw NSEvent 來驗證 triage 流程。
 
 ---

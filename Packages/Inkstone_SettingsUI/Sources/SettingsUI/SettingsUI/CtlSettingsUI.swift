@@ -134,16 +134,10 @@
   extension CtlSettingsUI {
     public static let sentenceSeparator: String = {
       let lang = PrefMgr.shared.effectiveAppleLanguage
-      switch lang {
-      case "ja":
+      if lang.contains("zh-Han") {
         return ""
-      default:
-        if lang.contains("zh-Han") {
-          return ""
-        } else {
-          return " "
-        }
       }
+      return " "
     }()
 
     public static let contentMaxHeight: Double = 650
@@ -167,7 +161,7 @@
 
     public static var isCJKInterface: Bool {
       let lang = PrefMgr.shared.effectiveAppleLanguage
-      return lang.contains("zh-Han") || lang == "ja"
+      return lang.contains("zh-Han")
     }
   }
 
@@ -187,4 +181,3 @@
       return padding()
     }
   }
-

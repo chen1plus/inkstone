@@ -116,11 +116,7 @@ extension SessionProtocol {
   public var localeForFontFallbacks: String {
     switch inputMode {
     case .imeModeCHS: return "zh-Hans"
-    case .imeModeCHT:
-      if prefs.kanjiConversionPreferences == 0 {
-        return "zh-Hant"
-      }
-      return "ja"
+    case .imeModeCHT: return "zh-Hant"
     default: return ""
     }
   }

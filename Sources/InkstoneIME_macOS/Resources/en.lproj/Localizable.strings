@@ -118,7 +118,6 @@
 "i18n:InfoMessage.YouMayFollow" = "You may follow:";
 "i18n:InputMode.SwitchToInputMode:%@" = "Switch to %@ Input Mode";
 "i18n:InputMode.TargetInputModeActivationRequired" = "Target Input Mode Activation Required";
-"i18n:KanjiConversionMode.JIS" = "JIS";
 "i18n:KanjiConversionMode.KangXi" = "KangXi";
 "i18n:KanjiConversionMode.ModernTrad" = "Modern Traditional";
 "i18n:KanjiConversionRevolution.Notification.Prefix" = "Kanji Conversion";
@@ -142,7 +141,6 @@
 "i18n:KeyboardLayout.Seigyou" = "Seigyou (JinYei)";
 "i18n:KeyboardLayout.Starlight" = "Starlight";
 "i18n:LanguageName.LocaleCodeEN" = "English";
-"i18n:LanguageName.LocaleCodeJA" = "Japanese";
 "i18n:LanguageName.LocaleCodeZHHans" = "Simplified Chinese";
 "i18n:LanguageName.LocaleCodeZHHant" = "Traditional Chinese";
 "i18n:LXMgr.notification.AftermarketCoreLexiconLoadingComplete" = "Aftermarket core lexicon loading complete";
@@ -329,7 +327,6 @@
 "i18n:SymbolCategory.DoubleTableLines" = "DoubleTableLines";
 "i18n:SymbolCategory.FillingBlocks" = "FillingBlocks";
 "i18n:SymbolCategory.HorizontalBrackets" = "HorizontalBrackets";
-"i18n:SymbolCategory.Kana" = "Kana";
 "i18n:SymbolCategory.LineSegments" = "LineSegments";
 "i18n:SymbolCategory.MathSymbols" = "MathSymbols";
 "i18n:SymbolCategory.MusicSymbols" = "MusicSymbols";
@@ -429,7 +426,7 @@
 "i18n:UserDef.kDisableSegmentedThickUnderlineInMarkingModeForManagedClients.shortTitle" = "Disable segmented thick underline in marking mode for managed clients";
 "i18n:UserDef.kDodgeInvalidEdgeCandidateCursorPosition.shortTitle" = "Dodge Invalid Edge Candidate Cursor Position";
 "i18n:UserDef.kEnableCandidateWindowAnimation.shortTitle" = "Enable animation for candidate window movement/resize";
-"i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.description" = "This option takes effect only when \"Enable mixed Chinese-English typing fallback\" is on, and it is off by default.\n- Once enabled: the mixed-alphanumerical mode latches its verdict on alphanumerical content. As soon as a run is judged to be English, that run is committed at once and the verdict is pinned; every subsequent printable ASCII character is committed to the input client immediately instead of accumulating inside the input method, until you press a release key. This makes typing a long English run feel closer to a plain alphanumerical input mode, without confirming it piece by piece.\n- Release keys: Enter (releases and then passes through, not intercepted), BackSpace, Delete, Esc, and Option+BackSpace. The input method shows a floating hint for about 1.5 seconds on both latching and releasing. Please note in particular: BackSpace, Delete and Esc only release the latch — they do not send or delete any character, because what you typed earlier has already been committed and the input method cannot take it back. In other words, these keys cannot \"undo\" the English you just typed.\n- Keys that do not release the latch: the Space bar (while latched, it commits a half-width space immediately), the Tab key and the arrow keys (while the composition buffer is empty, these keys are passed straight through to the input client).\n- The latch is released automatically, without any notification, when you toggle the alphanumerical mode (Shift, CapsLock, or the JIS Eisu key), when you switch to another input client, or when the input method is reactivated.\n- Please note: this option does not switch Inkstone into an alphanumerical input mode. Inkstone stays in Chinese typing mode; only the verdict of its mixed-typing judgement is latched. Also, the latch applies to English only — there is no such state as \"latched to Chinese\". The first few keystrokes, before a verdict is reached, still go through the per-keystroke judgement as before. If you cannot clearly perceive the difference that a latched verdict makes, leaving this option off is recommended.";
+"i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.description" = "This option takes effect only when \"Enable mixed Chinese-English typing fallback\" is on, and it is off by default.\n- Once enabled: the mixed-alphanumerical mode latches its verdict on alphanumerical content. As soon as a run is judged to be English, that run is committed at once and the verdict is pinned; every subsequent printable ASCII character is committed to the input client immediately instead of accumulating inside the input method, until you press a release key. This makes typing a long English run feel closer to a plain alphanumerical input mode, without confirming it piece by piece.\n- Release keys: Enter (releases and then passes through, not intercepted), BackSpace, Delete, Esc, and Option+BackSpace. The input method shows a floating hint for about 1.5 seconds on both latching and releasing. Please note in particular: BackSpace, Delete and Esc only release the latch — they do not send or delete any character, because what you typed earlier has already been committed and the input method cannot take it back. In other words, these keys cannot \"undo\" the English you just typed.\n- Keys that do not release the latch: the Space bar (while latched, it commits a half-width space immediately), the Tab key and the arrow keys (while the composition buffer is empty, these keys are passed straight through to the input client).\n- The latch is released automatically, without any notification, when you toggle the alphanumerical mode (Shift or CapsLock), when you switch to another input client, or when the input method is reactivated.\n- Please note: this option does not switch Inkstone into an alphanumerical input mode. Inkstone stays in Chinese typing mode; only the verdict of its mixed-typing judgement is latched. Also, the latch applies to English only — there is no such state as \"latched to Chinese\". The first few keystrokes, before a verdict is reached, still go through the per-keystroke judgement as before. If you cannot clearly perceive the difference that a latched verdict makes, leaving this option off is recommended.";
 "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.shortTitle" = "Enable latched alphanumerical state in mixed alphanumerical mode";
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.description" = "This option is provided for users who prefer the ETen Chinese DOS candidate ordering. Many such users developed their ordering intuition while using the ETen Chinese DOS input method and wish to use the same order here. Note: the select-candidate-per-character mode always follows this ordering and is not affected by this setting. That order can still be overridden by per-reading definitions under \"Phrase Editor → Candidate Order\".";
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.shortTitle" = "Enforce Eten DOS Sequence on all single-kanji candidates";
@@ -453,7 +450,7 @@
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ This feature is useful ONLY WHEN the font you are using doesn't support dynamic vertical punctuations. However, typed vertical punctuations will always shown as vertical punctuations EVEN IF your editor has changed the typing direction to horizontal.";
 "i18n:UserDef.kHardenVerticalPunctuations.shortTitle" = "Harden vertical punctuations during vertical typing (not recommended)";
 "i18n:UserDef.kIsDebugModeEnabled.shortTitle" = "Debug Mode";
-"i18n:UserDef.kKanjiConversionPreferences.description" = "Revolves the kanji conversion mode among Modern Traditional / KangXi / JIS. This setting only takes effect in Traditional Chinese output mode. ‘Modern Traditional’ means no conversion: the output stays as standard Traditional Chinese, without KangXi or JIS glyphs applied.";
+"i18n:UserDef.kKanjiConversionPreferences.description" = "Revolves the kanji conversion mode between Modern Traditional and KangXi. This setting only takes effect in Traditional Chinese output mode. ‘Modern Traditional’ means no conversion: the output stays as standard Traditional Chinese, without KangXi glyphs applied.";
 "i18n:UserDef.kKanjiConversionPreferences.shortTitle" = "Kanji Conversion Mode:";
 "i18n:UserDef.kKeepReadingUponCompositionError.shortTitle" = "Allow backspace-editing miscomposed readings";
 "i18n:UserDef.kKeyboardParser4Zhuyin.description" = "Specifies the bopomofo keyboard layout used while typing in zhuyin mode.";
@@ -494,7 +491,7 @@
 "i18n:UserDef.kReflectBPMFVSInCompositionBuffer.shortTitle" = "Reflect ButKo BPMFVS in composition buffer";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.description" = "Single-tapping [Symbol Menu Key] without modifier keys triggers the hierarchical symbol menu. By enabling this feature, this symbol menu will represent only the contents supplied by `symbols.dat` which is optionally suppliable in the user dictionary folder, conforming to LibChewing symbol data file format. If toggling this off, these user-supplied contents will instead become the trailing subnode of the root node of the factory symbol menu contents.";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.shortTitle" = "Replace the entire hierarchical symbol menu contents with user-supplied `symbols.dat` data";
-"i18n:UserDef.kRespectClientAccentColor.description" = "This will force the highlighted candidate background color to follow the accent color of the current client app, behaving like what macOS built-in input methods do. If it doesn't have one (or the system accent color is set with a non-default value), then the system accent color will be used instead. Note that this won't be effective if either JIS or KangXi conversion mode is enabled.";
+"i18n:UserDef.kRespectClientAccentColor.description" = "This will force the highlighted candidate background color to follow the accent color of the current client app, behaving like what macOS built-in input methods do. If it doesn't have one (or the system accent color is set with a non-default value), then the system accent color will be used instead. Note that this won't be effective if KangXi conversion mode is enabled.";
 "i18n:UserDef.kRespectClientAccentColor.shortTitle" = "Respect accent colors of the client app and the system";
 "i18n:UserDef.kRomanNumeralOutputFormat.description" = "Roman Numeral Input Mode can be switched to while using [Opt]+[Symbol Menu Key] to revolve the current typing method, supporting integers in the closed range of [1, 3999]. After a successful or failed input, this mode will be automatically switched off.";
 "i18n:UserDef.kRomanNumeralOutputFormat.option.0" = "ASCII Uppercase";
@@ -504,11 +501,10 @@
 "i18n:UserDef.kRomanNumeralOutputFormat.shortTitle" = "Roman Numeral Output Format";
 "i18n:UserDef.kSecurityHardenedCompositionBuffer.description" = "This hinders all client apps from unwelcomely accessing your uncommitted contents in the composition buffer. A popup composition buffer will be shown instead.";
 "i18n:UserDef.kSecurityHardenedCompositionBuffer.shortTitle" = "Security-harden the composition buffer for all clients";
-"i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.description" = "This only works when being toggled by Shift key and JIS Eisu key.";
+"i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.description" = "This only works when being toggled by Shift key.";
 "i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.shortTitle" = "Share alphanumerical mode status across all clients";
-"i18n:UserDef.kShiftEisuToggleOffTogetherWithCapsLock.description" = "This does: 1) On macOS 12 and later, if the Caps Lock gets turned off, then the internal switch for Shift-key / JIS-Eisu-key Alphanumerical Mode Toggle will also be switched off. 2) If you have turned off the same switch by JIS-Eisu key, then the Caps Lock gets turned off together. Note: Inkstone has no way to recognize single hits of Shift key when Caps Lock is on.";
-"i18n:UserDef.kShiftEisuToggleOffTogetherWithCapsLock.shortTitle" = "Sync the off state between Caps Lock and Shift / Eisu Alphanumerical Toggle";
-"i18n:UserDef.kShiftJISShinjitaiOutputEnabled.shortTitle" = "Auto-convert traditional Chinese glyphs to JIS Shinjitai characters";
+"i18n:UserDef.kShiftToggleOffTogetherWithCapsLock.description" = "This does: 1) On macOS 12 and later, if the Caps Lock gets turned off, then the internal switch for Shift-key Alphanumerical Mode Toggle will also be switched off. 2) If you have turned off the same switch by Shift key, then the Caps Lock gets turned off together. Note: Inkstone has no way to recognize single hits of Shift key when Caps Lock is on.";
+"i18n:UserDef.kShiftToggleOffTogetherWithCapsLock.shortTitle" = "Sync the off state between Caps Lock and Shift-key Alphanumerical Toggle";
 "i18n:UserDef.kShouldAutoReloadUserDataFiles.shortTitle" = "Automatically reload user data files if changes detected";
 "i18n:UserDef.kShouldNotFartInLieuOfBeep.description" = "You are about to uncheck this fart suppressor. You are responsible for all consequences lead by letting people nearby hear the fart sound come from your computer. We strongly advise against unchecking this in any public circumstance that prohibits NSFW netas.";
 "i18n:UserDef.kShouldNotFartInLieuOfBeep.shortTitle" = "Stop farting (when typed phonetic combination is invalid, etc.)";
@@ -516,8 +512,6 @@
 "i18n:UserDef.kShowModeDescriptionOnActivatingServer.description" = "When enabled, Inkstone shows the current typing mode as a transient floating hint right after it starts serving an input client — for example when you switch back to Inkstone or toggle back to Chinese with Caps Lock. The hint automatically fades out after 0.7 seconds. Note that some client apps report the location of the text input area even when they are not actually receiving any text input, which may cause the hint to appear at an unexpected location.";
 "i18n:UserDef.kShowModeDescriptionOnActivatingServer.shortTitle" = "Show the current typing mode as a floating hint upon connecting to an input client";
 "i18n:UserDef.kShowNotificationsWhenTogglingCapsLock.shortTitle" = "Show notifications when toggling Caps Lock";
-"i18n:UserDef.kShowNotificationsWhenTogglingEisu.description" = "☠️ This may let you feel harder to quickly identify the current ASCII mode ON/OFF status.";
-"i18n:UserDef.kShowNotificationsWhenTogglingEisu.shortTitle" = "Show notifications when toggling ASCII mode by hitting Eisu";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.description" = "☠️ This may let you feel harder to quickly identify the current ASCII mode ON/OFF status.";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.shortTitle" = "Show notifications when toggling ASCII mode by hitting Shift";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.description" = "Determines whether the Space key opens the candidate window, inserts a space, revolves candidates, or inserts a space into the inline composition buffer.\nWhen \"Revolve candidates\" is selected, Shift+Space will revolve candidates in the reverse direction.\nWhen \"Insert space (into composition buffer)\" is selected, Shift+Space will insert a full-width space.\nWhile \"Enable mixed Chinese-English typing fallback\" is on, \"Insert space (into composition buffer)\" is read as \"Commit current content, then insert space\".\nWhen the composition buffer is empty, the Space key always sends a space character directly (this option does not change that): \"Insert space (into composition buffer)\" only inserts into the buffer once it already has content.";
@@ -606,7 +600,7 @@
 "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle" = "Half-Width Punctuation Mode";
 "i18n:UserDef.kUsingHotKeyInputMode.shortTitle" = "CHS / CHT Input Mode Switch";
 "i18n:UserDef.kUsingHotKeyKangXi.shortTitle" = "Force KangXi Writing";
-"i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "Revolve Kanji Conversion (Modern Trad. / KangXi / JIS)";
+"i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "Revolve Kanji Conversion (Modern Trad. / KangXi)";
 "i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle" = "Revolve Kanji Conversion";
 "i18n:UserDef.kUsingHotKeyRevLookup.shortTitle" = "Reverse Lookup (Phonabets)";
 "i18n:UserDef.kUsingHotKeySCPC.shortTitle" = "Per-Char Select Mode";

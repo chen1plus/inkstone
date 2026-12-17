@@ -33,10 +33,6 @@ extension SettingsPanesCocoa {
               prefUITab: .tabBehavior
             )
           }
-          UserDef.kShowNotificationsWhenTogglingEisu.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
           UserDef.kShowNotificationsWhenTogglingShift.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
@@ -184,7 +180,7 @@ extension SettingsPanesCocoa {
             strOSReq += "i18n:settings.shiftKeyASCIITogle.description".i18n
             strOSReq.makeNSLabel(descriptive: true, fixWidth: contentWidth)
           }
-          UserDef.kShiftEisuToggleOffTogetherWithCapsLock.renderCocoa(
+          UserDef.kShiftToggleOffTogetherWithCapsLock.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )

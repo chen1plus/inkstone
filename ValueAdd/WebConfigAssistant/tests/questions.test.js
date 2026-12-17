@@ -238,7 +238,7 @@ test('題庫：注音排列之順序與標籤皆與設定介面同源', function
   assert.strictEqual(byId['kKeyboardParser4Pinyin'], undefined, '不應再有拼音排列一題');
   assert.strictEqual(byId['kKeyboardParser4Dualpin'], undefined, '不應再有雙拼方案一題');
 
-  // 標籤鍵亦須與設定介面同源，且逐選項皆查得四語系之譯文。
+  // 標籤鍵亦須與設定介面同源，且逐選項皆查得三語系之譯文。
   const expectedKeysByQuestion = {
     kKeyboardParser4Zhuyin: surface.keyboardParsers.zhuyin,
   };
@@ -303,7 +303,7 @@ test('題庫：依系統版本略過過新之選項', function () {
     .filter(function (q) { return q.minimumOS > 2700; }).length, 0);
 });
 
-test('題庫：所有題目所引用之 i18n 鍵於四語系皆存在', function () {
+test('題庫：所有題目所引用之 i18n 鍵於三語系皆存在', function () {
   const { VCA } = loadCore();
   const steps = stepsFor(VCA, 'newbie', 'unsure');
   const keys = [];
@@ -363,7 +363,6 @@ test('題庫：「ㄅ半」之稱呼', function () {
     'zh-Hant': '注音逐字選字（倚天中文 DOS 系統「ㄅ半」派）',
     'zh-Hans': '注音逐字选字（倚天中文 DOS 系统「ㄅ半」派）',
     en: 'Zhuyin per-character selection (ETen Chinese DOS \"Bo-Ban\")',
-    ja: '注音で漢字１つずつ全候補選択（ETen DOS 中国語漢字システムの「ㄅ半」派）',
   };
   for (const lang of VCA.LANG_ORDER) {
     assert.strictEqual(VCA.UI_STRINGS[lang]['typing.opt.scpc'], expected[lang],
@@ -687,8 +686,8 @@ test('題庫：只用 SettingsUI／SettingsCocoa 曝露給使用者之選項', f
 test('題庫：allQuestionKeys() 之覆蓋率', function () {
   const { VCA } = loadCore();
   const keys = VCA.allQuestionKeys();
-  assert.ok(keys.length >= 90, '題庫覆蓋之鍵數過少：' + keys.length);
-  assert.ok(keys.length <= 118);
+  assert.ok(keys.length >= 89, '題庫覆蓋之鍵數過少：' + keys.length);
+  assert.ok(keys.length <= 117);
   const seen = {};
   for (const key of keys) {
     assert.ok(!seen[key], '重複：' + key);
@@ -802,7 +801,7 @@ test('題庫：狂打開關之跨層體現（P271 第 1 項之查核固化物）
     assert.ok(metadataKeys.indexOf(key) >= 0, '後設資料缺 ' + key);
     assert.ok(asked.indexOf(key) >= 0, '題庫缺 ' + key);
     const entry = metadata.entries.filter(function (e) { return e.key === key; })[0];
-    for (const lang of VCA.LANG_ORDER) {
+    for (const lang of metadata.locales) {
       const label = entry.labels[lang] && entry.labels[lang].shortTitle;
       assert.ok(typeof label === 'string' && label.length > 0, lang + ' 之 ' + key + ' 標籤為空');
     }
@@ -863,7 +862,7 @@ test('題庫：來源級強制——Rime 注音／搜狗注音／超注音之狂
   }
 });
 
-test('題庫：新來源之標籤（四語系）與其配置名（P271 第 3 項）', function () {
+test('題庫：新來源之標籤（三語系）與其配置名（P271 第 3 項）', function () {
   const { VCA } = loadCore();
   const NEW_ORIGIN = 'rimezhuyin';
   const key = 'origin.opt.' + NEW_ORIGIN;
@@ -872,7 +871,6 @@ test('題庫：新來源之標籤（四語系）與其配置名（P271 第 3 項
     'zh-Hant': ['Rime', '搜狗注音', '超注音'],
     'zh-Hans': ['Rime', '搜狗注音', '超注音'],
     en: ['Rime', 'Sogou Zhuyin', 'Chaozhuyin'],
-    ja: ['Rime', 'Sogou 注音', '超注音'],
   };
   for (const lang of VCA.LANG_ORDER) {
     const label = VCA.UI_STRINGS[lang][key];
@@ -882,7 +880,7 @@ test('題庫：新來源之標籤（四語系）與其配置名（P271 第 3 項
     for (const term of required[lang]) {
       assert.ok(label.indexOf(term) >= 0, lang + ' 之標籤缺「' + term + '」：' + label);
     }
-    // 註：不另斷言「四語系互異」——zh-Hant 與 zh-Hans 於本標籤恰同形（漢字無簡繁之別），
+    // 註：不另斷言「三語系互異」——zh-Hant 與 zh-Hans 於本標籤恰同形（漢字無簡繁之別），
     // 此為正當之結果，非複製貼上之誤。
   }
   // 與鄰近各項之標籤互異（免複製貼上之誤）。

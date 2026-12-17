@@ -35,14 +35,6 @@ extension ChineseConverter {
     return hotenkaSingleton?.convert(strObj, to: .zhHantKX) ?? strObj
   }
 
-  public static func cnvTradToJIS(_ strObj: String) -> String {
-    // 該轉換是由康熙繁體轉換至日語當用漢字的，所以需要先跑一遍康熙轉換。
-    let strObj = cnvTradToKangXi(strObj)
-    var result = hotenkaSingleton?.convert(strObj, to: .zhHansJP) ?? strObj
-    processKanjiRepeatSymbol(target: &result)
-    return result
-  }
-
   /// 影響繁簡轉換結果的 config 快照；任一項變動都會使對應快取條目失效。
   private struct KanjiConversionConfig: Equatable {
     static var current: Self {
@@ -78,7 +70,6 @@ extension ChineseConverter {
     guard IMEApp.currentInputMode == .imeModeCHT else { return text }
     switch PrefMgr.shared.kanjiConversionPreferences {
     case 1: return Self.cnvTradToKangXi(text)
-    case 2: return Self.cnvTradToJIS(text)
     default: return text
     }
   }

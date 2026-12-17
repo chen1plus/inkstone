@@ -624,13 +624,13 @@ namespace VCA {
       "kFilterFactoryKanjisOfNonCurrentInputMode", "kPreferredRevolverForceLevel",
     ])));
     seeds.push(seedOf("notify", "通", "manual/preferences.html", false, questionsForCase(table, [
-      "kShowNotificationsWhenTogglingCapsLock", "kShowNotificationsWhenTogglingEisu",
+      "kShowNotificationsWhenTogglingCapsLock",
       "kShowNotificationsWhenTogglingShift", "kSpecifiedNotifyUIColorScheme",
       "kCheckUpdateAutomatically", "kReadingNarrationCoverage", "kCandidateNarrationToggleType",
       "kBeepSoundPreference", "kShouldNotFartInLieuOfBeep",
       "kPhraseEditorAutoReloadExternalModifications", "kShowModeDescriptionOnActivatingServer",
       "kAlwaysShowTooltipTextsHorizontally", "kBypassNonAppleCapsLockHandling",
-      "kShiftEisuToggleOffTogetherWithCapsLock", "kRespectClientAccentColor",
+      "kShiftToggleOffTogetherWithCapsLock", "kRespectClientAccentColor",
     ])));
     seeds.push(seedOf("advanced", "進", "manual/preferences.html", true, questionsForCase(table, [
       "kSecurityHardenedCompositionBuffer", "kAlwaysUsePCBWithElectronBasedClients",

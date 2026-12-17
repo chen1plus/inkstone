@@ -25,28 +25,14 @@ public enum ChineseConverter {
     for key in currencyNumeralDictTable.keys {
       guard let result = currencyNumeralDictTable[key] else { continue }
       if IMEApp.currentInputMode == .imeModeCHS {
-        target = target.replacingOccurrences(of: key, with: result.3) // Simplified Chinese
+        target = target.replacingOccurrences(of: key, with: result.2) // Simplified Chinese
         continue
       }
       switch prefs.kanjiConversionPreferences {
       case 1: target = target.replacingOccurrences(of: key, with: result.0) // KangXi
-      case 2: target = target.replacingOccurrences(of: key, with: result.2) // JIS
       default: target = target.replacingOccurrences(of: key, with: result.1) // Contemporary
       }
     }
-  }
-
-  // 給 JIS 轉換模式新增疊字符號支援。
-  public static func processKanjiRepeatSymbol(target: inout String) {
-    guard !target.isEmpty else { return }
-    var arr = target.map(\.description)
-    for (i, char) in arr.enumerated() {
-      if i == 0 { continue }
-      if char == target.map(\.description)[i - 1] {
-        arr[i] = "々"
-      }
-    }
-    target = arr.joined()
   }
 
   // MARK: Private
@@ -57,12 +43,12 @@ public enum ChineseConverter {
     ("（", "︵"), ("）", "︶"), ("［", "﹇"), ("］", "﹈"), ("…", "⋮"),
   ]
 
-  /// 漢字數字大寫轉換專用辭典，順序為：康熙、當代繁體中文、日文、簡體中文。
-  private static let currencyNumeralDictTable: [String: (String, String, String, String)] = [
-    "一": ("壹", "壹", "壹", "壹"), "二": ("貳", "貳", "弐", "贰"), "三": ("叄", "參", "参", "叁"),
-    "四": ("肆", "肆", "肆", "肆"), "五": ("伍", "伍", "伍", "伍"), "六": ("陸", "陸", "陸", "陆"),
-    "七": ("柒", "柒", "柒", "柒"), "八": ("捌", "捌", "捌", "捌"), "九": ("玖", "玖", "玖", "玖"),
-    "十": ("拾", "拾", "拾", "拾"), "百": ("佰", "佰", "佰", "佰"), "千": ("仟", "仟", "仟", "仟"),
-    "万": ("萬", "萬", "萬", "万"), "〇": ("零", "零", "零", "零"),
+  /// 漢字數字大寫轉換專用辭典，順序為：康熙、當代繁體中文、簡體中文。
+  private static let currencyNumeralDictTable: [String: (String, String, String)] = [
+    "一": ("壹", "壹", "壹"), "二": ("貳", "貳", "贰"), "三": ("叄", "參", "叁"),
+    "四": ("肆", "肆", "肆"), "五": ("伍", "伍", "伍"), "六": ("陸", "陸", "陆"),
+    "七": ("柒", "柒", "柒"), "八": ("捌", "捌", "捌"), "九": ("玖", "玖", "玖"),
+    "十": ("拾", "拾", "拾"), "百": ("佰", "佰", "佰"), "千": ("仟", "仟", "仟"),
+    "万": ("萬", "萬", "万"), "〇": ("零", "零", "零"),
   ]
 }

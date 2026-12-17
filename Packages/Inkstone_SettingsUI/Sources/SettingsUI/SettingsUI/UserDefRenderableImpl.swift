@@ -212,7 +212,6 @@
                 Text(LocalizedStringKey("i18n:Settings.FollowOSSettings")).tag("auto")
                 Text(LocalizedStringKey("i18n:LanguageName.LocaleCodeZHHans")).tag("zh-Hans")
                 Text(LocalizedStringKey("i18n:LanguageName.LocaleCodeZHHant")).tag("zh-Hant")
-                Text(LocalizedStringKey("i18n:LanguageName.LocaleCodeJA")).tag("ja")
                 Text(LocalizedStringKey("i18n:LanguageName.LocaleCodeEN")).tag("en")
               }
             case (.string, .kCandidateKeys):
@@ -427,4 +426,3 @@
       .frame(width: width)
     }
   }
-

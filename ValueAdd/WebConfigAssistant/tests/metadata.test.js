@@ -22,9 +22,9 @@ const PARSER_LABEL_KEYS = [
 test('後設資料：基本不變式', function () {
   const { metadata } = loadCore();
   assert.strictEqual(metadata.schemaVersion, 1);
-  assert.strictEqual(metadata.count, 118);
+  assert.strictEqual(metadata.count, 117);
   assert.strictEqual(metadata.count, metadata.entries.length);
-  assert.deepStrictEqual(metadata.locales, ['zh-Hant', 'zh-Hans', 'en', 'ja']);
+  assert.deepStrictEqual(metadata.locales, ['zh-Hant', 'zh-Hans', 'en']);
   assert.deepStrictEqual(metadata.missingI18nKeys, []);
   assert.deepStrictEqual(metadata.pendingMetadataKeys, []);
   // 條目順序即 `UserDef.allCases` 之宣告序。
@@ -106,7 +106,7 @@ test('後設資料：黑名單恰為九條鍵，且助手之題庫不觸及之',
   }
 });
 
-test('後設資料：四語系之標籤與注音排列名稱皆齊備', function () {
+test('後設資料：三語系之標籤與注音排列名稱皆齊備', function () {
   const { VCA, metadata } = loadCore();
   for (const lang of metadata.locales) {
     for (const key of PARSER_LABEL_KEYS) {
@@ -115,7 +115,7 @@ test('後設資料：四語系之標籤與注音排列名稱皆齊備', function
         lang + ' 缺注音排列標籤：' + key);
     }
   }
-  // 可讀標題：至少九成之鍵於四語系皆有 shortTitle（其餘為刻意無標籤者）。
+  // 可讀標題：至少九成之鍵於三語系皆有 shortTitle（其餘為刻意無標籤者）。
   let withTitle = 0;
   for (const entry of metadata.entries) {
     if (entry.labels['zh-Hant'] && entry.labels['zh-Hant'].shortTitle) withTitle += 1;
@@ -153,9 +153,9 @@ test('後設資料：文案之術語統一——已停用之舊稱謂不得再�
   for (const term of RETIRED) {
     assert.strictEqual(text.indexOf(term), -1, '後設資料之文案仍含已停用之稱謂：' + term);
   }
-  // 新稱謂須確實在位（兩鍵之四語系標題）。
+  // 新稱謂須確實在位（該鍵於 app 支援語系之標題）。
   const EXPECTED = [
-    ['kFuriousTypingEnabled4Zhuyin', { 'zh-Hant': '注音狂打', 'zh-Hans': '注音狂打', ja: '注音狂打ち', en: 'Furious Zhuyin' }],
+    ['kFuriousTypingEnabled4Zhuyin', { 'zh-Hant': '注音狂打', 'zh-Hans': '注音狂打', en: 'Furious Zhuyin' }],
   ];
   for (const pair of EXPECTED) {
     const key = pair[0];
@@ -180,14 +180,13 @@ test('後設資料：狂打與混輸回退之相容性敘述（P273 之裁定）
   const otherSide = {
     'zh-Hant': { kFuriousTypingEnabled4Zhuyin: '回退', kMixedAlphanumericalEnabled: '注音狂打' },
     'zh-Hans': { kFuriousTypingEnabled4Zhuyin: '回退', kMixedAlphanumericalEnabled: '注音狂打' },
-    ja: { kFuriousTypingEnabled4Zhuyin: 'フォールバック', kMixedAlphanumericalEnabled: '注音狂打ち' },
     en: { kFuriousTypingEnabled4Zhuyin: 'fallback', kMixedAlphanumericalEnabled: 'Furious Zhuyin' },
   };
   const keys = ['kFuriousTypingEnabled4Zhuyin', 'kMixedAlphanumericalEnabled'];
   for (const key of keys) {
     const entry = metadata.entries.filter(function (e) { return e.key === key; })[0];
     assert.ok(entry, '找不到條目：' + key);
-    for (const loc of ['zh-Hant', 'zh-Hans', 'ja', 'en']) {
+    for (const loc of ['zh-Hant', 'zh-Hans', 'en']) {
       const desc = entry.labels[loc].description;
       assert.ok(desc, key + '/' + loc + ' 之 description 為空');
       assert.ok(desc.indexOf(MARK) < 0,

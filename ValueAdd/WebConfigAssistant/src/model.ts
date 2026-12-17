@@ -121,7 +121,7 @@ namespace VCA {
     jsonVisible: boolean;
   }
 
-  /// 助手自身介面文案之字串表（四語系）。
+  /// 助手自身介面文案之字串表（三語系）。
   export interface UIStringTable {
     [key: string]: string;
   }

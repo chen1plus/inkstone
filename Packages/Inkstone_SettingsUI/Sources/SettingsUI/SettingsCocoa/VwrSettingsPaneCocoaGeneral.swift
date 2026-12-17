@@ -17,13 +17,12 @@ extension SettingsPanesCocoa {
 
     var currentLanguageSelectItem: NSMenuItem?
     let btnLangSelector = AKPopUpButton()
-    let languages = ["auto", "en", "zh-Hans", "zh-Hant", "ja"]
+    let languages = ["auto", "en", "zh-Hans", "zh-Hant"]
     let languageDisplayMap: [String: String] = [
       "auto": "i18n:Settings.OptionAuto",
       "en": "i18n:LanguageName.LocaleCodeEN",
       "zh-Hans": "i18n:LanguageName.LocaleCodeZHHans",
       "zh-Hant": "i18n:LanguageName.LocaleCodeZHHant",
-      "ja": "i18n:LanguageName.LocaleCodeJA",
     ]
 
     var windowWidth: CGFloat { SettingsPanesCocoa.windowWidth }

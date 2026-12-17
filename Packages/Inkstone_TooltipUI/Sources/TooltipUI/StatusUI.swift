@@ -15,7 +15,7 @@ public final class StatusUI: TooltipUI {
   /// accent（或依 locale 回退之主題色）混黑 0.5 的**深色實色**（配色恆為 dark mode、
   /// 不隨系統深淺切換；背景實色不透明、無 visualEffect／glassEffect）。
   /// locale 回退表與 PopupCompositionBuffer 的 themeColorCocoa 一致：
-  /// zh-Hans 紅／zh-Hant 藍／ja 赭／default 藍。
+  /// zh-Hans 紅／zh-Hant 藍／default 藍。
   override public func sync(accent: HSBA?, locale: String) {
     usesBoldText = true
     let themeColor: NSColor
@@ -27,8 +27,6 @@ public final class StatusUI: TooltipUI {
         themeColor = .init(red: 255 / 255, green: 64 / 255, blue: 53 / 255, alpha: 1)
       case "zh-Hant":
         themeColor = .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: 1)
-      case "ja":
-        themeColor = .init(red: 167 / 255, green: 137 / 255, blue: 99 / 255, alpha: 1)
       default:
         themeColor = .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: 1)
       }

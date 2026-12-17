@@ -20,24 +20,21 @@ const DIST_DIR = path.join(ROOT, 'dist');
 const ASSETS_DIR = path.join(ROOT, 'assets');
 
 // 載入順序即執行順序：tsc 之產物是「全域 script」，沒有模組系統可供解析相依。
-// 入口頁之文案（助手之全稱一律取 app l10n 之全稱；此處為靜態檔，故四語系各備一句）。
+// 入口頁之文案（助手之全稱一律取 app l10n 之全稱；此處為靜態檔，故三語系各備一句）。
 const UI_TITLE = {
   'zh-Hant': '墨硯輸入法配置助手',
   'zh-Hans': '墨砚输入法配置助手',
   en: 'Inkstone Configuration Assistant',
-  ja: '墨硯入力アプリ配置助手',
 };
 const UI_LEAD = {
   'zh-Hant': '正在前往配置助手……',
   'zh-Hans': '正在前往配置助手……',
   en: 'Taking you to the Configuration Assistant…',
-  ja: '配置助手へ移動しています……',
 };
 const LINK_TEXT = {
   'zh-Hant': '若未自動跳轉，請按此處。',
   'zh-Hans': '若未自动跳转，请按此处。',
   en: 'If nothing happens, press here.',
-  ja: '自動で移動しない場合はこちらを押してください。',
 };
 
 // 分享預覽（Open Graph）。爬蟲不執行 JavaScript、亦不跟隨 `<meta http-equiv="refresh">`，
@@ -56,20 +53,17 @@ const SITE_NAME = {
   'zh-Hant': '墨硯輸入法',
   'zh-Hans': '墨砚输入法',
   en: 'Inkstone',
-  ja: '墨硯入力アプリ',
 };
 // 僅供分享預覽之一句話：助手介面內不出現此句，故與 src/i18n.ts 無涉（沿 UI_LEAD 之例）。
 const OG_DESCRIPTION = {
   'zh-Hant': '回答幾個問題，取得一份為您整理的墨硯配置包。',
   'zh-Hans': '回答几个问题，取得一份为您整理的墨砚配置包。',
   en: 'Answer a few questions and get a Inkstone configuration profile fitted to how you type.',
-  ja: 'いくつかの質問に答えると、お使いの入力に合わせた墨硯の配置データを作成します。',
 };
 const OG_LOCALE = {
   'zh-Hant': 'zh_TW',
   'zh-Hans': 'zh_CN',
   en: 'en_US',
-  ja: 'ja_JP',
 };
 
 const CORE_ORDER = ['globals', 'model', 'i18n', 'schema', 'questions', 'starter', 'preset'];

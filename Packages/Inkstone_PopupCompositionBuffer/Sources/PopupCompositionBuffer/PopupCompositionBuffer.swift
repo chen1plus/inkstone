@@ -363,8 +363,6 @@ private class PopupCompositionView: NSView {
       return .init(red: 255 / 255, green: 64 / 255, blue: 53 / 255, alpha: alpha)
     case "zh-Hant":
       return .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: alpha)
-    case "ja":
-      return .init(red: 167 / 255, green: 137 / 255, blue: 99 / 255, alpha: alpha)
     default:
       return .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: alpha)
     }

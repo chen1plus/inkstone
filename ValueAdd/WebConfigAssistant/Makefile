@@ -29,8 +29,7 @@ METADATA_TMP   := dist/userdef-metadata.json
 LOCALE_ARGS = \
 	"zh-Hant=$(abspath $(STRINGS_DIR))/zh-Hant.lproj/Localizable.strings" \
 	"zh-Hans=$(abspath $(STRINGS_DIR))/zh-Hans.lproj/Localizable.strings" \
-	"en=$(abspath $(STRINGS_DIR))/en.lproj/Localizable.strings" \
-	"ja=$(abspath $(STRINGS_DIR))/ja.lproj/Localizable.strings"
+	"en=$(abspath $(STRINGS_DIR))/en.lproj/Localizable.strings"
 
 # 助手需要、但不在 UserDef 命名空間內之既有 i18n 標籤（注音／拼音排列之選單名稱）。
 EXTRA_ARGS = \

@@ -5,7 +5,7 @@
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
   "scannedFileCount": 32,
-  "count": 104,
+  "count": 103,
   "keys": [
     "kAcceptLeadingIntonations",
     "kAllowRescoringSingleKanjiCandidates",
@@ -69,13 +69,12 @@
     "kRomanNumeralOutputFormat",
     "kSecurityHardenedCompositionBuffer",
     "kShareAlphanumericalModeStatusAcrossClients",
-    "kShiftEisuToggleOffTogetherWithCapsLock",
+    "kShiftToggleOffTogetherWithCapsLock",
     "kShouldAutoReloadUserDataFiles",
     "kShouldNotFartInLieuOfBeep",
     "kShowCodePointInCandidateUI",
     "kShowModeDescriptionOnActivatingServer",
     "kShowNotificationsWhenTogglingCapsLock",
-    "kShowNotificationsWhenTogglingEisu",
     "kShowNotificationsWhenTogglingShift",
     "kSpaceKeyBehaviorAgainstICB",
     "kSpecifiedNotifyUIColorScheme",

@@ -8,7 +8,7 @@ import Foundation
 
 // MARK: - 常數
 
-/// 輸入法所搭載的四個語系；`folder` 即 `Resources/` 之下 `.lproj` 之名。
+/// 輸入法所搭載的三個語系；`folder` 即 `Resources/` 之下 `.lproj` 之名。
 private let allLocales: [Locale] = [
   Locale(
     id: "zh-Hant",
@@ -28,12 +28,6 @@ private let allLocales: [Locale] = [
     source: .localMarkdown(localMarkdownPath(for: "en")),
     subtitleSource: .localMarkdown(localMarkdownPath(for: "zh-Hant"))
   ),
-  Locale(
-    id: "ja",
-    output: "Sources/InkstoneIME_macOS/Resources/ja.lproj/shortcuts.html",
-    source: .localMarkdown(localMarkdownPath(for: "ja")),
-    subtitleSource: .localMarkdown(localMarkdownPath(for: "zh-Hant"))
-  ),
 ]
 
 // MARK: - Locale
@@ -44,7 +38,7 @@ private struct Locale {
   let output: String
   let source: Source
   /// 產物第二列（「本文對應至少…」）之來源：`zh-Hans` 為空（其原文自備該列），
-  /// 其餘非繁體語系者自繁體原文抽取——免得同一句版本資訊在四個語系各留一份而各自漂移。
+  /// 其餘非繁體語系者自繁體原文抽取——免得同一句版本資訊在各語系各留一份而各自漂移。
   let subtitleSource: Source?
 
   var folder: String { id }
@@ -62,7 +56,7 @@ private func localMarkdownPath(for locale: String) -> String {
 /// - `homePageMarkdown`：官網倉（`vChewing-HomePage.io`）之 `manual/shortcuts.md`——繁體中文之
 ///   權威出處。其內可能帶有 Jekyll 之 YAML front matter，產製時會剔除。官網倉不在手邊時，退回
 ///   本倉之同步副本（`Sources/…/shortcuts-src/shortcuts.zh-Hant.md`）；兩者若有落差，以官網倉者為準。
-/// - `localMarkdown`：本倉之檔案（簡體中文由此維護；`en`／`ja` 為逆推所得之手寫原稿）。
+/// - `localMarkdown`：本倉之檔案（簡體中文由此維護；`en` 為逆推所得之手寫原稿）。
 private enum Source {
   case homePageMarkdown
   case localMarkdown(String)
@@ -443,7 +437,7 @@ extension Block {
 
 /// 產製一個語系之 HTML。
 ///
-/// `subtitle`：該語系「本文對應至少…」那一列之**成品內文**（已渲染之 HTML 片段）。`en`／`ja`
+/// `subtitle`：該語系「本文對應至少…」那一列之**成品內文**（已渲染之 HTML 片段）。`en`
 /// 之原稿不另寫該列，而由繁體原文抽取後就地改寫，以免同一句版本資訊四處各留一份。
 private func compile(markdown: String, localeID: String, subtitle: String?) -> String {
   let (body, options) = splitFrontMatter(markdown)
@@ -471,7 +465,7 @@ private func compile(markdown: String, localeID: String, subtitle: String?) -> S
 /// 該語系「本文對應至少…」那一列之成品內文。
 ///
 /// - `zh-Hans` 之原稿自備該列（與繁中逐字對位），故回 `nil`。
-/// - `en`／`ja` 只自繁體原文取**版本號**，其餘就地改寫；`&`／`<`／`>` 先行跳脫、`<br />`
+/// - `en` 只自繁體原文取**版本號**，其餘就地改寫；`&`／`<`／`>` 先行跳脫、`<br />`
 ///   就地還原——如此即成一份**已渲染**之片段，其餘 Markdown 語法於此不再有意義。
 /// - 原文之「請利用滑鼠滾輪檢視該頁面。」一句在此就地寫成各語系之文。
 private func subtitleMarkup(for localeID: String, zhHantMarkdown: String) -> String? {
@@ -485,9 +479,6 @@ private func subtitleMarkup(for localeID: String, zhHantMarkdown: String) -> Str
   case "en":
     sentence = "This article describes keyboard shortcuts used as of Inkstone \(version) release."
       + "<br />Please use mouse wheel to scroll this page."
-  case "ja":
-    sentence = "この文章は、墨硯入力アプリ v\(version) アップデートのキーボードショートカットの"
-      + "取り扱う方法を説明します。<br />マウスホイールでこの文章をご覧ください。"
   default:
     return renderLineBreaks(text)
   }

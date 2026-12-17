@@ -31,7 +31,6 @@ struct IMEMenuSputnik {
     let result: String = {
       switch mode {
       case 1: return "i18n:KanjiConversionMode.KangXi".i18n
-      case 2: return "i18n:KanjiConversionMode.JIS".i18n
       default:
         doConv = false
         return "i18n:KanjiConversionMode.ModernTrad".i18n
@@ -190,7 +189,7 @@ extension IMEMenuSputnik {
         .act(
           register {
             self.core?.resetInputHandler(forceComposerCleanup: true)
-            let newMode = (PrefMgr.shared.kanjiConversionPreferences + 1) % 3
+            let newMode = (PrefMgr.shared.kanjiConversionPreferences + 1) % 2
             PrefMgr.shared.kanjiConversionPreferences = newMode
             Notifier
               .notify(

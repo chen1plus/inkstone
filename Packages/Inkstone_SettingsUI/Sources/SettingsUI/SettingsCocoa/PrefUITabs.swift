@@ -22,18 +22,18 @@ public enum PrefUITabs: String, CaseIterable, Identifiable, Hashable {
 }
 
 extension PrefUITabs {
-  private static let i18nTable: [String: (Hans: String, Hant: String, Ja: String)] = [
-    "About": (Hans: "关于墨硯", Hant: "關於墨硯", Ja: "アプリ情報"),
-    "General": (Hans: "一般设定", Hant: "一般設定", Ja: "一般設定"),
-    "Candidates": (Hans: "选字设定", Hant: "選字設定", Ja: "候補設定"),
-    "Behavior": (Hans: "行为设定", Hant: "行為設定", Ja: "作動設定"),
-    "Output": (Hans: "输出设定", Hant: "輸出設定", Ja: "出力設定"),
-    "Dictionary": (Hans: "辞典设定", Hant: "辭典設定", Ja: "辞書設定"),
-    "Phrases": (Hans: "语汇编辑", Hant: "語彙編輯", Ja: "辞書編集"),
-    "Keyboard": (Hans: "键盘设定", Hant: "鍵盤設定", Ja: "配列設定"),
-    "Clients": (Hans: "客体设定", Hant: "客體設定", Ja: "客体設定"),
-    "Services": (Hans: "服务设定", Hant: "服務設定", Ja: "サービス設定"),
-    "DevZone": (Hans: "开发道场", Hant: "開發道場", Ja: "開発道場"),
+  private static let i18nTable: [String: (Hans: String, Hant: String)] = [
+    "About": (Hans: "关于墨硯", Hant: "關於墨硯"),
+    "General": (Hans: "一般设定", Hant: "一般設定"),
+    "Candidates": (Hans: "选字设定", Hant: "選字設定"),
+    "Behavior": (Hans: "行为设定", Hant: "行為設定"),
+    "Output": (Hans: "输出设定", Hant: "輸出設定"),
+    "Dictionary": (Hans: "辞典设定", Hant: "辭典設定"),
+    "Phrases": (Hans: "语汇编辑", Hant: "語彙編輯"),
+    "Keyboard": (Hans: "键盘设定", Hant: "鍵盤設定"),
+    "Clients": (Hans: "客体设定", Hant: "客體設定"),
+    "Services": (Hans: "服务设定", Hant: "服務設定"),
+    "DevZone": (Hans: "开发道场", Hant: "開發道場"),
   ]
 
   public var cocoaTag: Int {
@@ -80,16 +80,12 @@ extension PrefUITabs {
 
   public var i18nTitle: String {
     let lang = PrefMgr.shared.effectiveAppleLanguage
-    switch lang {
-    case "ja": return Self.i18nTable[rawValue]?.Ja ?? rawValue
-    default:
-      if lang.contains("zh-Hans") {
-        return Self.i18nTable[rawValue]?.Hans ?? rawValue
-      } else if lang.contains("zh-Hant") {
-        return Self.i18nTable[rawValue]?.Hant ?? rawValue
-      }
-      return rawValue
+    if lang.contains("zh-Hans") {
+      return Self.i18nTable[rawValue]?.Hans ?? rawValue
+    } else if lang.contains("zh-Hant") {
+      return Self.i18nTable[rawValue]?.Hant ?? rawValue
     }
+    return rawValue
   }
 
   /// 側欄圖示。資產係以 SF Symbols 離線產生之純白字形（見

@@ -1,5 +1,5 @@
 'use strict';
-// 介面文案之測試：四語系之完整性、佔位符一致性、以及 zh-Hans 之語體紀律。
+// 介面文案之測試：三語系之完整性、佔位符一致性、以及 zh-Hans 之語體紀律。
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -27,9 +27,9 @@ function placeholders(text) {
   return found.sort();
 }
 
-test('i18n：四個語系皆存在，且鍵集與 zh-Hant 完全相同', function () {
+test('i18n：三個語系皆存在，且鍵集與 zh-Hant 完全相同', function () {
   const { VCA } = loadCore();
-  assert.deepStrictEqual(VCA.LANG_ORDER, ['zh-Hant', 'zh-Hans', 'en', 'ja']);
+  assert.deepStrictEqual(VCA.LANG_ORDER, ['zh-Hant', 'zh-Hans', 'en']);
   const base = Object.keys(VCA.UI_STRINGS['zh-Hant']).sort();
   assert.ok(base.length >= 80, 'zh-Hant 之鍵數過少：' + base.length);
   for (const lang of VCA.LANG_ORDER) {
@@ -86,10 +86,11 @@ test('i18n：語言偵測與檢索', function () {
   const { VCA } = loadCore();
   assert.strictEqual(VCA.normalizeLang('zh-CN'), 'zh-Hans');
   assert.strictEqual(VCA.normalizeLang('zh-TW'), 'zh-Hant');
-  assert.strictEqual(VCA.normalizeLang('ja-JP'), 'ja');
+  // 日文介面已移除：日文語系標籤不再被辨識。
+  assert.strictEqual(VCA.normalizeLang('ja-JP'), null);
   assert.strictEqual(VCA.normalizeLang('en-US'), 'en');
   assert.strictEqual(VCA.normalizeLang('fr'), null);
-  assert.strictEqual(VCA.detectLang(null, 'ja-JP'), 'ja');
+  assert.strictEqual(VCA.detectLang(null, 'ja-JP'), 'zh-Hant');
   assert.strictEqual(VCA.detectLang('en', 'ja-JP'), 'en');
   assert.strictEqual(VCA.detectLang(null, null), 'zh-Hant');
   assert.strictEqual(VCA.detectLang('fr', 'fr-FR'), 'zh-Hant');

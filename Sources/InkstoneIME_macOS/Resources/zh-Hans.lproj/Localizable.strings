@@ -118,7 +118,6 @@
 "i18n:InfoMessage.YouMayFollow" = "你可以照这样:";
 "i18n:InputMode.SwitchToInputMode:%@" = "切换至%@输入模式";
 "i18n:InputMode.TargetInputModeActivationRequired" = "得启用对应的「输入方式」";
-"i18n:KanjiConversionMode.JIS" = "JIS";
 "i18n:KanjiConversionMode.KangXi" = "康熙正体";
 "i18n:KanjiConversionMode.ModernTrad" = "当代繁体中文";
 "i18n:KanjiConversionRevolution.Notification.Prefix" = "汉字转换";
@@ -142,7 +141,6 @@
 "i18n:KeyboardLayout.Seigyou" = "精业排列";
 "i18n:KeyboardLayout.Starlight" = "星光排列";
 "i18n:LanguageName.LocaleCodeEN" = "英文";
-"i18n:LanguageName.LocaleCodeJA" = "和文";
 "i18n:LanguageName.LocaleCodeZHHans" = "简体中文";
 "i18n:LanguageName.LocaleCodeZHHant" = "繁体中文";
 "i18n:LXMgr.notification.AftermarketCoreLexiconLoadingComplete" = "副厂核心辞典载入完毕";
@@ -329,7 +327,6 @@
 "i18n:SymbolCategory.DoubleTableLines" = "双线";
 "i18n:SymbolCategory.FillingBlocks" = "填色";
 "i18n:SymbolCategory.HorizontalBrackets" = "横括";
-"i18n:SymbolCategory.Kana" = "假名";
 "i18n:SymbolCategory.LineSegments" = "线段";
 "i18n:SymbolCategory.MathSymbols" = "数学";
 "i18n:SymbolCategory.MusicSymbols" = "音乐";
@@ -429,7 +426,7 @@
 "i18n:UserDef.kDisableSegmentedThickUnderlineInMarkingModeForManagedClients.shortTitle" = "针对被管理的客体，在标记模式下禁用分段式粗型下划线";
 "i18n:UserDef.kDodgeInvalidEdgeCandidateCursorPosition.shortTitle" = "纠正不合理的端点选字游标位置";
 "i18n:UserDef.kEnableCandidateWindowAnimation.shortTitle" = "选字窗移动/变更大小时启用动画效果";
-"i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.description" = "本选项仅在「启用中英混合输入回退」已开启时才有作用，且预设为关闭。\n- 启用后：中英混打模式对英数内容的判定结果会被「闩滞」住：一旦判定落定为英文，该段即立刻递交并固定判定结果，其后敲出的每一颗可列印 ASCII 字元都会立刻递交给当前的输入客体，不再累积在输入法内等待确认，直到您按下解除键为止；这让「一次打一整串英文」的体验接近英数输入模式，而不需逐段确认。\n- 解除键：Enter（解除后放行，不作拦截）、BackSpace、Delete、Esc、Option+BackSpace；进入与解除闩滞时各会显示一则约一秒半的浮动提示（不占用内文组字区，故连续打字时仍看得见）。请特别留意：BackSpace、Delete 与 Esc 只会解除闩滞，并不会送出或删除任何字元——先前的英数内容早已递交出去，输入法无从回收，故这些键并不能「撤销」您刚打的英文。\n- 不会解除闩滞的按键：键盘空白键（闩滞于英打时会即刻递交一个半形空白字元）、Tab 键与方向键（组字缓冲区为空时会直接放行给输入客体）。\n- 以下情形会自动解除闩滞、不另发提示：切换中英数模式（Shift 键、CapsLock 键、或 JIS 英数键）、切换到另一个输入客体、或输入法被重新启用。\n- 请注意：本选项并不是把墨砚切换成英数模式——墨砚仍处于中文打字模式，只是中英混打的判定结果被固定住了而已。另外，「闩滞」只作用于英文，不存在「闩滞于中文」的状态；而在判定落定之前的最初几颗按键，仍会走原有的逐键判定。若您感受不到「判定结果被固定」所带来的差别，建议维持关闭本选项。";
+"i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.description" = "本选项仅在「启用中英混合输入回退」已开启时才有作用，且预设为关闭。\n- 启用后：中英混打模式对英数内容的判定结果会被「闩滞」住：一旦判定落定为英文，该段即立刻递交并固定判定结果，其后敲出的每一颗可列印 ASCII 字元都会立刻递交给当前的输入客体，不再累积在输入法内等待确认，直到您按下解除键为止；这让「一次打一整串英文」的体验接近英数输入模式，而不需逐段确认。\n- 解除键：Enter（解除后放行，不作拦截）、BackSpace、Delete、Esc、Option+BackSpace；进入与解除闩滞时各会显示一则约一秒半的浮动提示（不占用内文组字区，故连续打字时仍看得见）。请特别留意：BackSpace、Delete 与 Esc 只会解除闩滞，并不会送出或删除任何字元——先前的英数内容早已递交出去，输入法无从回收，故这些键并不能「撤销」您刚打的英文。\n- 不会解除闩滞的按键：键盘空白键（闩滞于英打时会即刻递交一个半形空白字元）、Tab 键与方向键（组字缓冲区为空时会直接放行给输入客体）。\n- 以下情形会自动解除闩滞、不另发提示：切换中英数模式（Shift 键或 CapsLock 键）、切换到另一个输入客体、或输入法被重新启用。\n- 请注意：本选项并不是把墨砚切换成英数模式——墨砚仍处于中文打字模式，只是中英混打的判定结果被固定住了而已。另外，「闩滞」只作用于英文，不存在「闩滞于中文」的状态；而在判定落定之前的最初几颗按键，仍会走原有的逐键判定。若您感受不到「判定结果被固定」所带来的差别，建议维持关闭本选项。";
 "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.shortTitle" = "启用中英混打模式的英数闩滞状态";
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.description" = "对敝输入法的候选字的顺序有着强烈的手动调整之需求的使用者们往往都是从倚天中文 DOS 开始积累了对候选字的直觉记忆、希望能使用这种候选字排序，故提供该选项。逐字选字模式会始终遵循该排序特性，不受该开关所影响。惟此顺序仍可被「语汇编辑器 → 候选顺序」内针对个别读音之定义覆写。";
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.shortTitle" = "对所有单汉字候选字强制施加倚天中文DOS系统排序";
@@ -453,7 +450,7 @@
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ 该功能当且仅当目前的排版字型不支援纵排标点动态显示转义的情况下才有用。一旦使用了，所有敲出去的标点都会被永久转换为静态纵排标点：哪怕当前编辑器的排版模式已经改成横排，这些已经输入的标点也都还是纵排标点字元。";
 "i18n:UserDef.kHardenVerticalPunctuations.shortTitle" = "在纵排书写时，强制转换标点为纵排形式（不推荐）";
 "i18n:UserDef.kIsDebugModeEnabled.shortTitle" = "侦错模式";
-"i18n:UserDef.kKanjiConversionPreferences.description" = "在当代繁体／康熙／JIS 之间轮替汉字转换模式。此设定仅对繁体中文输出模式有效，简体中文输出模式下不适用。「当代繁体中文」即为不转换——输出维持标准繁体中文，不套用康熙或 JIS 字形。";
+"i18n:UserDef.kKanjiConversionPreferences.description" = "在当代繁体／康熙之间轮替汉字转换模式。此设定仅对繁体中文输出模式有效，简体中文输出模式下不适用。「当代繁体中文」即为不转换——输出维持标准繁体中文，不套用康熙字形。";
 "i18n:UserDef.kKanjiConversionPreferences.shortTitle" = "汉字转换模式:";
 "i18n:UserDef.kKeepReadingUponCompositionError.shortTitle" = "允许对无效的读音使用 BackSpace 编辑";
 "i18n:UserDef.kKeyboardParser4Zhuyin.description" = "指定注音模式下的注音排列。";
@@ -494,7 +491,7 @@
 "i18n:UserDef.kReflectBPMFVSInCompositionBuffer.shortTitle" = "在组字区同步反映 ButKo BPMFVS";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.description" = "在未按住修饰键的情况下单击[符号选单键]会触发层级符号选单。启用该功能后，该符号选单将仅呈现由 `symbols.dat` 提供的内容（该档案可自行放置于使用者片语辞典目录中，需遵循酷音符号资料档案格式）。关闭该功能后，这些使用者提供的内容将改为追加至出厂符号选单根节点的末尾子节点。";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.shortTitle" = "以使用者提供的 `symbols.dat` 资料完全取代层级符号选单内容";
-"i18n:UserDef.kRespectClientAccentColor.description" = "这会使田所选字窗的高亮候选字词背景色优先改用当前接收文字输入的客体应用的强调主题色，与 macOS 内建输入法的行为一致。如果当前接收文字输入的客体应用没有专门指定强调主题色（或者系统主题色被设定为非预设值）的话，则会自动改用系统偏好设定内的系统全域强调主题色。注意：该特性在启用了 JIS / 康熙文字转换模式时不会生效。";
+"i18n:UserDef.kRespectClientAccentColor.description" = "这会使田所选字窗的高亮候选字词背景色优先改用当前接收文字输入的客体应用的强调主题色，与 macOS 内建输入法的行为一致。如果当前接收文字输入的客体应用没有专门指定强调主题色（或者系统主题色被设定为非预设值）的话，则会自动改用系统偏好设定内的系统全域强调主题色。注意：该特性在启用了康熙文字转换模式时不会生效。";
 "i18n:UserDef.kRespectClientAccentColor.shortTitle" = "遵循客体应用或系统全域的强调色偏好设定";
 "i18n:UserDef.kRomanNumeralOutputFormat.description" = "罗马数字输入模式可以在敲 [Opt]+[符号选单键] 切换输入方式时启用，支援 [1, 3999] 闭区间内的整数。输入成功或失败后，该模式会自动关闭。";
 "i18n:UserDef.kRomanNumeralOutputFormat.option.0" = "ASCII 大写";
@@ -504,11 +501,10 @@
 "i18n:UserDef.kRomanNumeralOutputFormat.shortTitle" = "罗马数字输出格式";
 "i18n:UserDef.kSecurityHardenedCompositionBuffer.description" = "这会阻止任何客体擅自存取尚未递交的组字区内容。此举也会全域启用浮动组字窗。";
 "i18n:UserDef.kSecurityHardenedCompositionBuffer.shortTitle" = "针对所有客体软体启用强化型组字区安全防护";
-"i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.description" = "仅用于以 Shift 键或 JIS 英数键切换中英文输入模式的场合。";
+"i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.description" = "仅用于以 Shift 键切换中英文输入模式的场合。";
 "i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.shortTitle" = "对所有客体应用共用中英文输入切换状态";
-"i18n:UserDef.kShiftEisuToggleOffTogetherWithCapsLock.description" = "勾选该选项后：1) [至少 macOS 12 起] Caps Lock 在关掉的时候，会连带关掉由 Shift 键 / JIS 英数键负责控制的英数模式；2) 在借由 JIS 英数键关掉其控制的英数模式的时候，也会关掉 Caps Lock。注：墨砚无法在 Caps Lock 亮灯的时候感知 Shift 键的单独敲击事件。";
-"i18n:UserDef.kShiftEisuToggleOffTogetherWithCapsLock.shortTitle" = "使「Shift 键 / JIS 英数键」英数模式的关闭状态与 Caps Lock 的关闭状态保持彼此同步";
-"i18n:UserDef.kShiftJISShinjitaiOutputEnabled.shortTitle" = "自动将繁体中文字转为日文 JIS 新字体";
+"i18n:UserDef.kShiftToggleOffTogetherWithCapsLock.description" = "勾选该选项后：1) [至少 macOS 12 起] Caps Lock 在关掉的时候，会连带关掉由 Shift 键负责控制的英数模式；2) 在借由 Shift 键关掉其控制的英数模式的时候，也会关掉 Caps Lock。注：墨砚无法在 Caps Lock 亮灯的时候感知 Shift 键的单独敲击事件。";
+"i18n:UserDef.kShiftToggleOffTogetherWithCapsLock.shortTitle" = "使 Shift 键英数模式的关闭状态与 Caps Lock 的关闭状态保持彼此同步";
 "i18n:UserDef.kShouldAutoReloadUserDataFiles.shortTitle" = "自动侦测并载入使用者片语档案变更";
 "i18n:UserDef.kShouldNotFartInLieuOfBeep.description" = "您即将取消对廉耻模式的勾选。周围的人会听到您的电脑传出放屁的声音，且您对此负全部责任。我们强烈建议您不要在任何公共场合取消对该模式的勾选。";
 "i18n:UserDef.kShouldNotFartInLieuOfBeep.shortTitle" = "廉耻模式 // 取消勾选的话，敲错字时会有异音";
@@ -516,8 +512,6 @@
 "i18n:UserDef.kShowModeDescriptionOnActivatingServer.description" = "勾选后，每次墨砚开始服务某个输入客体（例如切换到墨砚输入法、或以 Caps Lock 切回中文模式）时，会以浮动提示显示目前使用的打字模式。该提示会在 0.7 秒后自动消失。不过，有些客体软体在没有接收文字输入时也会谎报文字输入区的位置，使提示可能出现在非预期的位置。";
 "i18n:UserDef.kShowModeDescriptionOnActivatingServer.shortTitle" = "在刚刚对接输入客体时，以浮动提示提醒当前的打字模式";
 "i18n:UserDef.kShowNotificationsWhenTogglingCapsLock.shortTitle" = "以 Caps Lock 切换输入法/中英模式时显示通知";
-"i18n:UserDef.kShowNotificationsWhenTogglingEisu.description" = "☠️ 这可能会让您难以快速识别目前的 ASCII 模式开/关状态。";
-"i18n:UserDef.kShowNotificationsWhenTogglingEisu.shortTitle" = "以 JIS 英数键切换输入法/中英模式时显示通知";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.description" = "☠️ 这可能会让您难以快速识别目前的 ASCII 模式开/关状态。";
 "i18n:UserDef.kShowNotificationsWhenTogglingShift.shortTitle" = "以 Shift 切换输入法/中英模式时显示通知";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.description" = "指定空白键是呼出选字窗、插入空白字元、轮替候选字、还是将空白字元插入内文组字区。\n选择「轮替候选字」时，Shift+Space 会反向轮替。\n选择「插入空白字元（内文组字区）」时，Shift+Space 会插入全形空白。\n惟启用「中英混合输入回退」时，「插入空白字元（内文组字区）」概以「先递交当前内容、再插入空白字元」解读。\n组字区为空时，空白键一概直接送出空白字元（不因本选项而异）：「插入空白字元（内文组字区）」只在组字区已有内容时才把空白插进组字区。";
@@ -606,7 +600,7 @@
 "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle" = "半形标点模式";
 "i18n:UserDef.kUsingHotKeyInputMode.shortTitle" = "简体/繁体中文输入模式切换";
 "i18n:UserDef.kUsingHotKeyKangXi.shortTitle" = "康熙正体字模式";
-"i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "轮替汉字转换（当代繁体/康熙/JIS）";
+"i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "轮替汉字转换（当代繁体/康熙）";
 "i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle" = "轮替汉字转换";
 "i18n:UserDef.kUsingHotKeyRevLookup.shortTitle" = "注音反查";
 "i18n:UserDef.kUsingHotKeySCPC.shortTitle" = "模拟逐字选字输入";

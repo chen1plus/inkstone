@@ -310,9 +310,7 @@ public enum KeyCode: UInt16 {
   case kF3 = 99
   case kF8 = 100
   case kF9 = 101
-  case kJISAlphanumericalKey = 102
   case kF11 = 103
-  case kJISKanaSwappingKey = 104
   case kF13 = 105 // PrtSc
   case kF16 = 106
   case kF14 = 107
@@ -385,9 +383,7 @@ public enum KeyCode: UInt16 {
       case .kF3: return .f7
       case .kF8: return .f8
       case .kF9: return .f9
-      case .kJISAlphanumericalKey: return nil
       case .kF11: return .f11
-      case .kJISKanaSwappingKey: return nil
       case .kF13: return .f13
       case .kF16: return .f16
       case .kF14: return .f14

@@ -1,7 +1,7 @@
-// 墨硯輸入法配置助手 // 助手自身之介面文案（四語系）。
+// 墨硯輸入法配置助手 // 助手自身之介面文案（三語系）。
 //
 // **產品名一律取 app l10n 之全稱**（`i18n:Common.Inkstone`）：「墨硯輸入法」／「墨砚输入法」／
-// 「Inkstone」／「墨硯入力アプリ」，其後接「配置助手」——故本檔之 `app.title`、`welcome.h1`、
+// 「Inkstone」，其後接「配置助手」——故本檔之 `app.title`、`welcome.h1`、
 // `nav.confirmTitle`、`summary.defaultDescription` 皆用全稱。**唯一例外**：`summary.next3` 內
 // 所引之字串係 app 按鈕文案之逐字引用（其作「由配置助手生成的」），不得改動。
 //
@@ -15,14 +15,13 @@
 
 namespace VCA {
   /// 語系之決定序：URL `?lang=` ＞ `navigator.language` ＞ `zh-Hant`。
-  export var LANG_ORDER: string[] = ["zh-Hant", "zh-Hans", "en", "ja"];
+  export var LANG_ORDER: string[] = ["zh-Hant", "zh-Hans", "en"];
 
   /// 語言選單內之顯示名（一律以該語言自稱）。
   export var LANG_DISPLAY_NAMES: { [code: string]: string } = {
     "zh-Hant": "繁體中文",
     "zh-Hans": "简体中文",
     "en": "English",
-    "ja": "日本語",
   };
 
   /// 助手之介面文案。鍵集以 `zh-Hant` 為準，其餘語系缺鍵時回退至 `zh-Hant`，
@@ -512,166 +511,6 @@ namespace VCA {
       "value.none": "(none)",
     },
 
-    ja: {
-      // 共通
-      "app.title": "墨硯入力アプリ配置助手",
-      "app.stepCounter": "%2 ステップ中 %1 番目",
-      "link.homepage": "公式サイト",
-      "link.sponsor": "ご支援",
-      "nav.back": "＜ 戻る",
-      "nav.next": "次へ ＞",
-      "nav.finish": "完了",
-      "nav.cancel": "キャンセル",
-      "nav.toSummary": "まとめへ ＞",
-      "nav.confirmTitle": "墨硯入力アプリ配置助手を終了",
-      "nav.confirmMessage": "本当に終了しますか？これまでに回答した内容はすべて破棄されます。",
-      "nav.confirmYes": "終了する",
-      "nav.confirmNo": "回答を続ける",
-      "q.keepUnchanged": "変更しない",
-      "q.keepUnchangedNote": "推奨。墨硯内の現在の設定値をそのまま保ちます。工場出荷時の既定値：%1",
-      "q.fillRecommended": "このページの未回答項目を推奨値（または出廠時の既定値）で補う",
-      "q.fillRecommendedNote": "チェックすると、このページで推奨値があり、かつ未回答の項目も配置データに書き込まれます。",
-      "q.recommended": "推奨値：%1",
-      "q.why": "なぜこれを尋ねるのか？",
-      "q.moreInfo": "詳しい説明 →",
-      "q.range": "%1 ～ %2 を入力できます。",
-      "q.textHint": "空欄のままにすると変更しません。",
-      "q.osTooOld": "この項目には macOS %1 以上が必要です（お使いのシステムは %2）。そのため省略しました。",
-      "q.osSkipped": "お使いの macOS のバージョン（%1）に基づき、より新しいシステムを要する %2 個の項目を省略しました。",
-      "q.optionalStep": "ページごと省略可",
-
-      // 歓迎ページ
-      "welcome.h1": "墨硯入力アプリ配置助手へようこそ",
-      "welcome.p1": "墨硯の環境設定には百を超える項目があり、初めての方には優しくありません。本助手はいくつかの簡単な質問をし、それに基づいて「配置データ」をまとめます。あとはそれを墨硯に読み込むだけです。",
-      "welcome.p2": "各設問の既定の答えは「変更しない」です。回答しなかった項目を、助手が勝手に決めることはありません。ただし前提が一つあります——「開始時の設定」を適用していないことです。適用すると、それが扱う項目はすべてそれによって決まります（指名する項目には推奨値が書き込まれ、残りの項目は墨硯の出荷時の既定値に戻されます）。そのページで項目ごとに取り消すか、組全体を「適用しない（変更しない）」に切り替えれば、本項はすべての項目について成り立ちます。",
-      "welcome.p3": "本助手はすべてお使いのブラウザー内で動作します。ご入力いただいた設定を勝手にこのパソコンの外へ持ち出すことはありませんし、お使いのコンピューターの設定も読み取りません。",
-      "welcome.p4": "以前お使いだった入力方法を選ぶと、助手が「開始時の設定」をひとそろい用意します。それを適用すれば、ページごとに答えることなくそのまま配置データを生成できます。",
-      "welcome.targetVersion": "墨硯入力アプリ %1 に対応",
-      "welcome.language": "表示言語：",
-
-      // ステップの表題と導入
-      "step.background.title": "お使いだった入力環境",
-      "step.background.intro": "どちらの答えも設定は一切書き込みません。助手がご提案する開始時の設定と、以降の設問を決めるだけです。",
-      "step.starter.title": "開始時の設定",
-      "step.starter.intro": "以前お使いだった入力方法に合わせて、墨硯には先に適用しておきたい設定のひとそろいがあります。適用すればそのまま配置データを生成できますし、項目ごとに微調整を続けることもできます。",
-      "step.method.title": "入力方法",
-      "step.method.intro": "墨硯は注音による文節入力、注音の逐字選択（いわゆる「ㄅ半」）に対応しています。",
-      "step.rhythm.title": "入力のリズムと声調",
-      "step.rhythm.intro": "これらの項目は、声調・読みの自動修正・未完成の綴りを墨硯がどう扱うかを決めます。",
-      "step.keys.title": "キーの動作",
-      "step.keys.intro": "これらの項目は、Shift・空白・Tab・Enter などのキーが墨硯内で何を意味するかを決めます。",
-      "step.candidate.title": "候補ウィンドウ",
-      "step.candidate.intro": "候補ウィンドウは墨硯でもっとも目にする部分です。ここでの項目は外観と操作だけに影響し、辞書の中身には影響しません。",
-      "step.mixed.title": "中国語と英数の混在入力",
-      "step.mixed.intro": "墨硯は、入力ソースを切り替えずに、ひと続きの入力の中で中国語と英数を扱えます。",
-      "step.punctuation.title": "約物・数字・記号",
-      "step.punctuation.intro": "これらの項目は、約物の全角／半角、および数字と記号の出力方法を決めます。",
-      "step.lexicon.title": "辞書とスマート機能",
-      "step.lexicon.intro": "これらの項目は、墨硯が辞書を引く方法と、選択した候補から学習する方法を決めます。",
-      "step.notify.title": "通知とシステム連携",
-      "step.notify.intro": "これらの項目は、墨硯が画面に表示する通知と、システムの他の部分との連携を決めます。",
-      "step.advanced.title": "詳細項目",
-      "step.advanced.intro": "これらの項目は、多くがトラブルシューティングや特殊な客体アプリに関係します。問題がなければページごと省略して構いません。",
-      "step.summary.title": "まとめと生成",
-      "step.summary.intro": "以下の内容を確認してから、配置データを生成してください。",
-
-      // 左側の余白欄に表示する、このページの役割（`left.<stepId>`）
-      "left.welcome": "本助手の目的と流れ",
-      "left.background": "ご提案内容と以降の設問",
-      "left.starter": "先に適用、または省略",
-      "left.method": "入力方法まわりの設定",
-      "left.rhythm": "声調と入力のリズム",
-      "left.keys": "キーの意味づけ",
-      "left.candidate": "候補ウィンドウの外観と操作",
-      "left.mixed": "中国語と英数の混在入力",
-      "left.punctuation": "約物・数字・記号",
-      "left.lexicon": "辞書の参照と学習",
-      "left.notify": "通知とシステム連携",
-      "left.advanced": "トラブルシューティング",
-      "left.summary": "内容の確認と配置データの生成",
-
-      // 独自の設問：以前の入力方法
-      "origin.title": "以前はどの入力方法をお使いでしたか？",
-      "origin.intro": "ここに無い入力方法をお使いだった場合は「まったくの初心者です」を選んでください。",
-      "origin.opt.macoszhuyin": "macOS 内蔵注音（10.6 Snow Leopard 以降）",
-      "origin.opt.msnewphonetic": "Microsoft New Phonetic（Windows）",
-      "origin.opt.kimo": "Yahoo! 奇摩輸入法",
-      "origin.opt.mcbpmf": "小麥注音",
-      "origin.opt.ov": "OpenVanilla",
-      "origin.opt.hanin": "漢音輸入法",
-      "origin.opt.goingime": "自然輸入法",
-      "origin.opt.asus": "ASUS",
-      "origin.opt.rimezhuyin": "Rime 注音／Sogou 注音／超注音",
-      "origin.opt.newbie": "まったくの初心者です",
-
-      // 独自の設問：入力方法
-      "typing.title": "主にどの方法で入力しますか？",
-      "typing.intro": "これは助手がご提案する開始時の設定と、以降に尋ねる項目を決めるだけで、それ自体は何も書き込みません。",
-      "origin.note.macoszhuyin": "墨硯の既定値は macOS 10.9 以降の内蔵注音の習慣（声調キーによる読みの上書き、選択カーソルを語句の前方に置く等）に合わせてあります。多くの場合、設定を変える必要はありません——そのまま「次へ」を押してください。",
-      "typing.opt.zhuyin": "注音で文節入力（まとめて打ってから選ぶ）",
-      "typing.opt.zhuyinmix": "注音で文節入力＋中国語と英数の混在入力",
-      "typing.opt.scpc": "注音で漢字１つずつ全候補選択（ETen DOS 中国語漢字システムの「ㄅ半」派）",
-      "typing.opt.unsure": "未定／その他",
-
-      // 独自の設問：候補ウィンドウのフォント
-
-      // 開始時の設定
-      "starter.title": "この開始時の設定を適用しますか？",
-      "starter.intro": "適用の可否はほかの項目に影響しません。適用しない項目は現在の設定のままです。",
-      "starter.opt.off": "適用しない（変更しない）",
-      "starter.opt.on": "この開始時の設定を適用する",
-      "starter.lead": "以前は「%1」をお使いでした。以下が墨硯のご提案する開始時の設定です。",
-      "starter.leadUnknown": "以下が墨硯のご提案する開始時の設定です。",
-      "starter.empty": "墨硯の出荷時の既定値がすでに以前の習慣に沿っているため、この設定が指名する項目はありません（以下は項目ごとに既定値へ戻すかどうかを選べます）。",
-      "starter.namedNoteOff": "この設定が指名する項目のうち %1 項目を外しました。それらはそのままとなり、墨硯の現在の設定が維持されます。",
-      "starter.namedTitle": "この設定が指名する項目（全 %1 項目）",
-      "starter.resetTitle": "墨硯の出荷時の既定値に戻す項目（全 %1 項目）",
-      "starter.undoHint": "適用後も項目ごとに「変更しない」へ戻せます。適用を取り消せばひとそろい撤回されます。",
-      "starter.resetNoteOn": "上記はいずれもこの設定が特に指定しない項目ですが、墨硯の出荷時の既定値も併せて書き込みます——同じパソコンで他の方が別の配置を適用していても、この設定どおりの状態になるようにするためです。不要な項目はチェックを外してください。",
-      "starter.resetNoteOff": "%1 項目の既定値への回帰を外しました。他の方（または以前のご自身）が適用した配置が、それらの項目に残っている可能性があります。",
-      "starter.resetUncheckAll": "すべてチェックを外す",
-      "starter.resetCheckAll": "すべてチェックする",
-      "starter.noteExpress": "ほとんどの方はここまでで十分です。適用したうえで「次へ」を押せば、そのまままとめへ進んで配置データを生成できます——以降の項目別の設問は、より細かく調整したい場合だけお答えください。",
-      "starter.noteDetail": "ご注意：以降の設問に答えずとも、「まとめへ」を押せばいつでも配置データを生成できます。",
-      "starter.express": "開始時の設定だけを適用し、以降の項目別の設問を飛ばしてまとめへ進む",
-      "starter.expressNote": "チェックを外すと、以降の項目別の設問が続きます（各項目は変更しないままでも構いません）。",
-
-      // まとめページ
-      "summary.h1": "まとめと生成",
-      "summary.lead": "以下が配置データに書き込まれる内容です。ここに無い項目は、現在の設定のまま変更されません。",
-      "summary.empty": "まだ何も回答していません。空の配置データを生成することも、「＜ 戻る」で回答を続けることもできます。",
-      "summary.tableKey": "環境設定の項目",
-      "summary.tableValue": "書き込む値",
-      "summary.count": "全 %1 項目。",
-      "summary.metaTitle": "配置の名前：",
-      "summary.metaDescription": "この配置の目的（墨硯の読み込み確認に表示されます）：",
-      "summary.defaultTitle": "独自の配置",
-      "summary.starterTitle": "%1の開始時の設定",
-      "summary.defaultDescription": "墨硯入力アプリ配置助手が生成しました。",
-      "summary.copy": "配置データをコピー",
-      "summary.download": "配置ファイルをダウンロード",
-      "summary.copied": "クリップボードにコピーしました。",
-      "summary.copyManual": "お使いのブラウザーは自動コピーに対応していません。下のテキスト領域内で Command+A を押して全選択し、Command+C でコピーしてください。",
-      "summary.copyFailed": "自動コピーに失敗しました。下のテキスト領域内で Command+A を押して全選択し、Command+C でコピーしてください。",
-      "summary.showJson": "配置データ（JSON）を表示",
-      "summary.hideJson": "配置データ（JSON）を隠す",
-      "summary.next": "次にすること",
-      "summary.next1": "①「配置データをコピー」を押します。",
-      "summary.next2": "②「墨硯 環境設定 → 一般設定」を開きます。",
-      "summary.next3": "③「（配置助手が生成した）配置データをクリップボードから読み込む」を押し、一覧を確認してから「適用」を押します。",
-      "summary.downloadHint": "ダウンロードした配置ファイルは、「墨硯 環境設定 → 開発道場」の読み込み領域にドラッグしても構いません。",
-      "summary.disclaimer": "ここにあるのは任意の出発点であり、必須ではありません。変更は環境設定に書き込まれるだけで、いつでも墨硯の環境設定内で元に戻せます。",
-      "summary.starterScope": "上記の各項目はこの配置が決定します。指名されていない項目は墨硯の出荷時の既定値に戻るため、他の方（または以前のご自身）が適用した配置は残りません。",
-      "summary.starterScopeOff": "この配置は回答された項目のみを書き込みます。指名されていない項目はそのままです——他の方が以前に適用した配置が残っている可能性があります。",
-      "summary.starterScopePartial": "上記のうち %1 項目について既定値への回帰を外しました。それらはそのままのため、他の方が以前に適用した配置が残っている可能性があります。",
-      "summary.starterNamedExcluded": "指名項目のうち %1 項目を外しました——それらはそのままとなり、墨硯の現在の設定が維持されます。",
-      "summary.defaultsNote": "「変更しない」項目は書き込まれません。ごく一部の項目（文字サイズなど）は読み込み後に墨硯側で補正されます。一部の変更は、次に輸入法を有効にしたときから有効になります。",
-
-      // 値の整形
-      "value.on": "有効",
-      "value.off": "無効",
-      "value.none": "（なし）",
-    },
   };
 
   /// 現行之介面語言。
@@ -687,7 +526,6 @@ namespace VCA {
     if (lowered === "zh-hans" || lowered === "zh-cn" || lowered === "zh-sg") {
       return "zh-Hans";
     }
-    if (lowered.indexOf("ja") === 0) return "ja";
     if (lowered.indexOf("en") === 0) return "en";
     return null;
   }

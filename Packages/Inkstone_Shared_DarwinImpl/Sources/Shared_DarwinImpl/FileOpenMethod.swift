@@ -23,12 +23,6 @@ public enum FileOpenMethod: String {
     )
     guard let tag = tag else { return englishFallback }
     switch tag.prefix(2) {
-    case "ja":
-      switch self {
-      case .finder: return "Finder"
-      case .textEdit: return "テキストエディット"
-      case .safari: return "Safari"
-      }
     case "zh" where tag.hasSuffix("-cn") || tag.hasSuffix("-hans"):
       switch self {
       case .finder: return "访达"

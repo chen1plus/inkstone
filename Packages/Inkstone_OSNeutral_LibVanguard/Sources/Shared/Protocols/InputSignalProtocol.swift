@@ -18,8 +18,6 @@ public protocol InputSignalProtocol {
   var isInvalid: Bool { get }
   var isKeyCodeBlacklisted: Bool { get }
   var isReservedKey: Bool { get }
-  var isJISAlphanumericalKey: Bool { get }
-  var isJISKanaSwappingKey: Bool { get }
   var isNumericPadKey: Bool { get }
   var isMainAreaNumKey: Bool { get }
   var isShiftHeld: Bool { get }
@@ -97,14 +95,6 @@ extension InputSignalProtocol {
   }
 
   // MARK: KeyCode queries
-
-  public var isJISAlphanumericalKey: Bool {
-    KeyCode(rawValue: keyCode) == KeyCode.kJISAlphanumericalKey
-  }
-
-  public var isJISKanaSwappingKey: Bool {
-    KeyCode(rawValue: keyCode) == KeyCode.kJISKanaSwappingKey
-  }
 
   public var isNumericPadKey: Bool { arrNumpadKeyCodes.contains(keyCode) }
 

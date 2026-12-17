@@ -40,7 +40,6 @@ public protocol PrefMgrProtocol {
   var alphanumericalKeyboardLayout: String { get set }
   var showModeDescriptionOnActivatingServer: Bool { get set }
   var showNotificationsWhenTogglingCapsLock: Bool { get set }
-  var showNotificationsWhenTogglingEisu: Bool { get set }
   var showNotificationsWhenTogglingShift: Bool { get set }
   var specifiedNotifyUIColorScheme: Int { get set }
   var candidateListTextSize: Int { get set }
@@ -69,7 +68,7 @@ public protocol PrefMgrProtocol {
   var keepReadingUponCompositionError: Bool { get set }
   var upperCaseLetterKeyBehavior: Int { get set }
   var numPadCharInputBehavior: Int { get set }
-  var shiftEisuToggleOffTogetherWithCapsLock: Bool { get set }
+  var shiftToggleOffTogetherWithCapsLock: Bool { get set }
   var bypassNonAppleCapsLockHandling: Bool { get set }
   var togglingAlphanumericalModeWithLShift: Bool { get set }
   var togglingAlphanumericalModeWithRShift: Bool { get set }

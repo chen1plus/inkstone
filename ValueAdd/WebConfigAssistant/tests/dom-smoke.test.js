@@ -139,7 +139,6 @@ test('冒煙：按鈕列兩連結之字面逐語系本地化', function () {
     'zh-Hant': ['官網', '贊助'],
     'zh-Hans': ['官网', '赞助'],
     'en': ['Website', 'Sponsor'],
-    'ja': ['公式サイト', 'ご支援'],
   };
   const seen = [];
   for (const lang of Object.keys(expected)) {
@@ -153,7 +152,7 @@ test('冒煙：按鈕列兩連結之字面逐語系本地化', function () {
     seen.push(labels.join('|'));
   }
   assert.strictEqual(new Set(seen).size, Object.keys(expected).length,
-    '四語系之字面應兩兩不同（否則即未本地化）');
+    '三語系之字面應兩兩不同（否則即未本地化）');
 });
 
 test('冒煙：左側水印區之第三行說明當前頁面之職能', function () {
@@ -1123,7 +1122,7 @@ test('冒煙：首頁之隱私說明（不得再稱「不會連網」）', funct
   assert.ok(welcome.indexOf('不會擅自將您填入的偏好帶離這台電腦') >= 0,
     '應明示「不擅自把偏好帶離本機」：' + welcome.slice(0, 300));
   assert.strictEqual(welcome.indexOf('不會連網'), -1, '不得再出現「不會連網」之說法');
-  // 四語系皆不得再有「連網／goes online／ネットワークにも接続」之舊說法。
+  // 三語系皆不得再有「連網／goes online」之舊說法。
   for (const lang of VCA.LANG_ORDER) {
     const text = VCA.UI_STRINGS[lang]['welcome.p3'];
     assert.ok(text.indexOf('連網') < 0 && text.indexOf('连网') < 0 &&

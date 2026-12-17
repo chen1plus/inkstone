@@ -45,7 +45,7 @@ These shortcuts are for toggling certain function modes. You can disable these s
 | Shortcuts | Function Modes |
 |-:|-|
 | ⌃⇧⌘ P | Per-character selection mode (i.e. SCPC mode). |
-| ⌃⇧⌘ K | Revolve Kanji Conversion (Modern Trad. / KangXi / JIS; only effective in Traditional Chinese output mode). |
+| ⌃⇧⌘ K | Revolve Kanji Conversion (Modern Trad. / KangXi; only effective in Traditional Chinese output mode). |
 | ⌃⇧⌘ O | Associated phrases mode (only usable in SCPC mode). |
 | ⌃⇧⌘ L | CNS+GBEX mode (some candidates will be shown as blanks unless you install CNS / GBEX fonts separately). |
 | ⌃⇧⌘ H | Half-width punctuation mode. |
@@ -60,7 +60,6 @@ These shortcuts are available for serving basic typing functions:
 | ⇧⏎ | Commit everything first, then attempt to call associated phrases using the front node data. | This won't work with SCPC mode which calls associated phrases in a different way. |
 | ⌥⇧⏎ | Commit everything in the inline composition buffer with all chars separated by an ASCII space. | Requiring that ICB is not empty. |
 | ⌥→<br />⌥← | Push cursor forward by node.<br />Pull cursor back by node. | Requiring that ICB is not empty;<br />⌥→ / ⌥← when horizontal typing, ⌥↓ / ⌥↑ when vertical typing. |
-| JIS Eisu | Toggling Alphanumerical Input Mode. | Only JIS keyboard has this key. |
 | ⇧↑<br />⇧↓ | Revolve candidates clockwise.<br />Revolve candidates counter-clockwise. | Requiring that ICB is not empty. |
 | ⌃⌘]<br />⌃⌘[ | Revolve candidates clockwise.<br />Revolve candidates counter-clockwise. | Requiring that ICB is not empty. |
 | ☰<br />⇧☰ | Revolve candidates clockwise.<br />Revolve candidates counter-clockwise. | Requiring that ICB is not empty. |

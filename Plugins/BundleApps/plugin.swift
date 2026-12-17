@@ -203,7 +203,7 @@ extension BundleAppsPlugin {
     }
 
     // ── Localization directories ──
-    for lproj in ["Base.lproj", "en.lproj", "ja.lproj", "zh-Hans.lproj", "zh-Hant.lproj"] {
+    for lproj in ["Base.lproj", "en.lproj", "zh-Hans.lproj", "zh-Hant.lproj"] {
       let src = srcRes.appending(path: lproj)
       if fm.fileExists(atPath: src.path) {
         try fm.copyItem(at: src, to: resources.appending(path: lproj))

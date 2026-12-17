@@ -343,7 +343,7 @@ extension TDK4AppKit {
     ///    and "Inkstone-CHT" input sources in System Preferences / Settings.
     /// 4) Type Zhuyin "ej3" (ㄍㄨˇ).
     ///    using both "Inkstone-CHS" and "Inkstone-CHT", and check the candidate window by pressing SPACE key.
-    /// 5) Do NOT enable either KangXi conversion mode nor JIS conversion mode. They are disabled by default.
+    /// 5) Do NOT enable KangXi conversion mode. It is disabled by default.
     /// 6) Expecting the glyph differences of the candidate "骨" between PingFang SC and PingFang TC when rendering
     ///    the candidate window in different "Inkstone-CHS" and "Inkstone-CHT" input modes.
     func phraseFont(size: CGFloat? = nil) -> NSFont {

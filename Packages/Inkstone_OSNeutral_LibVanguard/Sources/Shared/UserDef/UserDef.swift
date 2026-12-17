@@ -58,7 +58,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kAlphanumericalKeyboardLayout = "AlphanumericalKeyboardLayout"
   case kShowModeDescriptionOnActivatingServer = "ShowModeDescriptionOnActivatingServer"
   case kShowNotificationsWhenTogglingCapsLock = "ShowNotificationsWhenTogglingCapsLock"
-  case kShowNotificationsWhenTogglingEisu = "ShowNotificationsWhenTogglingEisu"
   case kShowNotificationsWhenTogglingShift = "ShowNotificationsWhenTogglingShift"
   case kSpecifiedNotifyUIColorScheme = "OverrideNotifyUIColorScheme"
   case kCandidateListTextSize = "CandidateListTextSize"
@@ -108,7 +107,7 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kAlsoConfirmAssociatedCandidatesByEnter = "AlsoConfirmAssociatedCandidatesByEnter"
   case kKeepReadingUponCompositionError = "KeepReadingUponCompositionError"
   case kBypassNonAppleCapsLockHandling = "BypassNonAppleCapsLockHandling"
-  case kShiftEisuToggleOffTogetherWithCapsLock = "ShiftEisuToggleOffTogetherWithCapsLock"
+  case kShiftToggleOffTogetherWithCapsLock = "ShiftToggleOffTogetherWithCapsLock"
   case kTogglingAlphanumericalModeWithLShift = "TogglingAlphanumericalModeWithLShift"
   case kTogglingAlphanumericalModeWithRShift = "TogglingAlphanumericalModeWithRShift"
   case kUpperCaseLetterKeyBehavior = "UpperCaseLetterKeyBehavior"
@@ -602,8 +601,8 @@ extension UserDef {
       // 注音 parser 的值域。
       0 ... 10
     case .kKanjiConversionPreferences:
-      // 0 是不轉換，1 是康熙，2 是 JIS。
-      0 ... 2
+      // 0 是不轉換，1 是康熙。
+      0 ... 1
     case .kSpecifyIntonationKeyBehavior: 0 ... 2
     case .kSpecifyShiftBackSpaceKeyBehavior: 0 ... 2
     case .kUpperCaseLetterKeyBehavior: 0 ... 4
@@ -708,7 +707,6 @@ extension UserDef {
     case .kAlphanumericalKeyboardLayout: return .string(Self.kDefaultAlphanumericalKeyboardLayout)
     case .kShowModeDescriptionOnActivatingServer: return .bool(false)
     case .kShowNotificationsWhenTogglingCapsLock: return .bool(true)
-    case .kShowNotificationsWhenTogglingEisu: return .bool(true)
     case .kShowNotificationsWhenTogglingShift: return .bool(true)
     case .kSpecifiedNotifyUIColorScheme: return .integer(0)
     case .kCandidateListTextSize: return .integer(16)
@@ -758,7 +756,7 @@ extension UserDef {
     case .kAlsoConfirmAssociatedCandidatesByEnter: return .bool(false)
     case .kKeepReadingUponCompositionError: return .bool(false)
     case .kBypassNonAppleCapsLockHandling: return .bool(false)
-    case .kShiftEisuToggleOffTogetherWithCapsLock: return .bool(true)
+    case .kShiftToggleOffTogetherWithCapsLock: return .bool(true)
     case .kTogglingAlphanumericalModeWithLShift: return .bool(true)
     case .kTogglingAlphanumericalModeWithRShift: return .bool(true)
     case .kUpperCaseLetterKeyBehavior: return .integer(0)
@@ -890,7 +888,6 @@ extension UserDef {
         options: [
           0: "i18n:KanjiConversionMode.ModernTrad",
           1: "i18n:KanjiConversionMode.KangXi",
-          2: "i18n:KanjiConversionMode.JIS",
         ]
       )
     case .kKeyboardParser4Zhuyin: return .init(
@@ -914,11 +911,6 @@ extension UserDef {
         userDef: self,
         shortTitle: "i18n:UserDef.kShowNotificationsWhenTogglingCapsLock.shortTitle",
         minimumOS: 12
-      )
-    case .kShowNotificationsWhenTogglingEisu: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kShowNotificationsWhenTogglingEisu.shortTitle",
-        description: "i18n:UserDef.kShowNotificationsWhenTogglingEisu.description"
       )
     case .kShowNotificationsWhenTogglingShift: return .init(
         userDef: self,
@@ -1219,10 +1211,10 @@ extension UserDef {
         description: "i18n:UserDef.kBypassNonAppleCapsLockHandling.description",
         minimumOS: 10.15
       )
-    case .kShiftEisuToggleOffTogetherWithCapsLock: return .init(
+    case .kShiftToggleOffTogetherWithCapsLock: return .init(
         userDef: self,
-        shortTitle: "i18n:UserDef.kShiftEisuToggleOffTogetherWithCapsLock.shortTitle",
-        description: "i18n:UserDef.kShiftEisuToggleOffTogetherWithCapsLock.description",
+        shortTitle: "i18n:UserDef.kShiftToggleOffTogetherWithCapsLock.shortTitle",
+        description: "i18n:UserDef.kShiftToggleOffTogetherWithCapsLock.description",
         minimumOS: 10.15
       )
     case .kTogglingAlphanumericalModeWithLShift: return .init(

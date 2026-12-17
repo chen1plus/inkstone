@@ -13,7 +13,6 @@
         Section {
           UserDef.kSpecifiedNotifyUIColorScheme.renderUI()
           UserDef.kShowNotificationsWhenTogglingCapsLock.renderUI()
-          UserDef.kShowNotificationsWhenTogglingEisu.renderUI()
           UserDef.kShowNotificationsWhenTogglingShift.renderUI()
           UserDef.kAlwaysShowTooltipTextsHorizontally.renderUI()
             .disabled(Bundle.main.preferredLocalizations[0] == "en")
@@ -90,7 +89,7 @@
                 + Text("i18n:settings.shiftKeyASCIITogle.description".i18n)
             }.settingsDescription()
           }
-          UserDef.kShiftEisuToggleOffTogetherWithCapsLock.renderUI()
+          UserDef.kShiftToggleOffTogetherWithCapsLock.renderUI()
         }
 
         Section {
@@ -127,4 +126,3 @@
       VwrSettingsPaneBehavior()
     }
   }
-

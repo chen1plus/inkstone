@@ -235,7 +235,6 @@ localize_title() {
 }
 
 localize_title "en.lproj" "Inkstone Input Method"
-localize_title "ja.lproj" "墨硯入力アプリ"
 localize_title "zh-Hans.lproj" "墨砚输入法"
 localize_title "zh-Hans-CN.lproj" "墨砚输入法"
 localize_title "zh-Hant.lproj" "墨硯輸入法"
@@ -255,19 +254,16 @@ localize_resource() {
 localize_resource "pkgTextWarning-ENU.txt" "en.lproj" "welcome.txt"
 localize_resource "pkgTextWarning-CHT.txt" "zh-Hant.lproj" "welcome.txt"
 localize_resource "pkgTextWarning-CHS.txt" "zh-Hans.lproj" "welcome.txt"
-localize_resource "pkgTextWarning-JPN.txt" "ja.lproj" "welcome.txt"
 
 localize_resource "pkgTextSuccessful-ENU.rtf" "en.lproj" "conclusion.rtf"
 localize_resource "pkgTextSuccessful-CHT.rtf" "zh-Hant.lproj" "conclusion.rtf"
 localize_resource "pkgTextSuccessful-CHS.rtf" "zh-Hans.lproj" "conclusion.rtf"
-localize_resource "pkgTextSuccessful-JPN.rtf" "ja.lproj" "conclusion.rtf"
 
 # License texts live at the repo root (LICENSE.txt) and in Licenses/;
 # localize_resource prefixes ASSETS_DIR, so step out of it with ../..
 localize_resource "../../LICENSE.txt" "en.lproj" "license.txt"
 localize_resource "../../Licenses/LICENSE-CHT.txt" "zh-Hant.lproj" "license.txt"
 localize_resource "../../Licenses/LICENSE-CHS.txt" "zh-Hans.lproj" "license.txt"
-localize_resource "../../Licenses/LICENSE-JPN.txt" "ja.lproj" "license.txt"
 
 # Unlocalized background images.
 if [ -f "${ASSETS_DIR}/InstallerBg.png" ]; then

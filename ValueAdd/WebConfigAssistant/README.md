@@ -49,7 +49,7 @@
 - **逐項頁**：每題之預設狀態為「維持不變」（＝不輸出該鍵），題下標示推薦值（若有）。每頁另有「以推薦值（或出廠預設值）補齊本頁未答之項目」開關——這是**逐頁、明示**的動作：只補上本頁尚未表態的鍵，不動已作答者。「維持不變」之註記亦會標明該鍵的出廠預設值。
 - **摘要頁**：列出將寫入的鍵與值（值一律以題目自身的選項標籤呈現）、可編輯配置包之標題與說明、提供複製與下載；剪貼簿不可用時可展開 JSON 內文自行複製。
 - **導覽**：底部「上一步／下一步／取消」；「跳到摘要 ＞」鈕自起始配置頁起、距摘要還有兩頁以上時才會出現（只差一頁者，按「下一步」即是）。鍵盤：`Alt+←` 上一步、`Enter` 下一步。
-- **深層連結**（URL 參數）：`?lang=zh-Hant|zh-Hans|en|ja` 指定語言、`?express=0` 直接進逐項路線、`?step=N` 直接跳到第 N 步。
+- **深層連結**（URL 參數）：`?lang=zh-Hant|zh-Hans|en` 指定語言、`?express=0` 直接進逐項路線、`?step=N` 直接跳到第 N 步。
 
 ## 三、取得 `tsc`（唯一之外部相依）
 
@@ -139,7 +139,7 @@ make audit    # 提交前總檢
 
 1. 先確認該鍵**已於設定介面曝露**；若否，先在 Swift 側曝露它，再跑 `make surface` 更新 `assets/settings-surface.json`。
 2. 於 `src/questions.ts` 登錄題目（分頁、分支、推薦值；推薦值須有依據）。
-3. 新文案於 `src/i18n.ts` 之四語系補齊（偏好標籤本身不在此——見第 7 條）。
+3. 新文案於 `src/i18n.ts` 之三語系補齊（偏好標籤本身不在此——見第 7 條）。
 4. `make test`；若改動影響契約樣本（推薦值、題庫涵蓋、起始配置），跑 `make fixtures` 後提交——`make audit` 會驗證一致性。
 
 ## 六、專案結構與建置鏈
@@ -157,7 +157,7 @@ ValueAdd/WebConfigAssistant/
 ├── src/                     ← TypeScript 原始碼（全域 script、namespace VCA）
 │   ├── globals.ts           ← 建置期注入之全域值（型別宣告）
 │   ├── model.ts             ← 資料模型（與後設資料對位）
-│   ├── i18n.ts              ← 助手之介面文案（zh-Hant／zh-Hans／en／ja）
+│   ├── i18n.ts              ← 助手之介面文案（zh-Hant／zh-Hans／en）
 │   ├── schema.ts            ← 後設資料查詢、型別正規化、前端先驗
 │   ├── questions.ts         ← 題庫（分頁、排序、分支、推薦值）
 │   ├── starter.ts           ← 起始配置（封閉鍵全集）
@@ -170,7 +170,7 @@ ValueAdd/WebConfigAssistant/
 │   ├── core-loader.js       ← 載入 dist/core.js（無 DOM 之純邏輯）
 │   ├── dom-shim.js          ← 極簡 DOM 替身
 │   ├── metadata.test.js     ← 後設資料之契約與不變式
-│   ├── i18n.test.js         ← 四語系完整性、佔位符一致、簡繁用詞紀律
+│   ├── i18n.test.js         ← 三語系完整性、佔位符一致、簡繁用詞紀律
 │   ├── questions.test.js    ← 題庫完整性、值域、分支、頁序、起始配置
 │   ├── preset.test.js       ← 配置包之稀疏／型別／黑名單／鍵序
 │   ├── dom-smoke.test.js    ← 以 DOM 替身驅動完整產物之端到端冒煙
@@ -233,20 +233,20 @@ osascript -l JavaScript tools/host/run.js --tests
 
 ## 七、資料之防漂移與契約測試
 
-助手需要知道墨硯全部偏好鍵之名稱、型別、值域、預設值與四語系標籤——這些**一律不手抄**，且以機器守住漂移。
+助手需要知道墨硯全部偏好鍵之名稱、型別、值域、預設值與三語系標籤——這些**一律不手抄**，且以機器守住漂移。
 
-- **後設資料（`assets/userdef-metadata.json`）**：由墨硯自己導出（`InkstoneSharedCLI dump-userdef-metadata`；四語系之 `.strings` ＋ 兩個 `--extra-label-prefix`，用以收錄「不在 `UserDef` 命名空間內、但助手也需要」之既有 i18n 標籤——如注音排列之選單名稱）。`make metadata` 重新導出並與入庫版**逐位元組**比對，有差即失敗；`make metadata-update` 更新入庫版；`make metadata-audit` 以 `--strict` 稽核缺鍵與真欠譯。建置一律只走本倉內那份 `Packages/Inkstone_OSNeutral_LibVanguard`，不跨倉。
+- **後設資料（`assets/userdef-metadata.json`）**：由墨硯自己導出（`InkstoneSharedCLI dump-userdef-metadata`；三語系之 `.strings` ＋ 兩個 `--extra-label-prefix`，用以收錄「不在 `UserDef` 命名空間內、但助手也需要」之既有 i18n 標籤——如注音排列之選單名稱）。`make metadata` 重新導出並與入庫版**逐位元組**比對，有差即失敗；`make metadata-update` 更新入庫版；`make metadata-audit` 以 `--strict` 稽核缺鍵與真欠譯。建置一律只走本倉內那份 `Packages/Inkstone_OSNeutral_LibVanguard`，不跨倉。
 - **設定介面曝露面（`assets/settings-surface.json`）**：由 `tools/settings-surface.js` 掃描 `SettingsUI`／`SettingsCocoa` 之源碼生成（另含注音排列之順序、標籤與分組——皆取自 app 源碼，助手不手抄）。`make surface` 更新、`make surface-check` 防漂移。
 - **契約樣本（`tests/fixtures/*.json`）**：由 `tools/fixtures.js` 以助手自己的核心邏輯（`dist/core.js`）實際生成，故樣本恆等於助手之真實產物（手抄必然漂移）。`make fixtures` 更新、`make fixtures-check` 防漂移。Swift 側之契約測試 `Packages/Inkstone_SettingsUI/Tests/SettingsUITests/AssistantContractTests.swift` 讀取這批樣本，斷言「墨硯一概收得下、且不含黑名單鍵」——助手一旦產出墨硯不收的包，Swift 側測試即紅。該測試只做純查詢（`UserDef.destructureExchange(_:)` ＋ `UserDef.diffAgainstCurrent(_:)`），不呼叫 `importFromExchangeJSON(_:)`；其 fixture 之定位以 `#filePath` 為錨，故無須改動任何 `Package.swift`。
 - **版本（`version.txt`）**：助手適配之輸入法版本（`key=value` 形制），於首頁顯示為「適配墨硯輸入法 〈版本〉 (〈build〉)」。倉庫側之 SSOT 是倉根 `Release-Version.plist`；`make version-check` 比對兩者。發版時由 `Scripts/inkstone-update.swift` 一併更新 `version.txt`（並有驗收；沒寫入即發版流程中止）——平時無須手改。
 
 ## 八、語言與文案
 
-- 四語系：`zh-Hant`／`zh-Hans`／`en`／`ja`。語言決定序：URL `?lang=` ＞ `navigator.language` ＞ `zh-Hant`；切換語言**不重置**答案。
-- 助手自身的介面文案（步驟標題、按鈕、摘要……）為手寫之四語系表，置於 `src/i18n.ts`（缺鍵時回退 `zh-Hant`；完整性由 `tests/i18n.test.js` 守住）。偏好選項之標題與說明則**一律來自墨硯已翻譯好的 `.strings`**（經後設資料導出）。
+- 三語系：`zh-Hant`／`zh-Hans`／`en`。語言決定序：URL `?lang=` ＞ `navigator.language` ＞ `zh-Hant`；切換語言**不重置**答案。
+- 助手自身的介面文案（步驟標題、按鈕、摘要……）為手寫之三語系表，置於 `src/i18n.ts`（缺鍵時回退 `zh-Hant`；完整性由 `tests/i18n.test.js` 守住）。偏好選項之標題與說明則**一律來自墨硯已翻譯好的 `.strings`**（經後設資料導出）。
 - `zh-Hant` 之語言名一律作「繁體中文」（不用「正體中文」）。
 - `zh-Hans` 一律為「臺灣華語、簡體字形」（zh-Hans-TW）：只簡化字形，**不得改用大陸用語**——剪贴簿 ≠ 剪贴板、汇入 ≠ 导入、设定 ≠ 设置、资料 ≠ 数据、视窗 ≠ 窗口、软体 ≠ 软件、拷贝 ≠ 复制、使用者 ≠ 用户……此紀律由 `tests/i18n.test.js` 以禁用詞表守住。
-- 產品名一律取 app l10n 之全稱（墨硯輸入法配置助手／墨砚输入法配置助手／Inkstone Configuration Assistant／墨硯入力アプリ配置助手）。若文稿中逐字引用 app 按鈕文案（如摘要頁之「由配置助手生成的」），不得逕改措辭。
+- 產品名一律取 app l10n 之全稱（墨硯輸入法配置助手／墨砚输入法配置助手／Inkstone Configuration Assistant）。若文稿中逐字引用 app 按鈕文案（如摘要頁之「由配置助手生成的」），不得逕改措辭。
 
 ## 九、目標環境與相容性
 

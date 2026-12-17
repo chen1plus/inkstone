@@ -278,5 +278,5 @@ public enum Shared {
   }
 
   // Supported locales.
-  public static let arrSupportedLocales: [String] = ["en", "zh-Hant", "zh-Hans", "ja"]
+  public static let arrSupportedLocales: [String] = ["en", "zh-Hant", "zh-Hans"]
 }

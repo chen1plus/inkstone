@@ -58,7 +58,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _alphanumericalKeyboardLayout.store = store
     _showModeDescriptionOnActivatingServer.store = store
     _showNotificationsWhenTogglingCapsLock.store = store
-    _showNotificationsWhenTogglingEisu.store = store
     _showNotificationsWhenTogglingShift.store = store
     _specifiedNotifyUIColorScheme.store = store
     _alwaysExpandCandidateWindow.store = store
@@ -84,7 +83,7 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _keepReadingUponCompositionError.store = store
     _upperCaseLetterKeyBehavior.store = store
     _numPadCharInputBehavior.store = store
-    _shiftEisuToggleOffTogetherWithCapsLock.store = store
+    _shiftToggleOffTogetherWithCapsLock.store = store
     _bypassNonAppleCapsLockHandling.store = store
     _consolidateContextOnCandidateSelection.store = store
     _preferredRevolverForceLevel.store = store
@@ -268,9 +267,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kShowNotificationsWhenTogglingCapsLock)
   public var showNotificationsWhenTogglingCapsLock: Bool
 
-  @AppProperty(userDef: .kShowNotificationsWhenTogglingEisu)
-  public var showNotificationsWhenTogglingEisu: Bool
-
   @AppProperty(userDef: .kShowNotificationsWhenTogglingShift)
   public var showNotificationsWhenTogglingShift: Bool
 
@@ -346,8 +342,8 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kNumPadCharInputBehavior)
   public var numPadCharInputBehavior: Int
 
-  @AppProperty(userDef: .kShiftEisuToggleOffTogetherWithCapsLock)
-  public var shiftEisuToggleOffTogetherWithCapsLock: Bool
+  @AppProperty(userDef: .kShiftToggleOffTogetherWithCapsLock)
+  public var shiftToggleOffTogetherWithCapsLock: Bool
 
   @AppProperty(userDef: .kBypassNonAppleCapsLockHandling)
   public var bypassNonAppleCapsLockHandling: Bool
@@ -598,8 +594,8 @@ extension PrefMgr {
     if KeyboardParser(rawValue: keyboardParser4Zhuyin) == nil {
       keyboardParser4Zhuyin = 0
     }
-    // 漢字轉換（當代繁體/康熙/JIS）的枚舉值糾錯。
-    if ![0, 1, 2].contains(kanjiConversionPreferences) {
+    // 漢字轉換（當代繁體/康熙）的枚舉值糾錯；舊版 JIS 模式的值 2 於此歸零。
+    if ![0, 1].contains(kanjiConversionPreferences) {
       kanjiConversionPreferences = 0
     }
     // 其它多元選項參數自動糾錯。
@@ -654,6 +650,20 @@ extension PrefMgr {
     let defaults: any DefaultsStore = store
     // 移除被刻意作廢的設定。
     defaults.removeObject(forKey: "AllowBoostingSingleKanjiAsUserPhrase")
+    // 移除已隨日文功能一併移除的設定。
+    defaults.removeObject(forKey: "ShowNotificationsWhenTogglingEisu")
+    // 日文介面已退場：若使用者曾把介面語言指定為日文，清除該自訂值、回到跟隨系統。
+    if let firstLanguage = defaults.stringArray(forKey: UserDef.kAppleLanguages.rawValue)?
+      .first?.lowercased(),
+      firstLanguage == "ja" || firstLanguage.hasPrefix("ja-") || firstLanguage.hasPrefix("ja_") {
+      defaults.removeObject(forKey: UserDef.kAppleLanguages.rawValue)
+    }
+    // 遷移舊設定：Shift/Eisu 同步偏好更名為僅限 Shift 側，舊鍵之值原樣承接並移除。
+    let legacyShiftToggleKey = "ShiftEisuToggleOffTogetherWithCapsLock"
+    if defaults.object(forKey: legacyShiftToggleKey) != nil {
+      shiftToggleOffTogetherWithCapsLock = defaults.bool(forKey: legacyShiftToggleKey)
+      defaults.removeObject(forKey: legacyShiftToggleKey)
+    }
     // 遷移舊設定：JK/HL 選字窗行為。
     if candidateStateJKHLBehavior == 0 {
       let legacyJK = defaults.bool(forKey: "UseJKtoMoveCompositorCursorInCandidateState")
@@ -688,16 +698,11 @@ extension PrefMgr {
       defaults.removeObject(forKey: "KeyboardParser")
     }
     // 遷移舊設定：康熙/JIS 兩個布林 → 漢字轉換枚舉（P153）。
-    // (true, false) → 1（康熙）；(false, true)／(true, true) → 2（JIS）；其餘 → 0（不轉換）。
+    // JIS 模式已移除：舊康熙開關為真 → 1（康熙）；其餘（含僅開啟舊 JIS 開關者）→ 0（不轉換）。
     if defaults.object(forKey: "ChineseConversionEnabled") != nil
       || defaults.object(forKey: "ShiftJISShinjitaiOutputEnabled") != nil {
       let oldKangXi = defaults.bool(forKey: "ChineseConversionEnabled")
-      let oldJIS = defaults.bool(forKey: "ShiftJISShinjitaiOutputEnabled")
-      switch (oldKangXi, oldJIS) {
-      case (true, false): kanjiConversionPreferences = 1
-      case (false, true), (true, true): kanjiConversionPreferences = 2
-      default: kanjiConversionPreferences = 0
-      }
+      kanjiConversionPreferences = oldKangXi ? 1 : 0
       defaults.removeObject(forKey: "ChineseConversionEnabled")
       defaults.removeObject(forKey: "ShiftJISShinjitaiOutputEnabled")
     }

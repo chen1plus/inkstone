@@ -62,7 +62,6 @@ extension CandidateNode {
   static let catDoubleTableLines = "i18n:SymbolCategory.DoubleTableLines".i18n
   static let catFillingBlocks = "i18n:SymbolCategory.FillingBlocks".i18n
   static let catLineSegments = "i18n:SymbolCategory.LineSegments".i18n
-  static let catKana = "i18n:SymbolCategory.Kana".i18n
   static let catCombinations = "i18n:SymbolCategory.Combinations".i18n
   static let catPhonabets = "i18n:SymbolCategory.Phonabets".i18n
   static let catCircledASCII = "i18n:SymbolCategory.CircledASCII".i18n
@@ -86,7 +85,7 @@ extension CandidateNode {
       .nodeForSpecialSymbols, .nodeForUnicodeSymbols, .nodeForMusicSymbols,
       .nodeForCircledKanjis, .nodeForCircledKataKana, .nodeForBracketKanjis,
       .nodeForSingleTableLines, .nodeForDoubleTableLines, .nodeForFillingBlocks,
-      .nodeForLineSegments, .nodeForKana, .nodeForCombinations, .nodeForPhonabets,
+      .nodeForLineSegments, .nodeForCombinations, .nodeForPhonabets,
       .nodeForCircledASCII, .nodeForBracketedASCII, .nodeForThai, .nodeForYi,
     ]
   )
@@ -511,36 +510,6 @@ extension CandidateNode {
       "┉", "┊", "┋",
     ]
   )
-  private static let nodeForKana = CandidateNode(
-    name: catKana,
-    symbols: [
-      "ぁ", "あ", "ぃ", "い", "ぅ", "う", "ゔ", "ぇ", "え", "ぉ", "お", "か", "が", "き", "ぎ", "く", "ぐ", "け", "げ",
-      "こ", "ご", "さ",
-      "ざ", "し", "じ", "す", "ず", "せ", "ぜ", "そ", "ぞ", "た", "だ", "ち", "ぢ", "っ", "つ", "づ", "て", "で", "と",
-      "ど", "な", "に",
-      "ぬ", "ね", "の", "は", "ば", "ひ", "び", "ふ", "ぶ", "へ", "べ", "ほ", "ぼ", "ま", "み", "む", "め", "も", "ゃ",
-      "や", "ゅ", "ゆ",
-      "ょ", "よ", "ら", "ら゚", "り", "り゚", "る", "る゚", "れ", "れ゚", "ろ", "ろ゚", "ゎ", "わ", "わ゙", "ゐ", "ゐ゙", "ゑ", "ゑ゙",
-      "を", "を゙", "ん",
-      "ゕ", "ゖ", "ゝ", "ゞ", "ゟ", "〻", "゠", "ァ", "ア", "ィ", "イ", "ゥ", "ウ", "ヴ", "ェ", "エ", "ォ", "オ", "カ",
-      "ガ", "キ", "ギ",
-      "ク", "グ", "ケ", "ゲ", "コ", "ゴ", "サ", "ザ", "シ", "ジ", "ス", "ズ", "セ", "ゼ", "ソ", "ゾ", "タ", "ダ", "チ",
-      "ヂ", "ッ", "ツ",
-      "ヅ", "テ", "デ", "ト", "ド", "ナ", "ニ", "ヌ", "ネ", "ノ", "ハ", "バ", "パ", "ヒ", "ビ", "ピ", "フ", "ブ", "プ",
-      "ヘ", "ベ", "ペ",
-      "ホ", "ボ", "ポ", "マ", "ミ", "ム", "メ", "モ", "ャ", "ヤ", "ュ", "ユ", "ョ", "ヨ", "ラ", "ラ゚", "リ", "リ゚", "ル",
-      "ル゚", "レ", "レ゚",
-      "ロ", "ロ゚", "ヮ", "ワ", "ヷ", "ヰ", "ヸ", "ヱ", "ヹ", "ヲ", "ヺ", "ン", "ヵ", "ヶ", "・", "ー", "ヽ", "ヾ", "ヿ",
-      "々", "ㇰ", "ㇱ",
-      "ㇲ", "ㇳ", "ㇴ", "ㇵ", "ㇶ", "ㇷ", "ㇸ", "ㇹ", "ㇺ", "ㇻ", "ㇼ", "ㇽ", "ㇾ", "ㇿ", "･", "ｦ", "ｧ", "ｨ", "ｩ",
-      "ｪ", "ｫ", "ｬ",
-      "ｭ", "ｮ", "ｯ", "ｰ", "ｱ", "ｲ", "ｳ", "ｴ", "ｵ", "ｶ", "ｷ", "ｸ", "ｹ", "ｺ", "ｻ", "ｼ", "ｽ", "ｾ", "ｿ",
-      "ﾀ", "ﾁ", "ﾂ",
-      "ﾃ", "ﾄ", "ﾅ", "ﾆ", "ﾇ", "ﾈ", "ﾉ", "ﾊ", "ﾋ", "ﾌ", "ﾍ", "ﾎ", "ﾏ", "ﾐ", "ﾑ", "ﾒ", "ﾓ", "ﾔ", "ﾕ",
-      "ﾖ", "ﾗ", "ﾘ",
-      "ﾙ", "ﾚ", "ﾛ", "ﾜ", "ﾝ", " ﾞ", " ﾟ", "〲", "〱", "〳", "〴", "〵",
-    ]
-  )
   private static let nodeForCombinations = CandidateNode(
     name: catCombinations,
     symbols: [
@@ -751,7 +720,7 @@ extension CandidateNode {
 extension BinaryInteger {
   fileprivate var kanji: String {
     guard let prefix = PrefMgr.sharedSansDidSetOps.appleLanguages.first?.prefix(2),
-          ["zh", "ja"].contains(prefix) else { return description }
+          prefix == "zh" else { return description }
     let formatter = NumberFormatter()
     formatter.locale = Locale(identifier: prefix.description)
     formatter.numberStyle = .spellOut

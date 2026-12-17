@@ -42,7 +42,7 @@ extension SessionProtocol {
         guard let this = self else { return }
         vCLog("CapsLock key tap detected, toggling Alphanumerical Mode if should.")
         let isCapsLockTurnedOn = this.ui?.capsLockToggler?.isOn ?? false
-        if this.prefs.shiftEisuToggleOffTogetherWithCapsLock, !isCapsLockTurnedOn,
+        if this.prefs.shiftToggleOffTogetherWithCapsLock, !isCapsLockTurnedOn,
            self?.isASCIIMode ?? false {
           self?.isASCIIMode.toggle()
         }
@@ -94,15 +94,6 @@ extension SessionProtocol {
     if state.type == .ofDeactivated {
       state = .ofEmpty()
       return handleKeyDown(event: event)
-    }
-
-    // 用 JIS 鍵盤的英數切換鍵來切換中英文模式。
-    if event.type == .keyDown, event.isJISAlphanumericalKey {
-      vCLog("JIS Eisu key tap detected, toggling Alphanumerical Mode if should.")
-      toggleAlphanumericalMode(
-        popNotification: prefs.showNotificationsWhenTogglingEisu
-      )
-      return true // Adobe Photoshop 相容：對 JIS 英數切換鍵傳入事件一律立刻返回 true。
     }
 
     fnKeyCheck: if event.isHoldingAny(.function) {
@@ -237,7 +228,7 @@ extension SessionProtocol {
       isASCIIMode.toggle()
       let newValue = isASCIIMode
 
-      if prefs.shiftEisuToggleOffTogetherWithCapsLock, oldValue, !newValue,
+      if prefs.shiftToggleOffTogetherWithCapsLock, oldValue, !newValue,
          cplk.isOn {
         cplk.isOn.toggle()
       }
