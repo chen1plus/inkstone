@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleShortVersionString</key>
-	<string>5.1.5</string>
+	<string>6.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>5150</string>
+	<string>6000</string>
 	<key>IsMainStreamDistro</key>
 	<true/>
 	<key>UpdateInfoEndpoint</key>
