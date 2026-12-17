@@ -5,6 +5,7 @@ description: >-
   zh-Hant-TW release notes and waits for approval before bumping, tagging,
   pushing, or publishing. Use on "release", "發布新版本", "bump 版本號",
   "發版", or "GitHub Release".
+disable-model-invocation: true
 ---
 
 # Release Inkstone
