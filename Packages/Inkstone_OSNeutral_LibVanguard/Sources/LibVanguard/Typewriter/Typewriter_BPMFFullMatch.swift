@@ -202,7 +202,7 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
     // `ㄈㄧ`——它不可能再延伸，故判準會判切，但辭典內無此讀音）。回 `nil` 讓本鍵照常送入注拼槽，
     // 由既有流程處置，語義與今日一致。
     guard handler.currentLM.lxQuerier.hasGrams(for: [readingKey]) else { return nil }
-    guard (try? handler.assembler.insertKey(readingKey)) != nil else {
+    guard (try? handler.assembler.insertKeyPreservingRerankOverlay(readingKey)) != nil else {
       errorCallback(
         "7A1C4E30: Zhuyin auto-chop generated an insertion key rejected by the assembler."
       )
@@ -279,7 +279,16 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
       errorCallback("22017F76: 不合規的按鍵輸入。")
       return true
     }
-    if (try? handler.assembler.insertKey(readingKey)) == nil {
+    let confirmedReadingSucceeded: Bool
+    if handler.isFuriousCopilotEligible {
+      confirmedReadingSucceeded = (
+        try? handler.assembler
+          .insertKeyPreservingRerankOverlay(readingKey)
+      ) != nil
+    } else {
+      confirmedReadingSucceeded = (try? handler.assembler.insertKey(readingKey)) != nil
+    }
+    if !confirmedReadingSucceeded {
       errorCallback(
         "3CF278C9-A: 得檢查對應的語言模組的 hasUnigramsFor() 是否有誤判之情形。"
       )

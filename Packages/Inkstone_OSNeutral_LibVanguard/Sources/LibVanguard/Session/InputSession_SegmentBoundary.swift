@@ -5,7 +5,7 @@
 import Homa
 
 extension SessionProtocol {
-  /// P399：目前組字器的切點。只讀，不觸發 `assemble()`，也不改任何節點。
+  /// 目前組字器的切點。只讀，不觸發 `assemble()`，也不改任何節點。
   public var currentSegmentBoundary: Homa.SegmentBoundary? {
     guard let inputHandler else { return nil }
     return .resolve(config: inputHandler.assembler.config)

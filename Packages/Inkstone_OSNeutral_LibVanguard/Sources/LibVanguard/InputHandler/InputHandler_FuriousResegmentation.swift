@@ -5,6 +5,60 @@
 import Foundation
 
 // MARK: - Furious Zhuyin Typing
+/// 高亮預覽時把舊 overlay 的主段前綴與 scratch 候選結果合併。
+/// 只在兩側步界對齊的共同邊界之前保留 overlay；沒有共同邊界時回 nil（退回 scratch）。
+private func mergedFuriousPreviewGrams(
+  overlay: Homa.CandidatePath,
+  preview: [Homa.GramInPath],
+  mainLength: Int
+)
+  -> [Homa.GramInPath]? {
+  var overlayTotal = 0
+  var overlayBoundaries = Set<Int>([0])
+  for gram in overlay.grams {
+    overlayTotal += gram.keyArray.count
+    overlayBoundaries.insert(overlayTotal)
+  }
+  guard overlayTotal == mainLength else { return nil }
+  var previewTotal = 0
+  var previewBoundaries = Set<Int>([0])
+  var affectedStart: Int?
+  for gram in preview {
+    let length = gram.keyArray.count
+    if gram.isExplicit { affectedStart = previewTotal }
+    previewTotal += length
+    previewBoundaries.insert(previewTotal)
+  }
+  guard previewTotal >= mainLength else { return nil }
+  let cutoff = min(affectedStart ?? mainLength, mainLength)
+  let pivot = overlayBoundaries.intersection(previewBoundaries)
+    .filter { $0 <= cutoff }.max() ?? 0
+  guard pivot > 0 || cutoff == 0 else { return nil }
+
+  var result = [Homa.GramInPath]()
+  var cursor = 0
+  for gram in overlay.grams {
+    let next = cursor + gram.keyArray.count
+    guard next <= pivot else { break }
+    result.append(gram)
+    cursor = next
+  }
+  guard cursor == pivot else { return nil }
+  cursor = 0
+  for gram in preview {
+    let next = cursor + gram.keyArray.count
+    if cursor >= pivot {
+      result.append(gram)
+    } else if next > pivot {
+      return nil
+    }
+    cursor = next
+  }
+  guard cursor >= previewTotal else { return nil }
+  return result
+}
+
+
 
 /// 狂拼前方候選套用結果。
 enum FuriousFrontApplyOutcome {
@@ -98,7 +152,7 @@ extension InputHandlerProtocol {
       retrievePOMSuggestions(apply: true)
       return true
     }
-    guard (try? assembler.insertKeys([.multipleKeys(bucket)])) != nil else { return false }
+    guard (try? assembler.insertKeyPreservingRerankOverlay(bucket)) != nil else { return false }
     composer.clear()
     if mixedAlnumZhuyinFuriousInEffect { mixedAlnumConfig.resetContent() }
     furiousHighlightOverride = nil
@@ -293,8 +347,20 @@ extension InputHandlerProtocol {
     case .failed: return
     case .inserted, .overridden: break
     }
+    let rawPreviewGrams = scratch.assembledSentence
+    let previewGrams: [Homa.GramInPath] = {
+      guard assembler.isRerankOverlayActive,
+            let overlay = assembler.rerankOverlay,
+            let merged = mergedFuriousPreviewGrams(
+              overlay: overlay,
+              preview: rawPreviewGrams,
+              mainLength: assembler.length
+            )
+      else { return rawPreviewGrams }
+      return merged
+    }()
     var theState = session.state
-    let previewSegments = scratch.assembledSentence.values
+    let previewSegments = previewGrams.values
     theState.data.displayTextSegments = previewSegments
     theState.data.rawDisplayTextSegments = nil
     theState.data.cursor = previewSegments.joined().count

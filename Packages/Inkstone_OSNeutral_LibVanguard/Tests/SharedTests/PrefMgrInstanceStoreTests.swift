@@ -65,6 +65,50 @@ struct PrefMgrInstanceStoreTests {
     )
   }
 
+  @Test("External reranker effectiveness rate defaults to 100 and binds to the injected store")
+  func externalRerankerEffectivenessRateBinds() {
+    let store = InMemoryDefaultsStore()
+    let prefs = PrefMgr(store: store)
+    #expect(UserDef.kExternalRerankerEffectivenessRate.intDefaultValue == 100)
+    #expect(UserDef.kExternalRerankerEffectivenessRate.validNumeralValueRange == 10 ... 100)
+    #expect(prefs.externalRerankerEffectivenessRate == 100)
+    prefs.externalRerankerEffectivenessRate = 50
+    #expect(prefs.externalRerankerEffectivenessRate == 50)
+    #expect(
+      store.object(forKey: UserDef.kExternalRerankerEffectivenessRate.rawValue) as? Int == 50
+    )
+    store.set(5, forKey: UserDef.kExternalRerankerEffectivenessRate.rawValue)
+    prefs.fixOddPreferencesCore()
+    #expect(prefs.externalRerankerEffectivenessRate == 100)
+  }
+
+  @Test("External reranker Chinese mode limit defaults to 0, binds to the injected store, and clamps")
+  func externalRerankerChineseModeLimitBinds() {
+    let store = InMemoryDefaultsStore()
+    let prefs = PrefMgr(store: store)
+    #expect(UserDef.kExternalRerankerChineseModeLimit.intDefaultValue == 0)
+    #expect(UserDef.kExternalRerankerChineseModeLimit.validNumeralValueRange == 0 ... 2)
+    #expect(UserDef.kExternalRerankerChineseModeLimit.metaData?.options?.keys.sorted() == [0, 1, 2])
+    #expect(prefs.externalRerankerChineseModeLimit == 0)
+    prefs.externalRerankerChineseModeLimit = 2
+    #expect(prefs.externalRerankerChineseModeLimit == 2)
+    #expect(
+      store.object(forKey: UserDef.kExternalRerankerChineseModeLimit.rawValue) as? Int == 2
+    )
+    store.set(3, forKey: UserDef.kExternalRerankerChineseModeLimit.rawValue)
+    prefs.fixOddPreferencesCore()
+    #expect(prefs.externalRerankerChineseModeLimit == 0)
+    #expect(UserDef.RerankChineseModeLimit.allCases.map(\.rawValue) == [0, 1, 2])
+    #expect(UserDef.RerankChineseModeLimit.simplifiedOnly.allows(.imeModeCHS))
+    #expect(!UserDef.RerankChineseModeLimit.simplifiedOnly.allows(.imeModeCHT))
+    #expect(UserDef.RerankChineseModeLimit.notLimited.allows(.imeModeCHS))
+    #expect(UserDef.RerankChineseModeLimit.notLimited.allows(.imeModeCHT))
+    #expect(UserDef.RerankChineseModeLimit.notLimited.allows(.imeModeNULL))
+    #expect(UserDef.RerankChineseModeLimit.traditionalOnly.allows(.imeModeCHT))
+    #expect(!UserDef.RerankChineseModeLimit.traditionalOnly.allows(.imeModeCHS))
+    #expect(!UserDef.RerankChineseModeLimit.simplifiedOnly.allows(.imeModeNULL))
+  }
+
   @Test("注入容器之實例：didSet 回呼照常觸發")
   func didSetStillFiresOnInjectedStore() {
     let store = InMemoryDefaultsStore()

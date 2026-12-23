@@ -35,7 +35,7 @@ private final class FixedScoreReranker: Homa.Reranker {
 // MARK: - HomaTestsRoot.HomaTests_RerankPipeline
 
 extension HomaTestsRoot {
-  /// P404 前置：以 mocked reranker 驅動 request → validatedScores → 宿主選取 → apply 接縫。
+  /// 前置：以 mocked reranker 驅動 request → validatedScores → 宿主選取 → apply 接縫。
   struct HomaTests_RerankPipeline: HomaTestSuite {
     // MARK: Internal
 
@@ -68,7 +68,8 @@ extension HomaTestsRoot {
       let applied = try assembler.apply(path: candidates[selected], generation: generation)
       #expect(applied.values.joined() == "甲安是城")
       #expect(assembler.assembledSentence.values.joined() == "甲安是城")
-      #expect(assembler.mostRecentPathScore == candidates[expectedIndex].score)
+      #expect(assembler.displayedPathScore == candidates[expectedIndex].score)
+      #expect(assembler.mostRecentPathScore == -4.0)
       #expect(assembler.assemble().values.joined() == "甲安是城")
     }
 

@@ -1176,6 +1176,10 @@ extension InputHandlerProtocol {
           let session = session,
           session.clientMitigationLevel >= 2
     else { return "" }
+    // 溢出行徑與 rerank overlay 互斥。先作廢 overlay、丟棄在途結果、
+    // 再用統計路徑重組句，避免把 overlay 的前綴當成可遞交文字。
+    assembler.invalidateRerankOverlay()
+    assembler.assemble()
     // 回頭在這裡插上對 Steam 的 Client Identifier 的要求。
     var textToCommit = ""
     while assembler.length > compositorWidthLimit {

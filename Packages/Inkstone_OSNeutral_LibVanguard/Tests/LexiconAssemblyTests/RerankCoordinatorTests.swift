@@ -104,7 +104,7 @@ struct RerankCoordinatorTests {
   // MARK: Private
 
   private func waitUntil(
-    // CI 的 debug Linux runner 與其他主執行緒測試共用主執行緒，3 秒曾在 P405 之後的 CI 轉紅；放寬到 30 秒。
+    // CI 的 debug Linux runner 與其他主執行緒測試共用主執行緒，3 秒曾在 CI 轉紅；放寬到 30 秒。
     timeout: TimeInterval = 30,
     _ condition: () -> Bool
   ) async throws {

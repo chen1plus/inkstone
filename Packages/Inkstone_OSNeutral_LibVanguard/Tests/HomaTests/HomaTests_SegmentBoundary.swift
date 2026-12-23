@@ -11,7 +11,7 @@ import Testing
 // MARK: - HomaTestsRoot.HomaTests_SegmentBoundary
 
 extension HomaTestsRoot {
-  /// P399：邊界只含游標、explicit 與字面符號；一般節點不切。
+  /// 邊界只含游標、explicit 與字面符號；一般節點不切。
   struct HomaTests_SegmentBoundary: HomaTestSuite {
     // MARK: Internal
 

@@ -43,6 +43,7 @@ extension Homa {
       self.gramQueryCacheOrder = target.gramQueryCacheOrder
       self.pathFinderPlanCache = target.pathFinderPlanCache
       self.mostRecentPathScore = target.mostRecentPathScore
+      self.displayedPathScore = target.displayedPathScore
       self.rerankOverlay = target.rerankOverlay
       self.overlayGeneration = target.overlayGeneration
       self.overlayCursor = target.overlayCursor
@@ -93,13 +94,28 @@ extension Homa {
     ///   對模組外部維持唯讀。
     public internal(set) var mostRecentPathScore: Double = .init(Int32.min)
 
-    /// P400：目前套用的 rerank 路徑。`nil` 表示走原 DP。
+    /// 最近一次可見組句結果的顯示分數。
+    ///
+    /// 走統計 DP 時與 `mostRecentPathScore` 同值；套用 rerank overlay 時只改此值，
+    /// 不改 `mostRecentPathScore`，以保留統計路徑與 Furious baseline 的參考。
+    /// - Remark: setter 為 `internal`，供組句／rerank 交易模組跨檔案寫入。
+    public internal(set) var displayedPathScore: Double = .init(Int32.min)
+
+    /// 目前套用的 rerank 路徑。`nil` 表示走原 DP。
     public internal(set) var rerankOverlay: Homa.CandidatePath?
     /// 套用 overlay 時的 generation；與 `editGeneration` 相同才有效。
     public internal(set) var overlayGeneration: Int = 0
 
     /// 目前編輯世代。任何結構性編輯、游標移動、覆寫、清空都會遞增。
     public var rerankGeneration: Int { editGeneration }
+
+    /// 目前是否有仍對應現況的 rerank overlay。
+    public var isRerankOverlayActive: Bool {
+      guard let overlay = rerankOverlay else { return false }
+      return overlayGeneration == editGeneration
+        && overlayCursor == cursor
+        && overlay.steps.count == overlay.grams.count
+    }
 
     /// 最近一次組句結果。
     public var assembledSentence: [GramInPath] {
@@ -203,12 +219,44 @@ extension Homa {
       contextFilterActive = true
       contextFilterNeedsRefresh = false
       mostRecentPathScore = Double(Int32.min)
+      displayedPathScore = Double(Int32.min)
     }
 
     /// 在游標位置插入給定的索引鍵（單一讀音，無聲調替代）。
     /// - Parameter key: 要插入的索引鍵。
     public func insertKey(_ key: String) throws {
       try insertKeys([.singleKey(key)])
+    }
+
+    /// 在游標末端追加單一索引鍵，保留已套用的 rerank overlay。
+    ///
+    /// 僅在目前游標位於末端、且 overlay 與現況相符時生效；插入後為新鍵挑選統計最佳元圖，
+    /// 其餘既有路徑維持原樣。非末端追加或 overlay 失效時退回一般插入語義。
+    /// - Parameter key: 要追加的索引鍵。
+    public func insertKeyPreservingRerankOverlay(_ key: String) throws {
+      let oldOverlay = (isRerankOverlayActive && cursor == keys.count) ? rerankOverlay : nil
+      try insertKey(key)
+      guard let oldOverlay else { return }
+      _ = restoreRerankOverlayAfterAppend(oldOverlay)
+    }
+
+    /// 在游標末端追加給定索引鍵（可含聲調替代桶），保留已套用的 rerank overlay。
+    ///
+    /// 供狂打 copilot 試算與固化路徑使用：主段維持 overlay 的既定選句；
+    /// `allowingTailMerge` 為真時另允許新鍵與尾端合併成跨邊界詞（僅供暫態預覽）。
+    /// 無合法延續或非末端追加時退回一般插入語義。
+    public func insertKeyPreservingRerankOverlay(
+      _ key: [String],
+      allowingTailMerge: Bool = false
+    ) throws {
+      let oldOverlay = (isRerankOverlayActive && cursor == keys.count) ? rerankOverlay : nil
+      try insertKey(key)
+      guard let oldOverlay else { return }
+      if allowingTailMerge {
+        _ = restoreRerankOverlayAfterAppendAllowingTailMerge(oldOverlay)
+      } else {
+        _ = restoreRerankOverlayAfterAppend(oldOverlay)
+      }
     }
 
     /// 在游標位置插入給定的索引鍵（含聲調替代）。
@@ -248,8 +296,10 @@ extension Homa {
           }
           keyExistenceChecked[cacheKey] = true
         }
-        keys.insert(possibleKey, at: cursor + cursorAdvancedPosition)
-        resizeGrid(at: cursor + cursorAdvancedPosition, do: .expand)
+        let insertionIndex = cursor + cursorAdvancedPosition
+        keys.insert(possibleKey, at: insertionIndex)
+        config.adjustProtectedSpansForInsertion(at: insertionIndex)
+        resizeGrid(at: insertionIndex, do: .expand)
       }
       do {
         try assignNodes()
@@ -295,6 +345,7 @@ extension Homa {
       // 漏掉刪鍵後才可達的詞。位置平移亦不影響——集合是全域的，非逐位置。
       // （新增鍵才可能令前綴集合變大，故 insertKeys 仍保留失效標記。）
       keys.remove(at: removedIndex)
+      config.adjustProtectedSpansForDeletion(at: removedIndex)
       cursor -= isBackSpace ? 1 : 0 // 在縮節之前。
       resizeGrid(at: cursor, do: .shrink)
       do {
@@ -525,10 +576,18 @@ extension Homa {
       config.restoreFromNodeOverrideStatusMirror(mirror)
     }
 
+    /// 作廢目前的 rerank overlay；不改句、不改分數，只讓下一次 `assemble()` 走 DP。
+    public func invalidateRerankOverlay() {
+      editGeneration &+= 1
+      rerankOverlay = nil
+      overlayGeneration = 0
+      overlayCursor = 0
+    }
+
     // MARK: Internal
 
     /// 內部編輯世代；`rerankGeneration` 對外唯讀。
-    private(set) var editGeneration: Int = 0
+    var editGeneration: Int = 0
     /// overlay 套用時的游標；游標一動即失效。
     var overlayCursor: Int = 0
 
@@ -548,14 +607,6 @@ extension Homa {
     internal var contextFilterActive = true
     /// 是否需要在下次 assignNodes 先做一次無過濾之全量重建。
     internal var contextFilterNeedsRefresh = false
-
-    /// 作廢目前的 rerank overlay；不改句、不改分數，只讓下一次 `assemble()` 走 DP。
-    func invalidateRerankOverlay() {
-      editGeneration &+= 1
-      rerankOverlay = nil
-      overlayGeneration = 0
-      overlayCursor = 0
-    }
 
     // MARK: Private
 

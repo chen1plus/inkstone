@@ -22,10 +22,12 @@ extension LXAssembly {
       maxSyllables: Int,
       scoreBase: String,
       identifier: String,
-      entrypoint: String,
       model: String,
       modelCRC32: String,
-      modelVersion: String
+      modelVersion: String,
+      minCandidates: Int = 2,
+      modelMargin: Double = 0,
+      minModelSpread: Double = 0
     ) {
       self.schema = schema
       self.weight = weight
@@ -37,10 +39,12 @@ extension LXAssembly {
       self.maxSyllables = maxSyllables
       self.scoreBase = scoreBase
       self.identifier = identifier
-      self.entrypoint = entrypoint
       self.model = model
       self.modelCRC32 = modelCRC32
       self.modelVersion = modelVersion
+      self.minCandidates = minCandidates
+      self.modelMargin = modelMargin
+      self.minModelSpread = minModelSpread
     }
 
     nonisolated public init(from decoder: Decoder) throws {
@@ -55,10 +59,12 @@ extension LXAssembly {
       self.maxSyllables = try container.decode(Int.self, forKey: .maxSyllables)
       self.scoreBase = try container.decode(String.self, forKey: .scoreBase)
       self.identifier = try container.decode(String.self, forKey: .identifier)
-      self.entrypoint = try container.decode(String.self, forKey: .entrypoint)
       self.model = try container.decode(String.self, forKey: .model)
       self.modelCRC32 = try container.decode(String.self, forKey: .modelCRC32)
       self.modelVersion = try container.decode(String.self, forKey: .modelVersion)
+      self.minCandidates = try container.decodeIfPresent(Int.self, forKey: .minCandidates) ?? 2
+      self.modelMargin = try container.decodeIfPresent(Double.self, forKey: .modelMargin) ?? 0
+      self.minModelSpread = try container.decodeIfPresent(Double.self, forKey: .minModelSpread) ?? 0
     }
 
     // MARK: Public
@@ -75,10 +81,12 @@ extension LXAssembly {
     nonisolated public let maxSyllables: Int
     nonisolated public let scoreBase: String
     nonisolated public let identifier: String
-    nonisolated public let entrypoint: String
     nonisolated public let model: String
     nonisolated public let modelCRC32: String
     nonisolated public let modelVersion: String
+    nonisolated public let minCandidates: Int
+    nonisolated public let modelMargin: Double
+    nonisolated public let minModelSpread: Double
 
     nonisolated public var lnBase: Double? {
       switch scoreBase.lowercased() {
@@ -119,14 +127,16 @@ extension LXAssembly {
         && lhs.maxSyllables == rhs.maxSyllables
         && lhs.scoreBase == rhs.scoreBase
         && lhs.identifier == rhs.identifier
-        && lhs.entrypoint == rhs.entrypoint
         && lhs.model == rhs.model
         && lhs.modelCRC32 == rhs.modelCRC32
         && lhs.modelVersion == rhs.modelVersion
+        && lhs.minCandidates == rhs.minCandidates
+        && lhs.modelMargin == rhs.modelMargin
+        && lhs.minModelSpread == rhs.minModelSpread
     }
 
-    /// 驗證 manifest 與實際檔案；`rootURL` 是 manifest 所在資料夾。
-    nonisolated public func validate(rootURL: URL) throws {
+    /// 驗證 manifest 的純量欄位；不檢查模型檔是否存在或其 CRC。
+    nonisolated public func validatePolicy() throws {
       guard schema == Self.schemaName else {
         throw RerankManifestError.unsupportedSchema(schema)
       }
@@ -138,6 +148,15 @@ extension LXAssembly {
       }
       guard (1 ... 16).contains(maxCandidates) else {
         throw RerankManifestError.invalidMaxCandidates
+      }
+      guard (1 ... maxCandidates).contains(minCandidates) else {
+        throw RerankManifestError.invalidMinCandidates
+      }
+      guard modelMargin.isFinite, modelMargin >= 0 else {
+        throw RerankManifestError.invalidModelMargin
+      }
+      guard minModelSpread.isFinite, minModelSpread >= 0 else {
+        throw RerankManifestError.invalidMinModelSpread
       }
       guard minSyllables >= 1, maxSyllables >= minSyllables, maxSyllables <= 64 else {
         throw RerankManifestError.invalidSyllableRange
@@ -152,11 +171,12 @@ extension LXAssembly {
       guard !modelCRC32.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         throw RerankManifestError.invalidModelCRC
       }
-      let entrypointURL = rootURL.appendingPathComponent(entrypoint)
+    }
+
+    /// 驗證 manifest 與實際檔案；`rootURL` 是 manifest 所在資料夾。
+    nonisolated public func validate(rootURL: URL) throws {
+      try validatePolicy()
       let modelURL = rootURL.appendingPathComponent(model)
-      guard FileManager.default.isExecutableFile(atPath: entrypointURL.path) else {
-        throw RerankManifestError.entrypointNotExecutable(entrypoint)
-      }
       guard FileManager.default.fileExists(atPath: modelURL.path) else {
         throw RerankManifestError.modelNotFound(model)
       }
@@ -181,10 +201,12 @@ extension LXAssembly {
       try container.encode(maxSyllables, forKey: .maxSyllables)
       try container.encode(scoreBase, forKey: .scoreBase)
       try container.encode(identifier, forKey: .identifier)
-      try container.encode(entrypoint, forKey: .entrypoint)
       try container.encode(model, forKey: .model)
       try container.encode(modelCRC32, forKey: .modelCRC32)
       try container.encode(modelVersion, forKey: .modelVersion)
+      if minCandidates != 2 { try container.encode(minCandidates, forKey: .minCandidates) }
+      if modelMargin != 0 { try container.encode(modelMargin, forKey: .modelMargin) }
+      if minModelSpread != 0 { try container.encode(minModelSpread, forKey: .minModelSpread) }
     }
 
     nonisolated public func hash(into hasher: inout Hasher) {
@@ -198,10 +220,12 @@ extension LXAssembly {
       hasher.combine(maxSyllables)
       hasher.combine(scoreBase)
       hasher.combine(identifier)
-      hasher.combine(entrypoint)
       hasher.combine(model)
       hasher.combine(modelCRC32)
       hasher.combine(modelVersion)
+      hasher.combine(minCandidates)
+      hasher.combine(modelMargin)
+      hasher.combine(minModelSpread)
     }
 
     // MARK: Private
@@ -217,10 +241,12 @@ extension LXAssembly {
       case maxSyllables = "max_syllables"
       case scoreBase = "score_base"
       case identifier
-      case entrypoint
       case model
       case modelCRC32 = "model_crc32"
       case modelVersion = "model_version"
+      case minCandidates = "min_candidates"
+      case modelMargin = "model_margin"
+      case minModelSpread = "min_model_spread"
     }
   }
 
@@ -232,12 +258,14 @@ extension LXAssembly {
     case invalidTau
     case invalidContextRunes
     case invalidMaxCandidates
+    case invalidMinCandidates
+    case invalidModelMargin
+    case invalidMinModelSpread
     case invalidSyllableRange
     case unsupportedScoreBase(String)
     case invalidIdentifier
     case invalidModelVersion
     case invalidModelCRC
-    case entrypointNotExecutable(String)
     case modelNotFound(String)
     case modelCRCMismatch(expected: String, actual: String)
   }

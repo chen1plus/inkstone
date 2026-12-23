@@ -3,6 +3,25 @@
 // This code is released under the SPDX-License-Identifier: `LGPL-3.0-or-later`.
 
 extension Homa {
+  /// DOTF 的重排單位——一段連續的語言鍵。
+  /// 由 baseline 路徑的 literal／explicit／protected span 切出；段與段之間互不重疊。
+  @frozen
+  public struct RerankSegment: Equatable, Hashable, Sendable {
+    // MARK: Lifecycle
+
+    public init(keyRange: Range<Int>) {
+      self.keyRange = keyRange
+    }
+
+    // MARK: Public
+
+    /// 在完整 assembly 索引鍵上的半開範圍。
+    public let keyRange: Range<Int>
+
+    /// 段內語言鍵數（段內不含 literal）。
+    public var languageKeyCount: Int { keyRange.count }
+  }
+
   /// 一次擇優請求。只含宿主已備妥的資料，不含任何可寫回組字器的欄位。
   @frozen
   public struct RerankRequest: Codable, Hashable, Sendable {
@@ -21,7 +40,7 @@ extension Homa {
     /// 本段之讀音鏈（逐音節，含聲調）。
     public let readingChain: [String]
     /// 本段候選；`candidates[0]` 恆為統計引擎之首選。宿主須先以
-    /// `Assembler.eligibleRerankCandidates` 篩過，不得混入 n-gram 路徑。
+    /// `Assembler.eligibleRerankCandidates` 篩過；可含多字詞、替代切段與 n-gram 路徑。
     public let candidates: [CandidatePath]
   }
 
@@ -61,13 +80,13 @@ extension Homa.RerankRequest {
 // MARK: - Homa.RerankApplyError
 
 extension Homa {
-  /// P400：apply 交易失敗的原因。任何一項失敗都不得留下半套組字。
+  /// apply 交易失敗的原因。任何一項失敗都不得留下半套組字。
   public enum RerankApplyError: Error, Equatable, Sendable {
     /// 傳入的 generation 已過期（使用者已編輯、換游標或清空）。
     case staleGeneration(expected: Int, actual: Int)
-    /// 路徑不是 eligible 的窗內 unigram 路徑。
+    /// 路徑不是 eligible 的完整候選路徑（座標、來源、explicit 或分數不符）。
     case ineligiblePath
-    /// 某一步的候選不在該節點的候選窗內。
+    /// 保留相容性：舊版窗口過濾的錯誤種類；目前 eligible 檢查一律回 `ineligiblePath`。
     case candidateNotInWindow(position: Int)
   }
 }

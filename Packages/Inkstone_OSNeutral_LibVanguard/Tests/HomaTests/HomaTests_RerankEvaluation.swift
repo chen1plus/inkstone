@@ -11,7 +11,7 @@ import Testing
 // MARK: - HomaTestsRoot.HomaTests_RerankEvaluation
 
 extension HomaTestsRoot {
-  /// P403：N-best 量測結果與彙總之純資料契約。
+  /// N-best 量測結果與彙總之純資料契約。
   struct HomaTests_RerankEvaluation: HomaTestSuite {
     // MARK: Internal
 

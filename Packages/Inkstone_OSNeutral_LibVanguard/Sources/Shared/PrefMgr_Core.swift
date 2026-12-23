@@ -47,6 +47,8 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _useAftermarketCoreLexicon.store = store
     _coreLexiconMMAPEnabled.store = store
     _useExternalReranker.store = store
+    _externalRerankerEffectivenessRate.store = store
+    _externalRerankerChineseModeLimit.store = store
     _externalRerankerManifestPath.store = store
     _externalRerankerDisabledClients.store = store
     _replaceSymbolMenuNodeWithUserSuppliedData.store = store
@@ -233,6 +235,12 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kUseExternalReranker)
   public var useExternalReranker: Bool
+
+  @AppProperty(userDef: .kExternalRerankerEffectivenessRate)
+  public var externalRerankerEffectivenessRate: Int
+
+  @AppProperty(userDef: .kExternalRerankerChineseModeLimit)
+  public var externalRerankerChineseModeLimit: Int
 
   @AppProperty(userDef: .kExternalRerankerManifestPath)
   public var externalRerankerManifestPath: String
@@ -640,6 +648,16 @@ extension PrefMgr {
     if let range = UserDef.kSpaceKeyBehaviorAgainstICB.validNumeralValueRange,
        !range.contains(spaceKeyBehaviorAgainstICB) {
       spaceKeyBehaviorAgainstICB = 1
+    }
+    // 組句重排模型建議有效度之值域以 `UserDef` 宣告為唯一正本（10…100，預設 100）。
+    if let range = UserDef.kExternalRerankerEffectivenessRate.validNumeralValueRange,
+       !range.contains(externalRerankerEffectivenessRate) {
+      externalRerankerEffectivenessRate = 100
+    }
+    // 繁簡限定值域（0…2，預設 0＝不刻意限定）。
+    if let range = UserDef.kExternalRerankerChineseModeLimit.validNumeralValueRange,
+       !range.contains(externalRerankerChineseModeLimit) {
+      externalRerankerChineseModeLimit = 0
     }
     migrateDeprecatedSettings()
   }
