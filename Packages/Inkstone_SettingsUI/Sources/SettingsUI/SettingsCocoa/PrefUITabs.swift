@@ -10,6 +10,7 @@ public enum PrefUITabs: String, CaseIterable, Identifiable, Hashable {
   case tabBehavior = "Behavior"
   case tabOutput = "Output"
   case tabDictionary = "Dictionary"
+  case tabDOTF = "DOTF"
   case tabPhrases = "Phrases"
   case tabKeyboard = "Keyboard"
   case tabClients = "Clients"
@@ -29,6 +30,7 @@ extension PrefUITabs {
     "Behavior": (Hans: "行为设定", Hant: "行為設定"),
     "Output": (Hans: "输出设定", Hant: "輸出設定"),
     "Dictionary": (Hans: "辞典设定", Hant: "辭典設定"),
+    "DOTF": (Hans: "DOTF 设定", Hant: "DOTF 設定"),
     "Phrases": (Hans: "语汇编辑", Hant: "語彙編輯"),
     "Keyboard": (Hans: "键盘设定", Hant: "鍵盤設定"),
     "Clients": (Hans: "客体设定", Hant: "客體設定"),
@@ -44,11 +46,12 @@ extension PrefUITabs {
     case .tabBehavior: return 30
     case .tabOutput: return 40
     case .tabDictionary: return 50
-    case .tabPhrases: return 60
-    case .tabKeyboard: return 70
-    case .tabClients: return 80
-    case .tabServices: return 90
-    case .tabDevZone: return 100
+    case .tabDOTF: return 60
+    case .tabPhrases: return 70
+    case .tabKeyboard: return 80
+    case .tabClients: return 90
+    case .tabServices: return 100
+    case .tabDevZone: return 110
     }
   }
 
@@ -69,6 +72,7 @@ extension PrefUITabs {
       case .tabBehavior: VwrSettingsPaneBehavior()
       case .tabOutput: VwrSettingsPaneOutput()
       case .tabDictionary: VwrSettingsPaneDictionary()
+      case .tabDOTF: VwrSettingsPaneDOTF()
       case .tabPhrases: VwrSettingsPanePhrases()
       case .tabKeyboard: VwrSettingsPaneKeyboard()
       case .tabClients: VwrSettingsPaneClients()
@@ -142,7 +146,7 @@ extension PrefUITabs {
   }
 
   private func cachedIcon(kind: IconKind) -> NSImage {
-    // 圖示係靜態資產；十一顆各校一次約 12ms，而側欄每次 `reloadData()` 都會重取一輪，故快取（P389）。
+    // 圖示係靜態資產；十二顆各校一次約 12ms，而側欄每次 `reloadData()` 都會重取一輪，故快取（P389）。
     if let cached = Self.cache[kind]?[self] { return cached }
     let note = "\(rawValue) Preferences" + " \(i18nTitle)"
     let legacyName = "PrefToolbar-\(rawValue)"

@@ -158,70 +158,6 @@
         }
 
         Section {
-          UserDef.kUseExternalReranker.renderUI()
-          VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 3) {
-              PathControl(path: $externalRerankerManifestPath) { pathControl in
-                pathControl.placeholderString = "i18n:settings.externalReranker.manifest.label".i18n
-              }
-              Button("…") {
-                isShowingRerankerManifestImporter = true
-              }
-            }
-            .fileImporter(
-              isPresented: $isShowingRerankerManifestImporter,
-              allowedContentTypes: [.json],
-              allowsMultipleSelection: false
-            ) { result in
-              if case let .success(urls) = result, let url = urls.first {
-                externalRerankerManifestPath = url.path
-              }
-            }
-            Text(RerankSettingsSupport.manifestValidationMessage(for: externalRerankerManifestPath))
-              .settingsDescription()
-          }
-          VStack(alignment: .leading, spacing: 6) {
-            Text("i18n:UserDef.kExternalRerankerDisabledClients.description".i18n)
-              .settingsDescription()
-            ForEach(externalRerankerDisabledClients, id: \.self) { client in
-              HStack {
-                Text(client)
-                Spacer()
-                Button("i18n:settings.externalReranker.disabledClients.remove".i18n) {
-                  externalRerankerDisabledClients.removeAll { $0 == client }
-                  PrefMgr.shared.externalRerankerDisabledClients = externalRerankerDisabledClients
-                }
-              }
-            }
-            HStack {
-              Button("i18n:settings.externalReranker.disabledClients.add".i18n) {
-                isShowingRerankerClientImporter = true
-              }
-              .fileImporter(
-                isPresented: $isShowingRerankerClientImporter,
-                allowedContentTypes: [.applicationBundle],
-                allowsMultipleSelection: true
-              ) { result in
-                if case let .success(urls) = result {
-                  externalRerankerDisabledClients = RerankSettingsSupport.addingDisabledClients(
-                    from: urls,
-                    to: externalRerankerDisabledClients
-                  )
-                  PrefMgr.shared.externalRerankerDisabledClients = externalRerankerDisabledClients
-                }
-              }
-              Button("i18n:settings.externalReranker.reset".i18n) {
-                RerankSettingsSupport.resetExternalRerankerPreferences()
-                externalRerankerManifestPath = ""
-                externalRerankerDisabledClients = []
-              }
-            }
-          }
-        }.onAppear {
-          externalRerankerDisabledClients = PrefMgr.shared.externalRerankerDisabledClients
-        }
-
-        Section {
           VStack(alignment: .leading) {
             LabeledContent("i18n:settings.importFromKimoTxt.label") {
               Button("…") {
@@ -304,13 +240,6 @@
     @State
     private var isShowingFileImporter = false
     @State
-    private var isShowingRerankerManifestImporter = false
-    @State
-    private var isShowingRerankerClientImporter = false
-    @State
-    private var externalRerankerDisabledClients: [String] =
-      UserDef.kExternalRerankerDisabledClients.dataType.defaultValue as? [String] ?? []
-    @State
     private var isShowingImportAlert = false
     @State
     private var importAlertTitle: String = ""
@@ -328,8 +257,6 @@
 
     @AppStorage(wrappedValue: "", UserDef.kUserDataFolderSpecified.rawValue)
     private var userDataFolderSpecified: String
-    @AppStorage(wrappedValue: "", UserDef.kExternalRerankerManifestPath.rawValue)
-    private var externalRerankerManifestPath: String
 
     // MARK: - Main View
 

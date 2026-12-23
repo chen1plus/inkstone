@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 // MARK: - SettingsPanesCocoa.Dictionary
 
@@ -8,59 +9,16 @@ extension SettingsPanesCocoa {
 
     override public func loadView() {
       prepareUserDictionaryFolderPathControl(pctUserDictionaryFolder)
-      prepareRerankerManifestPathControl(pctRerankerManifest)
-      lblRerankerStatus.isEditable = false
-      lblRerankerStatus.isBordered = false
-      lblRerankerStatus.drawsBackground = false
-      lblRerankerStatus.cell?.wraps = true
-      lblRerankerStatus.cell?.isScrollable = false
-      lblRerankerStatus.lineBreakMode = .byWordWrapping
-      lblRerankerStatus.font = NSFont(name: "Arial Narrow", size: NSFont.smallSystemFontSize)
-        ?? NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-      lblRerankerStatus.textColor = .secondaryLabelColor
-      lblRerankerStatus.preferredMaxLayoutWidth = contentWidth
-      stackRerankerDisabledClients.orientation = .vertical
-      stackRerankerDisabledClients.alignment = .leading
-      stackRerankerDisabledClients.spacing = 4
       view = body ?? .init()
       (view as? NSStackView)?.alignment = .centerX
       _ = view.makeSimpleConstraint(.width, relation: .equal, value: windowWidth)
       prepareUserDictionaryFolderPathControl(pctUserDictionaryFolder) // 需要這第二次。
-      updateRerankerControls()
     }
 
     // MARK: Internal
 
     let pctUserDictionaryFolder: NSPathControl = .init()
-    let pctRerankerManifest: NSPathControl = .init()
-    let lblRerankerStatus: NSTextField = .init()
-    let stackRerankerDisabledClients: NSStackView = .init()
     let dragRetrieverKimo: AKFileDragRetrieverButton = .init()
-    lazy var btnRerankerManifest: AKFileDragRetrieverButton = {
-      let button = AKFileDragRetrieverButton(
-        verbatim: "...",
-        target: self,
-        action: #selector(self.chooseRerankerManifestFile(_:))
-      )
-      button.allowedTypes = ["json"]
-      button.postDragHandler = { [weak self] url in
-        self?.acceptRerankerManifest(url)
-      }
-      return button
-    }()
-
-    lazy var btnRerankerAddClient: AKFileDragRetrieverButton = {
-      let button = AKFileDragRetrieverButton(
-        "i18n:settings.externalReranker.disabledClients.add",
-        target: self,
-        action: #selector(self.addDisabledRerankerClients(_:))
-      )
-      button.allowedTypes = ["app"]
-      button.postDragHandler = { [weak self] url in
-        self?.addDisabledRerankerClients(from: [url])
-      }
-      return button
-    }()
 
     var windowWidth: CGFloat { SettingsPanesCocoa.windowWidth }
     var contentWidth: CGFloat { SettingsPanesCocoa.contentWidth }
@@ -179,33 +137,6 @@ extension SettingsPanesCocoa {
             }
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
-          UserDef.kUseExternalReranker.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabDictionary
-          ) { renderable in
-            renderable.currentControl?.target = self
-            renderable.currentControl?.action = #selector(self.rerankerPreferenceDidChange(_:))
-          }
-          NSStackView.build(.horizontal) {
-            self.pctRerankerManifest
-            self.btnRerankerManifest
-          }
-          self.lblRerankerStatus
-          NSStackView.build(.vertical) {
-            "i18n:UserDef.kExternalRerankerDisabledClients.description"
-              .makeNSLabel(descriptive: true, fixWidth: contentWidth)
-            self.stackRerankerDisabledClients
-          }
-          NSStackView.build(.horizontal, spacing: 4) {
-            self.btnRerankerAddClient
-            AKButton(
-              "i18n:settings.externalReranker.reset",
-              target: self,
-              action: #selector(self.resetExternalRerankerSettings(_:))
-            )
-          }
-        }?.boxed()
-        NSStackView.buildSection(width: contentWidth) {
           NSStackView.build(.vertical) {
             NSStackView.build(.horizontal) {
               "i18n:settings.importFromKimoTxt.label".makeNSLabel(fixWidth: contentWidth)
@@ -274,114 +205,6 @@ extension SettingsPanesCocoa {
       pathCtl.toolTip = "i18n:ClientManager.DragTargetInstruction".i18n
     }
 
-    func prepareRerankerManifestPathControl(_ pathCtl: NSPathControl) {
-      if let cell = pathCtl.cell as? NSPathCell {
-        cell.lineBreakMode = .byTruncatingTail
-        cell.truncatesLastVisibleLine = true
-      }
-      pathCtl.allowsExpansionToolTips = true
-      pathCtl.translatesAutoresizingMaskIntoConstraints = false
-      pathCtl.font = NSFont(name: "Arial Narrow", size: NSFont.smallSystemFontSize)
-        ?? NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-      pathCtl.cell?.controlSize = .small
-      pathCtl.backgroundColor = .controlBackgroundColor
-      pathCtl.setContentHuggingPriority(.defaultLow, for: .horizontal)
-      pathCtl.setContentHuggingPriority(.defaultHigh, for: .vertical)
-      pathCtl.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-      _ = pathCtl.makeSimpleConstraint(.height, relation: .equal, value: NSFont.smallSystemFontSize * 2)
-      _ = pathCtl.makeSimpleConstraint(.width, relation: .equal, value: contentWidth - 90)
-      pathCtl.placeholderString = "i18n:settings.externalReranker.manifest.label".i18n
-    }
-
-    func updateRerankerControls() {
-      let manifestPath = PrefMgr.shared.externalRerankerManifestPath
-      pctRerankerManifest.url = manifestPath.isEmpty
-        ? nil
-        : URL(fileURLWithPath: manifestPath)
-      lblRerankerStatus.stringValue = RerankSettingsSupport.manifestValidationMessage(
-        for: manifestPath
-      )
-      rebuildRerankerDisabledClientRows()
-    }
-
-    func rebuildRerankerDisabledClientRows() {
-      stackRerankerDisabledClients.views.forEach {
-        $0.removeFromSuperview()
-      }
-      for client in PrefMgr.shared.externalRerankerDisabledClients {
-        let label = client.makeNSLabel(fixWidth: contentWidth - 40)
-        let removeButton = AKButton(
-          verbatim: "−",
-          target: self,
-          action: #selector(removeDisabledRerankerClient(_:))
-        )
-        removeButton.identifier = NSUserInterfaceItemIdentifier(client)
-        let row = NSStackView.build(.horizontal) {
-          label
-          NSView()
-          removeButton
-        } ?? NSStackView()
-        stackRerankerDisabledClients.addView(row, in: .top)
-      }
-    }
-
-    @IBAction
-    func rerankerPreferenceDidChange(_: NSControl) {
-      updateRerankerControls()
-    }
-
-    @IBAction
-    func chooseRerankerManifestFile(_: Any) {
-      let panel = NSOpenPanel()
-      panel.title = "i18n:settings.externalReranker.manifest.choose".i18n
-      panel.showsResizeIndicator = true
-      panel.showsHiddenFiles = true
-      panel.canChooseFiles = true
-      panel.allowsMultipleSelection = false
-      panel.canChooseDirectories = false
-      let allowedExtensions = ["json"]
-      panel.allowedContentTypes = allowedExtensions.compactMap {
-        .init(filenameExtension: $0)
-      }
-      panel.beginSheetModal(at: CtlSettingsCocoa.shared?.window) { [weak self] result in
-        guard result == NSApplication.ModalResponse.OK, let url = panel.url else { return }
-        self?.acceptRerankerManifest(url)
-      }
-    }
-
-    @IBAction
-    func addDisabledRerankerClients(_: Any) {
-      let panel = NSOpenPanel()
-      panel.title = "i18n:settings.externalReranker.disabledClients.add".i18n
-      panel.showsResizeIndicator = true
-      panel.showsHiddenFiles = true
-      panel.canChooseFiles = true
-      panel.canChooseDirectories = false
-      panel.allowsMultipleSelection = true
-      let allowedExtensions = ["app"]
-      panel.allowedContentTypes = allowedExtensions.compactMap {
-        .init(filenameExtension: $0)
-      }
-      panel.beginSheetModal(at: CtlSettingsCocoa.shared?.window) { [weak self] result in
-        guard result == NSApplication.ModalResponse.OK else { return }
-        self?.addDisabledRerankerClients(from: panel.urls)
-      }
-    }
-
-    @IBAction
-    func removeDisabledRerankerClient(_ sender: NSButton) {
-      guard let identifier = sender.identifier?.rawValue else { return }
-      PrefMgr.shared.externalRerankerDisabledClients =
-        PrefMgr.shared.externalRerankerDisabledClients.filter { $0 != identifier }
-      updateRerankerControls()
-    }
-
-    @IBAction
-    func resetExternalRerankerSettings(_: Any) {
-      RerankSettingsSupport.resetExternalRerankerPreferences()
-      updateRerankerControls()
-    }
-
     @IBAction
     func lxmgrInitUserLMsWhenShould(_: NSControl) {
       if PrefMgr.shared.shouldAutoReloadUserDataFiles {
@@ -441,19 +264,6 @@ extension SettingsPanesCocoa {
     }
 
     // MARK: Private
-
-    private func acceptRerankerManifest(_ url: URL) {
-      PrefMgr.shared.externalRerankerManifestPath = url.path
-      updateRerankerControls()
-    }
-
-    private func addDisabledRerankerClients(from urls: [URL]) {
-      PrefMgr.shared.externalRerankerDisabledClients = RerankSettingsSupport.addingDisabledClients(
-        from: urls,
-        to: PrefMgr.shared.externalRerankerDisabledClients
-      )
-      updateRerankerControls()
-    }
 
     private func task4ImportingKeyKeyUserDict(_ url: URL? = nil) {
       do {

@@ -59,6 +59,7 @@ public final class SettingsUIHost {
 
   public var resyncShiftKeyUpCheckerSettings: () -> () = {}
   public var updateDirectoryMonitorPath: () -> () = {}
+  public var openAppSupportFolder: () -> () = {}
   public var recentClientBundleIdentifiers: () -> [String: Int] = { [:] }
 
   // MARK: - Notifier 動作依賴

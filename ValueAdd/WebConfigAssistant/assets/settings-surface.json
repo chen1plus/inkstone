@@ -4,8 +4,8 @@
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsUI",
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
-  "scannedFileCount": 32,
-  "count": 103,
+  "scannedFileCount": 34,
+  "count": 100,
   "keys": [
     "kAcceptLeadingIntonations",
     "kAllowRescoringSingleKanjiCandidates",
@@ -42,8 +42,6 @@
     "kEnforceETenDOSCandidateSequence",
     "kEnforceSingleLineCandidateWindowLayout4SCPC",
     "kEscToCleanInputBuffer",
-    "kExternalRerankerDisabledClients",
-    "kExternalRerankerManifestPath",
     "kFetchSuggestionsFromPerceptionOverrideModel",
     "kFilterFactoryKanjisOfNonCurrentInputMode",
     "kFilterNonCNSReadingsForCHTInput",
@@ -93,7 +91,6 @@
     "kUpperCaseLetterKeyBehavior",
     "kUseAftermarketCoreLexicon",
     "kUseDynamicCandidateWindowOrigin",
-    "kUseExternalReranker",
     "kUseFixedCandidateOrderOnSelection",
     "kUseHorizontalCandidateList",
     "kUseRearCursorMode",

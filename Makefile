@@ -101,6 +101,9 @@ UNIVERSAL_DIR := .build/universal-release
 ARM64_DIR     := .build/arm64-apple-macosx/release
 X86_64_DIR    := .build/x86_64-apple-macosx/release
 NEXUS_DIR     := .build/out/Products/release
+RERANKER_ARM64_SCRATCH := .build/reranker-arm64
+RERANKER_X86_64_SCRATCH := .build/reranker-x86_64
+RERANKER_DEBUG_SCRATCH := .build/reranker-debug
 # Active macOS SDK version, used to re-stamp LC_BUILD_VERSION.sdk on the universal executables.
 # SwiftPM otherwise records the deployment target as the sdk, which makes macOS Tahoe treat the
 # IME as a legacy app and disables the Liquid Glass appearance; bundle-apps re-signs afterward.
@@ -111,6 +114,7 @@ universal-build: lexiconModern
 	@rm -f $(ARM64_DIR)/Inkstone
 	@rm -f $(X86_64_DIR)/Inkstone
 	@rm -f $(NEXUS_DIR)/Inkstone
+	@rm -f $(UNIVERSAL_DIR)/reranker
 	@# Dynamic products (`Product.library(type: .dynamic)`) are architecture-specific, so
 	@# stale copies must go as well — a leftover dylib would otherwise be lipo'd and embedded.
 	@rm -f $(ARM64_DIR)/*.dylib $(X86_64_DIR)/*.dylib
@@ -151,10 +155,19 @@ universal-build: lexiconModern
 			cp -f "$$dylib" $(X86_64_DIR)/; \
 		fi; \
 	done
+	@echo "Building reranker (arm64, Release)..."
+	@swift build --package-path Packages/Inkstone_OSNeutral_LibVanguard \
+		--scratch-path $(RERANKER_ARM64_SCRATCH) --configuration release --arch arm64 --product reranker
+	@echo "Building reranker (x86_64, Release)..."
+	@swift build --package-path Packages/Inkstone_OSNeutral_LibVanguard \
+		--scratch-path $(RERANKER_X86_64_SCRATCH) --configuration release --arch x86_64 --product reranker
 	@echo "Creating universal binaries..."
 	@mkdir -p $(UNIVERSAL_DIR)
 	@lipo -create $(ARM64_DIR)/Inkstone $(X86_64_DIR)/Inkstone \
 		-output $(UNIVERSAL_DIR)/Inkstone
+	@lipo -create $(RERANKER_ARM64_SCRATCH)/out/Products/Release/reranker \
+		$(RERANKER_X86_64_SCRATCH)/out/Products/Release/reranker \
+		-output $(UNIVERSAL_DIR)/reranker
 	@# Dynamic products need their own per-arch lipo: the bundles below are arch-independent,
 	@# the executables are handled above, and neither loop would carry a `.dylib` across.
 	@for dylib in $(ARM64_DIR)/*.dylib; do \
@@ -178,7 +191,7 @@ universal-build: lexiconModern
 	@# Re-stamp LC_BUILD_VERSION so the sdk field reflects the real macOS SDK (e.g. 27.0) while
 	@# preserving the deployment target as minos. SwiftPM writes the deployment target into sdk,
 	@# which disables Liquid Glass on macOS Tahoe; bundle-apps re-signs the assembled app afterward.
-	@for bin in Inkstone; do \
+	@for bin in Inkstone reranker; do \
 		minos=$$(otool -l -arch arm64 $(UNIVERSAL_DIR)/$$bin 2>/dev/null | awk '/LC_BUILD_VERSION/{f=1} f && /minos/{print $$2; exit}'); \
 		vtool -set-build-version macos $$minos $(MACOS_SDK_VER) \
 			-output $(UNIVERSAL_DIR)/$$bin.tmp $(UNIVERSAL_DIR)/$$bin && \
@@ -223,6 +236,13 @@ assemblePublish:
 	cat shasum.txt
 
 debug: lexiconModern
+	@# The helper is always built with release optimization: debug builds are
+	@# much slower at model inference and can exceed the host's request timeout.
+	@echo "Building reranker (Release helper for Debug)..."
+	@swift build --package-path Packages/Inkstone_OSNeutral_LibVanguard \
+		--scratch-path $(RERANKER_DEBUG_SCRATCH) --configuration release --product reranker
+	@mkdir -p .build/out/Products/Debug
+	@cp -f $(RERANKER_DEBUG_SCRATCH)/out/Products/Release/reranker .build/out/Products/Debug/reranker
 	@echo "Building and assembling app bundles (Debug)..."
 	swift package --allow-writing-to-package-directory bundle-apps -- --debug
 
