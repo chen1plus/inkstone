@@ -902,7 +902,7 @@ extension UserDef {
     -> NSView? {
     var renderable = toCocoaRenderable()
     extraOps?(&renderable)
-    renderable.installBoolProxyIfNeeded()
+    renderable.installPrefsProxyIfNeeded()
     if let tab = prefUITab {
       asyncOnMain {
         CtlSettingsCocoa.shared?.registerUserDef(self, in: tab)
