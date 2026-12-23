@@ -4,7 +4,7 @@
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsUI",
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
-  "scannedFileCount": 34,
+  "scannedFileCount": 35,
   "count": 100,
   "keys": [
     "kAcceptLeadingIntonations",
