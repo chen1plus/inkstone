@@ -88,6 +88,8 @@ public protocol PrefMgrProtocol {
   var shouldNotFartInLieuOfBeep: Bool { get set }
   var showCodePointInCandidateUI: Bool { get set }
   var shareAlphanumericalModeStatusAcrossClients: Bool { get set }
+  var autoSwitchToASCIIModeForSpecifiedClients: Bool { get set }
+  var autoASCIIModeClients: [String] { get set }
   var phraseEditorAutoReloadExternalModifications: Bool { get set }
   var classicHaninKeyboardSymbolModeShortcutEnabled: Bool { get set }
   var filterNonCNSReadingsForCHTInput: Bool { get set }

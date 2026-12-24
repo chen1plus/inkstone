@@ -116,6 +116,30 @@ extension IMEMenuSputnik {
         }
       )
       .hotkey(PrefMgr.shared.usingHotKeyInputMode ? "D" : "", mask: [.command, .control])
+      NSMenu.Item("i18n:Menu.AutoASCIIModeForCurrentClient")?
+        .act(
+          register {
+            guard let core = self.core else { return }
+            let bundleID = core.clientBundleIdentifier
+            guard !bundleID.isEmpty, bundleID != "com.apple.SecurityAgent" else { return }
+            let result = AutoASCIIModeClientList.toggled(
+              bundleID, in: PrefMgr.shared.autoASCIIModeClients
+            )
+            PrefMgr.shared.autoASCIIModeClients = result.list
+            if result.isNowIncluded {
+              PrefMgr.shared.autoSwitchToASCIIModeForSpecifiedClients = true
+              if !core.isASCIIMode { core.isASCIIMode = true }
+            }
+          }
+        )
+        .state(
+          PrefMgr.shared.autoASCIIModeClients.contains(
+            self.core?.clientBundleIdentifier ?? ""
+          )
+        )
+        .nulled(
+          silentMode || (self.core?.clientBundleIdentifier ?? "").isEmpty
+        )
       NSMenu.Item("i18n:UserDef.kUsingHotKeySCPC.shortTitle")?
         .act(
           register {

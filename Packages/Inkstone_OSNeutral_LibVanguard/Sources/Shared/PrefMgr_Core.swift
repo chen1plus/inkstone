@@ -95,6 +95,8 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _clientsIMKTextInputIncapable.store = store
     _showCodePointInCandidateUI.store = store
     _shareAlphanumericalModeStatusAcrossClients.store = store
+    _autoSwitchToASCIIModeForSpecifiedClients.store = store
+    _autoASCIIModeClients.store = store
     _phraseEditorAutoReloadExternalModifications.store = store
     _classicHaninKeyboardSymbolModeShortcutEnabled.store = store
     _useSpaceToCommitHighlightedCandidate4SCPC.store = store
@@ -379,6 +381,12 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kShareAlphanumericalModeStatusAcrossClients)
   public var shareAlphanumericalModeStatusAcrossClients: Bool
+
+  @AppProperty(userDef: .kAutoSwitchToASCIIModeForSpecifiedClients)
+  public var autoSwitchToASCIIModeForSpecifiedClients: Bool
+
+  @AppProperty(userDef: .kAutoASCIIModeClients)
+  public var autoASCIIModeClients: [String]
 
   @AppProperty(userDef: .kPhraseEditorAutoReloadExternalModifications)
   public var phraseEditorAutoReloadExternalModifications: Bool

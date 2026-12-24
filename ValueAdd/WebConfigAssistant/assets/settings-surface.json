@@ -4,8 +4,8 @@
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsUI",
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
-  "scannedFileCount": 35,
-  "count": 100,
+  "scannedFileCount": 37,
+  "count": 102,
   "keys": [
     "kAcceptLeadingIntonations",
     "kAllowRescoringSingleKanjiCandidates",
@@ -15,7 +15,9 @@
     "kAlwaysShowTooltipTextsHorizontally",
     "kAlwaysUsePCBWithElectronBasedClients",
     "kAppleLanguages",
+    "kAutoASCIIModeClients",
     "kAutoCorrectReadingCombination",
+    "kAutoSwitchToASCIIModeForSpecifiedClients",
     "kBasicKeyboardLayout",
     "kBeepSoundPreference",
     "kBypassNonAppleCapsLockHandling",

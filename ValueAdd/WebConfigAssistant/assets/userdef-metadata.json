@@ -1,5 +1,5 @@
 {
-  "count" : 114,
+  "count" : 116,
   "entries" : [
     {
       "default" : false,
@@ -2978,6 +2978,64 @@
       "range" : null,
       "rawValue" : "ShareAlphanumericalModeStatusAcrossClients",
       "type" : "bool"
+    },
+    {
+      "default" : false,
+      "defaultsType" : "bool",
+      "exchangeBlacklisted" : false,
+      "key" : "kAutoSwitchToASCIIModeForSpecifiedClients",
+      "labels" : {
+        "en" : {
+          "description" : "Switches only Inkstone's internal Alphanumerical mode without changing the macOS input source, avoiding the IMK lag caused by switching input sources. Apps not in the list keep their own Alphanumerical state (or the shared state if sharing across clients is enabled).",
+          "shortTitle" : "Automatically enter English (Alphanumerical) mode when switching to specified apps"
+        },
+        "zh-Hans" : {
+          "description" : "只切换墨砚内建的英数模式，不变更系统输入源（输入法），可避免 macOS 切换输入源时的 IMK 延迟。清单外的 App 会沿用其原本的英数模式状态（若启用跨客体共用英数状态，则沿用共用的英数状态）。",
+          "shortTitle" : "切换到指定 App 时自动进入英文（英数）模式"
+        },
+        "zh-Hant" : {
+          "description" : "只切換墨硯內建的英數模式，不變更系統輸入源（輸入法），可避免 macOS 切換輸入源時的 IMK 延遲。清單外的 App 會沿用其原本的英數模式狀態（若啟用跨客體共用英數狀態，則沿用共用的英數狀態）。",
+          "shortTitle" : "切換到指定 App 時自動進入英文（英數）模式"
+        }
+      },
+      "metadataPending" : false,
+      "metadataPendingReason" : "none",
+      "minimumOS" : 10.9,
+      "options" : null,
+      "optionsKind" : null,
+      "range" : null,
+      "rawValue" : "AutoSwitchToASCIIModeForSpecifiedClients",
+      "type" : "bool"
+    },
+    {
+      "default" : [
+
+      ],
+      "defaultsType" : "array",
+      "exchangeBlacklisted" : false,
+      "key" : "kAutoASCIIModeClients",
+      "labels" : {
+        "en" : {
+          "description" : "Enables Alphanumerical mode every time Inkstone activates in one of these apps. You can still press Shift inside the app to switch back to Chinese temporarily; switching back to that app later returns it to English. Drag and drop .app bundles onto the list to add them.",
+          "shortTitle" : "Apps that automatically enter English mode"
+        },
+        "zh-Hans" : {
+          "description" : "每次切换到清单内的 App 并启用墨砚时，自动开启英数模式。在该 App 内仍可随时按 Shift 切回中文，下次再切进该 App 时仍会自动回到英文。支援直接将 .app 拖曳至清单加入。",
+          "shortTitle" : "自动进入英文模式的 App 清单"
+        },
+        "zh-Hant" : {
+          "description" : "每次切換到清單內的 App 並啟用墨硯時，自動開啟英數模式。在該 App 內仍可隨時按 Shift 切回中文，下次再切進該 App 時仍會自動回到英文。支援直接將 .app 拖曳至清單加入。",
+          "shortTitle" : "自動進入英文模式的 App 清單"
+        }
+      },
+      "metadataPending" : false,
+      "metadataPendingReason" : "none",
+      "minimumOS" : 10.9,
+      "options" : null,
+      "optionsKind" : null,
+      "range" : null,
+      "rawValue" : "AutoASCIIModeClients",
+      "type" : "arrayOfStrings"
     },
     {
       "default" : true,

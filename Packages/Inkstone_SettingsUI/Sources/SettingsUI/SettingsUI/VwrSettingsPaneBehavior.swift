@@ -93,6 +93,11 @@
         }
 
         Section {
+          UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.renderUI()
+          AutoASCIIModeClientsEditor()
+        }
+
+        Section {
           UserDef.kFuriousTypingEnabled4Zhuyin.renderUI()
         }
 

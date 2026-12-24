@@ -124,6 +124,8 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kClientsIMKTextInputIncapable = "ClientsIMKTextInputIncapable"
   case kShowCodePointInCandidateUI = "ShowCodePointInCandidateUI"
   case kShareAlphanumericalModeStatusAcrossClients = "ShareAlphanumericalModeStatusAcrossClients"
+  case kAutoSwitchToASCIIModeForSpecifiedClients = "AutoSwitchToASCIIModeForSpecifiedClients"
+  case kAutoASCIIModeClients = "AutoASCIIModeClients"
   case kPhraseEditorAutoReloadExternalModifications = "PhraseEditorAutoReloadExternalModifications"
   case kClassicHaninKeyboardSymbolModeShortcutEnabled =
     "ClassicHaninKeyboardSymbolModeShortcutEnabled"
@@ -804,6 +806,8 @@ extension UserDef {
     case .kClientsIMKTextInputIncapable: return .dictionary(Self.defaultValue4ClientsIMKTextInputIncapable)
     case .kShowCodePointInCandidateUI: return .bool(true)
     case .kShareAlphanumericalModeStatusAcrossClients: return .bool(false)
+    case .kAutoSwitchToASCIIModeForSpecifiedClients: return .bool(false)
+    case .kAutoASCIIModeClients: return .arrayOfStrings([])
     case .kPhraseEditorAutoReloadExternalModifications: return .bool(true)
     case .kClassicHaninKeyboardSymbolModeShortcutEnabled: return .bool(false)
     case .kFilterNonCNSReadingsForCHTInput: return .bool(false)
@@ -1337,6 +1341,16 @@ extension UserDef {
     case .kShareAlphanumericalModeStatusAcrossClients: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.shortTitle",
         description: "i18n:UserDef.kShareAlphanumericalModeStatusAcrossClients.description"
+      )
+    case .kAutoSwitchToASCIIModeForSpecifiedClients: return .init(
+        userDef: self,
+        shortTitle: "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.shortTitle",
+        description: "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.description"
+      )
+    case .kAutoASCIIModeClients: return .init(
+        userDef: self,
+        shortTitle: "i18n:UserDef.kAutoASCIIModeClients.shortTitle",
+        description: "i18n:UserDef.kAutoASCIIModeClients.description"
       )
     case .kPhraseEditorAutoReloadExternalModifications: return .init(
         userDef: self,

@@ -35,6 +35,7 @@
 "i18n:Common.Comment" = "注释";
 "i18n:Common.Consolidate" = "整理";
 "i18n:Common.Initial" = "首字";
+"i18n:Common.Inkstone" = "墨砚输入法";
 "i18n:Common.JustSelect" = "直接选取";
 "i18n:Common.LeaveItChecked" = "保持勾选";
 "i18n:Common.MoreIntel" = "点此了解更多";
@@ -54,7 +55,6 @@
 "i18n:Common.ResetDefault" = "恢复原厂设定";
 "i18n:Common.Save" = "存档";
 "i18n:Common.Uncheck" = "取消勾选";
-"i18n:Common.Inkstone" = "墨砚输入法";
 "i18n:Common.Warning" = "警告";
 "i18n:Common.Weight" = "权重";
 "i18n:Common.Yes" = "是";
@@ -153,6 +153,7 @@
 "i18n:LXMgr.pathInvalidityFound.userDataFolder.title" = "侦测到使用者片语辞典目录存取问题";
 "i18n:Menu.AboutInkstone" = "关于墨砚…";
 "i18n:Menu.AlphanumericalInputMode" = "英数输入模式";
+"i18n:Menu.AutoASCIIModeForCurrentClient" = "在此 App 自动使用英文（英数）模式";
 "i18n:Menu.CheatSheet" = "热键指南";
 "i18n:Menu.CheckForUpdates" = "检查是否有新版…";
 "i18n:Menu.ChineseInputMode" = "中文输入模式";
@@ -162,11 +163,12 @@
 "i18n:Menu.Edit" = "编辑…";
 "i18n:Menu.EditAssociatedPhrases" = "编辑关联词语…";
 "i18n:Menu.EditExcludedPhrases" = "编辑要滤除的语汇…";
+"i18n:Menu.EditInkstoneUserPhrases" = "编辑墨砚自订语汇…";
 "i18n:Menu.EditPhraseReplacementTable" = "编辑语汇置换表…";
 "i18n:Menu.EditUserSymbolEmojiData" = "编辑自订符号&绘文字资料…";
-"i18n:Menu.EditInkstoneUserPhrases" = "编辑墨砚自订语汇…";
 "i18n:Menu.EndOfIMKCandidateWindow" = "关于 IMK 选字窗不再受支援的通知";
 "i18n:Menu.HaninKeyboardSymbolInput" = "汉音键盘符号模式。";
+"i18n:Menu.InkstoneSettings" = "墨砚输入法偏好设定…";
 "i18n:Menu.OpenAppSupportFolder" = "开启 App Support 目录";
 "i18n:Menu.OpenUserDictionaryFolder" = "开启使用者片语辞典目录";
 "i18n:Menu.OptimizeMemorizedPhrases" = "精简临时记忆语汇资料";
@@ -180,7 +182,6 @@
 "i18n:Menu.SymbolEmojiInput" = "符号＆绘文字输入";
 "i18n:Menu.UninstallInkstone" = "卸除墨砚…";
 "i18n:Menu.UsePhraseReplacement" = "使用语汇置换";
-"i18n:Menu.InkstoneSettings" = "墨砚输入法偏好设定…";
 "i18n:Menu.VisitWebsite" = "前往网站";
 "i18n:Menu.WhereIsIMKCandidateWindow" = "IMK 选字窗去哪里了？";
 "i18n:NotificationSwitch.Off" = "✘ 已停用";
@@ -399,8 +400,12 @@
 "i18n:UserDef.kAlwaysUsePCBWithElectronBasedClients.shortTitle" = "对基于 Electron 技术构建的客体软体一律强制启用浮动组字窗";
 "i18n:UserDef.kAppleLanguages.description" = "变更输入法介面语言，会自动重启输入法。";
 "i18n:UserDef.kAppleLanguages.shortTitle" = "介面语言:";
+"i18n:UserDef.kAutoASCIIModeClients.description" = "每次切换到清单内的 App 并启用墨砚时，自动开启英数模式。在该 App 内仍可随时按 Shift 切回中文，下次再切进该 App 时仍会自动回到英文。支援直接将 .app 拖曳至清单加入。";
+"i18n:UserDef.kAutoASCIIModeClients.shortTitle" = "自动进入英文模式的 App 清单";
 "i18n:UserDef.kAutoCorrectReadingCombination.description" = "该功能在中英混合输入回退时不起作用，以确保相容性。";
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "敲字时自动纠正读音组合";
+"i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.description" = "只切换墨砚内建的英数模式，不变更系统输入源（输入法），可避免 macOS 切换输入源时的 IMK 延迟。清单外的 App 会沿用其原本的英数模式状态（若启用跨客体共用英数状态，则沿用共用的英数状态）。";
+"i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.shortTitle" = "切换到指定 App 时自动进入英文（英数）模式";
 "i18n:UserDef.kBasicKeyboardLayout.description" = "请选择 macOS 基础键盘布局。注音打字时，按键一律依标准键位翻译，荧幕键盘亦随之显示。";
 "i18n:UserDef.kBasicKeyboardLayout.shortTitle" = "基础键盘布局:";
 "i18n:UserDef.kBeepSoundPreference.option.0" = "静音";

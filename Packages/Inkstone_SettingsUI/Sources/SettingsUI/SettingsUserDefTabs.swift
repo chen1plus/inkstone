@@ -17,6 +17,7 @@ public enum SettingsUserDefTabs {
     .kAlwaysUsePCBWithElectronBasedClients: [.tabDevZone],
     .kAppleLanguages: [.tabGeneral],
     .kAutoCorrectReadingCombination: [.tabBehavior],
+    .kAutoSwitchToASCIIModeForSpecifiedClients: [.tabBehavior],
     .kBasicKeyboardLayout: [.tabKeyboard],
     .kBeepSoundPreference: [.tabBehavior],
     .kBypassNonAppleCapsLockHandling: [.tabBehavior],

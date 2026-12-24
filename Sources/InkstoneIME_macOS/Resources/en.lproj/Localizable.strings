@@ -35,6 +35,7 @@
 "i18n:Common.Comment" = "Comment";
 "i18n:Common.Consolidate" = "Consolidate";
 "i18n:Common.Initial" = "Initial";
+"i18n:Common.Inkstone" = "Inkstone";
 "i18n:Common.JustSelect" = "Just Select";
 "i18n:Common.LeaveItChecked" = "Leave it checked";
 "i18n:Common.MoreIntel" = "More Info";
@@ -54,7 +55,6 @@
 "i18n:Common.ResetDefault" = "Reset Default";
 "i18n:Common.Save" = "Save";
 "i18n:Common.Uncheck" = "Uncheck";
-"i18n:Common.Inkstone" = "Inkstone";
 "i18n:Common.Warning" = "Warning";
 "i18n:Common.Weight" = "Weight";
 "i18n:Common.Yes" = "Yes";
@@ -153,6 +153,7 @@
 "i18n:LXMgr.pathInvalidityFound.userDataFolder.title" = "User Data Folder Accessibility Issues Detected";
 "i18n:Menu.AboutInkstone" = "About Inkstone…";
 "i18n:Menu.AlphanumericalInputMode" = "Alphanumerical Input Mode";
+"i18n:Menu.AutoASCIIModeForCurrentClient" = "Auto English Mode in This App";
 "i18n:Menu.CheatSheet" = "CheatSheet";
 "i18n:Menu.CheckForUpdates" = "Check for Updates…";
 "i18n:Menu.ChineseInputMode" = "Chinese Input Mode";
@@ -162,11 +163,12 @@
 "i18n:Menu.Edit" = "Edit…";
 "i18n:Menu.EditAssociatedPhrases" = "Edit Associated Phrases…";
 "i18n:Menu.EditExcludedPhrases" = "Edit Excluded Phrases…";
+"i18n:Menu.EditInkstoneUserPhrases" = "Edit Inkstone User Phrases…";
 "i18n:Menu.EditPhraseReplacementTable" = "Edit Phrase Replacement Table…";
 "i18n:Menu.EditUserSymbolEmojiData" = "Edit User Symbol & Emoji Data…";
-"i18n:Menu.EditInkstoneUserPhrases" = "Edit Inkstone User Phrases…";
 "i18n:Menu.EndOfIMKCandidateWindow" = "The End of Support for IMK Candidate Window";
 "i18n:Menu.HaninKeyboardSymbolInput" = "Hanin Keyboard Symbol Input.";
+"i18n:Menu.InkstoneSettings" = "Inkstone Input Method Settings…";
 "i18n:Menu.OpenAppSupportFolder" = "Open App Support Folder";
 "i18n:Menu.OpenUserDictionaryFolder" = "Open User Dictionary Folder";
 "i18n:Menu.OptimizeMemorizedPhrases" = "Optimize Memorized Phrases";
@@ -180,7 +182,6 @@
 "i18n:Menu.SymbolEmojiInput" = "Symbol & Emoji Input";
 "i18n:Menu.UninstallInkstone" = "Uninstall Inkstone…";
 "i18n:Menu.UsePhraseReplacement" = "Use Phrase Replacement";
-"i18n:Menu.InkstoneSettings" = "Inkstone Input Method Settings…";
 "i18n:Menu.VisitWebsite" = "Visit Website";
 "i18n:Menu.WhereIsIMKCandidateWindow" = "Where's IMK Candidate Window?";
 "i18n:NotificationSwitch.Off" = "✘ OFF";
@@ -399,8 +400,12 @@
 "i18n:UserDef.kAlwaysUsePCBWithElectronBasedClients.shortTitle" = "Always use popup composition buffer for Electron-based client apps";
 "i18n:UserDef.kAppleLanguages.description" = "Change user interface language (will reboot the IME).";
 "i18n:UserDef.kAppleLanguages.shortTitle" = "UI Language:";
+"i18n:UserDef.kAutoASCIIModeClients.description" = "Enables Alphanumerical mode every time Inkstone activates in one of these apps. You can still press Shift inside the app to switch back to Chinese temporarily; switching back to that app later returns it to English. Drag and drop .app bundles onto the list to add them.";
+"i18n:UserDef.kAutoASCIIModeClients.shortTitle" = "Apps that automatically enter English mode";
 "i18n:UserDef.kAutoCorrectReadingCombination.description" = "This feature is disabled with mixed Chinese-English typing fallback due to compatibility concerns.";
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "Automatically correct reading combinations when typing";
+"i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.description" = "Switches only Inkstone's internal Alphanumerical mode without changing the macOS input source, avoiding the IMK lag caused by switching input sources. Apps not in the list keep their own Alphanumerical state (or the shared state if sharing across clients is enabled).";
+"i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.shortTitle" = "Automatically enter English (Alphanumerical) mode when switching to specified apps";
 "i18n:UserDef.kBasicKeyboardLayout.description" = "Choose the macOS-level basic keyboard layout for Zhuyin typing: keystrokes are translated as if on a standard layout, and the on-screen keyboard is displayed accordingly.";
 "i18n:UserDef.kBasicKeyboardLayout.shortTitle" = "Basic Keyboard Layout:";
 "i18n:UserDef.kBeepSoundPreference.option.0" = "Muted";

@@ -192,6 +192,31 @@ extension SessionProtocol {
     }
   }
 
+  /// 套用「切換到指定 App 自動進入英文（英數）模式」偏好，僅供 server activation 完整路徑呼叫。
+  ///
+  /// 刻意只切換墨硯內建的英數模式、不改變系統輸入源（TIS），以避免 ABC 與中文輸入法之間
+  /// 反覆切換引發 IMKInputController 重建與 MainActor 阻塞（參見倉根
+  /// `Documents/InputMethodKitPhuquingRetarded.txt`）。未列於清單的客體不在此更動，由其
+  /// 既有的客體級英數狀態（`isASCIIModeForThisClient`）決定。
+  ///
+  /// 此處直接寫入底層英數模式記錄而不經 `isASCIIMode` setter：activation 完整路徑尾聲本就會
+  /// 清空組字器並呼叫一次 `setKeyLayout()`，若經 setter 會多觸發一次非同步 `overrideKeyboard()`
+  /// 與一次多餘的 state 重設。
+  public func applyAutoASCIIModeOnActivation() {
+    guard AutoASCIIModeClientList.shouldAutoSwitchToASCIIMode(
+      clientBundleIdentifier: clientBundleIdentifier,
+      isServingIMEItself: isServingIMEItself,
+      enabled: prefs.autoSwitchToASCIIModeForSpecifiedClients,
+      clientList: prefs.autoASCIIModeClients
+    ) else { return }
+    guard !isASCIIMode else { return }
+    if prefs.shareAlphanumericalModeStatusAcrossClients {
+      Self.isASCIIModeForAllClients = true
+    } else {
+      isASCIIModeForThisClient = true
+    }
+  }
+
   public func recordRerankCommittedText(_ text: String, isIntermediate: Bool) {
     guard !isIntermediate else { return }
     appendRerankContext(text)
@@ -340,6 +365,7 @@ extension SessionProtocol {
         this.isASCIIMode = false
       }
     }
+    this.applyAutoASCIIModeOnActivation()
 
     this.state = .ofEmpty()
     // 同上：素材與客體顯示皆須手動收斂（詳見快速路徑之註）。

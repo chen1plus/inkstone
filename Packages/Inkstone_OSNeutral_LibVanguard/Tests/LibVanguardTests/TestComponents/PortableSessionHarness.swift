@@ -33,6 +33,8 @@ final class MockClientProxy: NSObject, SessionClientProxy {
   var lineHeightRectProvider: ((_ u16CursorPos: UInt) -> CGRect)?
   /// 客體前文查詢回傳值。
   var clientContextText: String?
+  /// 自訂回報之 bundle identifier；nil 時回傳預設測試客體識別碼。
+  var mockBundleIdentifier: String?
   /// 客體 marked range；預設 NSNotFound 代表未知。
   var markedRangeStorage = NSRange(location: NSNotFound, length: 0)
   /// 客體 selected range；預設 NSNotFound 代表未知。
@@ -66,7 +68,7 @@ final class MockClientProxy: NSObject, SessionClientProxy {
   }
 
   func clientBundleIdentifier() -> String? {
-    "com.ajarment.inkstone.LibVanguard.UnitTests.MockedClient"
+    mockBundleIdentifier ?? "com.ajarment.inkstone.LibVanguard.UnitTests.MockedClient"
   }
 
   func clientSelectMode(withModeIdentifier _: String) {}
