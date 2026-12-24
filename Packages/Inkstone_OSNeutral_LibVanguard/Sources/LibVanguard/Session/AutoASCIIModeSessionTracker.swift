@@ -46,6 +46,19 @@ internal final class AutoASCIIModeSessionTracker: @unchecked Sendable {
     return originalShared
   }
 
+  /// 使用者手動切換英數模式時，使對應追蹤紀錄失效，避免之後的還原覆寫使用者的明確選擇。
+  func discardOriginalPerClient(for bundleID: String) {
+    lock.lock()
+    defer { lock.unlock() }
+    originalPerClient[bundleID] = nil
+  }
+
+  func discardOriginalShared() {
+    lock.lock()
+    defer { lock.unlock() }
+    originalShared = nil
+  }
+
   // MARK: Private
 
   private let lock = NSLock()

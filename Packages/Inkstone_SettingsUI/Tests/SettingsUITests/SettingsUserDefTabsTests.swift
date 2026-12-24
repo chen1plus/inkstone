@@ -32,7 +32,8 @@ struct SettingsUserDefTabsTests {
     }
     #expect(scanned.count == 104, "掃得 \(scanned.count) 筆，應為 104 筆")
     let table = SettingsUserDefTabs.appKit
-    // 兩條 DOTF 偏好由自訂控件承載（不經 `renderCocoa`），故不在掃描命中內，但須保留搜尋跳頁映射。
+    // 自訂控件承載的偏好（兩條 DOTF 偏好與自動英文 App 清單，皆不經 `renderCocoa`），
+    // 故不在掃描命中內，但須保留搜尋跳頁映射。
     let customMapped: [UserDef: Set<PrefUITabs>] = [
       .kAutoASCIIModeClients: [.tabBehavior],
       .kExternalRerankerDisabledClients: [.tabDOTF],

@@ -183,4 +183,85 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testSession.applyAutoASCIIModeOnActivation()
     #expect(InputSession.isASCIIModeForAllClients)
   }
+
+  @Test("SS-AutoASCII-007 自動英文後使用者手動切回英文，關功能時不會被還原成中文")
+  func test_AutoASCII_ManualSetterInvalidatesPerClientRecord() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.manual.\(UUID().uuidString)"
+    defer {
+      InputSession.isASCIIModeForEachClient[bundleID] = nil
+    }
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = false
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [bundleID]
+    InputSession.isASCIIModeForEachClient[bundleID] = false
+    testSession.clientBundleIdentifier = bundleID
+
+    // 自動切英文 → 記下原值 false。
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+
+    // 使用者按 Shift 切回中文、再按 Shift 切回英文（最後明確選擇為英文）。
+    testSession.isASCIIMode = false
+    testSession.isASCIIMode = true
+
+    // 關閉母開關後再 activation：不得把使用者的英文選擇還原成中文。
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+    #expect(InputSession.isASCIIModeForEachClient[bundleID] == true)
+  }
+
+  @Test("SS-AutoASCII-008 共用模式下使用者手動切換使共用追蹤紀錄失效")
+  func test_AutoASCII_ManualSetterInvalidatesSharedRecord() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.manualshared.\(UUID().uuidString)"
+    let savedGlobal = InputSession.isASCIIModeForAllClients
+    defer {
+      InputSession.isASCIIModeForAllClients = savedGlobal
+    }
+    InputSession.isASCIIModeForAllClients = false
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = true
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [bundleID]
+    testSession.clientBundleIdentifier = bundleID
+
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(InputSession.isASCIIModeForAllClients)
+
+    // 使用者手動再切回英文（切換 setter）。
+    testSession.isASCIIMode = false
+    testSession.isASCIIMode = true
+
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(InputSession.isASCIIModeForAllClients)
+  }
+
+  @Test("SS-AutoASCII-009 套用後切換共用選項，還原時不會留下 per-client 孤兒紀錄")
+  func test_AutoASCII_RollbackIndependentOfCurrentShareFlag() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.flipshare.\(UUID().uuidString)"
+    let savedGlobal = InputSession.isASCIIModeForAllClients
+    defer {
+      InputSession.isASCIIModeForEachClient[bundleID] = nil
+      InputSession.isASCIIModeForAllClients = savedGlobal
+    }
+    InputSession.isASCIIModeForAllClients = false
+    InputSession.isASCIIModeForEachClient[bundleID] = false
+
+    // 以 share = false 自動套用（寫入 per-client 桶）。
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = false
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [bundleID]
+    testSession.clientBundleIdentifier = bundleID
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(InputSession.isASCIIModeForEachClient[bundleID] == true)
+
+    // 使用者切換為共用模式（share = true），之後關閉母開關：per-client 原值仍須被還原。
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = true
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(InputSession.isASCIIModeForEachClient[bundleID] == false)
+  }
 }

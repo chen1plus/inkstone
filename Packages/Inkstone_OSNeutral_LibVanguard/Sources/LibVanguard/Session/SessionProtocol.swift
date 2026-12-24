@@ -117,10 +117,15 @@ extension SessionProtocol {
         ? Self.isASCIIModeForAllClients : isASCIIModeForThisClient
     }
     set {
+      // 凡經由 setter 改變英數模式（Shift、選單等明確操作，或 legacy activation 重設），
+      // 該狀態即不再由「指定 App 自動英文」追蹤器擁有：清除對應原值紀錄，避免事後還原蓋掉手動選擇。
+      // （自動功能本身直接寫底層儲存、不走本 setter，故不會誤清自己剛記下的紀錄。）
       if prefs.shareAlphanumericalModeStatusAcrossClients {
         Self.isASCIIModeForAllClients = newValue
+        AutoASCIIModeSessionTracker.shared.discardOriginalShared()
       } else {
         isASCIIModeForThisClient = newValue
+        AutoASCIIModeSessionTracker.shared.discardOriginalPerClient(for: clientBundleIdentifier)
       }
       resetInputHandler()
       setKeyLayout()
@@ -225,12 +230,13 @@ extension SessionProtocol {
       }
       return
     }
-    if prefs.shareAlphanumericalModeStatusAcrossClients {
-      if let saved = tracker.consumeOriginalShared() {
-        Self.isASCIIModeForAllClients = saved
-      }
-    } else if let saved = tracker.consumeOriginalPerClient(for: clientBundleIdentifier) {
-      isASCIIModeForThisClient = saved
+    // 還原桶別不依當下的 share 偏好推斷（套用後使用者可能已切換共用選項）：
+    // 兩個底層儲存各自的待還原紀錄皆消費還原，不會留下孤兒紀錄。
+    if let savedPerClient = tracker.consumeOriginalPerClient(for: clientBundleIdentifier) {
+      Self.isASCIIModeForEachClient[clientBundleIdentifier] = savedPerClient
+    }
+    if let savedShared = tracker.consumeOriginalShared() {
+      Self.isASCIIModeForAllClients = savedShared
     }
   }
 
