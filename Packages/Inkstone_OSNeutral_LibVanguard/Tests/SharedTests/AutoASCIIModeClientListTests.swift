@@ -101,4 +101,46 @@ private struct AutoASCIIModeClientListTests {
     #expect(otherPrefs.autoASCIIModeClients.isEmpty)
     #expect(!otherPrefs.autoSwitchToASCIIModeForSpecifiedClients)
   }
+
+  @Test("選單勾選狀態須同時看母開關與清單成員")
+  func menuItemCheckedReflectsMainSwitchAndList() {
+    let list = [ASCIITestFixture.listed]
+    #expect(AutoASCIIModeClientList.menuItemIsChecked(
+      enabled: true, clientList: list, clientBundleIdentifier: ASCIITestFixture.listed
+    ))
+    #expect(!AutoASCIIModeClientList.menuItemIsChecked(
+      enabled: false, clientList: list, clientBundleIdentifier: ASCIITestFixture.listed
+    ))
+    #expect(!AutoASCIIModeClientList.menuItemIsChecked(
+      enabled: true, clientList: list, clientBundleIdentifier: ASCIITestFixture.safari
+    ))
+  }
+
+  @Test("選單點擊：母開關關閉時先開啟母開關而非誤刪清單；已生效時才移出清單")
+  func toggledForMenuSemantics() {
+    let term = ASCIITestFixture.listed
+    // 母開關關閉但 App 已在清單：點擊應開啟母開關、保留清單，並立即生效。
+    let fromSwitchOff = AutoASCIIModeClientList.toggledForMenu(
+      enabled: false, clientList: [term], clientBundleIdentifier: term
+    )
+    #expect(fromSwitchOff.enabled)
+    #expect(fromSwitchOff.clientList == [term])
+    #expect(fromSwitchOff.isNowActive)
+
+    // 已生效（母開關開且 App 在列）：點擊移出清單。
+    let fromActive = AutoASCIIModeClientList.toggledForMenu(
+      enabled: true, clientList: [term], clientBundleIdentifier: term
+    )
+    #expect(fromActive.enabled)
+    #expect(fromActive.clientList.isEmpty)
+    #expect(!fromActive.isNowActive)
+
+    // 母開關開但 App 不在列：加入清單並生效。
+    let fromUnlisted = AutoASCIIModeClientList.toggledForMenu(
+      enabled: true, clientList: [], clientBundleIdentifier: term
+    )
+    #expect(fromUnlisted.enabled)
+    #expect(fromUnlisted.clientList == [term])
+    #expect(fromUnlisted.isNowActive)
+  }
 }

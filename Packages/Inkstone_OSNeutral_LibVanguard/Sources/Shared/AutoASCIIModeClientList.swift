@@ -44,6 +44,52 @@ public enum AutoASCIIModeClientList {
     return (adding([trimmed], to: existing), true)
   }
 
+  /// 輸入法選單「在此 App 自動使用英文模式」的勾選狀態（母開關開啟且 App 在清單內才打勾）。
+  public static func menuItemIsChecked(
+    enabled: Bool,
+    clientList: [String],
+    clientBundleIdentifier: String
+  )
+    -> Bool {
+    enabled && clientList.contains(clientBundleIdentifier)
+  }
+
+  public struct MenuToggleResult: Equatable, Sendable {
+    public let enabled: Bool
+    public let clientList: [String]
+    public let isNowActive: Bool
+
+    public init(enabled: Bool, clientList: [String], isNowActive: Bool) {
+      self.enabled = enabled
+      self.clientList = clientList
+      self.isNowActive = isNowActive
+    }
+  }
+
+  /// 輸入法選單點擊的結果運算：
+  /// - 目前已生效（母開關開且 App 在列）：移出清單（母開關維持原狀），回 `isNowActive: false`。
+  /// - 目前未生效：開啟母開關並確保 App 在清單內（即使先前已在列、只是母開關關閉，也不會誤刪），
+  ///   回 `isNowActive: true`。
+  public static func toggledForMenu(
+    enabled: Bool,
+    clientList: [String],
+    clientBundleIdentifier: String
+  )
+    -> MenuToggleResult {
+    let trimmed = clientBundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else {
+      return MenuToggleResult(enabled: enabled, clientList: normalize(clientList), isNowActive: false)
+    }
+    if enabled, clientList.contains(trimmed) {
+      return MenuToggleResult(
+        enabled: true, clientList: removing([trimmed], from: clientList), isNowActive: false
+      )
+    }
+    return MenuToggleResult(
+      enabled: true, clientList: adding([trimmed], to: clientList), isNowActive: true
+    )
+  }
+
   /// 判斷某次啟用是否應自動切換為英數模式。
   public static func shouldAutoSwitchToASCIIMode(
     clientBundleIdentifier: String,

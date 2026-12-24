@@ -41,10 +41,10 @@ public final class AutoASCIIModeClientListCocoaView: NSStackView, NSTableViewDat
       .makeNSLabel(descriptive: true, fixWidth: innerWidth)
     addArrangedSubview(descLabel)
 
-    buttonsRow.makeSimpleConstraint(.width, relation: .equal, value: innerWidth)
-    scrollView.makeSimpleConstraint(.width, relation: .equal, value: innerWidth)
-    scrollView.makeSimpleConstraint(.height, relation: .equal, value: 140)
-    descLabel.makeSimpleConstraint(.width, relation: .lessThanOrEqual, value: innerWidth)
+    _ = buttonsRow.makeSimpleConstraint(.width, relation: .equal, value: innerWidth)
+    _ = scrollView.makeSimpleConstraint(.width, relation: .equal, value: innerWidth)
+    _ = scrollView.makeSimpleConstraint(.height, relation: .equal, value: 140)
+    _ = descLabel.makeSimpleConstraint(.width, relation: .lessThanOrEqual, value: innerWidth)
   }
 
   @available(*, unavailable)
@@ -64,6 +64,10 @@ public final class AutoASCIIModeClientListCocoaView: NSStackView, NSTableViewDat
 
   public func numberOfRows(in _: NSTableView) -> Int {
     clientsList.count
+  }
+
+  public func tableViewSelectionDidChange(_: Notification) {
+    updateRemoveButton()
   }
 
   public func tableView(
@@ -100,8 +104,9 @@ public final class AutoASCIIModeClientListCocoaView: NSStackView, NSTableViewDat
 
   // MARK: Private
 
-  private let tblClients: NSTableView
-  private let btnRemove: NSButton
+  // 內部（含測試）可及：供直接驅動表格選取與按鈕動作。
+  let tblClients: NSTableView
+  let btnRemove: NSButton
   private var clientsList: [String]
 
   private static func makeTableView(columnWidth: CGFloat) -> NSTableView {

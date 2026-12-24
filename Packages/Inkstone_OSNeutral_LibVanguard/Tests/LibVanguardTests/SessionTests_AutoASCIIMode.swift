@@ -103,4 +103,84 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(!testSession.isASCIIMode)
     testSession.isServingIMEItself = false
   }
+
+  @Test("SS-AutoASCII-004 母開關先開後關或移出清單時，還原被自動改寫前的客體英數狀態")
+  func test_AutoASCII_RestoresOriginalStateOnFeatureToggleOffOrRemoval() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.restore.\(UUID().uuidString)"
+    defer {
+      InputSession.isASCIIModeForEachClient[bundleID] = nil
+    }
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = false
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [bundleID]
+    InputSession.isASCIIModeForEachClient[bundleID] = false
+    testSession.clientBundleIdentifier = bundleID
+
+    // 自動模式開啟 → 進入英數。
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+
+    // 關閉母開關 → 還原原本的 false（中文）。
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(!testSession.isASCIIMode)
+    #expect(InputSession.isASCIIModeForEachClient[bundleID] == false)
+
+    // 重新開啟母開關再切入 → 又變成英數；接著只把 App 移出清單（母開關仍開）→ 亦應還原。
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+    env.prefs.autoASCIIModeClients = []
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(!testSession.isASCIIMode)
+    #expect(InputSession.isASCIIModeForEachClient[bundleID] == false)
+  }
+
+  @Test("SS-AutoASCII-005 原本就是英數模式的客體，功能關閉時不會被誤改回中文")
+  func test_AutoASCII_DoesNotRevertPreExistingASCIIState() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.preexisting.\(UUID().uuidString)"
+    defer {
+      InputSession.isASCIIModeForEachClient[bundleID] = nil
+    }
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = false
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [bundleID]
+    InputSession.isASCIIModeForEachClient[bundleID] = true
+    testSession.clientBundleIdentifier = bundleID
+
+    testSession.applyAutoASCIIModeOnActivation()
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+  }
+
+  @Test("SS-AutoASCII-006 跨客體共用英數狀態（share = true）路徑的套用與還原")
+  func test_AutoASCII_SharedASCIIModeApplyAndRestore() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.shared.\(UUID().uuidString)"
+    let savedGlobal = InputSession.isASCIIModeForAllClients
+    defer {
+      InputSession.isASCIIModeForAllClients = savedGlobal
+    }
+    InputSession.isASCIIModeForAllClients = false
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = true
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [bundleID]
+    testSession.clientBundleIdentifier = bundleID
+
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+    #expect(InputSession.isASCIIModeForAllClients)
+
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(!testSession.isASCIIMode)
+    #expect(!InputSession.isASCIIModeForAllClients)
+    // 共用旗標的還原應只消費一次，不影響之後手動切換。
+    InputSession.isASCIIModeForAllClients = true
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(InputSession.isASCIIModeForAllClients)
+  }
 }

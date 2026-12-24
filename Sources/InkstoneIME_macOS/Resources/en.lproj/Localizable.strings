@@ -35,7 +35,6 @@
 "i18n:Common.Comment" = "Comment";
 "i18n:Common.Consolidate" = "Consolidate";
 "i18n:Common.Initial" = "Initial";
-"i18n:Common.Inkstone" = "Inkstone";
 "i18n:Common.JustSelect" = "Just Select";
 "i18n:Common.LeaveItChecked" = "Leave it checked";
 "i18n:Common.MoreIntel" = "More Info";
@@ -55,6 +54,7 @@
 "i18n:Common.ResetDefault" = "Reset Default";
 "i18n:Common.Save" = "Save";
 "i18n:Common.Uncheck" = "Uncheck";
+"i18n:Common.Inkstone" = "Inkstone";
 "i18n:Common.Warning" = "Warning";
 "i18n:Common.Weight" = "Weight";
 "i18n:Common.Yes" = "Yes";
@@ -163,12 +163,11 @@
 "i18n:Menu.Edit" = "Edit…";
 "i18n:Menu.EditAssociatedPhrases" = "Edit Associated Phrases…";
 "i18n:Menu.EditExcludedPhrases" = "Edit Excluded Phrases…";
-"i18n:Menu.EditInkstoneUserPhrases" = "Edit Inkstone User Phrases…";
 "i18n:Menu.EditPhraseReplacementTable" = "Edit Phrase Replacement Table…";
 "i18n:Menu.EditUserSymbolEmojiData" = "Edit User Symbol & Emoji Data…";
+"i18n:Menu.EditInkstoneUserPhrases" = "Edit Inkstone User Phrases…";
 "i18n:Menu.EndOfIMKCandidateWindow" = "The End of Support for IMK Candidate Window";
 "i18n:Menu.HaninKeyboardSymbolInput" = "Hanin Keyboard Symbol Input.";
-"i18n:Menu.InkstoneSettings" = "Inkstone Input Method Settings…";
 "i18n:Menu.OpenAppSupportFolder" = "Open App Support Folder";
 "i18n:Menu.OpenUserDictionaryFolder" = "Open User Dictionary Folder";
 "i18n:Menu.OptimizeMemorizedPhrases" = "Optimize Memorized Phrases";
@@ -182,6 +181,7 @@
 "i18n:Menu.SymbolEmojiInput" = "Symbol & Emoji Input";
 "i18n:Menu.UninstallInkstone" = "Uninstall Inkstone…";
 "i18n:Menu.UsePhraseReplacement" = "Use Phrase Replacement";
+"i18n:Menu.InkstoneSettings" = "Inkstone Input Method Settings…";
 "i18n:Menu.VisitWebsite" = "Visit Website";
 "i18n:Menu.WhereIsIMKCandidateWindow" = "Where's IMK Candidate Window?";
 "i18n:NotificationSwitch.Off" = "✘ OFF";

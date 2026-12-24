@@ -35,7 +35,6 @@
 "i18n:Common.Comment" = "註釋";
 "i18n:Common.Consolidate" = "整理";
 "i18n:Common.Initial" = "首字";
-"i18n:Common.Inkstone" = "墨硯輸入法";
 "i18n:Common.JustSelect" = "直接選取";
 "i18n:Common.LeaveItChecked" = "保持勾選";
 "i18n:Common.MoreIntel" = "點此了解更多";
@@ -55,6 +54,7 @@
 "i18n:Common.ResetDefault" = "恢復原廠設定";
 "i18n:Common.Save" = "存檔";
 "i18n:Common.Uncheck" = "取消勾選";
+"i18n:Common.Inkstone" = "墨硯輸入法";
 "i18n:Common.Warning" = "警告";
 "i18n:Common.Weight" = "權重";
 "i18n:Common.Yes" = "是";
@@ -163,12 +163,11 @@
 "i18n:Menu.Edit" = "編輯…";
 "i18n:Menu.EditAssociatedPhrases" = "編輯關聯詞語…";
 "i18n:Menu.EditExcludedPhrases" = "編輯要濾除的語彙…";
-"i18n:Menu.EditInkstoneUserPhrases" = "編輯墨硯自訂語彙…";
 "i18n:Menu.EditPhraseReplacementTable" = "編輯語彙置換表…";
 "i18n:Menu.EditUserSymbolEmojiData" = "編輯自訂符號&繪文字資料…";
+"i18n:Menu.EditInkstoneUserPhrases" = "編輯墨硯自訂語彙…";
 "i18n:Menu.EndOfIMKCandidateWindow" = "關於 IMK 選字窗不再受支援的通知";
 "i18n:Menu.HaninKeyboardSymbolInput" = "漢音鍵盤符號模式。";
-"i18n:Menu.InkstoneSettings" = "墨硯輸入法偏好設定…";
 "i18n:Menu.OpenAppSupportFolder" = "開啟 App Support 目錄";
 "i18n:Menu.OpenUserDictionaryFolder" = "開啟使用者片語辭典目錄";
 "i18n:Menu.OptimizeMemorizedPhrases" = "精簡臨時記憶語彙資料";
@@ -182,6 +181,7 @@
 "i18n:Menu.SymbolEmojiInput" = "符號＆繪文字輸入";
 "i18n:Menu.UninstallInkstone" = "卸除墨硯…";
 "i18n:Menu.UsePhraseReplacement" = "使用語彙置換";
+"i18n:Menu.InkstoneSettings" = "墨硯輸入法偏好設定…";
 "i18n:Menu.VisitWebsite" = "前往網站";
 "i18n:Menu.WhereIsIMKCandidateWindow" = "IMK 選字窗去哪裡了？";
 "i18n:NotificationSwitch.Off" = "✘ 已停用";

@@ -34,6 +34,7 @@ struct SettingsUserDefTabsTests {
     let table = SettingsUserDefTabs.appKit
     // 兩條 DOTF 偏好由自訂控件承載（不經 `renderCocoa`），故不在掃描命中內，但須保留搜尋跳頁映射。
     let customMapped: [UserDef: Set<PrefUITabs>] = [
+      .kAutoASCIIModeClients: [.tabBehavior],
       .kExternalRerankerDisabledClients: [.tabDOTF],
       .kExternalRerankerManifestPath: [.tabDOTF],
     ]

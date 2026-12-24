@@ -122,19 +122,24 @@ extension IMEMenuSputnik {
             guard let core = self.core else { return }
             let bundleID = core.clientBundleIdentifier
             guard !bundleID.isEmpty, bundleID != "com.apple.SecurityAgent" else { return }
-            let result = AutoASCIIModeClientList.toggled(
-              bundleID, in: PrefMgr.shared.autoASCIIModeClients
+            let prefs = PrefMgr.shared
+            let result = AutoASCIIModeClientList.toggledForMenu(
+              enabled: prefs.autoSwitchToASCIIModeForSpecifiedClients,
+              clientList: prefs.autoASCIIModeClients,
+              clientBundleIdentifier: bundleID
             )
-            PrefMgr.shared.autoASCIIModeClients = result.list
-            if result.isNowIncluded {
-              PrefMgr.shared.autoSwitchToASCIIModeForSpecifiedClients = true
-              if !core.isASCIIMode { core.isASCIIMode = true }
+            prefs.autoASCIIModeClients = result.clientList
+            prefs.autoSwitchToASCIIModeForSpecifiedClients = result.enabled
+            if result.isNowActive, !core.isASCIIMode {
+              core.isASCIIMode = true
             }
           }
         )
         .state(
-          PrefMgr.shared.autoASCIIModeClients.contains(
-            self.core?.clientBundleIdentifier ?? ""
+          AutoASCIIModeClientList.menuItemIsChecked(
+            enabled: PrefMgr.shared.autoSwitchToASCIIModeForSpecifiedClients,
+            clientList: PrefMgr.shared.autoASCIIModeClients,
+            clientBundleIdentifier: self.core?.clientBundleIdentifier ?? ""
           )
         )
         .nulled(
