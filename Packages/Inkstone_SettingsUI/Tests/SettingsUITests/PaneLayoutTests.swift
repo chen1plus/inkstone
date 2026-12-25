@@ -21,7 +21,6 @@ struct PaneLayoutTests {
     let migrated = [
       "kAutoCorrectReadingCombination",
       "kKeepReadingUponCompositionError",
-      "kUseSCPCTypingMode",
       "kClassicHaninKeyboardSymbolModeShortcutEnabled",
     ]
     for key in migrated {

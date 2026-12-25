@@ -43,7 +43,6 @@ public enum SettingsUserDefTabs {
     .kEnableCandidateWindowAnimation: [.tabCandidates],
     .kEnableLatchedAlnumStateInMixedAlnumMode: [.tabBehavior],
     .kEnforceETenDOSCandidateSequence: [.tabDictionary],
-    .kEnforceSingleLineCandidateWindowLayout4SCPC: [.tabCandidates],
     .kEscToCleanInputBuffer: [.tabBehavior],
     .kFetchSuggestionsFromPerceptionOverrideModel: [.tabDictionary],
     .kFilterFactoryKanjisOfNonCurrentInputMode: [.tabDictionary],
@@ -101,9 +100,7 @@ public enum SettingsUserDefTabs {
     .kUseFixedCandidateOrderOnSelection: [.tabCandidates],
     .kUseHorizontalCandidateList: [.tabCandidates],
     .kUseRearCursorMode: [.tabCandidates],
-    .kUseSCPCTypingMode: [.tabBehavior],
     .kUseShiftQuestionToCallServiceMenu: [.tabCandidates],
-    .kUseSpaceToCommitHighlightedCandidate4SCPC: [.tabBehavior],
     .kUserDataFolderSpecified: [.tabDictionary],
     .kUserPhrasesDatabaseBypassed: [.tabDevZone],
     .kUsingHotKeyAssociates: [.tabKeyboard],
@@ -113,7 +110,6 @@ public enum SettingsUserDefTabs {
     .kUsingHotKeyInputMode: [.tabKeyboard],
     .kUsingHotKeyKanjiConversionMode: [.tabKeyboard],
     .kUsingHotKeyRevLookup: [.tabKeyboard],
-    .kUsingHotKeySCPC: [.tabKeyboard],
   ]
 
   /// AppKit 側之分頁歸屬。不另抄一份表，只寫與 `swiftUI` 之差分；

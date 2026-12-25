@@ -145,24 +145,6 @@ extension IMEMenuSputnik {
         .nulled(
           silentMode || (self.core?.clientBundleIdentifier ?? "").isEmpty
         )
-      NSMenu.Item("i18n:UserDef.kUsingHotKeySCPC.shortTitle")?
-        .act(
-          register {
-            self.core?.resetInputHandler(forceComposerCleanup: true)
-            Notifier
-              .notify(
-                message: "i18n:UserDef.kUsingHotKeySCPC.shortTitle".i18n
-                  + "\n"
-                  + (
-                    PrefMgr.shared.useSCPCTypingMode.toggled()
-                      ? "i18n:NotificationSwitch.On".i18n
-                      : "i18n:NotificationSwitch.Off".i18n
-                  )
-              )
-          }
-        )
-        .state(PrefMgr.shared.useSCPCTypingMode)
-        .hotkey(PrefMgr.shared.usingHotKeySCPC ? "P" : "", mask: [.command, .control])
       NSMenu.Item("i18n:UserDef.kUsingHotKeyAssociates.shortTitle")?
         .act(
           register {

@@ -222,7 +222,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
     var inputting = handler.generateStateOfInputting()
     inputting.textToCommit = textToCommit
     session.switchState(inputting)
-    handler.handleTypewriterSCPCTasks()
     return true
   }
 
@@ -310,8 +309,6 @@ public struct BPMFFullMatchTypewriter<Handler: InputHandlerProtocol>: Typewriter
     inputting.textToCommit = textToCommit
     session.switchState(inputting)
 
-    // 處理逐字選字。
-    handler.handleTypewriterSCPCTasks()
     return true
   }
 

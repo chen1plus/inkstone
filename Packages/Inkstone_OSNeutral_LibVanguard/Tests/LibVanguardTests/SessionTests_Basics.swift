@@ -205,10 +205,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testClientProxy.clear()
     }
 
-    func useSCPC(_ on: Bool) {
-      testHandler.prefs.useSCPCTypingMode = on
-    }
-
     func useRearCursorMode(_ on: Bool) {
       testHandler.prefs.useRearCursorMode = on
     }
@@ -222,7 +218,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     /// 預設測試序列是「科技蛋糕」。
     @discardableResult
     func prepareBasicComposition(sequence: String) -> String {
-      testHandler.prefs.useSCPCTypingMode = false
       clearTestPOM()
       testSession.resetInputHandler(forceComposerCleanup: true)
       testClientProxy.clear()
@@ -571,7 +566,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
 
     /// 把 Session 測試環境切為注音狂打，供 idle 排程與 commit 行為測試使用。
     func enableFuriousZhuyinForRerank() {
-      testHandler.prefs.useSCPCTypingMode = false
       testHandler.prefs.furiousTypingEnabled4Zhuyin = true
       testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
       testHandler.composer.ensureParser(arrange: .ofDachen)
@@ -1290,12 +1284,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testSession.switchState(testHandler.generateStateOfInputting())
       let previousText = testSession.state.displayedText
       let previousKeyCount = assembler.keys.count
-      let savedSCPC = testHandler.prefs.useSCPCTypingMode
       let savedHalfWidthPunctuation = testHandler.prefs.halfWidthPunctuationEnabled
-      testHandler.prefs.useSCPCTypingMode = false
       testHandler.prefs.halfWidthPunctuationEnabled = false
       defer {
-        testHandler.prefs.useSCPCTypingMode = savedSCPC
         testHandler.prefs.halfWidthPunctuationEnabled = savedHalfWidthPunctuation
       }
 
@@ -1312,38 +1303,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       #expect(assembler.isRerankOverlayActive)
       #expect(assembler.assembledSentence.values.joined().count == previousText.count + 1)
       #expect(testSession.state.displayedText == assembler.assembledSentence.values.joined())
-    }
-
-    @Test("P403 SCPC punctuation keeps the applied overlay")
-    func p403SCPCPunctuationKeepsOverlay() throws {
-      let assembler = try prepareSessionRerankFixture()
-      let paths = try #require(assembler.eligibleRerankCandidates(limit: 16))
-      let target = try #require(paths.dropFirst().first)
-      try assembler.apply(path: target, generation: assembler.rerankGeneration)
-      testSession.switchState(testHandler.generateStateOfInputting())
-      let previousKeyCount = assembler.keys.count
-      let savedSCPC = testHandler.prefs.useSCPCTypingMode
-      let savedHalfWidthPunctuation = testHandler.prefs.halfWidthPunctuationEnabled
-      testHandler.prefs.useSCPCTypingMode = true
-      testHandler.prefs.halfWidthPunctuationEnabled = false
-      defer {
-        testHandler.prefs.useSCPCTypingMode = savedSCPC
-        testHandler.prefs.halfWidthPunctuationEnabled = savedHalfWidthPunctuation
-      }
-
-      let shiftCommaEvent = KBEvent.KeyEventData(
-        type: .keyDown,
-        flags: .shift,
-        chars: "<",
-        charsSansModifiers: ",",
-        keyCode: mapKeyCodesANSIForTests[","] ?? 43
-      )
-      _ = press(shiftCommaEvent)
-
-      #expect(assembler.keys.count == previousKeyCount + 1)
-      #expect(testSession.state.type == .ofCandidates)
-      #expect(testSession.state.candidates.count >= 2)
-      #expect(assembler.isRerankOverlayActive)
     }
 
     @Test("P403 clean Enter waits at most the commit barrier and commits fail-open")
@@ -1489,30 +1448,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
         #expect(assembler.assembledSentence.values.joined() == expected)
         #expect(assembler.rerankOverlay == nil)
       }
-    }
-
-    @Test("P403 SCPC mode never schedules DOTF")
-    func p403SCPCSkipScheduling() throws {
-      let env = testEnv!
-      let backend = RerankTestBackend(selectingIndex: 1)
-      let runtime = LXAssembly.RerankRuntime(backendFactory: { backend }, prefs: env.prefs)
-      env.host.rerankRuntime = { runtime }
-      env.prefs.useExternalReranker = true
-      defer {
-        testSession.resetRerankScheduling()
-        testSession.clearRerankContext()
-        env.prefs.useExternalReranker = false
-        env.prefs.useSCPCTypingMode = false
-        runtime.free()
-      }
-
-      env.prefs.useSCPCTypingMode = true
-      let assembler = try prepareSessionRerankFixture()
-      testSession.rerankScheduleAfterTriage()
-      #expect(testSession.rerankCoordinator == nil)
-      #expect(backend.runCount == 0)
-      #expect(testClientProxy.contextQueryCount == 0)
-      #expect(assembler.rerankOverlay == nil)
     }
 
     @Test("P403 multi-sentence composition reranks every language segment")

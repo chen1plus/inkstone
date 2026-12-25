@@ -64,7 +64,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _specifiedNotifyUIColorScheme.store = store
     _alwaysExpandCandidateWindow.store = store
     _candidateWindowShowOnlyOneLine.store = store
-    _enforceSingleLineCandidateWindowLayout4SCPC.store = store
     _shouldAutoReloadUserDataFiles.store = store
     _useRearCursorMode.store = store
     _candidateStateJKHLBehavior.store = store
@@ -99,7 +98,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _autoASCIIModeClients.store = store
     _phraseEditorAutoReloadExternalModifications.store = store
     _classicHaninKeyboardSymbolModeShortcutEnabled.store = store
-    _useSpaceToCommitHighlightedCandidate4SCPC.store = store
     _enableCandidateWindowAnimation.store = store
     _disableSegmentedThickUnderlineInMarkingModeForManagedClients.store = store
     _maxCandidateLength.store = store
@@ -122,7 +120,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _reflectBPMFVSInCompositionBuffer.store = store
     _candidateTextFontName.store = store
     _candidateNarrationToggleType.store = store
-    _usingHotKeySCPC.store = store
     _usingHotKeyAssociates.store = store
     _usingHotKeyCNS.store = store
     _usingHotKeyKanjiConversionMode.store = store
@@ -144,7 +141,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _symbolInputEnabled.store = store
     _suppressFactoryUnigramsOfKanaSyllables.store = store
     _candidateKeys.store = store
-    _useSCPCTypingMode.store = store
     _phraseReplacementEnabled.store = store
     _associatedPhrasesEnabled.store = store
   }
@@ -289,9 +285,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kCandidateWindowShowOnlyOneLine)
   public var candidateWindowShowOnlyOneLine: Bool
 
-  @AppProperty(userDef: .kEnforceSingleLineCandidateWindowLayout4SCPC)
-  public var enforceSingleLineCandidateWindowLayout4SCPC: Bool
-
   @AppProperty(userDef: .kShouldAutoReloadUserDataFiles)
   public var shouldAutoReloadUserDataFiles: Bool
 
@@ -396,9 +389,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   // MARK: - Settings (Tier 2)
 
-  @AppProperty(userDef: .kUseSpaceToCommitHighlightedCandidate4SCPC)
-  public var useSpaceToCommitHighlightedCandidate4SCPC: Bool
-
   @AppProperty(userDef: .kEnableCandidateWindowAnimation)
   public var enableCandidateWindowAnimation: Bool
 
@@ -470,9 +460,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   public var candidateNarrationToggleType: Int
 
   // MARK: - Keyboard HotKey Enable / Disable
-
-  @AppProperty(userDef: .kUsingHotKeySCPC)
-  public var usingHotKeySCPC: Bool
 
   @AppProperty(userDef: .kUsingHotKeyAssociates)
   public var usingHotKeyAssociates: Bool
@@ -577,11 +564,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
         candidateKeys = UserDef.kCandidateKeys.stringDefaultValue
       }
     }
-  }
-
-  @AppProperty(userDef: .kUseSCPCTypingMode)
-  public var useSCPCTypingMode: Bool {
-    didSet { didAskForSyncingLMPrefs?() }
   }
 
   @AppProperty(userDef: .kPhraseReplacementEnabled)

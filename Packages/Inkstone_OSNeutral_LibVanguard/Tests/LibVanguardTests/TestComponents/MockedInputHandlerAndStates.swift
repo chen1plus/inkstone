@@ -248,20 +248,7 @@ public final class MockSession: @MainActor SessionCoreProtocol {
         explicitlyChosen: true
       )
       inputHandler.synchronizePairedPunctuationIfNeeded(at: syncLocation)
-      var result: State = inputHandler.generateStateOfInputting()
-      defer { switchState(result) } // 這是最終輸出結果。
-      if inputHandler.prefs.useSCPCTypingMode {
-        switchState(.ofCommitting(textToCommit: inputHandler.committableDisplayText(sansReading: true)))
-        // 此時是逐字選字模式，所以「selectedValue.value」是單個字、不用追加處理。
-        if inputHandler.prefs.associatedPhrasesEnabled {
-          let associates = inputHandler.generateStateOfAssociates(
-            withPair: .init(keyArray: selectedValue.keyArray, value: selectedValue.value)
-          )
-          result = associates.candidates.isEmpty ? .ofEmpty() : associates
-        } else {
-          result = .ofEmpty()
-        }
-      }
+      switchState(inputHandler.generateStateOfInputting())
     case .ofAssociates where (0 ..< state.candidates.count).contains(index):
       let selectedValue = state.candidates[index]
       var result: State = .ofEmpty()

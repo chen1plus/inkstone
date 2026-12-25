@@ -41,7 +41,6 @@
         Section {
           UserDef.kSpecifyShiftSpaceKeyBehavior4EmptyState.renderUI()
           UserDef.kSpecifyShiftSpaceKeyBehavior4CandidateWindow.renderUI()
-          UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.renderUI()
         }
 
         Section {
@@ -106,10 +105,6 @@
         Section {
           UserDef.kAutoCorrectReadingCombination.renderUI()
           UserDef.kKeepReadingUponCompositionError.renderUI()
-        }
-
-        Section {
-          UserDef.kUseSCPCTypingMode.renderUI()
         }
 
         Section {

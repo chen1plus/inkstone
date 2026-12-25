@@ -69,7 +69,6 @@
     var body: some View {
       HStack(alignment: .top, spacing: NSFont.systemFontSize) {
         VStack(alignment: .leading) {
-          UserDef.kUsingHotKeySCPC.renderUI()
           UserDef.kUsingHotKeyAssociates.renderUI()
           UserDef.kUsingHotKeyCNS.renderUI()
           UserDef.kUsingHotKeyKanjiConversionMode.renderUI()

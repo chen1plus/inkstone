@@ -145,7 +145,7 @@ namespace VCA {
   /// ——故分支與 `zhuyin` 同進退，並帶出 `kMixedAlphanumericalEnabled` 之推薦值（見下）。
   ///
   export var TYPING_VALUES: string[] = [
-    "zhuyin", "zhuyinmix", "scpc", "unsure",
+    "zhuyin", "zhuyinmix", "unsure",
   ];
 
   /// **題庫之外、但起始配置得指名之鍵**（事主 2026-09-25 裁定）。
@@ -154,20 +154,12 @@ namespace VCA {
   /// 選單**，如「關聯詞語模式」⌃⌘O，或再次匯入另一份配置）。助手之**題庫**仍嚴守事主
   /// 2026-09-24 之「設定介面曝露面」規（故題庫 ⊆ 曝露面之不變式不受影響）；此處僅是
   /// **起始配置**之內容。凡增列於此者，須於 `presetOnlyRecommendation()` 給出依據。
-  export var PRESET_ONLY_KEYS: string[] = ["kAssociatedPhrasesEnabled"];
+  export var PRESET_ONLY_KEYS: string[] = [];
 
-  /// 上述諸鍵之推薦值（僅起始配置用之）。
-  ///
-  /// 現僅一條：`kAssociatedPhrasesEnabled`（關聯詞語模式）——事主 2026-09-25：
-  /// 「ㄅ半模式請自動啟用關聯詞語」。此與 app 自身之既有處方一致：內建之「我姓ㄅ」按鈕
-  ///（`VwrSettingsPaneCocoaGeneral`）亦將 `associatedPhrasesEnabled` 一併開啟。
-  /// 非ㄅ半之各組配置則將其一併回歸出廠預設（`false`）——故在 app 內按過「我姓ㄅ」之後，
-  /// 再由助手匯入注音組句之配置，該模式不會殘留。
+  /// 上述諸鍵之推薦值（僅起始配置用之）。目前無題庫外推薦鍵。
   export function presetOnlyRecommendation(caseName: string)
     : { value: PrefValue | null; typing: { [k: string]: PrefValue } | null; origin: { [k: string]: PrefValue } | null } {
     switch (caseName) {
-    case "kAssociatedPhrasesEnabled":
-      return { value: null, typing: { scpc: true }, origin: null };
     default:
       return { value: null, typing: null, origin: null };
     }
@@ -275,8 +267,7 @@ namespace VCA {
   //   ① 值等於出廠預設者（如漢音之「維持左右 Shift 切換」預設即開）——寫入
   //      等於無操作，徒增起始配置之篇幅；且「以出廠預設值補齊」是逐頁核取項之事，不是處方。
   //   ② 條件過窄者（如 asus 一文之 `kAcceptLeadingIntonations=false` 僅 v4.4.1 有效、ov 一文
-  //      之 `kUseSCPCTypingMode=true` 僅對「嘸蝦米老用戶」而言）——以 origin 粗粒度落值會波及
-  //      同源之其他使用者，與文章原意互斥。
+  //      僅對特定子族群成立）——以 origin 粗粒度落值會波及同源之其他使用者，與文章原意互斥。
   //   ③ 助手碰不到者（如 `kAssociatedPhrasesEnabled`／`kHalfWidthPunctuationEnabled` 不在設定
   //      介面曝露面內；`kBasicKeyboardLayout` 需使用者自備 TIS 識別碼，
   //      助手不以自由文字欄收之）。
@@ -298,7 +289,7 @@ namespace VCA {
   /// **來源級強制**（P271）：少數鍵在特定來源下**一律指名為指定值**——不問打字方式。
   ///
   /// **何以需要它**：`kFuriousTypingEnabled4Zhuyin` 之規則住在**打字方式級**
-  ///（`typing: { zhuyin: false, zhuyinmix: false, scpc: false }`，事主 2026-09-26 之裁定
+  ///（`typing: { zhuyin: false, zhuyinmix: false }`，事主 2026-09-26 之裁定
   /// 「注音各方案一律刻意關閉」），而 `origin` 級之優先序**低於** `typing` 級 ⇒
   /// 「`rimezhuyin` 此一來源例外」無從以既有兩張表表達。此與 P264 當時立
   /// `ORIGIN_VETOED_KEYS` 之困境**同構**（彼時是「`newbie` 之否決」無從表達）——故本表
@@ -311,8 +302,6 @@ namespace VCA {
     // 事主 2026-09-29：「新增 `Rime 注音 / 搜狗注音` Preset，該 Preset 需預設啟用
     // 『注音狂打』。」——其打字方式即便為「還不確定」亦指名開啟（強制表不問打字方式）。
     // （P279：該來源之標籤擴為「Rime 注音 / 搜狗注音 / 超注音」；本表之機制不變。）
-    // 註：注音狂打在逐字選字（SCPC）下**不生效**（見 `LXFacade` 之四維判準），
-    // 故 SCPC 之使用者即便受此強制，該值於當下亦為惰性（惟日後關掉 SCPC 即生效）。
     "FuriousTypingEnabled4Zhuyin": { rimezhuyin: true },
   };
 
@@ -320,19 +309,15 @@ namespace VCA {
     : { value: PrefValue | null; typing: { [k: string]: PrefValue } | null; origin: { [k: string]: PrefValue } | null } {
     var none = { value: null, typing: null, origin: null };
     switch (key) {
-    case "kUseSCPCTypingMode":
-      // 逐字選字＝《新手上路》之「ㄅ半派」。
-      return { value: null, typing: { scpc: true }, origin: null };
     case "kCandidateKeys":
       // 選字鍵之預設值：**事主 2026-09-25 逐來源裁定**（並與《新手上路》之「我姓ㄅ」按鈕
       // 所列之 "123456789" 一致）：
-      //   · 微軟新注音／小麥注音／奇摩／OpenVanilla／自然／華碩／ㄅ半 ⇒ "123456789"；
+      //   · 微軟新注音／小麥注音／奇摩／OpenVanilla／自然／華碩 ⇒ "123456789"；
       //   · macOS 內建注音／漢音 ⇒ "123456"（＝墨硯之出廠值）；
       //   · 其餘（含未列舉之來源）⇒ "123456"（＝`value` 之回退值）。
-      // 兩級衝突時以**打字方式**為準（既有優先序）。
       return {
         value: "123456",
-        typing: { scpc: "123456789" },
+        typing: null,
         origin: {
           msnewphonetic: "123456789", mcbpmf: "123456789", kimo: "123456789",
           ov: "123456789", goingime: "123456789", asus: "123456789",
@@ -351,23 +336,12 @@ namespace VCA {
       //   · `newbie`（全新使用者）另由 `ORIGIN_VETOED_KEYS` 否決——其打字方式即便為「還不確定」亦指名關閉（事主 2026-09-26）。
       return {
         value: null,
-        typing: { zhuyin: false, zhuyinmix: false, scpc: false },
+        typing: { zhuyin: false, zhuyinmix: false },
         origin: {
           macoszhuyin: false, msnewphonetic: false, kimo: false, mcbpmf: false,
           ov: false, goingime: false, hanin: false, asus: false,
         },
       };
-    case "kUseHorizontalCandidateList":
-      return { value: null, typing: { scpc: false }, origin: null };
-    // 註：`kCandidateWindowShowOnlyOneLine`（僅以單行/單列來陳列候選字）**刻意不收**
-    //（事主 2026-09-25）——該鍵為全域偏好（其說明載明係為老花眼者以大字號顯示而設），
-    // 而逐字選字模式之單行佈局已由 `kEnforceSingleLineCandidateWindowLayout4SCPC` 保證
-    //（其說明：「啟用後，逐字選字模式（SCPC）將始終使用單行選字窗佈局。」）⇒ 於ㄅ半之
-    // preset 內再指定前者，既是多餘、亦越權改動了與ㄅ半無關之全域排版偏好。
-    case "kEnforceSingleLineCandidateWindowLayout4SCPC":
-      return { value: null, typing: { scpc: true }, origin: null };
-    case "kAlsoConfirmAssociatedCandidatesByEnter":
-      return { value: null, typing: { scpc: true }, origin: null };
     // 選字游標之位置：微軟新注音派在後方；macOS 內建注音派在前方（與墨硯預設同）。
     case "kUseRearCursorMode":
       return { value: null, typing: null, origin: { msnewphonetic: true, macoszhuyin: false } };
@@ -436,9 +410,6 @@ namespace VCA {
       //     之出廠值（出廠 `false`＝「Shift+空白鍵 換下一頁，空白鍵 換選下一個候選字」）。
       //   · 「全新使用者」**不表態**：其無既有肌肉記憶，逕用墨硯之出廠值（`false`）。
       //
-      // 註：逐字選字（SCPC）模式下，不帶 Shift 之空白鍵**恆**為翻頁（`useSCPCTypingMode` 已令
-      // `effectiveSpecifyShift` 為真，見 `InputHandler_HandleCandidate.swift`），故本推薦值於
-      // `scpc` 之實效落在 Shift+空白鍵之語義。
       return {
         value: null, typing: null,
         origin: {
@@ -516,27 +487,11 @@ namespace VCA {
 
     var zhuyin = parserQuestion("kKeyboardParser4Zhuyin", "zhuyin");
     if (zhuyin) {
-      zhuyin.showForTyping = ["zhuyin", "zhuyinmix", "scpc"];
+      zhuyin.showForTyping = ["zhuyin", "zhuyinmix"];
       table["kKeyboardParser4Zhuyin"] = zhuyin;
     }
 
-    // 逐題之分支限定。
-    limitTyping(table, ["kUseSCPCTypingMode", "kUseSpaceToCommitHighlightedCandidate4SCPC",
-      "kEnforceSingleLineCandidateWindowLayout4SCPC"], ["scpc"]);
     return table;
-  }
-
-  /// 令指定之鍵只在特定打字方式下出題（表內無者即時生成）。
-  function limitTyping(table: { [caseName: string]: Question }, keys: string[], typing: string[]): void {
-    for (var i = 0; i < keys.length; i += 1) {
-      var question = table[keys[i]];
-      if (!question) {
-        question = entryQuestion(keys[i]) as Question;
-        if (!question) continue;
-        table[keys[i]] = question;
-      }
-      question.showForTyping = typing;
-    }
   }
 
   /// 取題目：自訂題以外一律走此表（含覆寫與分支限定）。
@@ -575,8 +530,6 @@ namespace VCA {
     seeds.push(seedOf("starter", "薦", "onboarding/", false, [starter]));
     seeds.push(seedOf("method", "打", "manual/preferences.html", false, [
       questionForCase(table, "kKeyboardParser4Zhuyin"),
-      questionForCase(table, "kUseSCPCTypingMode"),
-      questionForCase(table, "kUseSpaceToCommitHighlightedCandidate4SCPC"),
     ]));
     seeds.push(seedOf("rhythm", "調", "manual/preferences.html", false, questionsForCase(table, [
       "kAcceptLeadingIntonations", "kSpecifyIntonationKeyBehavior",
@@ -593,7 +546,7 @@ namespace VCA {
     seeds.push(seedOf("candidate", "選", "manual/preferences.html", false, questionsForCase(table, [
       "kCandidateListTextSize", "kUseHorizontalCandidateList",
       "kCandidateWindowShowOnlyOneLine", "kAlwaysExpandCandidateWindow",
-      "kEnforceSingleLineCandidateWindowLayout4SCPC", "kCandidateKeys", "kUseRearCursorMode",
+      "kCandidateKeys", "kUseRearCursorMode",
       "kCursorPlacementAfterSelectingCandidate",
       "kShowCodePointInCandidateUI", "kUseDynamicCandidateWindowOrigin",
       "kDodgeInvalidEdgeCandidateCursorPosition", "kEnableCandidateWindowAnimation",
@@ -636,7 +589,7 @@ namespace VCA {
       "kSecurityHardenedCompositionBuffer", "kAlwaysUsePCBWithElectronBasedClients",
       "kDisableSegmentedThickUnderlineInMarkingModeForManagedClients",
       "kCheckAbusersOfSecureEventInputAPI", "kIsDebugModeEnabled",
-      "kUsingHotKeySCPC", "kUsingHotKeyAssociates", "kUsingHotKeyCNS",
+      "kUsingHotKeyAssociates", "kUsingHotKeyCNS",
       "kUsingHotKeyKanjiConversionMode",
       "kUsingHotKeyHalfWidthPunctuation", "kUsingHotKeyCurrencyNumerals",
       "kUsingHotKeyRevLookup", "kUsingHotKeyInputMode",

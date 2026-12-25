@@ -22,32 +22,20 @@ import HomaSharedTestComponents
 extension LibVanguardTestsRoot.InputHandlerTests {
   /// 逐格走 `typingMode` 之真值表。
   ///
-  /// 維度：狂打開關（2）× 逐字選字（2）。
+  /// 維度：注音狂打開關（2）。
   @Test("IH-TypingMode-001 Typing mode truth table")
   func test_IH_TypingMode_001_TypingModeTruthTable() throws {
     guard let testHandler else {
       Issue.record("testHandler 為 nil。")
       return
     }
-    let saved = (
-      scpc: testHandler.prefs.useSCPCTypingMode,
-      zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
-    )
-    defer {
-      testHandler.prefs.useSCPCTypingMode = saved.scpc
-      testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
-    }
+    let saved = testHandler.prefs.furiousTypingEnabled4Zhuyin
+    defer { testHandler.prefs.furiousTypingEnabled4Zhuyin = saved }
 
     for zhuyinFurious in [true, false] {
-      for scpc in [true, false] {
-        testHandler.prefs.useSCPCTypingMode = scpc
-        testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
-
-        let expected: TypingMode =
-          (zhuyinFurious && !scpc) ? .zhuyinFuriousTyping : .bopomofoKeyblock
-        let context = "4Z=\(zhuyinFurious) scpc=\(scpc)"
-        #expect(testHandler.typingMode == expected, "\(context)")
-      }
+      testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
+      let expected: TypingMode = zhuyinFurious ? .zhuyinFuriousTyping : .bopomofoKeyblock
+      #expect(testHandler.typingMode == expected, "4Z=\(zhuyinFurious)")
     }
   }
 
@@ -58,25 +46,16 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("testHandler 為 nil。")
       return
     }
-    let saved = (
-      scpc: testHandler.prefs.useSCPCTypingMode,
-      zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
-    )
+    let saved = testHandler.prefs.furiousTypingEnabled4Zhuyin
     defer {
-      testHandler.prefs.useSCPCTypingMode = saved.scpc
-      testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
+      testHandler.prefs.furiousTypingEnabled4Zhuyin = saved
       testHandler.currentTypingMethod = .factory
     }
-    testHandler.prefs.useSCPCTypingMode = false
 
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     #expect(testHandler.isFuriousTypingModeEffective)
     #expect(testHandler.isZhuyinFuriousTypingModeEffective)
 
-    testHandler.prefs.useSCPCTypingMode = true
-    #expect(!testHandler.isFuriousTypingModeEffective)
-
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     #expect(!testHandler.isFuriousTypingModeEffective)
 
@@ -93,13 +72,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("testHandler 為 nil。")
       return
     }
-    let saved = (
-      scpc: testHandler.prefs.useSCPCTypingMode,
-      zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
-    )
+    let saved = testHandler.prefs.furiousTypingEnabled4Zhuyin
     defer {
-      testHandler.prefs.useSCPCTypingMode = saved.scpc
-      testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
+      testHandler.prefs.furiousTypingEnabled4Zhuyin = saved
       testHandler.composer.clear()
     }
     // 出廠預設：`UserDef.kFuriousTypingEnabled4Zhuyin.dataType == .bool(false)`。
@@ -109,7 +84,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("kFuriousTypingEnabled4Zhuyin 之 dataType 非 .bool。")
     }
 
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.composer.ensureParser(arrange: .ofDachen)
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     // 出廠狀態下仍為注音鍵盤模式。
@@ -135,15 +109,12 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
     let saved = (
       mixed: testHandler.prefs.mixedAlphanumericalEnabled,
-      scpc: testHandler.prefs.useSCPCTypingMode,
       zhuyin: testHandler.prefs.furiousTypingEnabled4Zhuyin
     )
     defer {
       testHandler.prefs.mixedAlphanumericalEnabled = saved.mixed
-      testHandler.prefs.useSCPCTypingMode = saved.scpc
       testHandler.prefs.furiousTypingEnabled4Zhuyin = saved.zhuyin
     }
-    testHandler.prefs.useSCPCTypingMode = false
 
     for mixed in [true, false] {
       for furious in [true, false] {

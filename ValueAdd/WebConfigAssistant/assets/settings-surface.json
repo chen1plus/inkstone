@@ -5,7 +5,7 @@
     "../../Packages/Inkstone_SettingsUI/Sources/SettingsUI/SettingsCocoa"
   ],
   "scannedFileCount": 37,
-  "count": 102,
+  "count": 98,
   "keys": [
     "kAcceptLeadingIntonations",
     "kAllowRescoringSingleKanjiCandidates",
@@ -42,7 +42,6 @@
     "kEnableCandidateWindowAnimation",
     "kEnableLatchedAlnumStateInMixedAlnumMode",
     "kEnforceETenDOSCandidateSequence",
-    "kEnforceSingleLineCandidateWindowLayout4SCPC",
     "kEscToCleanInputBuffer",
     "kFetchSuggestionsFromPerceptionOverrideModel",
     "kFilterFactoryKanjisOfNonCurrentInputMode",
@@ -96,9 +95,7 @@
     "kUseFixedCandidateOrderOnSelection",
     "kUseHorizontalCandidateList",
     "kUseRearCursorMode",
-    "kUseSCPCTypingMode",
     "kUseShiftQuestionToCallServiceMenu",
-    "kUseSpaceToCommitHighlightedCandidate4SCPC",
     "kUserDataFolderSpecified",
     "kUserPhrasesDatabaseBypassed",
     "kUsingHotKeyAssociates",
@@ -107,8 +104,7 @@
     "kUsingHotKeyHalfWidthPunctuation",
     "kUsingHotKeyInputMode",
     "kUsingHotKeyKanjiConversionMode",
-    "kUsingHotKeyRevLookup",
-    "kUsingHotKeySCPC"
+    "kUsingHotKeyRevLookup"
   ],
   "keyboardParsers": {
     "dividerBefore": [

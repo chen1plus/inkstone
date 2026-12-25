@@ -20,7 +20,6 @@ extension InputHandlerProtocol {
     at location: Int? = nil
   )
     -> Bool {
-    guard !prefs.useSCPCTypingMode else { return false }
     guard candidate.keyArray.count == 1,
           let pair = PairedPunctuation.decompose(fullPair: candidate.value) else { return false }
 
@@ -82,7 +81,6 @@ extension InputHandlerProtocol {
     direction: Homa.Assembler.TypingDirection
   )
     -> Bool {
-    guard !prefs.useSCPCTypingMode else { return false }
     let location: Int
     switch direction {
     case .front:
@@ -113,7 +111,6 @@ extension InputHandlerProtocol {
   ///
   /// - Parameter location: 被輪替或重新選字之 gram 的起始索引鍵位置。
   func synchronizePairedPunctuationIfNeeded(at location: Int) {
-    guard !prefs.useSCPCTypingMode else { return }
     guard let (index, starts) = gramIndexAndStarts(for: location) else { return }
     let sentence = assembler.assembledSentence
     guard index < sentence.count else { return }
@@ -179,7 +176,6 @@ extension InputHandlerProtocol {
   /// 由本表注入，故不必為此另發一版辭典。注入僅發生在候選窗，不改變節點本身。
   func halfWidthPairedPunctuationCandidatesForCurrentNode() -> [Homa.CandidatePair] {
     guard prefs.halfWidthPunctuationEnabled,
-          !prefs.useSCPCTypingMode,
           currentTypingMethod == .factory else { return [] }
     let location = actualNodeCursorPosition
     guard let (index, starts) = gramIndexAndStarts(for: location) else { return [] }

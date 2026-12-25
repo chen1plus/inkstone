@@ -95,13 +95,11 @@ extension InputSession {
 
   /// 所有 rerank 的共同硬閘門；關閉、per-app、Secure Input 與無組字一律不排程。
   /// 狂打模式改由 Session 的 idle 排程與 copilot overlay 保留機制處理，不再整模式排除。
-  /// SCPC（逐字選字）模式不使用 DOTF。
   /// 至少要有一個可重排語言段。
   /// 依偏好之繁簡限定，只在指定之繁簡輸入模式啟用 DOTF。
   private var isRerankGateOpen: Bool {
     guard prefs.useExternalReranker else { return false }
     guard rerankCoordinator?.isCircuitOpen != true else { return false }
-    guard !prefs.useSCPCTypingMode else { return false }
     let chineseModeLimit = UserDef.RerankChineseModeLimit(
       rawValue: prefs.externalRerankerChineseModeLimit
     ) ?? .notLimited

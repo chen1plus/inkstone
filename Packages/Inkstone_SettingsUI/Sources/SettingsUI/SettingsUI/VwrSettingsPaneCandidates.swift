@@ -39,7 +39,6 @@
             PrefMgr.shared.candidateListTextSize = max(12, min(val, 196))
           }
           UserDef.kCandidateWindowShowOnlyOneLine.renderUI()
-          UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.renderUI()
           UserDef.kEnableCandidateWindowAnimation.renderUI()
           if !candidateWindowShowOnlyOneLine {
             UserDef.kAlwaysExpandCandidateWindow.renderUI()

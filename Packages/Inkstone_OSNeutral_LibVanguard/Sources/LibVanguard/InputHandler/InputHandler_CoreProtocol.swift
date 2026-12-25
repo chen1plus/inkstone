@@ -257,7 +257,6 @@ extension InputHandlerProtocol {
   }
 
   public func dodgeInvalidEdgeCursorForCandidateState() {
-    guard !prefs.useSCPCTypingMode else { return }
     guard prefs.dodgeInvalidEdgeCandidateCursorPosition else { return }
     guard isInvalidEdgeCursorSituation() else { return }
     backupCursor = assembler.cursor
@@ -703,7 +702,6 @@ extension InputHandlerProtocol {
     // 決定是否根據漸退記憶模組的建議來調整候選字詞的順序。
     let skipPOMHandling: Bool = fixOrder
       || !prefs.fetchSuggestionsFromPerceptionOverrideModel
-      || prefs.useSCPCTypingMode
       || currentTypingMethod != .factory
     switch skipPOMHandling {
     case false:
@@ -733,11 +731,7 @@ extension InputHandlerProtocol {
     if currentTypingMethod == .factory,
        let eTenCandidates = segregateCandidatesForETenDOS(from: arrCandidates) {
       // 使用者自訂候選序：其優先權高於倚天中文 DOS 之候選序。
-      // 逐字選字（SCPC）模式下不生效：其倚天序即其肌肉記憶本體，不容使用者序介入。
-      let userSequence: [String] = {
-        guard !prefs.useSCPCTypingMode else { return [] }
-        return currentLM.lxQuerier.candidateSequenceValues(for: eTenCandidates.reading)
-      }()
+      let userSequence: [String] = currentLM.lxQuerier.candidateSequenceValues(for: eTenCandidates.reading)
       if !userSequence.isEmpty {
         // 先求得「若無使用者序時、倚天管線會陳列的單讀音候選」，再以使用者序重排之。
         let eTenSingles = eTenSequencedSingleSegments(for: eTenCandidates)
@@ -745,7 +739,7 @@ extension InputHandlerProtocol {
         arrCandidates = eTenCandidates.longerSegments
           + applyingCandidateSequence(userSequence, to: eTenSingles)
       } else {
-        eTenSequenceEnforcement: if prefs.enforceETenDOSCandidateSequence || prefs.useSCPCTypingMode {
+        eTenSequenceEnforcement: if prefs.enforceETenDOSCandidateSequence {
           let seq4ETen = currentLM.lxQuerier.supplementalValues(
             for: eTenCandidates.reading,
             strategy: .configuredLookup
@@ -821,7 +815,7 @@ extension InputHandlerProtocol {
     )
   )
     -> [Homa.CandidatePair]? {
-    if prefs.enforceETenDOSCandidateSequence || prefs.useSCPCTypingMode {
+    if prefs.enforceETenDOSCandidateSequence {
       let seq4ETen = currentLM.lxQuerier.supplementalValues(
         for: candidates.reading,
         strategy: .configuredLookup
@@ -922,8 +916,6 @@ extension InputHandlerProtocol {
   )
     -> [(String, Homa.Gram)] {
     var arrResult = [(String, Homa.Gram)]()
-    /// 如果逐字選字模式有啟用的話，直接放棄執行這個函式。
-    if prefs.useSCPCTypingMode { return arrResult }
     /// 如果這個開關沒打開的話，直接放棄執行這個函式。
     if !prefs.fetchSuggestionsFromPerceptionOverrideModel { return arrResult }
     /// 獲取來自漸退記憶模組的建議結果

@@ -48,7 +48,6 @@ public protocol PrefMgrProtocol {
   var popupCompositionBufferTextSize: Int { get set }
   var alwaysExpandCandidateWindow: Bool { get set }
   var candidateWindowShowOnlyOneLine: Bool { get set }
-  var enforceSingleLineCandidateWindowLayout4SCPC: Bool { get set }
   var shouldAutoReloadUserDataFiles: Bool { get set }
   var useRearCursorMode: Bool { get set }
   var candidateStateJKHLBehavior: Int { get set }
@@ -80,7 +79,6 @@ public protocol PrefMgrProtocol {
   var trimUnfinishedReadingsOnCommit: Bool { get set }
   var alwaysShowTooltipTextsHorizontally: Bool { get set }
   var clientsIMKTextInputIncapable: [String: Bool] { get set }
-  var useSpaceToCommitHighlightedCandidate4SCPC: Bool { get set }
   var enableCandidateWindowAnimation: Bool { get set }
   var disableSegmentedThickUnderlineInMarkingModeForManagedClients: Bool { get set }
   var maxCandidateLength: Int { get set }
@@ -117,10 +115,8 @@ public protocol PrefMgrProtocol {
   var candidateTextFontName: String { get set }
   var candidateKeys: String { get set }
   var candidateNarrationToggleType: Int { get set }
-  var useSCPCTypingMode: Bool { get set }
   var phraseReplacementEnabled: Bool { get set }
   var associatedPhrasesEnabled: Bool { get set }
-  var usingHotKeySCPC: Bool { get set }
   var usingHotKeyAssociates: Bool { get set }
   var usingHotKeyCNS: Bool { get set }
   var usingHotKeyKanjiConversionMode: Bool { get set }

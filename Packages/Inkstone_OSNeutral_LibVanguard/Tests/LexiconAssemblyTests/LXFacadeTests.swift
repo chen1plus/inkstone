@@ -256,7 +256,7 @@ struct LXFacadeTests {
       LXAssembly.LXFacade.disconnectFactoryDictionary()
     }
     let instance1 = LXAssembly.LXFacade(isCHS: false).setOptions { config in
-      config.isSCPCEnabled = true
+      config.alwaysSupplyETenDOSUnigrams = true
     }
     var liu2 = instance1.unigramsFor(keyArray: ["ㄌㄧㄡˊ"]).map(\.current).prefix(3)
     var bao3 = instance1.unigramsFor(keyArray: ["ㄅㄠˇ"]).map(\.current).prefix(3)
@@ -265,7 +265,7 @@ struct LXFacadeTests {
     #expect(bao3 == ["保", "寶", "飽"])
     #expect(jie2 == ["節", "潔", "傑"])
     let instance2 = LXAssembly.LXFacade(isCHS: true).setOptions { config in
-      config.isSCPCEnabled = true
+      config.alwaysSupplyETenDOSUnigrams = true
     }
     liu2 = instance2.unigramsFor(keyArray: ["ㄌㄧㄡˊ"]).map(\.current).prefix(3)
     bao3 = instance2.unigramsFor(keyArray: ["ㄅㄠˇ"]).map(\.current).prefix(3)

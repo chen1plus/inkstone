@@ -4,20 +4,15 @@
     "description": "由墨硯輸入法配置助手生成：macOS 內建注音之用戶，套用助手建議之起始配置。"
   },
   "CheckUpdateAutomatically": false,
-  "EnforceSingleLineCandidateWindowLayout4SCPC": true,
   "UseRearCursorMode": false,
-  "UseHorizontalCandidateList": true,
   "SpaceKeyBehaviorAgainstICB": 1,
   "MixedAlphanumericalEnabled": false,
   "FuriousTypingEnabled4Zhuyin": false,
   "SuppressFactoryUnigramsOfKanaSyllables": false,
   "SpecifyIntonationKeyBehavior": 0,
   "SpecifyShiftSpaceKeyBehavior4CandidateWindow": true,
-  "UseSCPCTypingMode": false,
-  "AlsoConfirmAssociatedCandidatesByEnter": false,
   "TogglingAlphanumericalModeWithLShift": true,
   "TogglingAlphanumericalModeWithRShift": true,
   "ClassicHaninKeyboardSymbolModeShortcutEnabled": false,
-  "CandidateKeys": "123456",
-  "AssociatedPhrasesEnabled": false
+  "CandidateKeys": "123456"
 }

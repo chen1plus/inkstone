@@ -33,7 +33,7 @@ public enum TypingMode: String, Equatable {
 extension InputHandlerProtocol {
   /// 當前打字模式（於 `currentTypingMethod == .factory` 時才有意義）。
   ///
-  /// 判定順序：狂打要求狂打開關＋非逐字選字；其餘為注音鍵盤模式。
+  /// 判定順序：狂打要求狂打開關；其餘為注音鍵盤模式。
   ///
   /// - Important: **注音側與「中英混合輸入回退」可以並存**（P273 起；P258–P272 期間
   ///   前者被後者否決）。兩者對**同一批 ASCII 按鍵**各執一義：回退把該批按鍵先當注音、
@@ -44,7 +44,7 @@ extension InputHandlerProtocol {
   ///   的緩衝區提早固化，與回退「先吸收、整段不成立才回退」之語義相衝（見
   ///   `isZhuyinFuriousTypingModeEffective`）。
   public var typingMode: TypingMode {
-    if prefs.furiousTypingEnabled4Zhuyin, !prefs.useSCPCTypingMode {
+    if prefs.furiousTypingEnabled4Zhuyin {
       return .zhuyinFuriousTyping
     }
     return .bopomofoKeyblock

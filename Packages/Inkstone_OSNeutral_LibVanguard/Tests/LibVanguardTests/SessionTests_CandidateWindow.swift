@@ -21,7 +21,6 @@ import HomaSharedTestComponents
 extension LibVanguardTestsRoot.InputHandlerTests.Session {
   @Test("SS-CandidateWindow-001 Punctuation features and symbol menus")
   func test_SS_CandidateWindow_001_PunctuationFeaturesAndSymbolMenus() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
 
     let shiftCommaEvent = KBEvent.KeyEventData(
@@ -92,7 +91,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
   @Test("SS-CandidateWindow-002 Candidate window extended operations")
   func test_SS_CandidateWindow_002_CandidateWindowExtendedOperations() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = 0
     testHandler.prefs.specifyShiftTabKeyBehavior = false
     testHandler.prefs.specifyShiftSpaceKeyBehavior4CandidateWindow = false
@@ -224,36 +222,9 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(testSession.state.displayedText == "科際") // 生效了。
   }
 
-  /// 測試在啟用逐字選字模式下的關聯詞語功能。
-  @Test("SS-CandidateWindow-005 Associated phrase triggers SCPC")
-  func test_SS_CandidateWindow_005_AssociatedPhraseTriggersSCPC() throws {
-    // 該測試已針對倚天中文DOS鍵盤排序更新過內容。
-    testHandler.currentLM.injectTestData(
-      associates: { lxAssociatesObj in
-        lxAssociatesObj.replaceData(textData: "芳 苑 鄰 香 心 齡 訊 草 華 蹤 魂 名錄 名\n")
-      }
-    )
-    testHandler.prefs.useSCPCTypingMode = true
-    testHandler.prefs.associatedPhrasesEnabled = true
-    #expect(!testHandler.currentLM.lxAssociates.strData.isEmpty)
-    typeSentenceOrCandidates("z; ")
-    #expect(testSession.state.candidates[1].value == "芳")
-    typeSentenceOrCandidates("2")
-    #expect(testClientProxy.toString() == "芳")
-    #expect(testSession.state.type == .ofAssociates)
-    let shiftPlus3 = KBEvent.KeyEventData(
-      flags: .shift,
-      chars: "#",
-      charsSansModifiers: "3",
-      keyCode: 20
-    )
-    handleEvents(shiftPlus3.asPairedEvents)
-    #expect(testClientProxy.toString() == "芳香")
-  }
-
-  /// 測試在不啟用逐字選字模式下的關聯詞語功能。
-  @Test("SS-CandidateWindow-006 Associated phrase triggers non-SCPC")
-  func test_SS_CandidateWindow_006_AssociatedPhraseTriggersNonSCPC() throws {
+  /// 測試關聯詞語功能。
+  @Test("SS-CandidateWindow-006 Associated phrase triggers")
+  func test_SS_CandidateWindow_006_AssociatedPhraseTriggers() throws {
     testHandler.prefs.enforceETenDOSCandidateSequence = false
     testHandler.currentLM.injectTestData(
       associates: { lxAssociatesObj in

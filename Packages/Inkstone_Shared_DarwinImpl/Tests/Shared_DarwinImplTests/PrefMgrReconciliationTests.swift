@@ -28,10 +28,10 @@ final class PrefMgrReconciliationTests {
       didAskForSyncingShiftKeyDetectorPrefs: { countSyncingShiftKeyDetectorPrefs += 1 }
     )
     prefs.reconcileAfterExternalPrefsImport()
-    // `didAskForSyncingLMPrefs` 恰 7 次：userPhrasesDatabaseBypassed、cns11643Enabled、
-    // symbolInputEnabled、suppressFactoryUnigramsOfKanaSyllables、useSCPCTypingMode、
+    // `didAskForSyncingLMPrefs` 恰 6 次：userPhrasesDatabaseBypassed、cns11643Enabled、
+    // symbolInputEnabled、suppressFactoryUnigramsOfKanaSyllables、
     // phraseReplacementEnabled、associatedPhrasesEnabled。
-    #expect(countSyncingLMPrefs == 7)
+    #expect(countSyncingLMPrefs == 6)
     // `didAskForRefreshingSpeechSputnik` 恰 1 次：readingNarrationCoverage。
     #expect(countRefreshingSpeechSputnik == 1)
     // `didAskForSyncingShiftKeyDetectorPrefs` 恰 2 次：togglingAlphanumericalModeWithLShift、

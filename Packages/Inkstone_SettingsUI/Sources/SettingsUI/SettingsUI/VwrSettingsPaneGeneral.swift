@@ -66,7 +66,7 @@
             SpeechSputnik.shared.refreshStatus()
           }
           // 「敲字時自動糾正讀音組合」「允許對無效的讀音使用 BackSpace 編輯」「拼音並擊」
-          // 「模擬 90 年代前期注音逐字選字輸入風格」「亦使用「\」或「¥」鍵啟用漢音鍵盤符號模式」
+          // 「亦使用「\」或「¥」鍵啟用漢音鍵盤符號模式」
           // 此五項已遷往「行為設定」（Phase 248）。
           if Date.isTodayTheDate(from: 0_401) {
             UserDef.kShouldNotFartInLieuOfBeep.renderUI {
@@ -88,12 +88,6 @@
         // MARK: (header: Text("Quick Setup:"))
 
         Section {
-          HStack {
-            Button("i18n:Settings.ApplySCPCPreset.ButtonTitle".i18n) {
-              activeAlert = .confirmApplyingSCPCBatchSettings
-            }
-            Spacer()
-          }
           HStack {
             Button("i18n:Settings.OpenConfigAssistant.ButtonTitle".i18n) {
               // 判準於按下之當下求值（見 AssistantLauncher 之註解）。
@@ -136,8 +130,6 @@
 
     private enum ActiveAlert {
       case fartWarning
-      case confirmApplyingSCPCBatchSettings
-      case succeededInApplyingSCPCBatchSettings
       case clipboardImport(preparation: PrefsExchange.Preparation)
       case clipboardImportSucceeded
       /// 兩態共用一 case：`bundled` 決定文案與按鈕之組數。
@@ -157,8 +149,6 @@
     private var activeAlertTitle: String {
       switch activeAlert {
       case .fartWarning: return "i18n:Common.Warning".i18n
-      case .confirmApplyingSCPCBatchSettings: return "i18n:Settings.ApplySCPCPreset.Confirm.AlertTitle".i18n
-      case .succeededInApplyingSCPCBatchSettings: return "i18n:Settings.ApplySCPCPreset.Succeeded.AlertTitle".i18n
       case let .clipboardImport(preparation): return preparation.alertTitle
       case .clipboardImportSucceeded: return "i18n:Settings.ImportConfigFromClipboard.Succeeded.AlertTitle".i18n
       case let .openConfigAssistant(bundled):
@@ -173,10 +163,6 @@
       switch activeAlert {
       case .fartWarning:
         return Text("i18n:UserDef.kShouldNotFartInLieuOfBeep.description".i18n)
-      case .confirmApplyingSCPCBatchSettings:
-        return Text("i18n:Settings.ApplySCPCPreset.Confirm.AlertMessage".i18n)
-      case .succeededInApplyingSCPCBatchSettings:
-        return Text("i18n:Settings.ApplySCPCPreset.Succeeded.AlertMessage".i18n)
       case let .clipboardImport(preparation):
         return Text(preparation.alertMessage)
       case .clipboardImportSucceeded:
@@ -204,13 +190,6 @@
           PrefMgr.shared.shouldNotFartInLieuOfBeep = true
           IMEApp.buzz()
         }
-      case .confirmApplyingSCPCBatchSettings:
-        Button("i18n:Common.Yes".i18n) {
-          applySCPCPreset()
-        }
-        Button("i18n:Common.No".i18n, role: .cancel) {}
-      case .succeededInApplyingSCPCBatchSettings:
-        Button("i18n:Common.OK".i18n) {}
       case let .clipboardImport(preparation):
         if case let .confirmApplying(_, payload, _, _) = preparation {
           Button("i18n:Settings.ImportConfigFromClipboard.Confirm.ButtonApply".i18n) {
@@ -240,37 +219,6 @@
       case .none:
         EmptyView()
       }
-    }
-
-    private func applySCPCPreset() {
-      PrefMgr.shared.useSpaceToCommitHighlightedCandidate4SCPC = false
-      PrefMgr.shared.candidateKeys = "123456789"
-      PrefMgr.shared.useHorizontalCandidateList = false
-      PrefMgr.shared.enforceSingleLineCandidateWindowLayout4SCPC = true
-      if !PrefMgr.shared.useSCPCTypingMode {
-        SettingsUIHost.shared.notify(
-          "i18n:UserDef.kUsingHotKeySCPC.shortTitle".i18n + "\n"
-            + (
-              PrefMgr.shared.useSCPCTypingMode.toggled()
-                ? "i18n:NotificationSwitch.On".i18n
-                : "i18n:NotificationSwitch.Off".i18n
-            )
-        )
-      }
-      // 錯開兩條通知，防止兩條通知重疊到一起。
-      asyncOnMain {
-        if !PrefMgr.shared.associatedPhrasesEnabled {
-          SettingsUIHost.shared.notify(
-            "i18n:UserDef.kUsingHotKeyAssociates.shortTitle".i18n + "\n"
-              + (
-                PrefMgr.shared.associatedPhrasesEnabled.toggled()
-                  ? "i18n:NotificationSwitch.On".i18n
-                  : "i18n:NotificationSwitch.Off".i18n
-              )
-          )
-        }
-      }
-      activeAlert = .succeededInApplyingSCPCBatchSettings
     }
 
     private func onFartControlChange() {

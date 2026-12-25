@@ -26,7 +26,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     clearTestPOM()
     vCTestLog("測試組句：幽蝶能留一縷芳，但這裡暫時先期待失敗結果「優跌能留意旅方」")
     testSession.resetInputHandler(forceComposerCleanup: true)
@@ -39,49 +38,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testSession.recentCommissions.joined() == "優跌能留意旅方")
   }
 
-  /// 測試基本的逐字選字（ㄅ半注音）：完整打完「幽蝶能留一縷芳」。
-  ///
-  /// 逐字選字的行為高度依賴選字窗的參與（方向鍵導航、選字鍵選取、以新讀音首鍵
-  /// 自動確認當前高亮候選），所以此處安裝會實際導航的模擬選字窗控制器。
-  @Test("IH-Composition-002 Basic SCPC typing")
-  func test_IH_Composition_002_BasicSCPCTyping() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    testHandler.prefs.useSCPCTypingMode = true
-    clearTestPOM()
-    vCTestLog("測試逐字選字：幽蝶能留一縷芳")
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    // 安裝可見、且會跟隨候選清單的模擬選字窗，讓選字流程得以如生產環境般進行。
-    // 每行候選容量為 6：對應生產端 `prefs.candidateKeys` 的預設值 "123456"。
-    testSession.installMockCandidateController(capacityPerPage: 6)
-    defer { testSession.mockCandidateController = nil }
-
-    func pressArrowDown(_ count: Int = 1) {
-      (0 ..< count).forEach { _ in
-        _ = testHandler.triageInput(event: KBEvent.KeyEventData.nextCandidateEvent.asEvent)
-      }
-    }
-
-    typeSentence("u. 3")
-    typeSentence("2u,62")
-    typeSentence("s/6")
-    typeSentence("xu.63")
-    typeSentence("u4")
-    pressArrowDown(3)
-    typeSentence("3")
-    typeSentence("xm3")
-    pressArrowDown()
-    typeSentence("1")
-    typeSentence("z; ")
-    typeSentence("2")
-
-    let resultText1 = testSession.recentCommissions.joined()
-    vCTestLog("- // 組字結果：\(resultText1)")
-    #expect(resultText1 == "幽蝶能留一縷芳")
-  }
-
   /// 測試 inputHandler.commissionByCtrlOptionCommandEnter()。
   @Test("IH-Composition-003 Misc commission test")
   func test_IH_Composition_003_MiscCommissionTest() throws {
@@ -89,7 +45,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
     }
-    testHandler.prefs.useSCPCTypingMode = false
     clearTestPOM()
     vCTestLog("正在測試 inputHandler.commissionByCtrlOptionCommandEnter()。")
     testSession.resetInputHandler(forceComposerCleanup: true)
@@ -412,7 +367,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     clearTestPOM()
@@ -456,7 +410,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
     }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.cursorPlacementAfterSelectingCandidate = 2
     clearTestPOM()
@@ -526,7 +479,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.enforceETenDOSCandidateSequence = false
     // 關掉這個開關就可以停用 POM，不需要再 clearTestPOM()。
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     // 使用大千（注音）解析器輸入三字詞「水果汁」。
     testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
@@ -741,7 +693,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = -1
     defer {
@@ -776,7 +727,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = -1
     let formerWidthPreference = testHandler.prefs.specifyShiftSpaceKeyBehavior4EmptyState
@@ -813,7 +763,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = -1
     let cleanup = {
@@ -861,7 +810,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = -1
     let cleanup = {
@@ -902,7 +850,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = 0
     defer {
@@ -925,7 +872,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.spaceKeyBehaviorAgainstICB = -1
     defer {
@@ -964,7 +910,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.consolidateContextOnCandidateSelection = true
     testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue

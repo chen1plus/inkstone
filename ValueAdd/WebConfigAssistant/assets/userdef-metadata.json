@@ -1,5 +1,5 @@
 {
-  "count" : 116,
+  "count" : 112,
   "entries" : [
     {
       "default" : false,
@@ -912,34 +912,6 @@
       "type" : "bool"
     },
     {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kEnforceSingleLineCandidateWindowLayout4SCPC",
-      "labels" : {
-        "en" : {
-          "description" : "When enabled, the Single Character Per Commit (SCPC) mode will always use the single-line candidate window layout.",
-          "shortTitle" : "Enforce single-line candidate window layout for SCPC mode"
-        },
-        "zh-Hans" : {
-          "description" : "启用后，逐字选字模式（SCPC）将始终使用单行选字窗布局。",
-          "shortTitle" : "对逐字选字模式强制单行选字窗布局"
-        },
-        "zh-Hant" : {
-          "description" : "啟用後，逐字選字模式（SCPC）將始終使用單行選字窗佈局。",
-          "shortTitle" : "對逐字選字模式強制單行選字窗佈局"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "EnforceSingleLineCandidateWindowLayout4SCPC",
-      "type" : "bool"
-    },
-    {
       "default" : [
 
       ],
@@ -1400,15 +1372,15 @@
       "key" : "kFuriousTypingEnabled4Zhuyin",
       "labels" : {
         "en" : {
-          "description" : "This mode accommodates users who want to type Zhuyin continuously from incomplete readings. Only takes effect with Zhuyin keyboards (any Zhuyin layout); SCPC (select-candidate-per-character) mode and the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type Zhuyin symbols continuously to compose sentences: whenever the current syllable is finished and the next key belongs to a new syllable, that syllable is written into the composing buffer automatically, with no need to confirm each syllable with a tone key or the space bar (space stays the first-tone key in this mode; Tab, Enter and punctuation are what solidify a pending reading). Single initials work too: a run of single Zhuyin symbols is treated as a shorthand, and the candidate window lists whole-word candidates for it, longest first (ㄍㄋㄋ gives 狗男女). Shift plus a selection key chooses in place, and the pending syllable stays visible at the top of the candidate window. When the mixed Chinese-English typing fallback is also enabled, its ASCII buffer serves as this mode's pending reading: the candidate window and the front preview keep working, while automatic syllable chopping and the shorthand are handled by that fallback. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
+          "description" : "This mode accommodates users who want to type Zhuyin continuously from incomplete readings. Only takes effect with Zhuyin keyboards (any Zhuyin layout); the code-point \/ Hanin keyboard symbol \/ Roman-numeral input methods are excluded. When enabled, you can type Zhuyin symbols continuously to compose sentences: whenever the current syllable is finished and the next key belongs to a new syllable, that syllable is written into the composing buffer automatically, with no need to confirm each syllable with a tone key or the space bar (space stays the first-tone key in this mode; Tab, Enter and punctuation are what solidify a pending reading). Single initials work too: a run of single Zhuyin symbols is treated as a shorthand, and the candidate window lists whole-word candidates for it, longest first (ㄍㄋㄋ gives 狗男女). Shift plus a selection key chooses in place, and the pending syllable stays visible at the top of the candidate window. When the mixed Chinese-English typing fallback is also enabled, its ASCII buffer serves as this mode's pending reading: the candidate window and the front preview keep working, while automatic syllable chopping and the shorthand are handled by that fallback. This mode filters out the zhuyinwen (Zhuyin-symbol strings) entries in the factory core lexicon.",
           "shortTitle" : "Enable Furious Zhuyin (continuous zhuyin)"
         },
         "zh-Hans" : {
-          "description" : "本开关是为了方便需要以不完整的读音连续进行注音打字的使用者。仅对注音输入（任一注音排列）生效；对逐字选字（SCPC）、内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续键入注音符号即可组句：每当当前音节已经打完、而下一键属于新音节时，该音节会自动写入组字器，无需逐音节敲声调或空白键确认（空白键在此模式下仍是阴平键；固化前方读音另有 Tab、Enter 与标点三途）。只敲声母亦可：连续的单一注音符号会被视为简拼，候选窗即时列出整词候选、长词优先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+选字键」就地选字；未完成之音节仍显示于候选窗顶部。若同时启用「中英混合输入回退」，则该回退之 ASCII 缓冲区即本模式之未完成读音：候选窗与前方预览照常运作，惟自动切音节与简拼交由该回退处置。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
+          "description" : "本开关是为了方便需要以不完整的读音连续进行注音打字的使用者。仅对注音输入（任一注音排列）生效；对内码、汉音键盘符号与罗马数字等输入方法不适用。启用后，连续键入注音符号即可组句：每当当前音节已经打完、而下一键属于新音节时，该音节会自动写入组字器，无需逐音节敲声调或空白键确认（空白键在此模式下仍是阴平键；固化前方读音另有 Tab、Enter 与标点三途）。只敲声母亦可：连续的单一注音符号会被视为简拼，候选窗即时列出整词候选、长词优先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+选字键」就地选字；未完成之音节仍显示于候选窗顶部。若同时启用「中英混合输入回退」，则该回退之 ASCII 缓冲区即本模式之未完成读音：候选窗与前方预览照常运作，惟自动切音节与简拼交由该回退处置。本模式会过滤掉原厂核心辞典内的注音文（注音符号字串）资料。",
           "shortTitle" : "启用注音狂打（连续注音打字）"
         },
         "zh-Hant" : {
-          "description" : "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
+          "description" : "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。",
           "shortTitle" : "啟用注音狂打（連續注音打字）"
         }
       },
@@ -1889,15 +1861,15 @@
       "key" : "kSpecifyShiftSpaceKeyBehavior4CandidateWindow",
       "labels" : {
         "en" : {
-          "description" : "Choose the behavior of (Shift+)Space key with candidates.\nNote: In Per-Char Select Mode (SCPC), Space without Shift always revolves pages regardless of this setting.\nNote: When \"Use Space to confirm highlighted candidate in Per-Char Select Mode\" is enabled, it takes priority over this setting.\nNote: This setting only affects the candidate window; for the width of Shift+Space when the compositor is empty, see \"Shift+Space (Empty Compositor)\" above.",
+          "description" : "Choose the behavior of (Shift+)Space key with candidates.\nNote: This setting only affects the candidate window; for the width of Shift+Space when the compositor is empty, see \"Shift+Space (Empty Compositor)\" above.",
           "shortTitle" : "(Shift+)Space (Candidates):"
         },
         "zh-Hans" : {
-          "description" : "指定 (Shift+)空白键 对候选字词而言的轮替操作对象。\n※在逐字选字模式（SCPC）下，无论此设定如何，不带 Shift 的空白键始终用于翻页。\n※若启用了「在逐字选字模式当中使用空白键确认当前高亮候选字」，则该设定优先于此项。\n※此设定仅对选字窗生效；组字区为空时的 Shift+空白键宽度见上方的「Shift+空白键 (组字区为空时)」。",
+          "description" : "指定 (Shift+)空白键 对候选字词而言的轮替操作对象。\n※此设定仅对选字窗生效；组字区为空时的 Shift+空白键宽度见上方的「Shift+空白键 (组字区为空时)」。",
           "shortTitle" : "(Shift+)空白键 (选字窗):"
         },
         "zh-Hant" : {
-          "description" : "指定 (Shift+)空白鍵 對候選字詞而言的輪替操作對象。\n※在逐字選字模式（SCPC）下，無論此設定如何，不帶 Shift 的空白鍵始終用於翻頁。\n※若啟用了「在逐字選字模式當中使用空白鍵確認當前高亮候選字」，則該設定優先於此項。\n※此設定僅對選字窗生效；組字區為空時的 Shift+空白鍵寬度見上方的「Shift+空白鍵 (組字區為空時)」。",
+          "description" : "指定 (Shift+)空白鍵 對候選字詞而言的輪替操作對象。\n※此設定僅對選字窗生效；組字區為空時的 Shift+空白鍵寬度見上方的「Shift+空白鍵 (組字區為空時)」。",
           "shortTitle" : "(Shift+)空白鍵 (選字窗):"
         }
       },
@@ -2125,34 +2097,6 @@
       "optionsKind" : null,
       "range" : null,
       "rawValue" : "AllowRescoringSingleKanjiCandidates",
-      "type" : "bool"
-    },
-    {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kUseSCPCTypingMode",
-      "labels" : {
-        "en" : {
-          "description" : "An accommodation for elder computer users.",
-          "shortTitle" : "Emulating select-candidate-per-character mode"
-        },
-        "zh-Hans" : {
-          "description" : "针对年长使用者的习惯而提供。",
-          "shortTitle" : "模拟 90 年代前期注音逐字选字输入风格"
-        },
-        "zh-Hant" : {
-          "description" : "針對年長使用者的習慣而提供。",
-          "shortTitle" : "模擬 90 年代前期注音逐字選字輸入風格"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "UseSCPCTypingMode",
       "type" : "bool"
     },
     {
@@ -3240,34 +3184,6 @@
       "type" : "bool"
     },
     {
-      "default" : false,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kUseSpaceToCommitHighlightedCandidate4SCPC",
-      "labels" : {
-        "en" : {
-          "description" : "If enabled, pressing Space while candidate window is visible will confirm the highlighted candidate instead. This setting is only effective in the Per-Char Select Mode (SCPC).",
-          "shortTitle" : "Use Space to confirm highlighted candidate in Per-Char Select Mode"
-        },
-        "zh-Hans" : {
-          "description" : "启用后，在选字窗可见时按空白键将确认高亮候选字。仅逐字选字模式（SCPC）下生效。",
-          "shortTitle" : "在逐字选字模式当中使用空白键确认当前高亮候选字"
-        },
-        "zh-Hant" : {
-          "description" : "啟用後，在選字窗可見時按空白鍵將確認高亮候選字。僅逐字選字模式（SCPC）下生效。",
-          "shortTitle" : "在逐字選字模式當中使用空白鍵確認當前高亮候選字"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "UseSpaceToCommitHighlightedCandidate4SCPC",
-      "type" : "bool"
-    },
-    {
       "default" : true,
       "defaultsType" : "bool",
       "exchangeBlacklisted" : false,
@@ -3486,31 +3402,6 @@
       "optionsKind" : null,
       "range" : null,
       "rawValue" : "PhraseReplacementEnabled",
-      "type" : "bool"
-    },
-    {
-      "default" : true,
-      "defaultsType" : "bool",
-      "exchangeBlacklisted" : false,
-      "key" : "kUsingHotKeySCPC",
-      "labels" : {
-        "en" : {
-          "shortTitle" : "Per-Char Select Mode"
-        },
-        "zh-Hans" : {
-          "shortTitle" : "模拟逐字选字输入"
-        },
-        "zh-Hant" : {
-          "shortTitle" : "模擬逐字選字輸入"
-        }
-      },
-      "metadataPending" : false,
-      "metadataPendingReason" : "none",
-      "minimumOS" : 10.9,
-      "options" : null,
-      "optionsKind" : null,
-      "range" : null,
-      "rawValue" : "UsingHotKeySCPC",
       "type" : "bool"
     },
     {

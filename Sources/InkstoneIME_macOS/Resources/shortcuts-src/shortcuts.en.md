@@ -44,9 +44,8 @@ These shortcuts are for toggling certain function modes. You can disable these s
 
 | Shortcuts | Function Modes |
 |-:|-|
-| ⌃⇧⌘ P | Per-character selection mode (i.e. SCPC mode). |
 | ⌃⇧⌘ K | Revolve Kanji Conversion (Modern Trad. / KangXi; only effective in Traditional Chinese output mode). |
-| ⌃⇧⌘ O | Associated phrases mode (only usable in SCPC mode). |
+| ⌃⇧⌘ O | Associated phrases mode. |
 | ⌃⇧⌘ L | CNS+GBEX mode (some candidates will be shown as blanks unless you install CNS / GBEX fonts separately). |
 | ⌃⇧⌘ H | Half-width punctuation mode. |
 | ⌃⇧⌘ M | Currency numeral output. This converts "一二" to "壹貳". |
@@ -57,7 +56,7 @@ These shortcuts are available for serving basic typing functions:
 | Shortcuts | Functions | Notes |
 |-:|-|-|
 | ⏎ | Commit everything in the inline composition buffer. | Requiring that ICB is not empty and the IME is not in marking state. |
-| ⇧⏎ | Commit everything first, then attempt to call associated phrases using the front node data. | This won't work with SCPC mode which calls associated phrases in a different way. |
+| ⇧⏎ | Commit everything first, then attempt to call associated phrases using the front node data. |  |
 | ⌥⇧⏎ | Commit everything in the inline composition buffer with all chars separated by an ASCII space. | Requiring that ICB is not empty. |
 | ⌥→<br />⌥← | Push cursor forward by node.<br />Pull cursor back by node. | Requiring that ICB is not empty;<br />⌥→ / ⌥← when horizontal typing, ⌥↓ / ⌥↑ when vertical typing. |
 | ⇧↑<br />⇧↓ | Revolve candidates clockwise.<br />Revolve candidates counter-clockwise. | Requiring that ICB is not empty. |
@@ -84,7 +83,7 @@ These shortcuts are available for serving basic typing functions:
 | ～ | Categorized symbol menu. It can be customized by creating your own "symbols.dat" file in libchewing symbol format and save it into your user dictionary folder. | JIS keyboards have to use the "_" key (to the left of your right-hand ⇧ key) instead since they don't have a "～" key. |
 | ⌥ ～ | Tap once to switch to code point input mode;<br />tap once again to switch to Hanin keyboard symbol mode. | These input modes can be turned off by pressing Enter / Esc / Delete. |
 | ⌥⇧ ～ | Non-categorized symbol menu, customizable in user phrases. | JIS keyboards have to use the "_" key (to the left of your right-hand ⇧ key) instead since they don't have a "～" key. |
-| ⇞<br />⇟ | Call candidate window. | Requiring that ICB is not empty.<br />Candidate window automatically appears in SCPC mode. |
+| ⇞<br />⇟ | Call candidate window. | Requiring that ICB is not empty. |
 | ␣ | Call candidate window. | As above but can be disabled in Inkstone Preferences. |
 | ⎋ | Clear the entire ICB if not in marking state.<br />Quit the marking state if in the marking state. | Its behavior (when not in marking state) can be disabled in Inkstone Preferences; if so, it will only clear the unfinished pronunciation in the PCB. |
 | Left⇧<br />Right⇧ | Toggle alphanumerical input mode. | Can be disabled in Inkstone Preferences. |
@@ -101,7 +100,7 @@ The following shortcuts are usable when **the default Tadokoro Candidate Window*
 | Shortcuts | Functions | Notes |
 |-:|-|-|
 | ⏎ | Confirm the highlighted candidate. | Can be disabled (in Inkstone preferences) for associated phrase candidates. |
-| ⇧⏎ | Commit everything first, then attempt to call associated phrases using the highlighted candidate as index data.<br />If it is able to call the associated phrases, the current ICB will be committed first. | Associates require that the cursor must be situated in the most-front.<br />This won't work with SCPC mode which calls associated phrases in a different way. |
+| ⇧⏎ | Commit everything first, then attempt to call associated phrases using the highlighted candidate as index data.<br />If it is able to call the associated phrases, the current ICB will be committed first. | Associates require that the cursor must be situated in the most-front. |
 | ⌃⌘]<br />⌃⌘[ | Highlight the next candidate.<br />Highlight the previous candidate. | |
 | ⇥<br />⇧⇥ | Highlight the next candidate.<br />Highlight the previous candidate. | Can be redesignated in Inkstone Preferences for revolving pages with exception:<br />It only revolves through candidates when there's only one page. |
 | ␣<br />⇧ ␣ | Revolve pages or candidates clockwise, according to its settings in Inkstone Preferences. | It revolves through candidates when there is only one page. |

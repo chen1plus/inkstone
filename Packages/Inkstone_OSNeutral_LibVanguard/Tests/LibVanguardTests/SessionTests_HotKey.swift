@@ -32,7 +32,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// 而**非**終末處理那道泛用碼 `A9BFF20E`。
   @Test("SS-HotKey-003 Function key does not disturb uncommitted reading")
   func test_SS_HotKey_003_FunctionKeyDoesNotDisturbUncommittedReading() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     resetToEmptyAndClear()
 
     typeSentenceOrCandidates("su3")
@@ -61,7 +60,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// 未完成讀音（尚在注拼槽內、未湊成音節）同樣屬「未遞交的內容」，功能鍵不得令其消失。
   @Test("SS-HotKey-004 Function key does not disturb unfinished reading")
   func test_SS_HotKey_004_FunctionKeyDoesNotDisturbUnfinishedReading() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     resetToEmptyAndClear()
 
     typeSentenceOrCandidates("su")
@@ -96,7 +94,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// 以免 July-2026 那套「略過 Fn 熱鍵」的政策被本修正一併撤除。
   @Test("SS-HotKey-006 Fn non-function-key combination still passes through")
   func test_SS_HotKey_006_FnNonFunctionKeyCombinationStillPassesThrough() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     resetToEmptyAndClear()
 
     typeSentenceOrCandidates("su3")
@@ -117,7 +114,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// 帶 Command 的組合鍵一律是選單／熱鍵語意、不是文字資料，故先行遞交亦不污染客體文件。
   @Test("SS-HotKey-007 Unclaimed Command shortcuts commit then reach client")
   func test_SS_HotKey_007_UnclaimedCommandShortcutsCommitThenReachClient() throws {
-    testHandler.prefs.useSCPCTypingMode = false
 
     func verifyCommitsAndReleases(_ label: String, _ data: KBEvent.KeyEventData) {
       resetToEmptyAndClear()
@@ -153,7 +149,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// （既有行為之回歸保證）。
   @Test("SS-HotKey-008 Unclaimed Command shortcuts reach client when nothing pending")
   func test_SS_HotKey_008_UnclaimedCommandShortcutsReachClientWhenNothingPending() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     resetToEmptyAndClear()
     #expect(testSession.state.type == .ofEmpty)
 
@@ -173,7 +168,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// （否則控制字元會漏進客體文件）。
   @Test("SS-HotKey-009 Non-Command chords are still blocked while composing")
   func test_SS_HotKey_009_NonCommandChordsAreStillBlockedWhileComposing() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     resetToEmptyAndClear()
     typeSentenceOrCandidates("su3")
     #expect(testSession.state.hasComposition)
@@ -233,7 +227,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// （`commitComposition:`）同源，故未完成讀音之去留照既有偏好 `trimUnfinishedReadingsOnCommit`。
   @Test("SS-HotKey-011 Unfinished reading is trimmed when releasing Command shortcut")
   func test_SS_HotKey_011_UnfinishedReadingIsTrimmedWhenReleasingCommandShortcut() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.trimUnfinishedReadingsOnCommit = true
     resetToEmptyAndClear()
     typeSentenceOrCandidates("su")

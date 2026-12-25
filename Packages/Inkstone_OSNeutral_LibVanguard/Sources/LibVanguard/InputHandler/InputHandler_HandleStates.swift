@@ -25,7 +25,6 @@ extension InputHandlerProtocol {
   ///
   /// 即時預覽（`furiousTypingPreviewedReading`）與前方候選清單
   /// （`furiousTypingFrontCandidates`）共用同一份閘門與讀音桶，確保兩者行為一致。
-  /// 逐字選字模式（SCPC）啟用時狂打完全無效，故在此一併設閘。
   /// **讀音桶之來源依注拼槽之鍵盤家族分流**：拼音側由字母流反推可能之注音音節、
   /// 再展開聲調；注音側之未完成音節本身即讀音——惟該音節若僅為**合法前綴**（單聲母等），
   /// 則先以音節索引補全為完整讀音再展開聲調（與拼音側同構；見下）。
@@ -1063,23 +1062,6 @@ extension InputHandlerProtocol {
     var inputting = generateStateOfInputting()
     inputting.textToCommit = textToCommit
     session.switchStatePreservingRerankOverlay(inputting, caller: #function, line: #line)
-
-    // 從這一行之後開始，就是針對逐字選字模式的單獨處理。
-    guard prefs.useSCPCTypingMode, isComposerEmpty else { return true }
-
-    let candidateState = generateStateOfCandidates()
-    switch candidateState.candidates.count {
-    case 2...:
-      session.switchStatePreservingRerankOverlay(candidateState, caller: #function, line: #line)
-    case 1:
-      clear() // 這句不要砍，因為下文可能會回呼 candidateState。
-      if let strToCommit = candidateState.candidates.first?.value, !strToCommit.isEmpty {
-        session.switchState(State.ofCommitting(textToCommit: strToCommit))
-      } else {
-        session.switchState(candidateState)
-      }
-    default: errorCallback?("8DA4096E")
-    }
     return true
   }
 
@@ -1143,7 +1125,7 @@ extension InputHandlerProtocol {
 
     session.switchState(State.ofCommitting(textToCommit: displayedText))
 
-    associatedPhrases: if !prefs.useSCPCTypingMode, prefs.associatedPhrasesEnabled {
+    associatedPhrases: if prefs.associatedPhrasesEnabled {
       guard input.commonKeyModifierFlags == .shift else { break associatedPhrases }
       guard isComposerEmpty else { break associatedPhrases }
       let associatedCandidates = associatesData()

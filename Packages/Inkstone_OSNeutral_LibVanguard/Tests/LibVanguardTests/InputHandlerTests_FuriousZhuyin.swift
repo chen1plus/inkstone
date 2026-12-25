@@ -90,7 +90,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     defer { testSession.resetInputHandler(forceComposerCleanup: true) }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.composer.ensureParser(arrange: .ofDachen)
     // 先令注拼槽非空（ㄍㄠ），否則 ① 會先擋掉。
@@ -104,27 +103,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
         "聲調鍵 \(tone) 誤判為切"
       )
     }
-  }
-
-  /// SCPC（逐字選字）下注音狂打不生效（沿用既有之 `!prefs.useSCPCTypingMode` 條件）。
-  @Test("IH-FuriousZhuyin-005 Zhuyin furious is inactive under SCPC")
-  func test_IH_FuriousZhuyin_005_ZhuyinFuriousIsInactiveUnderSCPC() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    defer {
-      testHandler.prefs.useSCPCTypingMode = false
-      testSession.resetInputHandler(forceComposerCleanup: true)
-    }
-    testHandler.prefs.furiousTypingEnabled4Zhuyin = true
-    testHandler.composer.ensureParser(arrange: .ofDachen)
-    testHandler.prefs.useSCPCTypingMode = false
-    #expect(testHandler.typingMode == .zhuyinFuriousTyping)
-    #expect(testHandler.isZhuyinFuriousTypingModeEffective)
-    testHandler.prefs.useSCPCTypingMode = true
-    #expect(testHandler.typingMode == .bopomofoKeyblock)
-    #expect(!testHandler.isZhuyinFuriousTypingModeEffective)
   }
 
   // MARK: - 未完成讀音之分流
@@ -1858,7 +1836,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     parser: Tekkon.MandarinParser = .ofDachen
   ) {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false // 免 POM 擾動置頂序。
     testHandler.composer.ensureParser(arrange: parser)
@@ -1878,7 +1855,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// （免置頂序被擾動）、鍵盤排列為大千，並重置組字狀態。
   private func enterMixedAlnumZhuyinFuriousTestEnvironment() {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.mixedAlphanumericalEnabled = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
@@ -1893,7 +1869,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// 須能單獨取「狂打關」那一態（`InputHandlerTests_MixedAlnum` 之同名環境為 fileprivate）。
   private func enterMixedAlnumOnlyTestEnvironment() {
     guard let testHandler, let testSession else { return }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     testHandler.prefs.mixedAlphanumericalEnabled = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
@@ -1948,7 +1923,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   )
     -> [String] {
     guard let testHandler, let testSession else { return [] }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
     testHandler.composer.ensureParser(arrange: parser)
     testSession.resetInputHandler(forceComposerCleanup: true)

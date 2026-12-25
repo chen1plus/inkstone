@@ -83,10 +83,6 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabCandidates
           )
-          UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabCandidates
-          )
           UserDef.kEnableCandidateWindowAnimation.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabCandidates

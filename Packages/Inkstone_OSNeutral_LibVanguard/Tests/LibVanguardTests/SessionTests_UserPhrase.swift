@@ -27,7 +27,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// 直到遞交組字區才改觀。
   @Test("SS-UserPhrase-001 In-place user phrase operations apply to current assembler immediately")
   func test_SS_UserPhrase_001_InPlaceUserPhraseOperationsApplyToCurrentAssemblerImmediately() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     let originalFilterabilityChecker = testHandler.filterabilityChecker
     testHandler.filterabilityChecker = { _ in true }
     // 復刻宿主（`UserPhraseImpl`）在 marking 按鍵下指派權重的契約：
@@ -122,7 +121,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   /// ③ 增權（Enter）與降權（Shift+Command+Enter）皆屬控頻，兩者之提示皆附記。
   @Test("SS-UserPhrase-008 Success tooltip appends the recorded phrase and its reading")
   func test_SS_UserPhrase_008_SuccessTooltipAppendsRecordedPhraseAndReading() throws {
-    testHandler.prefs.useSCPCTypingMode = false
     let originalFilterabilityChecker = testHandler.filterabilityChecker
     testHandler.filterabilityChecker = { _ in true }
     testEnv?.host.updateUserPhraseWeight = { phrase, action in

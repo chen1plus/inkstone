@@ -340,14 +340,14 @@ function tickFill(dom) {
 }
 
 test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', function () {
-  const { dom } = bootApp('?lang=zh-Hant');
+  const { dom, VCA } = bootApp('?lang=zh-Hant');
   // 第二頁（背景）：兩個分支樞紐同頁——「原本用哪一款輸入法」與「主要用哪一種打字方式」。
   clickNext(dom);
   const background = contentOf(dom).textContent;
   assert.ok(background.indexOf('您原本用哪一款輸入法') >= 0);
   assert.ok(background.indexOf('您主要用哪一種打字方式') >= 0, '打字方式一題應與來源同頁');
   assert.ok(pickRadioIn(dom, 'origin', '我是全新使用者'), '應可點選「全新使用者」');
-  assert.ok(pickRadioIn(dom, 'typing', '逐字選字'), '應可點選「逐字選字」');
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句（'), '應可點選「注音組句」');
   // 第三頁（起始配置）：**不套用**，逕行逐項微調。
   clickNext(dom);
   assert.strictEqual(stepTitle(dom), '起始配置');
@@ -355,7 +355,7 @@ test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', funct
   assert.strictEqual(enableDetailSteps(dom), false);
   clickNext(dom); // method
   const methodText = contentOf(dom).textContent;
-  assert.ok(methodText.indexOf('模擬 90 年代前期注音逐字選字輸入風格') >= 0, 'SCPC 分支題目應出現');
+  assert.ok(methodText.indexOf('模擬 90 年代前期') < 0, '逐字選字分支題目不得再出現');
   assert.ok(methodText.indexOf('注音排列') >= 0, '注音排列一題應出現');
 
   // 逐頁勾「以推薦值補齊」：配置包即應含各頁之處方。
@@ -386,21 +386,20 @@ test('冒煙：作答會反映到配置包（並遵守稀疏與分支）', funct
   }
   const area = findByTag(contentOf(dom), 'textarea')[0];
   const parsed = JSON.parse(area.value);
-  assert.strictEqual(parsed['UseSCPCTypingMode'], true, '推薦值應已寫入配置包');
-  assert.strictEqual(parsed['CandidateKeys'], '123456789');
-  assert.strictEqual(parsed['UseHorizontalCandidateList'], false);
+  assert.strictEqual(typeof parsed['UseSCPCTypingMode'], 'undefined', '已移除之逐字選字鍵不得寫入');
+  assert.strictEqual(parsed['CandidateKeys'], '123456');
+  assert.strictEqual(typeof parsed['UseHorizontalCandidateList'], 'boolean');
   // 「以推薦值補齊」之語意：該頁未答者以推薦值補之；無推薦值者以**出廠預設值**補之
   //（此為明示且逐頁之行為，故逐頁之未答項皆會被寫入）。
   assert.ok(typeof parsed['CandidateListTextSize'] === 'number');
   // 未勾「以推薦值補齊」之頁面（進階）：一個鍵都不得輸出。
   assert.strictEqual(typeof parsed['_DebugMode'], 'undefined');
-  assert.strictEqual(typeof parsed['UsingHotKeySCPC'], 'undefined');
-  // 全集之外者仍一概不碰（進階頁未勾「以推薦值補齊」者亦然）。
-  assert.strictEqual(typeof parsed['_DebugMode'], 'undefined');
+  assert.strictEqual(typeof parsed['UsingHotKeyAssociates'], 'undefined');
 
-  const steps = VCA.buildSteps({ origin: 'newbie', typing: 'scpc' }, null, false);
+  const steps = VCA.buildSteps({ origin: 'newbie', typing: 'zhuyin' }, null, false);
   assert.strictEqual(steps.length, 13);
 });
+
 
 /// 回歸段之逐項核取項（以 `data-focus-key` 之 `starter-reset-<rawValue>` 對位）。
 function resetBoxes(dom) {
@@ -446,9 +445,9 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
   const { dom, VCA } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '微軟新注音'));
-  assert.ok(pickRadioIn(dom, 'typing', '逐字選字'));
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句（'));
   clickNext(dom); // starter
-  const starter = VCA.starterFor({ origin: 'msnewphonetic', typing: 'scpc' }, null);
+  const starter = VCA.starterFor({ origin: 'msnewphonetic', typing: 'zhuyin' }, null);
   starterRadios(dom)[1].click(); // 套用
 
   // ① 預設：回歸段逐項皆勾選，且鍵集恰為回歸段。
@@ -460,28 +459,23 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
   }
   assert.strictEqual(allTableRows(dom).length, starter.keys.length, '全選時應列出全集');
   assert.ok(contentOf(dom).textContent.indexOf('一併回歸墨硯出廠預設的項目') >= 0);
-  // 題庫外之鍵（關聯詞語模式）應以 app 既有之顯示名呈現，而非 rawValue。
-  const previewText = contentOf(dom).textContent;
-  assert.ok(previewText.indexOf('關聯詞語模式') >= 0, '關聯詞語應以顯示名呈現');
-  assert.strictEqual(previewText.indexOf('AssociatedPhrasesEnabled'), -1,
-    '不得對使用者印出 rawValue');
 
   // ② 逐項取消：該鍵不得寫入，其餘仍在。
-  boxes['MixedAlphanumericalEnabled'].click();
-  assert.strictEqual(resetBoxes(dom)['MixedAlphanumericalEnabled'].checked, false);
+  const target = starter.resetKeys[0];
+  assert.ok(target, '回歸段應非空');
+  boxes[target].click();
+  assert.strictEqual(resetBoxes(dom)[target].checked, false);
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項的回歸') >= 0, '說明應隨之改口');
   clickNext(dom); // 摘要
   const partial = presetObject(dom);
-  assert.strictEqual(typeof partial['MixedAlphanumericalEnabled'], 'undefined', '取消者不得寫入');
-  assert.strictEqual(partial['UseSCPCTypingMode'], true, '指名者仍須寫入');
-  assert.strictEqual(partial['AssociatedPhrasesEnabled'], true, '未取消之回歸項仍須寫入');
+  assert.strictEqual(typeof partial[target], 'undefined', '取消者不得寫入');
+  assert.strictEqual(partial['CandidateKeys'], '123456789', '指名者仍須寫入');
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項的回歸出廠預設') >= 0,
     '摘要頁之說明亦應改口');
 
   // ③ 全部取消 ⇒ 只寫指名段（回到稀疏）；摘要頁之說明亦隨之。
   findButtonByText(dom.root, '＜ 上一步').onclick();
   resetAllLink(dom).onclick();
-  // 清單本身仍在（否則使用者無從再勾回），惟各項皆已取消勾選。
   const afterUncheckAll = resetBoxes(dom);
   assert.strictEqual(Object.keys(afterUncheckAll).length, starter.resetKeys.length);
   for (const raw of starter.resetKeys) {
@@ -491,8 +485,7 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
   clickNext(dom); // 摘要
   const lean = presetObject(dom);
   assert.strictEqual(Object.keys(lean).length - 1, starter.namedKeys.length);
-  assert.strictEqual(lean['AssociatedPhrasesEnabled'], true,
-    '關聯詞語由ㄅ半指名，故全部取消回歸時仍須寫入');
+  assert.strictEqual(typeof lean[target], 'undefined');
   assert.ok(contentOf(dom).textContent.indexOf('本配置只寫入您表態的項目') >= 0);
 
   // ④ 全部勾選 ⇒ 恢復封閉全集。
@@ -502,16 +495,15 @@ test('冒煙：回歸段為逐項核取清單（預設全選）', function () {
   clickNext(dom); // 摘要
   const closed = presetObject(dom);
   assert.strictEqual(Object.keys(closed).length - 1, starter.keys.length, '全選時應寫入全集');
-  assert.strictEqual(closed['MixedAlphanumericalEnabled'], false, '回歸段應回歸出廠預設');
 });
 
 test('冒煙：指名段亦為逐項核取清單（預設全選、可逐項取消）', function () {
   const { dom, VCA } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '微軟新注音'));
-  assert.ok(pickRadioIn(dom, 'typing', '逐字選字'));
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句（'));
   clickNext(dom); // starter（預設已套用）
-  const starter = VCA.starterFor({ origin: 'msnewphonetic', typing: 'scpc' }, null);
+  const starter = VCA.starterFor({ origin: 'msnewphonetic', typing: 'zhuyin' }, null);
 
   // ① 預設：指名段逐項皆勾選，且鍵集恰對位指名段。
   const boxes = namedBoxes(dom);
@@ -520,19 +512,18 @@ test('冒煙：指名段亦為逐項核取清單（預設全選、可逐項取�
   for (const raw of starter.namedKeys) {
     assert.strictEqual(boxes[raw].checked, true, '預設應全選：' + raw);
   }
-  // 兩段各有一條同名連結，且各自緊貼其段之標題（作用範圍一眼可辨）。
   assert.ok(namedAllLink(dom), '指名段應有「全部取消勾選」連結');
   assert.ok(resetAllLink(dom), '回歸段應有「全部取消勾選」連結');
   assert.notStrictEqual(namedAllLink(dom), resetAllLink(dom), '兩段之連結不得為同一條');
 
   // ② 逐項取消指名項：該鍵不得寫入，其餘（含回歸段）仍在；兩處文案皆改口。
-  boxes['UseSCPCTypingMode'].click();
-  assert.strictEqual(namedBoxes(dom)['UseSCPCTypingMode'].checked, false);
+  boxes['CandidateKeys'].click();
+  assert.strictEqual(namedBoxes(dom)['CandidateKeys'].checked, false);
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項指名項目') >= 0);
   clickNext(dom); // 摘要
   const partial = presetObject(dom);
-  assert.strictEqual(typeof partial['UseSCPCTypingMode'], 'undefined', '取消之指名項不得寫入');
-  assert.strictEqual(partial['CandidateKeys'], '123456789', '其餘指名項仍須寫入');
+  assert.strictEqual(typeof partial['CandidateKeys'], 'undefined', '取消之指名項不得寫入');
+  assert.strictEqual(partial['FuriousTypingEnabled4Zhuyin'], false, '其餘指名項仍須寫入');
   assert.strictEqual(partial['MixedAlphanumericalEnabled'], false, '回歸段未動，仍應寫入');
   assert.ok(contentOf(dom).textContent.indexOf('您取消了 1 項指名項目') >= 0,
     '摘要頁亦應載明取消之指名項');
@@ -548,7 +539,7 @@ test('冒煙：指名段亦為逐項核取清單（預設全選、可逐項取�
   const resetOnly = presetObject(dom);
   assert.strictEqual(Object.keys(resetOnly).length - 1, starter.resetKeys.length,
     '指名段全取消時只應寫回歸段');
-  assert.strictEqual(typeof resetOnly['UseSCPCTypingMode'], 'undefined');
+  assert.strictEqual(typeof resetOnly['CandidateKeys'], 'undefined');
 
   findButtonByText(dom.root, '＜ 上一步').onclick();
   namedAllLink(dom).onclick();
@@ -557,23 +548,23 @@ test('冒煙：指名段亦為逐項核取清單（預設全選、可逐項取�
   assert.strictEqual(Object.keys(closed).length - 1, starter.keys.length, '全選時應寫入全集');
 });
 
-test('冒煙：逐項取消回歸時，非ㄅ半之配置亦不寫入題庫外之鍵', function () {
+test('冒煙：逐項取消回歸時，未勾選之回歸項不寫入', function () {
   const { dom, VCA } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', 'macOS 內建注音'));
   assert.ok(pickRadioIn(dom, 'typing', '注音組句（'));
   clickNext(dom); // starter
   const starter = VCA.starterFor({ origin: 'macoszhuyin', typing: 'zhuyin' }, null);
-  assert.strictEqual(starter.resetKeys.indexOf('AssociatedPhrasesEnabled') >= 0, true,
-    '非ㄅ半者，該鍵應屬回歸段');
+  const target = starter.resetKeys[0];
+  assert.ok(target, '回歸段應非空');
   starterRadios(dom)[1].click(); // 套用
-  resetBoxes(dom)['AssociatedPhrasesEnabled'].click(); // 逐項取消
+  resetBoxes(dom)[target].click(); // 逐項取消
   clickNext(dom); // 摘要
   const lean = presetObject(dom);
   assert.strictEqual(Object.keys(lean).length - 1, starter.keys.length - 1,
     '恰少一鍵（取消者）');
-  assert.strictEqual(typeof lean['AssociatedPhrasesEnabled'], 'undefined',
-    '非ㄅ半且已取消回歸時，該鍵不得寫入');
+  assert.strictEqual(typeof lean[target], 'undefined',
+    '已取消回歸時，該鍵不得寫入');
   assert.strictEqual(lean['UseRearCursorMode'], false, '指名者仍須寫入');
 });
 
@@ -595,7 +586,7 @@ test('冒煙：「注音組句＋中英混打」帶出混打回退', function ()
 
 test('冒煙：起始配置——套用、預覽、撤回與預設配置名', function () {
   const { dom, VCA } = bootApp('?lang=zh-Hant');
-  const profile = { origin: 'msnewphonetic', typing: 'scpc' };
+  const profile = { origin: 'msnewphonetic', typing: 'zhuyin' };
   const starter = VCA.starterFor(profile, null);
   assert.ok(starter.keys.length > 0, '微軟新注音＋逐字選字應有起始配置');
   const askedKeys = VCA.allQuestionKeys();
@@ -611,7 +602,7 @@ test('冒煙：起始配置——套用、預覽、撤回與預設配置名', fu
 
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '微軟新注音'));
-  assert.ok(pickRadioIn(dom, 'typing', '逐字選字'));
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句（'));
   clickNext(dom); // starter
   assert.strictEqual(stepTitle(dom), '起始配置');
   const radios = starterRadios(dom);
@@ -634,7 +625,7 @@ test('冒煙：起始配置——套用、預覽、撤回與預設配置名', fu
   clickNext(dom); // 快速路線：下一步即摘要
   assert.ok(dom.root.textContent.indexOf('第 4 步，共 4 步') >= 0);
   const parsed = presetObject(dom);
-  assert.strictEqual(parsed['UseSCPCTypingMode'], true, '起始配置應寫入「ㄅ半」一鍵');
+  assert.strictEqual(parsed['CandidateKeys'], '123456789', '起始配置應寫入選字鍵');
   assert.strictEqual(Object.keys(parsed).length - 1, starter.keys.length,
     '配置包之鍵數應等於起始配置之鍵數');
   assert.strictEqual(parsed.__UserDefMeta.title, '微軟新注音（Windows）的起始配置',
@@ -680,7 +671,7 @@ test('冒煙：起始配置不覆蓋使用者親自之表態', function () {
   const { dom, VCA } = bootApp('?lang=zh-Hant');
   clickNext(dom); // background
   assert.ok(pickRadioIn(dom, 'origin', '微軟新注音'));
-  assert.ok(pickRadioIn(dom, 'typing', '逐字選字'));
+  assert.ok(pickRadioIn(dom, 'typing', '注音組句（'));
   clickNext(dom); // starter
   starterRadios(dom)[1].click(); // 套用
   enableDetailSteps(dom);
@@ -702,9 +693,9 @@ test('冒煙：起始配置不覆蓋使用者親自之表態', function () {
   for (let i = 0; i < 20 && stepTitle(dom) !== '摘要與產生'; i += 1) clickNext(dom);
   const after = presetObject(dom);
   assert.strictEqual(after['UseRearCursorMode'], false, '親自改過者不因取消套用而消失');
-  assert.strictEqual(typeof after['UseSCPCTypingMode'], 'undefined',
+  assert.strictEqual(typeof after['CandidateKeys'], 'undefined',
     '未經使用者表態之起始配置項應已撤回');
-  assert.strictEqual(VCA.starterFor({ origin: 'msnewphonetic', typing: 'scpc' }, null).keys.length > 1, true);
+  assert.strictEqual(VCA.starterFor({ origin: 'msnewphonetic', typing: 'zhuyin' }, null).keys.length > 1, true);
 });
 
 test('冒煙：快速路線上之值仍以選項標籤呈現（標籤索引不隨流程模式增減）', function () {

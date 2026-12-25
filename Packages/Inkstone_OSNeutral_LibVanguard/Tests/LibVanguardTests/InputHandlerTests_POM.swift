@@ -31,7 +31,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
     }
-    testHandler.prefs.useSCPCTypingMode = false // Use Dachen.
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
     clearTestPOM()
     testSession.resetInputHandler(forceComposerCleanup: true)
@@ -134,7 +133,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     defer {
       testHandler.currentLM.clearTemporaryData(isFiltering: false)
     }
@@ -173,7 +171,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       Issue.record("testHandler and testSession at least one of them is nil.")
       return
     }
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
     clearTestPOM()
     testSession.resetInputHandler(forceComposerCleanup: true)
@@ -272,7 +269,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false // Use Dachen.
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
     let assembler = testHandler.assembler
     let pom = testHandler.currentLM.lxPerceptor
@@ -420,7 +416,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       return
     }
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false // Use Dachen.
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
     let assembler = testHandler.assembler
     let pom = testHandler.currentLM.lxPerceptor
@@ -530,7 +525,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     }
 
     // 情境 A：後置游標模式，游標位於最前端（frontest edge；cursor == length；對後置模式而言為無效邊緣、預期被糾正）。
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
     testHandler.prefs.useRearCursorMode = true
     testSession.resetInputHandler(forceComposerCleanup: true)
@@ -969,7 +963,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testSession.resetInputHandler(forceComposerCleanup: true)
     installPOMContextFixture()
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.consolidateContextOnCandidateSelection = true
     testSession.installMockCandidateController()

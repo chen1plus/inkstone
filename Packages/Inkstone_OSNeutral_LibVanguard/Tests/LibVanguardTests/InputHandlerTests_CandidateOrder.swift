@@ -57,7 +57,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
     testHandler.clear()
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.currentLM.syncPrefs()
 
@@ -105,7 +104,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
     testHandler.clear()
     testHandler.prefs.enforceETenDOSCandidateSequence = true
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.currentLM.syncPrefs()
 
@@ -145,7 +143,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
     testHandler.clear()
     testHandler.prefs.enforceETenDOSCandidateSequence = true
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.currentLM.syncPrefs()
 
@@ -194,7 +191,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testSession.resetInputHandler(forceComposerCleanup: true)
     testHandler.prefs.filterNonCNSReadingsForCHTInput = true
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.currentLM.syncPrefs()
 
@@ -260,7 +256,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
     testHandler.clear()
     testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.currentLM.syncPrefs()
     testHandler.currentLM.replaceCandidateSequenceData(
@@ -313,7 +308,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
     testHandler.clear()
     testHandler.prefs.enforceETenDOSCandidateSequence = true
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.currentLM.syncPrefs()
     let userSequence = [eTenSequence[2], eTenSequence[1]]
@@ -326,59 +320,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     let candidateValues = testHandler.generateArrayOfCandidates().map(\.value)
     let expected = userSequence + eTenSequence.filter { !userSequence.contains($0) }
     #expect(candidateValues == expected)
-  }
-
-  @Test("IH-CandidateOrder-011 User sequence is inert under SCPC mode")
-  func test_IH_CandidateOrder_011_UserSequenceInertUnderSCPC() throws {
-    guard let testHandler else {
-      Issue.record("testHandler is nil.")
-      return
-    }
-    clearTestPOM()
-
-    let reading = "ㄅㄛ"
-    let eTenSequence = uniqueSingleIdeographicValues(
-      testHandler.currentLM.lxQuerier.supplementalValues(for: reading, strategy: .configuredLookup)
-    )
-    guard eTenSequence.count >= 4 else {
-      Issue.record("倚天中文 DOS 序列表測試資料不足：\(reading)")
-      return
-    }
-    let factoryTypeID: Int32 = testHandler.currentLM.isCHS ? 5 : 6
-    let factoryValues = [eTenSequence[1], eTenSequence[0]]
-    let textMap = makeTypingTextMap([
-      (
-        reading,
-        factoryValues.enumerated().map {
-          (value: $0.element, probability: -5 - Double($0.offset), typeID: factoryTypeID)
-        }
-      ),
-    ])
-
-    defer {
-      testHandler.currentLM.replaceCandidateSequenceData(textData: "")
-      testHandler.prefs.useSCPCTypingMode = false
-      testLX?.disconnectFactoryDictionary()
-      #expect(testLX?.connectToTestFactoryDictionary(textMapData: LXATestsData.textMapTestCoreLXData) == true)
-      testHandler.clear()
-    }
-
-    testLX?.disconnectFactoryDictionary()
-    #expect(testLX?.connectToTestFactoryDictionary(textMapData: textMap) == true)
-    testHandler.clear()
-    testHandler.prefs.enforceETenDOSCandidateSequence = false
-    testHandler.prefs.useSCPCTypingMode = true
-    testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.currentLM.syncPrefs()
-    testHandler.currentLM.replaceCandidateSequenceData(
-      textData: "\(reading) \(eTenSequence[2]) \(eTenSequence[3])\n"
-    )
-
-    #expect(throws: Never.self) { try testHandler.assembler.insertKey(reading) }
-
-    // SCPC 下使用者序不生效：單讀音候選仍為倚天序（SCPC 恆強制倚天序）。
-    let candidateValues = testHandler.generateArrayOfCandidates().map(\.value)
-    #expect(candidateValues == eTenSequence)
   }
 
 }

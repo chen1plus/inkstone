@@ -23,7 +23,7 @@ A. 輸入模式與狀態切換
 - TypingMethod 變換後，`revolveTypingMethod` 會提交既有組字內容並以受保護的 `.ofInputting` 狀態顯示提示，用以維持後續游標與工具提示一致性。
 
 B. 組字流程
-- Phonabet 組字：`handlePhonabetComposition` 覆蓋注音/拼音包含「先聲調後注音」覆寫、陰平處理、錯誤提示與逐字選字（SCPC）自動候選呼叫。[適合測試]
+- Phonabet 組字：`handlePhonabetComposition` 覆蓋注音/拼音包含「先聲調後注音」覆寫、陰平處理、錯誤提示與候選字組字。[適合測試]
 - 內碼輸入：`handleCodePointComposition` 維護 `strCodePointBuffer`，在 Option/Backspace 路徑回退、 Enter/Space 提交後回到 `.factory`。[適合測試]
 - 漢音符號模式：`handleHaninKeyboardSymbolModeInput` 接收模式內符號並依候選數量決定直接提交或顯示符號表。[適合測試]
 
@@ -46,7 +46,7 @@ D. 選字窗、符號表與服務選單
 
 E. 逐字選字與關聯詞語
 - `revolveCandidate`、`consolidateNode`（內部已改以 Homa 覆寫 / 鞏固 API 為底層）與 `retrievePOMSuggestions` 協同處理就地固詞與 POM 觀察，並依偏好推進或復原游標。
-- Shift+Enter（非 SCPC）或自動提交後，`handleEnter` / `generateStateOfAssociates` 會根據候選讀音生成 `.ofAssociates` 狀態；SCPC 模式於候選僅剩一筆時直接提交同步觸發關聯詞。[適合測試]
+- Shift+Enter 或自動提交後，`handleEnter` / `generateStateOfAssociates` 會根據候選讀音生成 `.ofAssociates` 狀態。[適合測試]
 
 F. Enter / BackSpace / Delete / Esc
 - Enter：支援純提交、Option+Shift 加入空白字元、Ctrl+Command(+Option) 進行讀音/點字/HTML Ruby 輸出，以及在 CodePoint 模式中退回主模式。[適合測試]
@@ -57,7 +57,7 @@ G. 標點、數字與其他按鍵
 - `handlePunctuation` 與 `punctuationQueryStrings` 依佈局、修飾鍵映射標點；逐字選字模式下會在單一候選時直接提交。[適合測試]
 - Option+數字（主鍵盤）：`handleArabicNumeralInputs` 決定半形/全形輸出；Shift 版本反轉寬度。[適合測試]
 - NumPad：`handleNumPadKeyInput` 依偏好值（0~5）決定提交、切換全半形或改走標點表，並清除組字狀態避免殘留。[適合測試]
-- Shift+字母：`handleLettersWithShiftHold` 依偏好 1~4 決定直接提交大小寫或保持於組字區，並在 SCPC 下與標點處理互動。[適合測試]
+- Shift+字母：`handleLettersWithShiftHold` 依偏好 1~4 決定直接提交大小寫或保持於組字區，並與標點處理互動。[適合測試]
 
 H. 標記狀態
 - Shift+方向鍵建構/縮減選區，Option/Command 結合 Shift 以節點為界移動 marker。

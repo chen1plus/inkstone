@@ -56,7 +56,7 @@ extension SettingsPanesCocoa {
             renderable.currentControl?.action = #selector(self.updateNarratorSettingsAction(_:))
           }
           // 「敲字時自動糾正讀音組合」「允許對無效的讀音使用 BackSpace 編輯」「拼音並擊」
-          // 「模擬 90 年代前期注音逐字選字輸入風格」「亦使用「\」或「¥」鍵啟用漢音鍵盤符號模式」
+          // 「亦使用「\」或「¥」鍵啟用漢音鍵盤符號模式」
           // 此五項已遷往「行為設定」（Phase 248）。
           if Date.isTodayTheDate(from: 0_401) {
             UserDef.kShouldNotFartInLieuOfBeep
@@ -80,14 +80,6 @@ extension SettingsPanesCocoa {
           )
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
-          NSStackView.build(.horizontal) {
-            AKButton(
-              "i18n:Settings.ApplySCPCPreset.ButtonTitle".i18n,
-              target: self,
-              action: #selector(applySCPCPreset(_:))
-            )
-            NSView()
-          }
           NSStackView.build(.horizontal) {
             AKButton(
               "i18n:Settings.OpenConfigAssistant.ButtonTitle".i18n,
@@ -130,53 +122,6 @@ extension SettingsPanesCocoa {
       btnLangSelector.action = #selector(updateUiLanguageAction(_:))
       btnLangSelector.target = self
       btnLangSelector.font = NSFont.systemFont(ofSize: 12)
-    }
-
-    @IBAction
-    func applySCPCPreset(_ sender: NSButton) {
-      asyncOnMain {
-        let window = CtlSettingsCocoa.shared?.window
-        let alert = NSAlert()
-        alert.messageText = "i18n:Settings.ApplySCPCPreset.Confirm.AlertTitle".i18n
-        alert.informativeText = "i18n:Settings.ApplySCPCPreset.Confirm.AlertMessage".i18n
-        alert.addButton(withTitle: "i18n:Common.Yes".i18n)
-        alert.addButton(withTitle: "i18n:Common.No".i18n)
-        alert.beginSheetModal(at: window) { response in
-          if response == .alertFirstButtonReturn {
-            PrefMgr.shared.useSpaceToCommitHighlightedCandidate4SCPC = false
-            PrefMgr.shared.candidateKeys = "123456789"
-            PrefMgr.shared.useHorizontalCandidateList = false
-            PrefMgr.shared.enforceSingleLineCandidateWindowLayout4SCPC = true
-            if !PrefMgr.shared.useSCPCTypingMode {
-              SettingsUIHost.shared.notify(
-                "i18n:UserDef.kUsingHotKeySCPC.shortTitle".i18n + "\n"
-                  + (
-                    PrefMgr.shared.useSCPCTypingMode.toggled()
-                      ? "i18n:NotificationSwitch.On".i18n
-                      : "i18n:NotificationSwitch.Off".i18n
-                  )
-              )
-            }
-            // 錯開兩條通知，防止兩條通知重疊到一起。
-            asyncOnMain {
-              if !PrefMgr.shared.associatedPhrasesEnabled {
-                SettingsUIHost.shared.notify(
-                  "i18n:UserDef.kUsingHotKeyAssociates.shortTitle".i18n + "\n"
-                    + (
-                      PrefMgr.shared.associatedPhrasesEnabled.toggled()
-                        ? "i18n:NotificationSwitch.On".i18n
-                        : "i18n:NotificationSwitch.Off".i18n
-                    )
-                )
-              }
-            }
-            window.callAlert(
-              title: "i18n:Settings.ApplySCPCPreset.Succeeded.AlertTitle".i18n,
-              text: "i18n:Settings.ApplySCPCPreset.Succeeded.AlertMessage".i18n
-            )
-          }
-        }
-      }
     }
 
     /// 兩態分派：當前輸入法之 main bundle 內是否同捆 `assistant.html`（見 `AssistantLauncher`）。

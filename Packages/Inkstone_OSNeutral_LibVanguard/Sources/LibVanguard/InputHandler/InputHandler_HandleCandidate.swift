@@ -22,7 +22,7 @@ extension InputHandlerProtocol {
     guard ctlCandidate.visible else { return false }
     let inputText = ignoringModifiers ? (input.inputTextIgnoringModifiers ?? input.text) : input
       .text
-    let allowMovingCompositorCursor = state.type == .ofCandidates && !prefs.useSCPCTypingMode
+    let allowMovingCompositorCursor = state.type == .ofCandidates
     let highlightedCandidate = state.candidates[ctlCandidate.highlightedIndex]
 
     // MARK: 選字窗服務選單（Shift+?）。
@@ -103,7 +103,6 @@ extension InputHandlerProtocol {
 
     if dismissingCandidateWindow {
       if state.type == .ofAssociates
-        || prefs.useSCPCTypingMode
         || assembler.isEmpty {
         // 如果此時發現當前組字緩衝區為真空的情況的話，
         // 就將當前的組字緩衝區析構處理、強制重設輸入狀態。
@@ -139,7 +138,6 @@ extension InputHandlerProtocol {
         }
         // 關聯詞語功能專用。
         let handleAssociates: Bool = [
-          !prefs.useSCPCTypingMode,
           prefs.associatedPhrasesEnabled,
           assembler.isCursorAtAssemblerEdge(direction: .front),
         ].reduce(true) { $0 && $1 }
@@ -173,15 +171,8 @@ extension InputHandlerProtocol {
         _ = updated ? {}() : errorCallback?("9B691919")
         return true
       case .kSpace where state.type != .ofInputting:
-        guard !(prefs.useSpaceToCommitHighlightedCandidate4SCPC && prefs.useSCPCTypingMode) else {
-          confirmHighlightedCandidate()
-          return true
-        }
-        // In SCPC mode, space without Shift always flips pages / switches columns.
-        let effectiveSpecifyShift: Bool = prefs.useSCPCTypingMode
-          || prefs.specifyShiftSpaceKeyBehavior4CandidateWindow
         let updated: Bool =
-          effectiveSpecifyShift
+          prefs.specifyShiftSpaceKeyBehavior4CandidateWindow
             ? (
               input.isShiftHeld
                 ? ctlCandidate.highlightNextCandidate()
@@ -270,7 +261,7 @@ extension InputHandlerProtocol {
     var index: Int?
     var shaltShiftHold = [.ofAssociates].contains(state.type)
     if state.type == .ofInputting {
-      // 狂打 copilot 窗：前方候選就地選字亦以 Shift+選字鍵觸發（逐字選字模式停用時）。
+      // 狂打 copilot 窗：前方候選就地選字亦以 Shift+選字鍵觸發。
       // 用 copilot 之閘而非 `isFuriousTypingModeEffective`：回退與注音狂打並存時後者為真、
       // 而本窗仍可顯示（其 Shift 提示與就地選字皆須成立）。
       let furiousShift = isFuriousCopilotEligible
@@ -294,38 +285,6 @@ extension InputHandlerProtocol {
     }
 
     if state.type == .ofAssociates { return false }
-
-    // MARK: 逐字選字模式的處理 (SCPC Mode Processing)
-
-    // 這裡得排除掉 .ofInputting 模式（狂打 copilot 候選窗），否則無法正常鍵入一個完整的漢字讀音。
-    if prefs.useSCPCTypingMode, state.type != .ofInputting {
-      /// 檢查：
-      /// - 是否是針對當前注音排列/拼音輸入種類專門提供的標點符號。
-      /// - 是否是需要摁修飾鍵才可以輸入的那種標點符號。
-
-      let isInputValid: Bool = composer.inputValidityCheck(key: input.charCode)
-
-      var shouldAutoSelectCandidate = isInputValid
-      if let punctuationNamePrefix = generatePunctuationNamePrefix(withKeyCondition: input) {
-        let parser = currentKeyboardParser
-        let customPunctuation = punctuationNamePrefix + parser + inputText
-        let punctuation = punctuationNamePrefix + inputText
-        shouldAutoSelectCandidate = shouldAutoSelectCandidate
-          || currentLM.lxQuerier.hasUnigrams(for: [customPunctuation])
-          || currentLM.lxQuerier.hasUnigrams(for: [punctuation])
-      }
-
-      if !shouldAutoSelectCandidate, input.isUpperCaseASCIILetterKey {
-        let letter = "_letter_\(inputText)"
-        if currentLM.lxQuerier.hasUnigrams(for: [letter]) { shouldAutoSelectCandidate = true }
-      }
-
-      if shouldAutoSelectCandidate {
-        confirmHighlightedCandidate() // 此时的高亮候選字是第一個候選字。
-        session.switchState(State.ofAbortion())
-        return triageInput(event: input)
-      }
-    }
 
     // MARK: Flipping pages by using modified bracket keys (when they are not occupied).
 

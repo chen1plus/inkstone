@@ -87,7 +87,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
   }
 
   private func resetPhraseStore() {
-    testHandler.prefs.useSCPCTypingMode = false
     testLX.clearTemporaryData(isFiltering: false)
     testLX.clearTemporaryData(isFiltering: true)
     testLX.replaceData(textData: "", for: .thePhrases, save: false)

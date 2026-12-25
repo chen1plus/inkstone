@@ -105,10 +105,6 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )
-          UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
           UserDef.kSpecifyCmdOptCtrlEnterBehavior.renderCocoa(
@@ -205,12 +201,6 @@ extension SettingsPanesCocoa {
             prefUITab: .tabBehavior
           )
           UserDef.kKeepReadingUponCompositionError.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
-        }?.boxed()
-        NSStackView.buildSection(width: contentWidth) {
-          UserDef.kUseSCPCTypingMode.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )

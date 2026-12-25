@@ -49,7 +49,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       #expect(testLX?.connectToTestFactoryDictionary(textMapData: LXATestsData.textMapTestCoreLXData) == true)
       testHandler.prefs.cns11643Enabled = false
       testHandler.prefs.furiousTypingEnabled4Zhuyin = false
-      testHandler.prefs.useSCPCTypingMode = false
       testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
       testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
       testHandler.ensureKeyboardParser()
@@ -62,7 +61,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.clear()
     testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.prefs.cns11643Enabled = true
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
@@ -109,7 +107,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testLX?.disconnectFactoryDictionary()
       #expect(testLX?.connectToTestFactoryDictionary(textMapData: LXATestsData.textMapTestCoreLXData) == true)
       testHandler.prefs.cns11643Enabled = false
-      testHandler.prefs.useSCPCTypingMode = false
       testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = true
       testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
       testHandler.ensureKeyboardParser()
@@ -122,7 +119,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.clear()
     testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.prefs.cns11643Enabled = true
     testHandler.currentLM.syncPrefs()

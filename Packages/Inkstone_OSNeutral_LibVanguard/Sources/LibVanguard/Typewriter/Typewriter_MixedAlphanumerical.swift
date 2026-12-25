@@ -496,7 +496,6 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
               var inputting = handler.generateStateOfInputting()
               inputting.textToCommit = textToCommit
               session.switchState(inputting)
-              handler.handleTypewriterSCPCTasks()
               return true
             }
           }
@@ -599,7 +598,6 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
     var inputting = handler.generateStateOfInputting()
     inputting.textToCommit = textToCommit
     session.switchState(inputting)
-    handler.handleTypewriterSCPCTasks()
     return true
   }
 
@@ -923,7 +921,6 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
     var inputting = handler.generateStateOfInputting()
     inputting.textToCommit = prefixText + overflowText
     session.switchState(inputting)
-    handler.handleTypewriterSCPCTasks()
     return true
   }
 

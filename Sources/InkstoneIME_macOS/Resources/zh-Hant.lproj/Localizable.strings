@@ -232,11 +232,6 @@
 "i18n:securityAgentHelper.warningMessage.header" = "墨硯有偵測到下述後檯執行緒有在濫用 SecureEventInput：";
 "i18n:securityAgentHelper.warningMessage.headerNotes" = "這種濫用會導致系統內的所有第三方輸入法全都無法正常使用（在輸入法選單內會變成灰色）。針對需要填寫敏感資料的場合，使用 SecureEventInput 無可厚非。但是，用 EnableSecureEventInput() 開啟該模式之後，就有義務在輸入窗格失焦的那一刻呼叫 DisableSecureEventInput() 來結束這種狀態。這種狀態還常見於後檯輔助 App 當中、或者某個 App 在叫出該模式之後失去回應（這樣的話，哪怕被切換到後檯，SecureEventInput 也不會自動解除）。";
 "i18n:securityAgentHelper.warningMessage.title" = "偵測到對 SecureEventInput 的濫用行為";
-"i18n:Settings.ApplySCPCPreset.ButtonTitle" = "我姓ㄅ，ㄅㄛㄅ，愛打ㄅ半的傳說，要打ㄅ半就點我";
-"i18n:Settings.ApplySCPCPreset.Confirm.AlertMessage" = "ㄅ半輸入法源自倚天中文 DOS 系統、且在 Windows NT 3.51 至 Windows XP 系統內隨附。有至少一兩代人對這種打字方式形成了終生無法扭轉的肌肉記憶。\n\n如果繼續，該輸入法會自動套用下述設定、以使自身的行為與ㄅ半輸入法對齊：\n• 啟用「模擬逐字選字輸入」(SCPC)\n• 啟用「關聯詞語」\n• 停用「使用空白鍵確認高亮候選字」\n• 選字鍵設為「123456789」\n• 選字窗佈局改為「縱向佈局」\n• 啟用「對逐字選字模式強制單行選字窗佈局」";
-"i18n:Settings.ApplySCPCPreset.Confirm.AlertTitle" = "一次性配置所有與ㄅ半輸入有關的選項";
-"i18n:Settings.ApplySCPCPreset.Succeeded.AlertMessage" = "已啟用「模擬逐字選字輸入」與「關聯詞語」功能、已停用「使用空白鍵確認高亮候選字」、已將選字鍵設為 123456789、已將選字窗設為縱向佈局、且已啟用「對逐字選字模式強制單行選字窗佈局」。";
-"i18n:Settings.ApplySCPCPreset.Succeeded.AlertTitle" = "ㄅ半懶人設定已套用";
 "i18n:settings.button.hpAndDonation" = "主頁 & 捐款";
 "i18n:Settings.ChoosePhoneticLayoutPrompt" = "請指定普通話/國音分析器所使用的注音排列。";
 "i18n:Settings.ChooseTargetAppBundle" = "請選擇要登記的應用程式的封包。";
@@ -463,8 +458,6 @@
 "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.shortTitle" = "啟用中英混打模式的英數閂滯狀態";
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.description" = "對敝輸入法的候選字的順序有著強烈的手動調整之需求的使用者們往往都是從倚天中文 DOS 開始積累了對候選字的直覺記憶、希望能使用這種候選字排序，故提供該選項。逐字選字模式會始終遵循該排序特性，不受該開關所影響。惟此順序仍可被「語彙編輯器 → 候選順序」內針對個別讀音之定義覆寫。";
 "i18n:UserDef.kEnforceETenDOSCandidateSequence.shortTitle" = "對所有單漢字候選字強制施加倚天中文DOS系統排序";
-"i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.description" = "啟用後，逐字選字模式（SCPC）將始終使用單行選字窗佈局。";
-"i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.shortTitle" = "對逐字選字模式強制單行選字窗佈局";
 "i18n:UserDef.kEscToCleanInputBuffer.description" = "若取消勾選，則 ESC 鍵會先嘗試清除未組成的讀音；\n如果沒有未組成的讀音的話，則會遞交當前組字區的內容。";
 "i18n:UserDef.kEscToCleanInputBuffer.shortTitle" = "敲 ESC 鍵以清空整個組字緩衝區";
 "i18n:UserDef.kExternalRerankerChineseModeLimit.description" = "決定組句重排模型只在哪一種繁簡輸入模式下生效。「不刻意限定」於簡體與繁體輸入模式皆會啟用；「僅限繁體中文」僅於繁體輸入模式啟用；「僅限簡體中文」僅於簡體輸入模式啟用。此選項不影響重排模型是否載入。";
@@ -494,7 +487,7 @@
 "i18n:UserDef.kFilterFactoryKanjisOfNonCurrentInputMode.shortTitle" = "濾除掉與輸入模式不相符的漢字候選";
 "i18n:UserDef.kFilterNonCNSReadingsForCHTInput.description" = "對於單漢字候選字，不符合全字庫讀音的結果將被降權至候選字列表尾端，而非完全移除。";
 "i18n:UserDef.kFilterNonCNSReadingsForCHTInput.shortTitle" = "僅繁體中文: 原廠核心辭典僅傳回符合全字庫讀音的結果";
-"i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description" = "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對逐字選字（SCPC）、內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。";
+"i18n:UserDef.kFuriousTypingEnabled4Zhuyin.description" = "本開關是為了方便需要以不完整的讀音連續進行注音打字的使用者。僅對注音輸入（任一注音排列）生效；對內碼、漢音鍵盤符號與羅馬數字等輸入方法不適用。啟用後，連續鍵入注音符號即可組句：每當當前音節已經打完、而下一鍵屬於新音節時，該音節會自動寫入組字器，無需逐音節敲聲調或空白鍵確認（空白鍵在此模式下仍是陰平鍵；固化前方讀音另有 Tab、Enter 與標點三途）。只敲聲母亦可：連續的單一注音符號會被視為簡拼，候選窗即時列出整詞候選、長詞優先（例如 ㄍㄋㄋ 得「狗男女」），可循「Shift+選字鍵」就地選字；未完成之音節仍顯示於候選窗頂部。若同時啟用「中英混合輸入回退」，則該回退之 ASCII 緩衝區即本模式之未完成讀音：候選窗與前方預覽照常運作，惟自動切音節與簡拼交由該回退處置。本模式會過濾掉原廠核心辭典內的注音文（注音符號字串）資料。";
 "i18n:UserDef.kFuriousTypingEnabled4Zhuyin.shortTitle" = "啟用注音狂打（連續注音打字）";
 "i18n:UserDef.kHalfWidthPunctuationEnabled.shortTitle" = "啟用半形標點";
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ 該功能當且僅當目前的排版字型不支援縱排標點動態顯示轉義的情況下才有用。一旦使用了，所有敲出去的標點都會被永久轉換為靜態縱排標點：哪怕當前編輯器的排版模式已經改成橫排，這些已經輸入的標點也都還是縱排標點字元。";
@@ -593,9 +586,9 @@
 "i18n:UserDef.kSpecifyShiftBackSpaceKeyBehavior.option.1" = "像 Shift+Delete 那樣清空當前組字區內容";
 "i18n:UserDef.kSpecifyShiftBackSpaceKeyBehavior.option.2" = "始終剔除游標正後方的字音";
 "i18n:UserDef.kSpecifyShiftBackSpaceKeyBehavior.shortTitle" = "Shift+退格鍵:";
-"i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4CandidateWindow.description" = "指定 (Shift+)空白鍵 對候選字詞而言的輪替操作對象。\n※在逐字選字模式（SCPC）下，無論此設定如何，不帶 Shift 的空白鍵始終用於翻頁。\n※若啟用了「在逐字選字模式當中使用空白鍵確認當前高亮候選字」，則該設定優先於此項。\n※此設定僅對選字窗生效；組字區為空時的 Shift+空白鍵寬度見上方的「Shift+空白鍵 (組字區為空時)」。";
 "i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4CandidateWindow.option.0" = "Shift+空白鍵 換下一頁，空白鍵 換選下一個候選字";
 "i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4CandidateWindow.option.1" = "空白鍵 換下一頁，Shift+空白鍵 換選下一個候選字";
+"i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4CandidateWindow.description" = "指定 (Shift+)空白鍵 對候選字詞而言的輪替操作對象。\n※此設定僅對選字窗生效；組字區為空時的 Shift+空白鍵寬度見上方的「Shift+空白鍵 (組字區為空時)」。";
 "i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4CandidateWindow.shortTitle" = "(Shift+)空白鍵 (選字窗):";
 "i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4EmptyState.description" = "指定在組字區為空時敲 Shift+空白鍵時所插入的空白字元寬度。\n※此設定僅對一般打字生效；選字窗內的 (Shift+)空白鍵行為見下方的「(Shift+)空白鍵 (選字窗)」。\n※不帶 Shift 的空白鍵一律插入半形空白字元，不受此設定影響。";
 "i18n:UserDef.kSpecifyShiftSpaceKeyBehavior4EmptyState.option.0" = "插入全形空白字元";
@@ -639,11 +632,7 @@
 "i18n:UserDef.kUseRearCursorMode.shortTitle" = "選字游標:";
 "i18n:UserDef.kUserPhrasesDatabaseBypassed.description" = "啟用後，使用者片語辭典目錄內所有可編輯的資料將被忽略（但關聯詞語除外）。開發者可能會請您啟用此項，以協助確認與組句有關的某些惡性故障是否與使用者片語辭典資料內容有關。";
 "i18n:UserDef.kUserPhrasesDatabaseBypassed.shortTitle" = "暫時停用使用者片語資料庫";
-"i18n:UserDef.kUseSCPCTypingMode.description" = "針對年長使用者的習慣而提供。";
-"i18n:UserDef.kUseSCPCTypingMode.shortTitle" = "模擬 90 年代前期注音逐字選字輸入風格";
 "i18n:UserDef.kUseShiftQuestionToCallServiceMenu.shortTitle" = "允許在選字窗內也使用「Shift+?」叫出服務選單";
-"i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.description" = "啟用後，在選字窗可見時按空白鍵將確認高亮候選字。僅逐字選字模式（SCPC）下生效。";
-"i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.shortTitle" = "在逐字選字模式當中使用空白鍵確認當前高亮候選字";
 "i18n:UserDef.kUsingHotKeyAssociates.shortTitle" = "關聯詞語模式";
 "i18n:UserDef.kUsingHotKeyCNS.shortTitle" = "CNS+GBEX 模式";
 "i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle" = "大寫漢字數字輸出";
@@ -653,4 +642,3 @@
 "i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "輪替漢字轉換（當代繁體/康熙）";
 "i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle" = "輪替漢字轉換";
 "i18n:UserDef.kUsingHotKeyRevLookup.shortTitle" = "注音反查";
-"i18n:UserDef.kUsingHotKeySCPC.shortTitle" = "模擬逐字選字輸入";

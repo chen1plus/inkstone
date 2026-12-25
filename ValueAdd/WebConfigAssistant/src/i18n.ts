@@ -74,7 +74,7 @@ namespace VCA {
       "step.starter.title": "起始配置",
       "step.starter.intro": "墨硯針對您原本使用的輸入法，準備了一組建議先套用的設定；套用之後，您可以直接產生配置包，也可以繼續逐項微調。",
       "step.method.title": "打字方式",
-      "step.method.intro": "墨硯支援注音組句、注音逐字選字（「ㄅ半」）。",
+      "step.method.intro": "墨硯支援多種注音排列與注音組句。",
       "step.rhythm.title": "打字節奏與聲調",
       "step.rhythm.intro": "這些選項決定墨硯如何處理聲調、讀音糾正與未完成的拼寫。",
       "step.keys.title": "按鍵行為",
@@ -129,7 +129,6 @@ namespace VCA {
       "origin.note.macoszhuyin": "墨硯的預設值就是照 macOS 10.9 開始的內建注音的習慣來的（含聲調鍵覆寫字音、選字游標置於詞語前方）——您多半不需要改任何設定，直接按「下一步」即可。",
       "typing.opt.zhuyin": "注音組句（打一整串再選字）",
       "typing.opt.zhuyinmix": "注音組句＋中英混打",
-      "typing.opt.scpc": "注音逐字選字（倚天中文 DOS 系統「ㄅ半」派）",
       "typing.opt.unsure": "還不確定／其他",
 
       // 起始配置頁
@@ -234,7 +233,7 @@ namespace VCA {
       "step.starter.title": "起始配置",
       "step.starter.intro": "墨砚针对您原本使用的输入法，准备了一组建议先套用的设定；套用之后，您可以直接产生配置包，也可以继续逐项微调。",
       "step.method.title": "打字方式",
-      "step.method.intro": "墨砚支援注音组句、注音逐字选字（「ㄅ半」）。",
+      "step.method.intro": "墨砚支援多种注音排列与注音组句。",
       "step.rhythm.title": "打字节奏与声调",
       "step.rhythm.intro": "这些选项决定墨砚如何处理声调、读音纠正与未完成的拼写。",
       "step.keys.title": "按键行为",
@@ -289,7 +288,6 @@ namespace VCA {
       "origin.note.macoszhuyin": "墨砚的预设值就是照 macOS 10.9 开始的内建注音的习惯来的（含声调键覆写字音、选字游标置于词语前方）——您多半不需要改任何设定，直接按「下一步」即可。",
       "typing.opt.zhuyin": "注音组句（打一整串再选字）",
       "typing.opt.zhuyinmix": "注音组句＋中英混打",
-      "typing.opt.scpc": "注音逐字选字（倚天中文 DOS 系统「ㄅ半」派）",
       "typing.opt.unsure": "还不确定／其他",
 
       // 自订题目：选字窗字型
@@ -396,7 +394,7 @@ namespace VCA {
       "step.starter.title": "Starter profile",
       "step.starter.intro": "For the input method you came from, Inkstone keeps a set of settings worth applying first. Apply it and you may produce your profile right away, or keep fine-tuning item by item.",
       "step.method.title": "How do you type?",
-      "step.method.intro": "Inkstone supports Zhuyin sentence composition, Zhuyin per-character selection (the classic \"Bopomofo half\" style).",
+      "step.method.intro": "Inkstone supports various Zhuyin keyboard layouts and sentence composition.",
       "step.rhythm.title": "Typing rhythm and tones",
       "step.rhythm.intro": "These options decide how Inkstone treats tones, reading correction, and unfinished spellings.",
       "step.keys.title": "Key behaviours",
@@ -451,7 +449,6 @@ namespace VCA {
       "origin.note.macoszhuyin": "Inkstone's defaults already follow the built-in Zhuyin input method of macOS 10.9 and later (including intonation keys overriding the reading, and the selection cursor placed before the phrase), so you most likely need not change anything — just press Next.",
       "typing.opt.zhuyin": "Zhuyin sentence composition",
       "typing.opt.zhuyinmix": "Zhuyin sentence composition + mixed Chinese/English",
-      "typing.opt.scpc": "Zhuyin per-character selection (ETen Chinese DOS \"Bo-Ban\")",
       "typing.opt.unsure": "Not sure / something else",
 
       // Custom question: candidate font (that key has no readable label inside the app)

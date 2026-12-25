@@ -185,7 +185,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
   @Test("SS-EventTriage-004 NumPad behaviors")
   func test_SS_EventTriage_004_NumPadBehaviors() throws {
-    testHandler.prefs.useSCPCTypingMode = false
 
     let keypadSeven = KBEvent.KeyEventData(
       type: .keyDown,

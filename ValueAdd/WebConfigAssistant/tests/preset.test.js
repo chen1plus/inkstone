@@ -118,8 +118,8 @@ test('配置包：JSON 為合法之 pretty-print，且可回解為同一物件',
 
 test('配置包：整份題庫之推薦值皆可生成合法之配置包', function () {
   const { VCA } = loadCore();
-  const steps = VCA.buildSteps({ origin: 'msnewphonetic', typing: 'scpc' }, null);
-  const state = emptyState({ origin: 'msnewphonetic', typing: 'scpc' });
+  const steps = VCA.buildSteps({ origin: 'msnewphonetic', typing: 'zhuyin' }, null);
+  const state = emptyState({ origin: 'msnewphonetic', typing: 'zhuyin' });
   for (const step of steps) {
     const additions = VCA.fillSuggestions(step, state);
     for (const raw of Object.keys(additions)) {
@@ -137,22 +137,23 @@ test('配置包：整份題庫之推薦值皆可生成合法之配置包', funct
 
 test('配置包：fillSuggestions 只補「未表態且有推薦值」者', function () {
   const { VCA } = loadCore();
-  const steps = VCA.buildSteps({ origin: 'msnewphonetic', typing: 'scpc' }, null);
-  const state = emptyState({ origin: 'msnewphonetic', typing: 'scpc' });
+  const steps = VCA.buildSteps({ origin: 'msnewphonetic', typing: 'zhuyin' }, null);
+  const state = emptyState({ origin: 'msnewphonetic', typing: 'zhuyin' });
   // 使用者已親自表態者，不得被推薦值覆寫。
   state.answers['CandidateKeys'] = 'asdfghjkl';
   state.manual['CandidateKeys'] = true;
   const methodStep = steps.filter(function (s) { return s.id === 'method'; })[0];
   const candidateStep = steps.filter(function (s) { return s.id === 'candidate'; })[0];
   const methodAdditions = VCA.fillSuggestions(methodStep, state);
-  assert.strictEqual(methodAdditions['UseSCPCTypingMode'], true);
+  const parserRaw = VCA.entryByKey('kKeyboardParser4Zhuyin').rawValue;
+  assert.strictEqual(typeof methodAdditions[parserRaw], 'number');
   const candidateAdditions = VCA.fillSuggestions(candidateStep, state);
   assert.strictEqual(typeof candidateAdditions['CandidateKeys'], 'undefined');
-  assert.strictEqual(candidateAdditions['UseHorizontalCandidateList'], false);
-  // 「僅以單行/單列來陳列候選字」已無推薦值（事主 2026-09-25：ㄅ半之單行佈局由
-  // `kEnforceSingleLineCandidateWindowLayout4SCPC` 保證即可）⇒ 由出廠預設值（false）補之。
+  assert.strictEqual(
+    candidateAdditions['UseHorizontalCandidateList'],
+    VCA.entryByRawValue('UseHorizontalCandidateList')['default']);
+  // 無推薦值者以出廠預設值補之（此為明示之「逐組」行為）。
   assert.strictEqual(candidateAdditions['CandidateWindowShowOnlyOneLine'], false);
-  // 無推薦值、亦未表態者：以出廠預設值補之（此為明示之「逐組」行為）。
   assert.strictEqual(typeof candidateAdditions['EnableCandidateWindowAnimation'], 'boolean');
 });
 

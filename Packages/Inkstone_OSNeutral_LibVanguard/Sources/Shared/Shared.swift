@@ -73,7 +73,7 @@ public enum StateType: String {
   /// 遞交：承載要送給客體的文字。通常緊接 `.ofEmpty`；
   /// 若先前的組字內容尚未結算，須先經 `.ofEmpty`，否則會被丟棄。
   case ofCommitting = "Committing"
-  /// 關聯詞：在逐字選字或關聯詞模式下，挑選接在前一個字後面的詞。
+  /// 關聯詞：在關聯詞模式下，挑選接在前一個字後面的詞。
   case ofAssociates = "Associates"
   /// 組字中：組字區有未遞交的內容，游標與標記皆在此語境內。
   case ofInputting = "Inputting"

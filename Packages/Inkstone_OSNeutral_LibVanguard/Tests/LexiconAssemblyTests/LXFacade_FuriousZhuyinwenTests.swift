@@ -53,9 +53,8 @@ struct LXFacadeFuriousZhuyinwenTests {
     #expect(!instance.unigramsFor(keyArray: Self.boobsKey).contains { $0.current == "ㄋㄟㄋㄟ" })
   }
 
-  /// 抑制旗標 ＝「注音狂打確實生效中」：逐字選字（SCPC）下狂打不生效 ⇒ 不抑制；
-  /// 其餘看注音狂打開關。中英混合輸入回退為純對照維度，不得影響期望式。
-  /// 枚舉狂打開關 × 逐字選字 × 中英混打共 8 種組合，逐組驗旗標與查詢結果。
+  /// 抑制旗標 ＝「注音狂打確實生效中」。中英混合輸入回退為純對照維度，不得影響期望式。
+  /// 枚舉狂打開關 × 中英混打共 4 種組合，逐組驗旗標與查詢結果。
   @Test
   func testZhuyinwenSuppressionTruthTableOverAllModes() throws {
     defer {
@@ -70,26 +69,21 @@ struct LXFacadeFuriousZhuyinwenTests {
 
     Self.withIsolatedPrefs {
       for furious4Zhuyin in [true, false] {
-        for scpc in [true, false] {
-          for mixedAlnum in [true, false] {
-            let prefs = PrefMgr.sharedSansDidSetOps
-            prefs.furiousTypingEnabled4Zhuyin = furious4Zhuyin
-            prefs.useSCPCTypingMode = scpc
-            prefs.mixedAlphanumericalEnabled = mixedAlnum
-            instance.syncPrefs()
+        for mixedAlnum in [true, false] {
+          let prefs = PrefMgr.sharedSansDidSetOps
+          prefs.furiousTypingEnabled4Zhuyin = furious4Zhuyin
+          prefs.mixedAlphanumericalEnabled = mixedAlnum
+          instance.syncPrefs()
 
-            let expected = !scpc && furious4Zhuyin
-            let context = """
-            狂注＝\(furious4Zhuyin)、SCPC＝\(scpc)、混輸回退＝\(mixedAlnum)
-            """
-            #expect(
-              instance.config.shouldSuppressFactoryZhuyinwenData == expected,
-              "旗標不符：\(context)"
-            )
-            let hasZhuyinwen = instance.unigramsFor(keyArray: Self.boobsKey)
-              .contains { $0.current == "ㄋㄟㄋㄟ" }
-            #expect(hasZhuyinwen != expected, "查詢結果不符：\(context)")
-          }
+          let expected = furious4Zhuyin
+          let context = "狂注＝\(furious4Zhuyin)、混輸回退＝\(mixedAlnum)"
+          #expect(
+            instance.config.shouldSuppressFactoryZhuyinwenData == expected,
+            "旗標不符：\(context)"
+          )
+          let hasZhuyinwen = instance.unigramsFor(keyArray: Self.boobsKey)
+            .contains { $0.current == "ㄋㄟㄋㄟ" }
+          #expect(hasZhuyinwen != expected, "查詢結果不符：\(context)")
         }
       }
     }
@@ -110,7 +104,6 @@ struct LXFacadeFuriousZhuyinwenTests {
 
     Self.withIsolatedPrefs {
       let prefs = PrefMgr.sharedSansDidSetOps
-      prefs.useSCPCTypingMode = false
       prefs.furiousTypingEnabled4Zhuyin = false
       instance.syncPrefs()
       #expect(!instance.config.shouldSuppressFactoryZhuyinwenData)

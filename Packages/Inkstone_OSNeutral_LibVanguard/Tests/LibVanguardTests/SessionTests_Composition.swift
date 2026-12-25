@@ -97,39 +97,4 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     #expect(assembler.protectedSpans.isEmpty)
   }
 
-  @Test("SS-Composition-003 SCPC selection commits raw text without BPMFVS leak")
-  func test_SS_Composition_003_SCPCSelectionCommitsRawTextWithoutBPMFVSLeak() throws {
-    let grams: [Homa.Gram] = [
-      .init(keyArray: ["ㄗㄚˊ"], value: "咱", score: -1),
-    ]
-    grams.forEach { testHandler.currentLM.insertTemporaryData(unigram: $0, isFiltering: false) }
-    defer {
-      testHandler.currentLM.clearTemporaryData(isFiltering: false)
-      testHandler.clear()
-      testClientProxy.clear()
-    }
-
-    clearTestPOM()
-    testHandler.clear()
-    testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.prefs.useSCPCTypingMode = true
-    testHandler.prefs.specifyCmdOptCtrlEnterBehavior = 4
-    testHandler.prefs.reflectBPMFVSInCompositionBuffer = true
-    testSession.resetInputHandler(forceComposerCleanup: true)
-
-    #expect(throws: Never.self) { try testHandler.assembler.insertKey("ㄗㄚˊ") }
-    testSession.switchState(testHandler.generateStateOfCandidates())
-
-    guard let targetIndex = testSession.state.candidates.firstIndex(where: { $0.value == "咱" }) else {
-      Issue.record("Missing target candidate: 咱")
-      return
-    }
-
-    testClientProxy.clear()
-    testSession.candidatePairSelectionConfirmed(at: targetIndex)
-
-    #expect(testClientProxy.toString() == "咱")
-    #expect(testSession.state.type == .ofEmpty)
-    #expect(testHandler.isComposerEmpty)
-  }
 }

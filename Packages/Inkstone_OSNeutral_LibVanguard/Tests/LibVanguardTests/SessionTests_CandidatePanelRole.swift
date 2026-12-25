@@ -200,15 +200,15 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
         lxAssociatesObj.replaceData(textData: "芳 苑 鄰 香 心 齡 訊 草 華 蹤 魂 名錄 名\n")
       }
     )
-    testHandler.prefs.useSCPCTypingMode = true
     testHandler.prefs.associatedPhrasesEnabled = true
     defer {
-      testHandler.prefs.useSCPCTypingMode = false
       testHandler.prefs.associatedPhrasesEnabled = false
     }
     #expect(!testHandler.currentLM.lxAssociates.strData.isEmpty)
     typeSentenceOrCandidates("z; ")
-    typeSentenceOrCandidates("2")
+    let tabTrio: [KBEvent.KeyEventData] = [.tabEvent, .tabEvent, .tabEvent]
+    handleEvents(tabTrio.map { $0.asPairedEvents }.flatMap { $0 })
+    handleEvents(KBEvent.KeyEventData.shiftEnterEvent.asPairedEvents)
     #expect(testSession.state.type == .ofAssociates)
     #expect(testSession.candidatePanelRole == .ofAssociates)
     #expect(testSession.candidatePanelRole.prefersSingleLine == false)
@@ -220,9 +220,8 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
   // MARK: Private
 
-  /// 把會影響「窗口契約」之偏好還原為一般選字窗之基準值（多行、橫排、非逐字選字）。
+  /// 把會影響「窗口契約」之偏好還原為一般選字窗之基準值（多行、橫排）。
   private func restoreOrdinaryCandidateWindowPrefs() {
-    testHandler.prefs.useSCPCTypingMode = false
     testHandler.prefs.candidateWindowShowOnlyOneLine = false
     testHandler.prefs.useHorizontalCandidateList = true
     testHandler.prefs.alwaysExpandCandidateWindow = false

@@ -31,10 +31,6 @@ extension LXAssembly.RerankSession {
     guard isEnabled(forClientBundleIdentifier: clientBundleIdentifier) else {
       return .skip(.disabled)
     }
-    // SCPC（逐字選字）模式不使用 DOTF。
-    guard !prefs.useSCPCTypingMode else {
-      return .skip(.disabled)
-    }
     // DOTF 以語言段為重排單位；少於兩個語言鍵的段不重排。
     let segments = assembler.rerankSegments()
     guard !segments.isEmpty,

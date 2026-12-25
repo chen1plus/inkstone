@@ -453,23 +453,6 @@ extension RerankSessionTests {
     }
   }
 
-  @Test("SCPC mode skips rerank before preparing")
-  func scpcSkipsRerank() throws {
-    let prefs = makeEnabledPrefs()
-    prefs.useSCPCTypingMode = true
-    let assembler = try makeAssembler()
-    let before = assembler.assemble()
-    let backend = FakeRerankBackend(mode: .scores([0, 10, 0]))
-    let session = LXAssembly.RerankSession(backend: backend, prefs: prefs)
-
-    let outcome = session.rerank(assembler, context: "")
-
-    #expect(outcome == .disabled)
-    #expect(backend.prepareCount == 0)
-    #expect(backend.runCount == 0)
-    #expect(assembler.assembledSentence == before)
-  }
-
   @Test("Trailing literal stays pinned while the preceding segment reranks")
   func trailingLiteralSegmentRerank() throws {
     let prefs = makeEnabledPrefs()

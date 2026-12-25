@@ -56,10 +56,6 @@ extension SettingsPanesCocoa {
         }
         NSStackView.buildSection(.horizontal, width: contentWidth) {
           NSStackView.build(.vertical) {
-            UserDef.kUsingHotKeySCPC.renderCocoa(
-              fixWidth: contentHalfWidth,
-              prefUITab: .tabKeyboard
-            )
             UserDef.kUsingHotKeyAssociates.renderCocoa(
               fixWidth: contentHalfWidth,
               prefUITab: .tabKeyboard

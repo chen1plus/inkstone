@@ -22,14 +22,6 @@ const CHECK_DIR = path.join(ROOT, 'dist', 'fixtures');
 /// 「多人共用一台電腦、來回套用配置」時所產生的那一種包。
 const SCENARIOS = [
   {
-    name: 'msnewphonetic-scpc',
-    title: '微軟新注音轉墨硯（逐字選字派）',
-    description: '由墨硯輸入法配置助手生成：微軟新注音之用戶，改用注音逐字選字（ㄅ半）風格。',
-    profile: { origin: 'msnewphonetic', typing: 'scpc' },
-    fillAllPages: true,
-    manualAnswers: { CandidateListTextSize: 48 },
-  },
-  {
     name: 'kimo-zhuyin',
     title: '奇摩輸入法轉墨硯（注音組句）',
     description: '由墨硯輸入法配置助手生成：雅虎奇摩輸入法之用戶，改用注音組句。',

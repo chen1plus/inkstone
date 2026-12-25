@@ -286,7 +286,7 @@ extension SessionProtocol {
 
       // JKHL 鍵處理（僅「組字區的游標移動」）。
       checkMovingICBCursorByJKHL: do {
-        let isICBCursorMovable = state.type == .ofCandidates && !prefs.useSCPCTypingMode
+        let isICBCursorMovable = state.type == .ofCandidates
 
         let allowMovingCursorByJK = isICBCursorMovable && prefs.candidateStateJKHLBehavior == 1
         let allowMovingCursorByHL = isICBCursorMovable && prefs.candidateStateJKHLBehavior == 2

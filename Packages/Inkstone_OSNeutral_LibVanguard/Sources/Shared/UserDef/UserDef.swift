@@ -68,7 +68,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kPopupCompositionBufferTextSize = "PopupCompositionBufferTextSize"
   case kAlwaysExpandCandidateWindow = "AlwaysExpandCandidateWindow"
   case kCandidateWindowShowOnlyOneLine = "CandidateWindowShowOnlyOneLine"
-  case kEnforceSingleLineCandidateWindowLayout4SCPC = "EnforceSingleLineCandidateWindowLayout4SCPC"
   case kAppleLanguages = "AppleLanguages"
   case kShouldAutoReloadUserDataFiles = "ShouldAutoReloadUserDataFiles"
   case kUseRearCursorMode = "UseRearCursorMode"
@@ -100,7 +99,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kSpecifyCmdOptCtrlEnterBehavior = "SpecifyCmdOptCtrlEnterBehavior"
   case kReflectBPMFVSInCompositionBuffer = "ReflectBPMFVSInCompositionBuffer"
   case kAllowRescoringSingleKanjiCandidates = "AllowRescoringSingleKanjiCandidates"
-  case kUseSCPCTypingMode = "UseSCPCTypingMode"
   case kMaxCandidateLength = "MaxCandidateLength"
   case kBeepSoundPreference = "BeepSoundPreference"
   case kShouldNotFartInLieuOfBeep = "ShouldNotFartInLieuOfBeep"
@@ -134,7 +132,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kRomanNumeralOutputFormat = "RomanNumeralOutputFormat"
   case kReducePOMLifetimeToNoMoreThan12Hours = "ReducePOMLifetimeToNoMoreThan12Hours"
 
-  case kUseSpaceToCommitHighlightedCandidate4SCPC = "UseSpaceToCommitHighlightedCandidate4SCPC"
   case kEnableCandidateWindowAnimation = "EnableCandidateWindowAnimation"
   case kDisableSegmentedThickUnderlineInMarkingModeForManagedClients
     = "DisableSegmentedThickUnderlineInMarkingModeForManagedClients"
@@ -146,7 +143,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kAssociatedPhrasesEnabled = "AssociatedPhrasesEnabled"
   case kPhraseReplacementEnabled = "PhraseReplacementEnabled"
 
-  case kUsingHotKeySCPC = "UsingHotKeySCPC"
   case kUsingHotKeyAssociates = "UsingHotKeyAssociates"
   case kUsingHotKeyCNS = "UsingHotKeyCNS"
   case kUsingHotKeyKanjiConversionMode = "UsingHotKeyKanjiConversionMode"
@@ -750,7 +746,6 @@ extension UserDef {
     case .kPopupCompositionBufferTextSize: return .integer(18)
     case .kAlwaysExpandCandidateWindow: return .bool(false)
     case .kCandidateWindowShowOnlyOneLine: return .bool(false)
-    case .kEnforceSingleLineCandidateWindowLayout4SCPC: return .bool(true)
     case .kAppleLanguages: return .arrayOfStrings([])
     case .kShouldAutoReloadUserDataFiles: return .bool(true)
     case .kUseRearCursorMode: return .bool(false)
@@ -782,7 +777,6 @@ extension UserDef {
     case .kSpecifyCmdOptCtrlEnterBehavior: return .integer(0)
     case .kReflectBPMFVSInCompositionBuffer: return .bool(false)
     case .kAllowRescoringSingleKanjiCandidates: return .bool(false)
-    case .kUseSCPCTypingMode: return .bool(false)
     case .kMaxCandidateLength: return .integer(10)
     case .kBeepSoundPreference: return .integer(2)
     case .kShouldNotFartInLieuOfBeep: return .bool(true)
@@ -814,7 +808,6 @@ extension UserDef {
     case .kEnforceETenDOSCandidateSequence: return .bool(true)
     case .kRomanNumeralOutputFormat: return .integer(0)
     case .kReducePOMLifetimeToNoMoreThan12Hours: return .bool(false)
-    case .kUseSpaceToCommitHighlightedCandidate4SCPC: return .bool(false)
     case .kEnableCandidateWindowAnimation: return .bool(true)
     case .kDisableSegmentedThickUnderlineInMarkingModeForManagedClients: return .bool(false)
     case .kCandidateTextFontName: return .string("")
@@ -822,7 +815,6 @@ extension UserDef {
     case .kCandidateNarrationToggleType: return .integer(0)
     case .kAssociatedPhrasesEnabled: return .bool(false)
     case .kPhraseReplacementEnabled: return .bool(false)
-    case .kUsingHotKeySCPC: return .bool(true)
     case .kUsingHotKeyAssociates: return .bool(true)
     case .kUsingHotKeyCNS: return .bool(true)
     case .kUsingHotKeyKanjiConversionMode: return .bool(true)
@@ -1020,11 +1012,6 @@ extension UserDef {
         shortTitle: "i18n:UserDef.kCandidateWindowShowOnlyOneLine.shortTitle",
         description: "i18n:UserDef.kCandidateWindowShowOnlyOneLine.description"
       )
-    case .kEnforceSingleLineCandidateWindowLayout4SCPC: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.shortTitle",
-        description: "i18n:UserDef.kEnforceSingleLineCandidateWindowLayout4SCPC.description"
-      )
     case .kAppleLanguages: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kAppleLanguages.shortTitle",
         description: "i18n:UserDef.kAppleLanguages.description"
@@ -1213,10 +1200,6 @@ extension UserDef {
         shortTitle: "i18n:UserDef.kAllowRescoringSingleKanjiCandidates.shortTitle",
         description: "i18n:UserDef.kAllowRescoringSingleKanjiCandidates.description"
       )
-    case .kUseSCPCTypingMode: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kUseSCPCTypingMode.shortTitle",
-        description: "i18n:UserDef.kUseSCPCTypingMode.description"
-      )
     case .kMaxCandidateLength: return nil
     case .kBeepSoundPreference: return .init(
         userDef: self,
@@ -1379,11 +1362,6 @@ extension UserDef {
           3: "i18n:UserDef.kRomanNumeralOutputFormat.option.3", // lowercaseURN
         ]
       )
-    case .kUseSpaceToCommitHighlightedCandidate4SCPC: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.shortTitle",
-        description: "i18n:UserDef.kUseSpaceToCommitHighlightedCandidate4SCPC.description"
-      )
     case .kDisableSegmentedThickUnderlineInMarkingModeForManagedClients: return .init(
         userDef: self,
         shortTitle: "i18n:UserDef.kDisableSegmentedThickUnderlineInMarkingModeForManagedClients.shortTitle",
@@ -1409,7 +1387,6 @@ extension UserDef {
         userDef: self, shortTitle: "i18n:UserDef.kPhraseReplacementEnabled.shortTitle",
         description: "i18n:UserDef.kPhraseReplacementEnabled.description"
       )
-    case .kUsingHotKeySCPC: return .init(userDef: self, shortTitle: "i18n:UserDef.kUsingHotKeySCPC.shortTitle")
     case .kUsingHotKeyAssociates: return .init(
         userDef: self,
         shortTitle: "i18n:UserDef.kUsingHotKeyAssociates.shortTitle"

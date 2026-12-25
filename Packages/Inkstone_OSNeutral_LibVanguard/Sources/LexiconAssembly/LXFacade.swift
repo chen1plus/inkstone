@@ -90,7 +90,6 @@ extension LXAssembly {
       public var isPhraseReplacementEnabled = false
       public var isCNSEnabled = false
       public var isSymbolEnabled = false
-      public var isSCPCEnabled = false
 
       /// 消歧義：
       /// - 「倚天中文系統 Unigrams」特指倚天中文系統的輸入法所能敲的漢字、以及其特有的候選字排序。
@@ -112,10 +111,7 @@ extension LXAssembly {
       public var suppressFactoryUnigramsOfKanaSyllables = false
       /// 是否抑制來自原廠核心辭典（TextMapTrie）的注音文（zhuyinwen）資料。
       ///
-      /// 語意為「**狂打確實生效中**」——三個維度之合取（模式 ∧ 當前打字方式所屬那一側 ∧
-      /// 該側之狂打開關）。模式維度即「逐字選字（SCPC）下狂打不生效 ⇒ 不抑制」，
-      /// 與 `typingMode` 之定義一致。唯一寫入端為 `syncPrefs()`；該判斷可續留本模組之
-      /// 理由見該函式內之註。
+      /// 語意為「**狂打確實生效中**」。唯一寫入端為 `syncPrefs()`。
       public var shouldSuppressFactoryZhuyinwenData = false
 
       /// 是否以 MMAP（檔案映射）讀取原廠核心辭典。
@@ -387,12 +383,11 @@ extension LXAssembly {
       config.isPhraseReplacementEnabled = prefs.phraseReplacementEnabled
       config.isCNSEnabled = prefs.cns11643Enabled
       config.isSymbolEnabled = prefs.symbolInputEnabled
-      config.isSCPCEnabled = prefs.useSCPCTypingMode
       config.filterNonCNSReadings = prefs.filterNonCNSReadingsForCHTInput
       config.filterFactoryKanjisOfNonCurrentInputMode = prefs.filterFactoryKanjisOfNonCurrentInputMode
       config.deltaOfCalendarYears = prefs.deltaOfCalendarYears
       config.allowRescoringSingleKanjiCandidates = prefs.allowRescoringSingleKanjiCandidates
-      config.alwaysSupplyETenDOSUnigrams = prefs.enforceETenDOSCandidateSequence || prefs.useSCPCTypingMode
+      config.alwaysSupplyETenDOSUnigrams = prefs.enforceETenDOSCandidateSequence
       config.fetchSuggestionsFromPerceptionOverrideModel = prefs.fetchSuggestionsFromPerceptionOverrideModel
       config.bypassUserPhrasesData = prefs.userPhrasesDatabaseBypassed
       config.suppressFactoryUnigramsOfKanaSyllables = prefs.suppressFactoryUnigramsOfKanaSyllables
@@ -400,12 +395,8 @@ extension LXAssembly {
       // 故兩支連線 API 由呼叫端傳入一份 `Config`（`makeCoreLexiconConfig(from:)` 即其取值處）；
       // 此處之鏡像供持有本實例 `config` 之側讀到同一值。
       config.coreLexiconMMAPEnabled = prefs.coreLexiconMMAPEnabled
-      // 注音文抑制：語意為「注音狂打確實生效中」。
-      // 逐字選字（SCPC）下狂打不生效（`typingMode` 之定義），故該模式下不得抑制；
-      // 其餘以注音狂打開關為準（本函式於每一次分診之頂端被呼叫）。
-      let furiousModeInEffect = !prefs.useSCPCTypingMode
-      let furiousSideEnabled = prefs.furiousTypingEnabled4Zhuyin
-      config.shouldSuppressFactoryZhuyinwenData = furiousModeInEffect && furiousSideEnabled
+      // 注音文抑制：語意為「注音狂打確實生效中」（本函式於每一次分診之頂端被呼叫）。
+      config.shouldSuppressFactoryZhuyinwenData = prefs.furiousTypingEnabled4Zhuyin
     }
 
     /// 判斷該「詞值＋讀音」配對是否為**控頻覆寫**之對象（使用辭典與原廠核心辭典同值同音）。
@@ -1251,12 +1242,12 @@ extension LXAssembly {
       }
       rawAllUnigrams = expandedUnigrams
 
-      if config.isSCPCEnabled || config.alwaysSupplyETenDOSUnigrams {
+      if config.alwaysSupplyETenDOSUnigrams {
         rawAllUnigrams += factory.plainBopomofo.valuesFor(key: keyChain, isCHS: isCHS).map {
           Homa.Gram(
             keyArray: flatKeyArray,
             value: $0,
-            score: config.isSCPCEnabled ? 0 : -9.5
+            score: -9.5
           )
         }
       } else if rawAllUnigrams.isEmpty,
@@ -1804,14 +1795,14 @@ extension LXAssembly {
       }
       rawAllUnigrams = expandedUnigrams
 
-      if config.isSCPCEnabled || config.alwaysSupplyETenDOSUnigrams {
+      if config.alwaysSupplyETenDOSUnigrams {
         for subKeyArray in expandedKeyArrays {
           let subKeyChain = subKeyArray.joined(separator: "-")
           rawAllUnigrams += factory.plainBopomofo.valuesFor(key: subKeyChain, isCHS: isCHS).map {
             Homa.Gram(
               keyArray: flatKeyArray,
               value: $0,
-              score: config.isSCPCEnabled ? 0 : -9.5
+              score: -9.5
             )
           }
         }
