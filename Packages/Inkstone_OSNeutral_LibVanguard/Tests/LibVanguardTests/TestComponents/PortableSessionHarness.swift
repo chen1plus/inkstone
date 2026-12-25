@@ -22,8 +22,15 @@ final class MockClientProxy: NSObject, SessionClientProxy {
     case lineHeightQuery(UInt)
   }
 
+  struct MarkedTextSetupRecord: Equatable {
+    let text: String
+    let selectionRange: NSRange
+    let replacementRange: NSRange
+  }
+
   private(set) var committedText: String = ""
   private(set) var markedTexts: [String] = []
+  private(set) var markedTextSetups: [MarkedTextSetupRecord] = []
   private(set) var overriddenKeyboardLayouts: [String] = []
   private(set) var calls: [Call] = []
   /// 客體被查詢過的行高量測座標（UTF-16，以內文組字區內容為準），依呼叫次序記錄。
@@ -37,6 +44,8 @@ final class MockClientProxy: NSObject, SessionClientProxy {
   var mockBundleIdentifier: String?
   /// 客體 marked range；預設 NSNotFound 代表未知。
   var markedRangeStorage = NSRange(location: NSNotFound, length: 0)
+  /// 是否令 `clientMarkedTextSetup` 同步維護 `markedRangeStorage`，模擬正常回報的客體。
+  var tracksMarkedRange = false
   /// 客體 selected range；預設 NSNotFound 代表未知。
   var selectedRangeStorage = NSRange(location: NSNotFound, length: 0)
   /// 被查詢前文的次數，用來確認閘門關閉時不讀客體。
@@ -47,6 +56,7 @@ final class MockClientProxy: NSObject, SessionClientProxy {
   func clear() {
     committedText = ""
     markedTexts.removeAll()
+    markedTextSetups.removeAll()
     overriddenKeyboardLayouts.removeAll()
     calls.removeAll()
     queriedU16CursorPositions.removeAll()
@@ -62,9 +72,24 @@ final class MockClientProxy: NSObject, SessionClientProxy {
     committedText += text
   }
 
-  func clientMarkedTextSetup(with text: NSAttributedString, selectionRange _: NSRange, replacementRange _: NSRange) {
+  func clientMarkedTextSetup(
+    with text: NSAttributedString,
+    selectionRange: NSRange,
+    replacementRange: NSRange
+  ) {
     markedTexts.append(text.string)
+    markedTextSetups.append(
+      .init(text: text.string, selectionRange: selectionRange, replacementRange: replacementRange)
+    )
     calls.append(.markedTextSetup(text.string))
+    if tracksMarkedRange {
+      if text.string.isEmpty {
+        markedRangeStorage = NSRange(location: NSNotFound, length: 0)
+      } else {
+        let location = markedRangeStorage.location == NSNotFound ? 0 : markedRangeStorage.location
+        markedRangeStorage = NSRange(location: location, length: text.string.utf16.count)
+      }
+    }
   }
 
   func clientBundleIdentifier() -> String? {
