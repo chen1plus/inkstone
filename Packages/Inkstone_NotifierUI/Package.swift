@@ -9,7 +9,7 @@ let package = Package(
   products: [
     .library(
       name: "NotifierUI",
-      targets: ["NotifierUI"]
+      targets: ["NotifierUI", "TooltipUI", "PopupCompositionBuffer"]
     ),
   ],
   dependencies: [
@@ -18,6 +18,24 @@ let package = Package(
   targets: [
     .target(
       name: "NotifierUI",
+      dependencies: [
+        .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
+      ],
+      swiftSettings: [
+        .defaultIsolation(MainActor.self), // set Default Actor Isolation
+      ]
+    ),
+    .target(
+      name: "TooltipUI",
+      dependencies: [
+        .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
+      ],
+      swiftSettings: [
+        .defaultIsolation(MainActor.self), // set Default Actor Isolation
+      ]
+    ),
+    .target(
+      name: "PopupCompositionBuffer",
       dependencies: [
         .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
       ],

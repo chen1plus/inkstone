@@ -53,8 +53,6 @@
 		5BC2652127E04B7B00700291 /* uninstall.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; lineEnding = 0; path = uninstall.sh; sourceTree = "<group>"; };
 		5BC447AB2865BEF500EDC323 /* AUTHORS */ = {isa = PBXFileReference; lastKnownFileType = text; path = AUTHORS; sourceTree = "<group>"; };
 		5BC5E01C28DDE4270094E427 /* Inkstone_NotifierUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_NotifierUI; path = Packages/Inkstone_NotifierUI; sourceTree = "<group>"; };
-		5BC5E01F28DDEFD80094E427 /* Inkstone_TooltipUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_TooltipUI; path = Packages/Inkstone_TooltipUI; sourceTree = "<group>"; };
-		5BC5E02228DE07250094E427 /* Inkstone_PopupCompositionBuffer */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_PopupCompositionBuffer; path = Packages/Inkstone_PopupCompositionBuffer; sourceTree = "<group>"; };
 		5BDA45492B97588B00DFA179 /* Inkstone_OSFrameworkImpl */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_OSFrameworkImpl; path = Packages/Inkstone_OSFrameworkImpl; sourceTree = "<group>"; };
 		5BDB7A3028D47587001AC277 /* Jad_BookmarkManager */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Jad_BookmarkManager; path = Packages/Jad_BookmarkManager; sourceTree = "<group>"; };
 		5BDB7A3128D47587001AC277 /* Inkstone_FolderMonitor */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_FolderMonitor; path = Packages/Inkstone_FolderMonitor; sourceTree = "<group>"; };
@@ -164,10 +162,8 @@
 				5B09A5172E9957F3002C2EC3 /* Inkstone_OSNeutral_LibVanguard */,
 				5BF215AF2FAC7D0100A1B2C3 /* VanguardSwiftExtension */,
 				5BAD29D12B7E1A1B0013D695 /* Inkstone_OtherIMEDataReader */,
-				5BC5E02228DE07250094E427 /* Inkstone_PopupCompositionBuffer */,
 				5BEE2E012F9C4D22007E6AAB /* Inkstone_SettingsUI */,
 				5B61DB312FA901CF005DE65A /* Inkstone_Shared_DarwinImpl */,
-				5BC5E01F28DDEFD80094E427 /* Inkstone_TooltipUI */,
 				5B40113A28D71B8700A9D4CB /* Inkstone_Uninstaller */,
 				5BFC63CA28D49B2B004A77B7 /* Inkstone_UpdateSputnik */,
 			);
