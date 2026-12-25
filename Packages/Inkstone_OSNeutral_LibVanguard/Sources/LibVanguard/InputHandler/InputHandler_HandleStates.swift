@@ -425,18 +425,21 @@ extension InputHandlerProtocol {
       // 覆寫失敗：保留已插入讀音（組句結果與 copilot 預覽一致）。
       assembler.protectSpan(matching: candidate.value, near: preservedCursorPosition)
       restorePreviousOverlayPrefix()
+      commitOverflownCompositionAsIntermediateIfNeeded()
       return
     case .overridden:
       assembler.protectSpan(matching: candidate.value, near: preservedCursorPosition)
       restorePreviousOverlayPrefix()
     }
     // 僅使用者顯式選字（memorizePOM）才進入 POM 觀察；Enter 固化高亮候選不寫入。
-    guard memorizePOM else { return }
-    memorizeFuriousPOMObservation(
-      pomObservation,
-      previouslyAssembled: preservedSentenceBeforeConsolidation,
-      cursor: preservedCursorPosition
-    )
+    if memorizePOM {
+      memorizeFuriousPOMObservation(
+        pomObservation,
+        previouslyAssembled: preservedSentenceBeforeConsolidation,
+        cursor: preservedCursorPosition
+      )
+    }
+    commitOverflownCompositionAsIntermediateIfNeeded()
   }
 
   /// 標準選字窗內所選之候選若屬注音狂打之「簡拼整詞候選」，則改走狂打之套用路徑。
@@ -474,6 +477,7 @@ extension InputHandlerProtocol {
       previouslyAssembled: preservedSentenceBeforeConsolidation,
       cursor: preservedCursorPosition
     )
+    commitOverflownCompositionAsIntermediateIfNeeded()
     return true
   }
 
@@ -1565,6 +1569,7 @@ extension InputHandlerProtocol {
     } else {
       if !input.isCommandHeld, !input.isControlHeld,
          splitPairedPunctuationIfCursorWouldCross(direction: .front) {
+        commitOverflownCompositionAsIntermediateIfNeeded()
         session.switchState(generateStateOfInputting())
         return true
       }
@@ -1640,6 +1645,7 @@ extension InputHandlerProtocol {
     } else {
       if !input.isCommandHeld, !input.isControlHeld,
          splitPairedPunctuationIfCursorWouldCross(direction: .rear) {
+        commitOverflownCompositionAsIntermediateIfNeeded()
         session.switchState(generateStateOfInputting())
         return true
       }

@@ -308,6 +308,7 @@ extension SessionProtocol {
         inputHandler.assembler.protectSpan(
           at: selectionLocation, length: 2, matching: selectedValue.value
         )
+        inputHandler.commitOverflownCompositionAsIntermediateIfNeeded()
         switchState(inputHandler.generateStateOfInputting())
         return
       }

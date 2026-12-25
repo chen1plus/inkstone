@@ -112,6 +112,12 @@ extension InputHandlerProtocol {
   /// 狂打模式有效且注拼槽尚有未固化之讀音素材（前方待確認讀音）。
   public var hasFuriousFrontPending: Bool { furiousFrontUnfinishedReading != nil }
 
+  /// 狂打模式之前方讀音素材是否已全數結算入 main assembler（非狂打模式恆真）。
+  /// 未結算時，main assembler 僅反映前綴，不可作為 DOTF rerank 的快照或套用對象。
+  public var isFuriousFrontReadingSettledForRerank: Bool {
+    !isFuriousCopilotEligible || (!hasFuriousFrontPending && isComposerEmpty)
+  }
+
   func handleFuriousShiftCandidateSelectionIfNeeded(_ input: some InputSignalProtocol) -> Bool {
     guard let session = session else { return false }
     guard input.isShiftHeld, hasFuriousFrontPending,
@@ -150,6 +156,7 @@ extension InputHandlerProtocol {
       composer.clear()
       furiousHighlightOverride = nil
       retrievePOMSuggestions(apply: true)
+      commitOverflownCompositionAsIntermediateIfNeeded()
       return true
     }
     guard (try? assembler.insertKeyPreservingRerankOverlay(bucket)) != nil else { return false }
@@ -157,6 +164,7 @@ extension InputHandlerProtocol {
     if mixedAlnumZhuyinFuriousInEffect { mixedAlnumConfig.resetContent() }
     furiousHighlightOverride = nil
     retrievePOMSuggestions(apply: true)
+    commitOverflownCompositionAsIntermediateIfNeeded()
     return true
   }
 
