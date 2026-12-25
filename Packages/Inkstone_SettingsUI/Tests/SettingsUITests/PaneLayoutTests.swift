@@ -12,6 +12,7 @@ import Testing
 ///
 /// **本測試所釘住者**：Phase 248 所遷移之五項**不得**再出現於任一側之「一般設定」面板、且**各恰一次**
 /// 出現於對應之「行為設定」面板；「介面語言」反之（留在「一般設定」、不進「行為設定」）。
+/// 依 App 自動進入英文模式之設定與清單則只在「客體設定」面板出現。
 @Suite(.serialized)
 struct PaneLayoutTests {
   // MARK: Internal
@@ -40,13 +41,32 @@ struct PaneLayoutTests {
     #expect(try occurrences(of: key, in: .behaviorCocoa) == 0, "「介面語言」外洩至「行為設定」（AppKit）")
   }
 
+  @Test
+  func testPerAppAutoEnglishLivesInTheClientsPanesOnly() throws {
+    let key = "kAutoSwitchToASCIIModeForSpecifiedClients"
+    #expect(try occurrences(of: key, in: .behaviorUI) == 0, "\(key) 仍在「行為設定」（SwiftUI）內")
+    #expect(try occurrences(of: key, in: .behaviorCocoa) == 0, "\(key) 仍在「行為設定」（AppKit）內")
+    #expect(try occurrences(of: key, in: .clientsUI) == 1, "\(key) 於「客體設定」（SwiftUI）內之次數不為 1")
+    #expect(try occurrences(of: key, in: .clientsCocoa) == 1, "\(key) 於「客體設定」（AppKit）內之次數不為 1")
+
+    let editor = "AutoASCIIModeClientsEditor()"
+    #expect(try occurrences(ofRawText: editor, in: .behaviorUI) == 0, "\(editor) 仍在「行為設定」（SwiftUI）內")
+    #expect(try occurrences(ofRawText: editor, in: .clientsUI) == 1, "\(editor) 於「客體設定」（SwiftUI）內之次數不為 1")
+
+    let cocoaList = "AutoASCIIModeClientListCocoaView(width:"
+    #expect(try occurrences(ofRawText: cocoaList, in: .behaviorCocoa) == 0, "\(cocoaList) 仍在「行為設定」（AppKit）內")
+    #expect(try occurrences(ofRawText: cocoaList, in: .clientsCocoa) == 1, "\(cocoaList) 於「客體設定」（AppKit）內之次數不為 1")
+  }
+
   // MARK: Private
 
   private enum Pane: String {
     case generalUI = "SettingsUI/VwrSettingsPaneGeneral.swift"
     case behaviorUI = "SettingsUI/VwrSettingsPaneBehavior.swift"
+    case clientsUI = "SettingsUI/VwrSettingsPaneClients.swift"
     case generalCocoa = "SettingsCocoa/VwrSettingsPaneCocoaGeneral.swift"
     case behaviorCocoa = "SettingsCocoa/VwrSettingsPaneCocoaBehavior.swift"
+    case clientsCocoa = "SettingsCocoa/VwrSettingsPaneCocoaClients.swift"
 
     // MARK: Internal
 
@@ -61,7 +81,11 @@ struct PaneLayoutTests {
   }
 
   private func occurrences(of key: String, in pane: Pane) throws -> Int {
+    try occurrences(ofRawText: "UserDef.\(key)", in: pane)
+  }
+
+  private func occurrences(ofRawText rawText: String, in pane: Pane) throws -> Int {
     let text = try String(contentsOf: pane.url, encoding: .utf8)
-    return text.components(separatedBy: "UserDef.\(key)").count - 1
+    return text.components(separatedBy: rawText).count - 1
   }
 }

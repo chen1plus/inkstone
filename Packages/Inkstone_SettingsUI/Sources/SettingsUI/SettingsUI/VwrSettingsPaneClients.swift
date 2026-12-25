@@ -10,140 +10,149 @@
     // MARK: Public
 
     public var body: some View {
-      GroupBox {
-        VStack(spacing: 10) {
-          HStack(spacing: 6) {
-            Button {
-              isShowingAddSheet = true
-            } label: {
-              Label {
-                Text("i18n:ClientManager.AddClient".i18n)
-                  .fontWidth(.condensed)
-              } icon: {
-                Image(systemName: "plus")
-                  .contentShape(.rect)
-                  .frame(height: 12)
-              }
-              .help("i18n:ClientManager.AddClient".i18n)
-            }
-            .sheet(isPresented: $isShowingAddSheet) {
-              AddClientSheetView { bundleIDs, enableMitigation in
-                bundleIDs.forEach { bundleID in
-                  var dict = PrefMgr.shared.clientsIMKTextInputIncapable
-                  dict[bundleID] = enableMitigation
-                  PrefMgr.shared.clientsIMKTextInputIncapable = dict
+      VStack(spacing: 12) {
+        GroupBox {
+          VStack(spacing: 10) {
+            HStack(spacing: 6) {
+              Button {
+                isShowingAddSheet = true
+              } label: {
+                Label {
+                  Text("i18n:ClientManager.AddClient".i18n)
+                    .fontWidth(.condensed)
+                } icon: {
+                  Image(systemName: "plus")
+                    .contentShape(.rect)
+                    .frame(height: 12)
                 }
-                reloadList()
+                .help("i18n:ClientManager.AddClient".i18n)
               }
-            }
-            Button {
-              isShowingAppPicker = true
-            } label: {
-              Label {
-                Text("i18n:Common.JustSelect".i18n + "…")
-                  .fontWidth(.condensed)
-              } icon: {
-                Image(systemName: "app.badge.checkmark")
-                  .contentShape(.rect)
-                  .frame(height: 12)
-              }
-              .help("i18n:Common.JustSelect".i18n)
-            }
-            .fileImporter(
-              isPresented: $isShowingAppPicker,
-              allowedContentTypes: [.applicationBundle],
-              allowsMultipleSelection: true
-            ) { result in
-              switch result {
-              case let .success(urls):
-                for url in urls {
-                  guard let bundle = Bundle(url: url),
-                        let identifier = bundle.bundleIdentifier else {
-                    invalidBundleAlertPath = url.path
-                    isShowingInvalidBundleAlert = true
-                    continue
+              .sheet(isPresented: $isShowingAddSheet) {
+                AddClientSheetView { bundleIDs, enableMitigation in
+                  bundleIDs.forEach { bundleID in
+                    var dict = PrefMgr.shared.clientsIMKTextInputIncapable
+                    dict[bundleID] = enableMitigation
+                    PrefMgr.shared.clientsIMKTextInputIncapable = dict
                   }
-                  pendingBundleIdentifier = identifier
-                  isShowingMitigationPrompt = true
-                }
-              case .failure: break
-              }
-            }
-            .alert(
-              "i18n:ClientManager.EnablePopupCompositionBuffer".i18n,
-              isPresented: $isShowingMitigationPrompt
-            ) {
-              Button("i18n:Common.Yes".i18n) {
-                if let id = pendingBundleIdentifier {
-                  var dict = PrefMgr.shared.clientsIMKTextInputIncapable
-                  dict[id] = true
-                  PrefMgr.shared.clientsIMKTextInputIncapable = dict
                   reloadList()
-                  pendingBundleIdentifier = nil
                 }
               }
-              Button("i18n:Common.No".i18n) {
-                if let id = pendingBundleIdentifier {
-                  var dict = PrefMgr.shared.clientsIMKTextInputIncapable
-                  dict[id] = false
-                  PrefMgr.shared.clientsIMKTextInputIncapable = dict
-                  reloadList()
-                  pendingBundleIdentifier = nil
+              Button {
+                isShowingAppPicker = true
+              } label: {
+                Label {
+                  Text("i18n:Common.JustSelect".i18n + "…")
+                    .fontWidth(.condensed)
+                } icon: {
+                  Image(systemName: "app.badge.checkmark")
+                    .contentShape(.rect)
+                    .frame(height: 12)
+                }
+                .help("i18n:Common.JustSelect".i18n)
+              }
+              .fileImporter(
+                isPresented: $isShowingAppPicker,
+                allowedContentTypes: [.applicationBundle],
+                allowsMultipleSelection: true
+              ) { result in
+                switch result {
+                case let .success(urls):
+                  for url in urls {
+                    guard let bundle = Bundle(url: url),
+                          let identifier = bundle.bundleIdentifier else {
+                      invalidBundleAlertPath = url.path
+                      isShowingInvalidBundleAlert = true
+                      continue
+                    }
+                    pendingBundleIdentifier = identifier
+                    isShowingMitigationPrompt = true
+                  }
+                case .failure: break
                 }
               }
-            } message: {
-              Text(
-                (pendingBundleIdentifier ?? "") + "\n\n"
-                  + "i18n:ClientManager.CompatibilityNote".i18n
-              )
-            }
-            Spacer()
-            Button {
-              removeClientClicked()
-            } label: {
-              Image(systemName: "minus")
-                .contentShape(.rect)
-                .frame(height: 12)
-            }
-            .help("i18n:Common.RemoveSelected".i18n)
-            .disabled(selectedIDs.isEmpty)
-            .alert(
-              "i18n:ErrorMessage.InvalidAppBundle".i18n,
-              isPresented: $isShowingInvalidBundleAlert
-            ) {
-              Button("i18n:Common.OK".i18n, role: .cancel) {}
-            } message: {
-              Text((invalidBundleAlertPath ?? "") + "\n\n" + "i18n:Common.PleaseTryAgain".i18n)
-            }
-          }
-          .controlSize(.small)
-          Table(clientsList, selection: $selectedIDs) {
-            TableColumn("") { client in
-              Toggle(isOn: getToggleBinding(client: client)) {
-                Text(client.bundleID)
-                  .frame(maxWidth: .infinity, alignment: .leading)
+              .alert(
+                "i18n:ClientManager.EnablePopupCompositionBuffer".i18n,
+                isPresented: $isShowingMitigationPrompt
+              ) {
+                Button("i18n:Common.Yes".i18n) {
+                  if let id = pendingBundleIdentifier {
+                    var dict = PrefMgr.shared.clientsIMKTextInputIncapable
+                    dict[id] = true
+                    PrefMgr.shared.clientsIMKTextInputIncapable = dict
+                    reloadList()
+                    pendingBundleIdentifier = nil
+                  }
+                }
+                Button("i18n:Common.No".i18n) {
+                  if let id = pendingBundleIdentifier {
+                    var dict = PrefMgr.shared.clientsIMKTextInputIncapable
+                    dict[id] = false
+                    PrefMgr.shared.clientsIMKTextInputIncapable = dict
+                    reloadList()
+                    pendingBundleIdentifier = nil
+                  }
+                }
+              } message: {
+                Text(
+                  (pendingBundleIdentifier ?? "") + "\n\n"
+                    + "i18n:ClientManager.CompatibilityNote".i18n
+                )
               }
-              .toggleStyle(.switch)
-              .controlSize(.mini)
+              Spacer()
+              Button {
+                removeClientClicked()
+              } label: {
+                Image(systemName: "minus")
+                  .contentShape(.rect)
+                  .frame(height: 12)
+              }
+              .help("i18n:Common.RemoveSelected".i18n)
+              .disabled(selectedIDs.isEmpty)
+              .alert(
+                "i18n:ErrorMessage.InvalidAppBundle".i18n,
+                isPresented: $isShowingInvalidBundleAlert
+              ) {
+                Button("i18n:Common.OK".i18n, role: .cancel) {}
+              } message: {
+                Text((invalidBundleAlertPath ?? "") + "\n\n" + "i18n:Common.PleaseTryAgain".i18n)
+              }
+            }
+            .controlSize(.small)
+            Table(clientsList, selection: $selectedIDs) {
+              TableColumn("") { client in
+                Toggle(isOn: getToggleBinding(client: client)) {
+                  Text(client.bundleID)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+              }
+            }
+            .tableColumnHeaders(.hidden)
+            .tableStyle(.bordered)
+            .frame(minHeight: 200)
+            .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+              handleClientDrop(providers: providers)
+            }
+            HStack(alignment: .top) {
+              VStack(alignment: .leading) {
+                Text(
+                  "i18n:ClientManager.ManageClientsDescription"
+                    .i18n
+                ).settingsDescription()
+              }
+              Spacer()
             }
           }
-          .tableColumnHeaders(.hidden)
-          .tableStyle(.bordered)
-          .frame(minHeight: 200)
-          .onDrop(of: [.fileURL], isTargeted: nil) { providers in
-            handleClientDrop(providers: providers)
-          }
-          HStack(alignment: .top) {
-            VStack(alignment: .leading) {
-              Text(
-                "i18n:ClientManager.ManageClientsDescription"
-                  .i18n
-              ).settingsDescription()
-            }
-            Spacer()
-          }
+          .padding(4)
         }
-        .padding(4)
+        GroupBox {
+          VStack(alignment: .leading, spacing: 10) {
+            UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.renderUI()
+            AutoASCIIModeClientsEditor()
+          }
+          .padding(4)
+        }
       }
       .padding()
       .frame(
@@ -309,4 +318,3 @@
       VwrSettingsPaneClients()
     }
   }
-

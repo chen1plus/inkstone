@@ -62,6 +62,13 @@ extension SettingsPanesCocoa {
             }
           }
         }?.boxed()
+        NSStackView.buildSection(width: contentWidth) {
+          UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.renderCocoa(
+            fixWidth: contentWidth,
+            prefUITab: .tabClients
+          )
+          AutoASCIIModeClientListCocoaView(width: contentWidth)
+        }?.boxed()
         NSView().makeSimpleConstraint(.height, relation: .equal, value: NSFont.systemFontSize)
       }
     }

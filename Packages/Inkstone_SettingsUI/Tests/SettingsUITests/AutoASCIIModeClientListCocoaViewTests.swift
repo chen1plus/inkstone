@@ -7,10 +7,10 @@ import Testing
 
 @Suite(.serialized)
 private struct AutoASCIIModeClientListCocoaViewTests {
-  @Test("清單偏好已登記於行為分頁的搜尋映射（含自訂繪製項）")
+  @Test("清單偏好已登記於客體分頁的搜尋映射（含自訂繪製項）")
   func searchTabMappingIncludesListPreference() {
-    #expect(SettingsUserDefTabs.swiftUI[.kAutoASCIIModeClients] == [.tabBehavior])
-    #expect(SettingsUserDefTabs.appKit[.kAutoASCIIModeClients] == [.tabBehavior])
+    #expect(SettingsUserDefTabs.swiftUI[.kAutoASCIIModeClients] == [.tabClients])
+    #expect(SettingsUserDefTabs.appKit[.kAutoASCIIModeClients] == [.tabClients])
   }
 
   @Test("AppKit 清單：選取列後移除按鈕啟用，點擊移除後寫入偏好並復原停用")

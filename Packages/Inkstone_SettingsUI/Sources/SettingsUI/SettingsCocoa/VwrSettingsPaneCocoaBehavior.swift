@@ -182,13 +182,6 @@ extension SettingsPanesCocoa {
           )
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
-          UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
-          AutoASCIIModeClientListCocoaView(width: contentWidth)
-        }?.boxed()
-        NSStackView.buildSection(width: contentWidth) {
           UserDef.kFuriousTypingEnabled4Zhuyin.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
