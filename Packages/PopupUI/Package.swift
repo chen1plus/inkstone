@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-  name: "NotifierUI",
+  name: "PopupUI",
   platforms: [
     .macOS(.v12),
   ],
   products: [
     .library(
-      name: "NotifierUI",
+      name: "PopupUI",
       targets: ["NotifierUI", "TooltipUI", "PopupCompositionBuffer"]
     ),
   ],

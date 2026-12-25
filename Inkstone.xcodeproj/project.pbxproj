@@ -52,7 +52,7 @@
 		5BC0A1022FA1000100D0AA01 /* InkstoneDebuggable.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = InkstoneDebuggable.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BC2652127E04B7B00700291 /* uninstall.sh */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.sh; lineEnding = 0; path = uninstall.sh; sourceTree = "<group>"; };
 		5BC447AB2865BEF500EDC323 /* AUTHORS */ = {isa = PBXFileReference; lastKnownFileType = text; path = AUTHORS; sourceTree = "<group>"; };
-		5BC5E01C28DDE4270094E427 /* Inkstone_NotifierUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_NotifierUI; path = Packages/Inkstone_NotifierUI; sourceTree = "<group>"; };
+		5BC5E01C28DDE4270094E427 /* PopupUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = PopupUI; path = Packages/PopupUI; sourceTree = "<group>"; };
 		5BDA45492B97588B00DFA179 /* Inkstone_OSFrameworkImpl */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_OSFrameworkImpl; path = Packages/Inkstone_OSFrameworkImpl; sourceTree = "<group>"; };
 		5BDB7A3028D47587001AC277 /* Jad_BookmarkManager */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Jad_BookmarkManager; path = Packages/Jad_BookmarkManager; sourceTree = "<group>"; };
 		5BDB7A3128D47587001AC277 /* Inkstone_FolderMonitor */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = Inkstone_FolderMonitor; path = Packages/Inkstone_FolderMonitor; sourceTree = "<group>"; };
@@ -157,7 +157,7 @@
 				5BFC63C728D49511004A77B7 /* Inkstone_IMKUtils */,
 				5B65FB322A9518C9007EEFB0 /* Inkstone_MainAssembly4Darwin */,
 				5BDB7A3428D47587001AC277 /* Inkstone_ModifierKeyHitChecker */,
-				5BC5E01C28DDE4270094E427 /* Inkstone_NotifierUI */,
+				5BC5E01C28DDE4270094E427 /* PopupUI */,
 				5BDA45492B97588B00DFA179 /* Inkstone_OSFrameworkImpl */,
 				5B09A5172E9957F3002C2EC3 /* Inkstone_OSNeutral_LibVanguard */,
 				5BF215AF2FAC7D0100A1B2C3 /* VanguardSwiftExtension */,
