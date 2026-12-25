@@ -11,17 +11,14 @@ import PackageDescription
 // 一次、把產物集中到固定目錄，再由 `Inkstone_MainAssembly4Darwin` 的本地 buildTool plugin 純複製注入，
 // 整條鏈就只建一次。
 //
-// 平台下限 macOS 10.15 是遠端 lexicon 的 plugin 產品自身要求（其產製工具用了 Swift Concurrency）；
-// 這只影響本套件自己，與 app 的 `platforms:` 無關。
-//
 // 本套件不產出任何可執行檔或函式庫，`LexiconBuildTrigger` 這個空 enum 僅是 plugin 的附著點。
 let package = Package(
   name: "LexiconBuildTrigger",
   platforms: [
-    .macOS(.v10_15),
+    .macOS(.v12)
   ],
   dependencies: [
-    .package(url: "https://gitee.com/vChewing/vChewing-VanguardLexicon.git", exact: "5.2.3"),
+    .package(url: "https://gitee.com/vChewing/vChewing-VanguardLexicon.git", exact: "5.2.3")
   ],
   targets: [
     .target(
@@ -30,6 +27,6 @@ let package = Package(
         .plugin(name: "TextTemplateAssetInjectorPlugin", package: "vChewing-VanguardLexicon"),
         .plugin(name: "VanguardTextMapPlugin", package: "vChewing-VanguardLexicon"),
       ]
-    ),
+    )
   ]
 )
