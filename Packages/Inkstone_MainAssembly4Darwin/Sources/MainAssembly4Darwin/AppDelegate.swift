@@ -6,7 +6,16 @@ import BookmarkManager
 
 // MARK: - AppDelegate + UNUserNotificationCenterDelegate
 
-extension AppDelegate: UNUserNotificationCenterDelegate {}
+extension AppDelegate: UNUserNotificationCenterDelegate {
+  /// 即使輸入法行程被系統視為前台執行中，仍照常顯示橫幅（Notifier 與警告通知皆依賴此）。
+  public func userNotificationCenter(
+    _: UNUserNotificationCenter,
+    willPresent _: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    completionHandler([.banner, .list])
+  }
+}
 
 // MARK: - AppDelegate + NSUserNotificationCenterDelegate
 

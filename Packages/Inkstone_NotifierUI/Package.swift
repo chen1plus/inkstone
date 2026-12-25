@@ -18,9 +18,6 @@ let package = Package(
   targets: [
     .target(
       name: "NotifierUI",
-      dependencies: [
-        .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
-      ],
       swiftSettings: [
         .defaultIsolation(MainActor.self), // set Default Actor Isolation
       ]
@@ -47,7 +44,6 @@ let package = Package(
       name: "NotifierUITests",
       dependencies: [
         .target(name: "NotifierUI"),
-        .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
       ],
       swiftSettings: [
         .defaultIsolation(MainActor.self), // set Default Actor Isolation
