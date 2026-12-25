@@ -414,7 +414,7 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
 
   /// 跨平台讀取 `NSAttributedString` 屬性內的整數值。
   ///
-  /// Darwin 端該值會橋接為 `NSNumber`；Linux／Windows 端則可能原樣保留為 `Int`。
+  /// Darwin 端該值會橋接為 `NSNumber`；Linux 端則可能原樣保留為 `Int`。
   private func intValueOfAttribute(_ value: Any?) -> Int? {
     if let number = value as? NSNumber { return number.intValue }
     return value as? Int

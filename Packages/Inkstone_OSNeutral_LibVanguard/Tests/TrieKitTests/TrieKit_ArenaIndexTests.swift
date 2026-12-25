@@ -93,18 +93,11 @@ struct TrieKitArenaIndexTests {
     }
   }
 
-  /// 映射成立之平台斷言。
-  ///
-  /// `MappedArena` 於 Windows（無 POSIX 映射）一律退回匿名記憶體，故該平臺不作斷言；
-  /// 其餘平臺若退回匿名，即表示映射路徑壞了——那正是本測試要抓的回歸。
+  /// 映射成立之斷言：若退回匿名，即表示映射路徑壞了——那正是本測試要抓的回歸。
   @Test("[TrieKit] Index storage is file-backed on POSIX platforms")
   func testIndexStorageIsFileBacked() throws {
     let trie = try VanguardTrie.TextMapTrie(data: Data(Self.sharedInitialsTextMap.utf8))
-    #if os(Windows)
-      #expect(trie.isIndexFileBacked == false)
-    #else
-      #expect(trie.isIndexFileBacked)
-    #endif
+    #expect(trie.isIndexFileBacked)
   }
 
   /// 關掉檔案映射後，索引須改住匿名記憶體，而查詢語義一字不變。
@@ -119,11 +112,9 @@ struct TrieKitArenaIndexTests {
       data: Data(textMap.utf8),
       useFileBackedMapping: false
     )
-    // 該平臺本即退回匿名，故只驗「確實不是映射」；其餘平臺另驗映射確實成立。
+    // 匿名模式須確實不是映射；預設模式則須確實成立。
     #expect(anonymous.isIndexFileBacked == false)
-    #if !os(Windows)
-      #expect(mapped.isIndexFileBacked)
-    #endif
+    #expect(mapped.isIndexFileBacked)
 
     let queries: [[String]] = [["ㄅ"], ["ㄅ", "ㄚ"], ["ㄅ", "ㄚ", "ㄇ"], ["ㄅ", "ㄛ"], ["ㄆ", "ㄚ"]]
     for reading in queries {

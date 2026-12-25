@@ -62,7 +62,7 @@ extension LibVanguardTestsRoot {
 
     // MARK: Private
 
-    /// Linux／Windows 之 Foundation 不為「另一實例之寫入」派 `didChangeNotification`，故
+    /// Linux 之 Foundation 不為「另一實例之寫入」派 `didChangeNotification`，故
     /// 「跨實例失效」這條路徑僅 Darwin 可測；本專案之生產目標亦只有 macOS。
     nonisolated private static let crossInstanceInvalidationIsTestable: Bool = {
       #if os(macOS)

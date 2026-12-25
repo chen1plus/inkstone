@@ -44,9 +44,8 @@ final class DefaultsStoreSynchronizeTests {
     #expect(store.cachedKeyCount == cachedBefore)
   }
 
-  /// T3：非 Darwin 之落盤。上游 `UserDefaults.set` 只把鍵標為 dirty，`doSynchronize()` 才寫檔；
-  /// 檔名為 `<suite>.plist`，Linux 落 `$XDG_CONFIG_HOME`（預設 `~/.config`）、Windows 落
-  /// `%LOCALAPPDATA%`（Core Foundation 之 `CFKnownLocations`）。查無檔即明示失敗，不略過。
+  /// T3：Linux 之落盤。上游 `UserDefaults.set` 只把鍵標為 dirty，`doSynchronize()` 才寫檔；
+  /// 檔名為 `<suite>.plist`，落於 `$XDG_CONFIG_HOME`（預設 `~/.config`）。查無檔即明示失敗，不略過。
   @Test(.enabled(if: nonDarwinFlushIsTestable))
   func doSynchronizeFlushesOnNonDarwin() throws {
     let suiteName = "com.ajarment.inkstone.DefaultsStoreSynchronizeFlushTests"
@@ -62,7 +61,7 @@ final class DefaultsStoreSynchronizeTests {
     store.doSynchronize()
 
     guard let fileURL = Self.platformPreferencesFileURL(forSuite: suiteName) else {
-      Issue.record("本平臺之偏好目錄環境變數不存在（XDG_CONFIG_HOME／LOCALAPPDATA）。")
+      Issue.record("本平臺之偏好目錄環境變數不存在（XDG_CONFIG_HOME）。")
       return
     }
     guard FileManager.default.fileExists(atPath: fileURL.path) else {
@@ -91,14 +90,9 @@ final class DefaultsStoreSynchronizeTests {
   }()
 
   private static func platformPreferencesFileURL(forSuite suite: String) -> URL? {
-    #if os(Windows)
-      guard let base = ProcessInfo.processInfo.environment["LOCALAPPDATA"] else { return nil }
-      return URL(fileURLWithPath: base, isDirectory: true).appendingPathComponent("\(suite).plist")
-    #else
-      let base = ProcessInfo.processInfo.environment["XDG_CONFIG_HOME"]
-        ?? (NSHomeDirectory() + "/.config")
-      return URL(fileURLWithPath: base, isDirectory: true).appendingPathComponent("\(suite).plist")
-    #endif
+    let base = ProcessInfo.processInfo.environment["XDG_CONFIG_HOME"]
+      ?? (NSHomeDirectory() + "/.config")
+    return URL(fileURLWithPath: base, isDirectory: true).appendingPathComponent("\(suite).plist")
   }
 }
 

@@ -88,14 +88,12 @@ enum AutoChopCorpus {
   private static let parsed: (rows: [Row], raw: Int, report: String) = {
     var loadedRows: [Row] = []
     var raw = 0
-    // 素材檔之候選路徑。**第一個是正解**（`#filePath` 之目錄 ＋ 相對路徑），其餘為跨平台保險：
-    // Windows 之 `#filePath` 形制與非 Darwin 之 Foundation 皆未在本機實測過，而本檔先前在該平台
-    // 是**靜默**失敗（只以魔數下界間接失手）⇒ 寧可多試幾條並把結果全數回報。
+    // 素材檔之候選路徑。**第一個是正解**（`#filePath` 之目錄 ＋ 相對路徑），其餘為非 Darwin
+    // 環境之保險：本檔先前曾**靜默**失敗（只以魔數下界間接失手）⇒ 寧可多試幾條並把結果全數回報。
     let anchorDir = (#filePath as NSString).deletingLastPathComponent as String
     let candidates: [String] = [
       URL(fileURLWithPath: anchorDir).appendingPathComponent("TestAssets_Tekkon/Tekkon_TestData.swift").path,
       (anchorDir as NSString).appendingPathComponent("TestAssets_Tekkon/Tekkon_TestData.swift"),
-      (anchorDir as NSString).appendingPathComponent("TestAssets_Tekkon\\Tekkon_TestData.swift"),
       (anchorDir as NSString).appendingPathComponent("TestAssets_Tekkon: Tekkon_TestData.swift"),
     ]
     var attempts: [String] = []
@@ -119,7 +117,7 @@ enum AutoChopCorpus {
       ([Row](), 0, "#filePath=\(#filePath)\n" + why + "\n" + attempts.joined(separator: "\n"))
     }
     guard let text else { return giveUp("素材檔全數候選路徑讀取失敗。") }
-    // 行尾正規化：素材檔在版控內為 LF，但 Windows 之 checkout 可能改寫為 CRLF。
+    // 行尾正規化：素材檔在版控內為 LF，但 checkout 可能改寫為 CRLF。
     let lines = text.replacingOccurrences(of: "\r\n", with: "\n")
       .replacingOccurrences(of: "\r", with: "\n")
       .components(separatedBy: "\n")

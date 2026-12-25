@@ -1505,72 +1505,71 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       #expect(assembler.assembledSentence.count { $0.keyArray.contains("_punct_。") } == 2)
     }
 
-    #if !os(Windows)
-      @Test("P403 real process rerank applies through InputSession")
-      func p403ProcessRerankEndToEnd() async throws {
-        let env = testEnv!
-        let fixture = try RerankTestFixture()
-        defer { fixture.remove() }
-        let runtime = LXAssembly.RerankRuntime(backendFactory: {
-          try LXAssembly.ProcessRerankBackend(
-            manifestURL: fixture.manifestURL,
-            executableURL: fixture.executableURL,
-            requireSignature: false,
-            timeout: 0.5
-          )
-        }, prefs: env.prefs)
-        env.host.rerankRuntime = { runtime }
-        env.prefs.useExternalReranker = true
-        defer {
-          testSession.resetRerankScheduling()
-          testSession.clearRerankContext()
-          env.prefs.useExternalReranker = false
-          runtime.free()
-          env.host.rerankRuntime = { LXAssembly.RerankRuntime.shared }
-        }
-
-        let gramsByReading: [String: [Homa.Gram]] = [
-          "ㄉㄜ˙": [
-            Homa.Gram(keyArray: ["ㄉㄜ˙"], current: "的", probability: -1),
-            Homa.Gram(keyArray: ["ㄉㄜ˙"], current: "得", probability: -2),
-          ],
-          "ㄋㄧˇ": [
-            Homa.Gram(keyArray: ["ㄋㄧˇ"], current: "你", probability: -1),
-          ],
-        ]
-        let assembler = Homa.Assembler(gramQuerier: { keyArray in
-          guard keyArray.count == 1 else { return [] }
-          for value in keyArray[0].allValues {
-            if let grams = gramsByReading[value] { return grams }
-          }
-          return []
-        })
-        try assembler.insertKey(["ㄉㄜ˙"])
-        try assembler.insertKey(["ㄋㄧˇ"])
-        assembler.assemble()
-        testHandler.assembler = assembler
-        testSession.switchState(testHandler.generateStateOfInputting())
-        let baseline = assembler.assembledSentence.values.joined()
-        let candidates = try #require(assembler.eligibleRerankCandidates(limit: 16))
-        let selected = try #require(candidates.dropFirst().first)
-        #expect(baseline == "的你")
-        #expect(candidates.count == 2)
-        #expect(selected.text != baseline)
-
-        testSession.rerankScheduleAfterTriage()
-        let coordinator = try #require(testSession.rerankCoordinator)
-        for _ in 0 ..< 600 {
-          if coordinator.completedCount == 1 { break }
-          try await Task.sleep(nanoseconds: 10_000_000)
-        }
-
-        #expect(coordinator.completedCount == 1)
-        #expect(coordinator.lastOutcome == .applied(selected: 1))
-        #expect(assembler.assembledSentence.values.joined() == selected.text)
-        #expect(testSession.state.displayedText == selected.text)
-        #expect(assembler.rerankOverlay != nil)
+    @Test("P403 real process rerank applies through InputSession")
+    func p403ProcessRerankEndToEnd() async throws {
+      let env = testEnv!
+      let fixture = try RerankTestFixture()
+      defer { fixture.remove() }
+      let runtime = LXAssembly.RerankRuntime(backendFactory: {
+        try LXAssembly.ProcessRerankBackend(
+          manifestURL: fixture.manifestURL,
+          executableURL: fixture.executableURL,
+          requireSignature: false,
+          timeout: 0.5
+        )
+      }, prefs: env.prefs)
+      env.host.rerankRuntime = { runtime }
+      env.prefs.useExternalReranker = true
+      defer {
+        testSession.resetRerankScheduling()
+        testSession.clearRerankContext()
+        env.prefs.useExternalReranker = false
+        runtime.free()
+        env.host.rerankRuntime = { LXAssembly.RerankRuntime.shared }
       }
-    #endif
+
+      let gramsByReading: [String: [Homa.Gram]] = [
+        "ㄉㄜ˙": [
+          Homa.Gram(keyArray: ["ㄉㄜ˙"], current: "的", probability: -1),
+          Homa.Gram(keyArray: ["ㄉㄜ˙"], current: "得", probability: -2),
+        ],
+        "ㄋㄧˇ": [
+          Homa.Gram(keyArray: ["ㄋㄧˇ"], current: "你", probability: -1),
+        ],
+      ]
+      let assembler = Homa.Assembler(gramQuerier: { keyArray in
+        guard keyArray.count == 1 else { return [] }
+        for value in keyArray[0].allValues {
+          if let grams = gramsByReading[value] { return grams }
+        }
+        return []
+      })
+      try assembler.insertKey(["ㄉㄜ˙"])
+      try assembler.insertKey(["ㄋㄧˇ"])
+      assembler.assemble()
+      testHandler.assembler = assembler
+      testSession.switchState(testHandler.generateStateOfInputting())
+      let baseline = assembler.assembledSentence.values.joined()
+      let candidates = try #require(assembler.eligibleRerankCandidates(limit: 16))
+      let selected = try #require(candidates.dropFirst().first)
+      #expect(baseline == "的你")
+      #expect(candidates.count == 2)
+      #expect(selected.text != baseline)
+
+      testSession.rerankScheduleAfterTriage()
+      let coordinator = try #require(testSession.rerankCoordinator)
+      for _ in 0 ..< 600 {
+        if coordinator.completedCount == 1 { break }
+        try await Task.sleep(nanoseconds: 10_000_000)
+      }
+
+      #expect(coordinator.completedCount == 1)
+      #expect(coordinator.lastOutcome == .applied(selected: 1))
+      #expect(assembler.assembledSentence.values.joined() == selected.text)
+      #expect(testSession.state.displayedText == selected.text)
+      #expect(assembler.rerankOverlay != nil)
+    }
+
     // MARK: - 卡匣資料輔助
 
     func withSynchronousLXUserData(_ body: () -> ()) {
@@ -1699,72 +1698,69 @@ private final class RerankTestBackend: LXAssembly.RerankBackend, @unchecked Send
   nonisolated(unsafe) private var lastContextStorage: String?
 }
 
-#if !os(Windows)
+// MARK: - RerankTestFixture
 
-  // MARK: - RerankTestFixture
+/// 端到端測試用的 mock MCP reranker：真實啟動子行程，回傳 [0, 10] 分數。
+private final class RerankTestFixture {
+  // MARK: Lifecycle
 
-  /// 端到端測試用的 mock MCP reranker：真實啟動子行程，回傳 [0, 10] 分數。
-  private final class RerankTestFixture {
-    // MARK: Lifecycle
-
-    init() throws {
-      self.root = FileManager.default.temporaryDirectory
-        .appendingPathComponent("inkstone-p403-\(UUID().uuidString)", isDirectory: true)
-      try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-      let modelURL = root.appendingPathComponent("model.bin")
-      try Data("model-bytes".utf8).write(to: modelURL)
-      self.executableURL = root.appendingPathComponent("rerank.sh")
-      try Self.script.write(to: executableURL, atomically: true, encoding: .utf8)
-      try FileManager.default.setAttributes(
-        [.posixPermissions: 0o755],
-        ofItemAtPath: executableURL.path
-      )
-      let manifest: [String: Any] = [
-        "schema": LXAssembly.RerankManifest.schemaName,
-        "weight": 1.8,
-        "margin": 0.0,
-        "tau": 0.0,
-        "context_runes": 62,
-        "max_candidates": 8,
-        "min_syllables": 1,
-        "max_syllables": 32,
-        "score_base": "log10",
-        "identifier": "org.inkstone.rerank.p403",
-        "model": "model.bin",
-        "model_crc32": try LXAssembly.RerankManifest.crc32(of: modelURL),
-        "model_version": "test-1",
-      ]
-      self.manifestURL = root.appendingPathComponent("manifest.json")
-      try JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys])
-        .write(to: manifestURL)
-    }
-
-    // MARK: Internal
-
-    let root: URL
-    let manifestURL: URL
-    let executableURL: URL
-
-    func remove() {
-      try? FileManager.default.removeItem(at: root)
-    }
-
-    // MARK: Private
-
-    private static let script = #"""
-    #!/bin/sh
-    while IFS= read -r line; do
-      line=$(printf '%s' "$line" | sed 's#\\/#/#g')
-      id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
-      case "$line" in
-        *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"p403","version":"1"}}}\n' "$id" ;;
-        *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"rerank","description":"p403","inputSchema":{"type":"object"}}]}}\n' "$id" ;;
-        *'"method":"tools/call"'*)
-          gen=$(printf '%s' "$line" | sed -E -n 's/.*"generation":([0-9][0-9]*).*/\1/p' | head -1)
-          printf '{"jsonrpc":"2.0","id":%s,"result":{"content":[],"structuredContent":{"generation":%s,"scores":[0,10]},"isError":false}}\n' "$id" "$gen"
-          ;;
-      esac
-    done
-    """#
+  init() throws {
+    self.root = FileManager.default.temporaryDirectory
+      .appendingPathComponent("inkstone-p403-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    let modelURL = root.appendingPathComponent("model.bin")
+    try Data("model-bytes".utf8).write(to: modelURL)
+    self.executableURL = root.appendingPathComponent("rerank.sh")
+    try Self.script.write(to: executableURL, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: executableURL.path
+    )
+    let manifest: [String: Any] = [
+      "schema": LXAssembly.RerankManifest.schemaName,
+      "weight": 1.8,
+      "margin": 0.0,
+      "tau": 0.0,
+      "context_runes": 62,
+      "max_candidates": 8,
+      "min_syllables": 1,
+      "max_syllables": 32,
+      "score_base": "log10",
+      "identifier": "org.inkstone.rerank.p403",
+      "model": "model.bin",
+      "model_crc32": try LXAssembly.RerankManifest.crc32(of: modelURL),
+      "model_version": "test-1",
+    ]
+    self.manifestURL = root.appendingPathComponent("manifest.json")
+    try JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys])
+      .write(to: manifestURL)
   }
-#endif
+
+  // MARK: Internal
+
+  let root: URL
+  let manifestURL: URL
+  let executableURL: URL
+
+  func remove() {
+    try? FileManager.default.removeItem(at: root)
+  }
+
+  // MARK: Private
+
+  private static let script = #"""
+  #!/bin/sh
+  while IFS= read -r line; do
+    line=$(printf '%s' "$line" | sed 's#\\/#/#g')
+    id=$(printf '%s' "$line" | sed -E -n 's/.*"id":([0-9][0-9]*).*/\1/p')
+    case "$line" in
+      *'"method":"initialize"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"p403","version":"1"}}}\n' "$id" ;;
+      *'"method":"tools/list"'*) printf '{"jsonrpc":"2.0","id":%s,"result":{"tools":[{"name":"rerank","description":"p403","inputSchema":{"type":"object"}}]}}\n' "$id" ;;
+      *'"method":"tools/call"'*)
+        gen=$(printf '%s' "$line" | sed -E -n 's/.*"generation":([0-9][0-9]*).*/\1/p' | head -1)
+        printf '{"jsonrpc":"2.0","id":%s,"result":{"content":[],"structuredContent":{"generation":%s,"scores":[0,10]},"isError":false}}\n' "$id" "$gen"
+        ;;
+    esac
+  done
+  """#
+}

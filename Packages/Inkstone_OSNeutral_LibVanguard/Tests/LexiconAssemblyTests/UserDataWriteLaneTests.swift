@@ -14,8 +14,8 @@
 // 性質，功能測試看不出來。故以「誰在哪條佇列上碰了檔案」直接斷言。
 //
 // **判準一律用 `isOnMainQueue()`、不用 `Thread.isMainThread`**：在 swift-corelibs 平台
-// （Linux／Windows）上，主佇列的工作可能由 dispatch worker 執行——那條執行緒之 `isMainThread`
-// 為假，卻已持有主佇列之 drain 鎖。用 `Thread.isMainThread` 判「是否在 main」在該兩平台必假、
+// （Linux）上，主佇列的工作可能由 dispatch worker 執行——那條執行緒之 `isMainThread`
+// 為假，卻已持有主佇列之 drain 鎖。用 `Thread.isMainThread` 判「是否在 main」在該平臺必假、
 // 於是「回呼在主佇列」一類斷言必然撲空（GH CI 之 `test-linux-LibVanguard` 即因此轉紅）。
 
 import Foundation

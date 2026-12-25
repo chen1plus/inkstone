@@ -14,7 +14,7 @@ import SwiftExtension
 /// （LXMgr、IMEApp、Notifier、AppDelegate、SessionUI 等）皆由宿主於啟動時
 /// 以 lambda-expression property assignment 的方式注入到 `SessionHost.shared`。
 /// 未注入的屬性會保持無操作預設值，讓本套件可獨立於宿主被執行檔 bundle 除錯，
-/// 也能在 Linux / Windows 等非 Darwin 平台上直接編譯。
+/// 也能在 Linux 等非 Darwin 平台上直接編譯。
 public final class SessionHost {
   // MARK: Lifecycle
 

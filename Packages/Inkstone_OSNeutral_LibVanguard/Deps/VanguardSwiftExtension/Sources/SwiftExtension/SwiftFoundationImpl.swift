@@ -6,8 +6,6 @@ import Foundation
   @_exported import Glibc
 #elseif canImport(Darwin)
   @_exported import Darwin
-#elseif canImport(ucrt)
-  @_exported import ucrt
 #endif
 
 #if canImport(OSLog)
@@ -48,9 +46,6 @@ public enum OSUtils {
         }
       }
       return machine == "arm64"
-    #else
-      // On platforms without uname/utsname (e.g., Windows), assume not Apple Silicon
-      return false
     #endif
   }()
 
@@ -144,16 +139,6 @@ extension FileManager {
         return URL(fileURLWithPath: home).standardizedFileURL
       }
       return URL(fileURLWithPath: NSHomeDirectory()).standardizedFileURL
-    #else
-      // Windows (or other non-POSIX platforms): try environment vars then fall back to Foundation API
-      if let userProfile = ProcessInfo.processInfo.environment["USERPROFILE"] {
-        return URL(fileURLWithPath: userProfile).standardizedFileURL
-      } else if let home = ProcessInfo.processInfo.environment["HOME"] {
-        return URL(fileURLWithPath: home).standardizedFileURL
-      } else {
-        // This one has potential bugs plagued in the implementation of Foundation on Windows.
-        return FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL
-      }
     #endif
   }()
 }
@@ -431,11 +416,11 @@ extension String {
 
 /// 呼叫端是否已在主佇列上（無論驅動該佇列者是否為主執行緒）。
 ///
-/// 為何不能只看 `Thread.isMainThread`：在 swift-corelibs 平台（Linux／Windows）上，主佇列的工作可能由
+/// 為何不能只看 `Thread.isMainThread`：在 swift-corelibs 平台（Linux）上，主佇列的工作可能由
 /// dispatch worker 執行——此時 `Thread.isMainThread` 為假，但該執行緒已持有主佇列之 drain 鎖；再對主佇列
 /// 下一次 `sync` 即構成遞迴 sync，libdispatch 視為用戶端錯誤而直接崩潰（`__DISPATCH_WAIT_FOR_QUEUE__`
 /// 之「`dispatch_sync called on queue already owned by current thread`」；Darwin 上編成 SIGTRAP、
-/// Linux／Windows 上編成 ud2＝SIGILL）。`getSpecific` 問的是「當前正在執行的佇列」而非執行緒身分，
+/// Linux 上編成 ud2＝SIGILL）。`getSpecific` 問的是「當前正在執行的佇列」而非執行緒身分，
 /// 故兩平台皆能正確命中；在 macOS 上兩者恆等價（主佇列跑在主執行緒），故該查詢幾乎不會被走到。
 ///
 /// 兩點實作約束：一是本函式須為 `nonisolated`——Swift 6.2 以上側以 `-default-isolation MainActor`
@@ -642,8 +627,8 @@ extension NSDictionary {
   /// 收口之理由：`init(contentsOfFile:)` 已被 Foundation 列為棄用，但其「繼任者」
   /// `init(contentsOf:error:)` 只存在於 Darwin（且要求 macOS 10.13），
   /// FOSS 版 Foundation 根本沒有這個入口——故兩者都不能用。
-  /// 改走 `PropertyListSerialization`：它三系統皆有、皆能讀 old-style，
-  /// 且不帶任何可用性門檻（Darwin 與 Linux／WinNT 一體適用）。
+  /// 改走 `PropertyListSerialization`：它在 Darwin 與 Linux 皆有、皆能讀 old-style，
+  /// 且不帶任何可用性門檻。
   ///
   /// - Parameter path: old-style plist 之檔案路徑。
   /// - Returns: 讀得之字典；檔案不存在或剖析失敗時為 `nil`。

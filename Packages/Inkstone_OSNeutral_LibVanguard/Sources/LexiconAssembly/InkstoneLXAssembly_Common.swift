@@ -118,12 +118,12 @@ public enum LXAssembly {
   ///   ③ 呼叫方已在**使用者資料寫入巷**上——該巷之工作本即為 I/O 而生，就地執行即可，
   ///      毋須再繞回主執行緒（繞回去就把 I/O 又搬回主執行緒了）。
   /// - Important: ② 之判斷**不可用 `Thread.isMainThread`**，亦**不可推給內層的 `mainSync` 自查**。
-  ///   在 swift-corelibs 平台（Linux／Windows）上，主佇列的工作可能由 dispatch worker 執行——該執行緒
+  ///   在 swift-corelibs 平台（Linux）上，主佇列的工作可能由 dispatch worker 執行——該執行緒
   ///   `isMainThread` 為假，卻已持有主佇列之 drain 鎖；而 `fileHandleQueue.sync` 於未受競爭時**就地在
   ///   呼叫端執行**（libdispatch 之 `_dispatch_sync_f_fast`），於是內層 `mainSync` 眼中「當前正在執行的
   ///   佇列」已成了 fileHandleQueue——連 `DispatchQueue.getSpecific` 也問不出主佇列身分，遂對主佇列
-  ///   下一次 `sync`，libdispatch 判為用戶端錯誤而直接崩潰（Darwin 上 SIGTRAP、Linux／Windows 上
-  ///   ud2＝SIGILL）。故這一關必須把在主佇列上的呼叫方擋在外頭。實測證據：CI（linux／WinNT）之
+  ///   下一次 `sync`，libdispatch 判為用戶端錯誤而直接崩潰（Darwin 上 SIGTRAP、Linux 上
+  ///   ud2＝SIGILL）。故這一關必須把在主佇列上的呼叫方擋在外頭。實測證據：Linux CI 之
   ///   `LXAssociatesTests.testSaveDataRoundTrip` 之符號化堆疊為
   ///   `testSaveDataRoundTrip` → `LXAssociates.saveData()` → `withFileHandleQueueSync` →
   ///   `closure #1` → `mainSync` → `DispatchQueue.sync` → `__DISPATCH_WAIT_FOR_QUEUE__`。

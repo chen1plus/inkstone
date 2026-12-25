@@ -77,7 +77,7 @@
 
 LibVanguard 是可以在 Linux 系統下建置的 Swift Package，以一個比較小的工作範圍來集中處理輸入法的核心打字邏輯。其主要元件 `InputHandler` Protocol 把 UI 與輸入流程拆成可測的狀態與事件。
 
-`SessionCoreProtocol` 亦定義於 LibVanguard（`Session/SessionCoreProtocol.swift`），為所有輸入法會話（包含測試用 MockSession 與 Darwin 生產環境的 `SessionProtocol`）提供共用的 `switchState()` 與 `resetInputHandler()` 預設實作，避免在 Shared/LibVanguard/MainAssembly 之間重複相同邏輯。整個會話體系（`SessionProtocol`、`InputSession`、`IMEState` factories、`IMEStateParsed`、`SessionClientProxy`、`SessionHost`）均位於 LibVanguard 的 `Session/` 子目錄且 OS-independent——所有 OS-dependent 動作（LXMgr、IMEApp、Notifier、AppDelegate、NS* 系列、IMKHelper 等）皆由 `SessionHost.shared` 的閉包屬性注入（MainAssembly 的 `SessionHostWiring.swift` 於啟動時呼叫 `wireUp()`），未注入時維持無操作預設值，使套件可在 Linux／Windows 直接編譯。
+`SessionCoreProtocol` 亦定義於 LibVanguard（`Session/SessionCoreProtocol.swift`），為所有輸入法會話（包含測試用 MockSession 與 Darwin 生產環境的 `SessionProtocol`）提供共用的 `switchState()` 與 `resetInputHandler()` 預設實作，避免在 Shared/LibVanguard/MainAssembly 之間重複相同邏輯。整個會話體系（`SessionProtocol`、`InputSession`、`IMEState` factories、`IMEStateParsed`、`SessionClientProxy`、`SessionHost`）均位於 LibVanguard 的 `Session/` 子目錄且 OS-independent——所有 OS-dependent 動作（LXMgr、IMEApp、Notifier、AppDelegate、NS* 系列、IMKHelper 等）皆由 `SessionHost.shared` 的閉包屬性注入（MainAssembly 的 `SessionHostWiring.swift` 於啟動時呼叫 `wireUp()`），未注入時維持無操作預設值，使套件可在 Linux 直接編譯。
 
 > 關鍵檔案：Packages/Inkstone_OSNeutral_LibVanguard/Sources/LibVanguard/
 

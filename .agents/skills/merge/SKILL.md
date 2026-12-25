@@ -82,17 +82,15 @@ remote checks (section 6) run after the push and cannot gate it.
 
 ## 6. Remote checks (pushed SHA, post-push)
 
-All three workflows trigger on push to `main`
-(`build_darwin_SPMTestsAndPackage.yml:4-7`, `test_ubuntu_LibVanguard.yml:4-7`,
-`test_winnt_LibVanguard.yml:4-7` in `.github/workflows/`). Wait for the runs
-on the pushed SHA (`gh run list --branch main`) until complete:
+All active workflows trigger on push to `main`
+(`build_darwin_SPMTestsAndPackage.yml:4-7`, `test_ubuntu_LibVanguard.yml:4-7`
+in `.github/workflows/`). Wait for the runs on the pushed SHA
+(`gh run list --branch main`) until complete:
 
 - macOS `test-macOS-SPMTestsAndPackage`: `make pkg` (`Makefile:198-200`;
   workflow `:47-50`), then `swift test` per package with tests (`:58-81`).
 - Linux `test-linux-LibVanguard`: LibVanguard `swift test`, Swift 6.4.3
   (`:18-26`).
-- Windows `test-winnt-LibVanguard`: release build-tests then test on
-  LibVanguard, `--jobs 1` (`:39,47`).
 
 Checks failing/missing/unverifiable after the push: report plainly that the
 commits landed but checks failed. Do not rewrite `main` (force-push) to undo

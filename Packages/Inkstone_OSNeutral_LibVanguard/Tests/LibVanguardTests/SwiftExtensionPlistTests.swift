@@ -8,12 +8,12 @@ import Testing
 
 // 歸入本測試目標唯一根 suite（見 `LibVanguardTests_Root.swift`）；各 suite 自持 `TestEnvironment`（P316），故可並行。
 extension LibVanguardTestsRoot {
-  /// `NSDictionary.loadOldStylePlistDictionary(atPath:)` 之三系統一致性。
+  /// `NSDictionary.loadOldStylePlistDictionary(atPath:)` 之跨平臺一致性。
   ///
-  /// 該擴充之所以存在，是因為兩個原生入口各缺一角：`init(contentsOfFile:)` 三系統皆被列為棄用，
+  /// 該擴充之所以存在，是因為兩個原生入口各缺一角：`init(contentsOfFile:)` 兩系統皆被列為棄用，
   /// `init(contentsOf:error:)` 則只有 Darwin 才有。故以 `PropertyListSerialization` 收口——
   /// 而 `PropertyListSerialization` 對 old-style plist（`.strings`）之支援需實測，
-  /// 這正是本 suite 的職責：它在 Linux 與 WinNT 之 CI 上亦會跑，能擋住「只有 Darwin 可行」的寫法。
+  /// 這正是本 suite 的職責：它在 Linux CI 上亦會跑，能擋住「只有 Darwin 可行」的寫法。
   @Suite("SwiftExtensionPlistTests")
   struct SwiftExtensionPlistTests {
     // MARK: Internal

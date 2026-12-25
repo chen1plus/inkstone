@@ -62,7 +62,7 @@ extension TDK4AppKit {
   /// 且每次建立字型（`CTFontCreateUIFontForLanguage`）都得把它橋接成 `CFString`——那是逐格、
   /// 逐次排版各一次之橋接開銷。此型別每格只佔 2 bytes，橋接結果則按 case 快取一次。
   ///
-  /// 原始值取 Windows LCID 之常見值（與同模組之 `CandidateAppearance: Int` 同制）：
+  /// 原始值取常見之 locale ID 數值（與同模組之 `CandidateAppearance: Int` 同制）：
   /// `zh-Hans` ＝ `0x0804`、`zh-Hant` ＝ `0x0404`、`ja` ＝ `0x0411`、不指定 ＝ `0x0000`。
   /// 值域即 `delegate.localeForFontFallbacks` 之封閉集（`zh-Hans`／`zh-Hant`／`ja`／空字串）；
   /// 未知之標籤一律歸 `.none`（＝不指定語言、走系統預設回退）。

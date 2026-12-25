@@ -10,7 +10,7 @@ import SwiftExtension
 import TrieKit
 
 /// 跨平台之 ARC 暫存池：`autoreleasepool` 只存在於帶 Objective-C 執行期之平台（Darwin），
-/// Linux 與 Windows 之 Swift 找不到該符號，故於彼處直接執行。
+/// Linux 之 Swift 找不到該符號，故於彼處直接執行。
 @inline(__always)
 func withARCPool<T>(_ body: () throws -> T) rethrows -> T {
   #if canImport(ObjectiveC)

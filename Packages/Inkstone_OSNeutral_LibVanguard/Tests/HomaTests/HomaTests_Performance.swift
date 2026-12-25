@@ -65,10 +65,10 @@ extension HomaTestsRoot {
       print("// Average time per sentence: \(averageTime)s")
       print("// Total time for \(iterations) iterations: \(totalTime)s")
 
-      // 效能斷言：絕對時間預算須依執行環境調整——Windows CI 之實測約為 macOS 之
-      // 20 倍（同一提交：macOS 0.27ms、Windows 5.88ms），同一把尺會誤判。
-      #if os(Windows) || os(Linux)
-        // Windows CI 實測 5.88 ms、Linux CI 5.50 ms；macOS 本地 0.27 ms（約 20×）。
+      // 效能斷言：絕對時間預算須依執行環境調整——Linux CI 之實測約為 macOS 之
+      // 20 倍（同一提交：macOS 0.27ms、Linux 5.50ms），同一把尺會誤判。
+      #if os(Linux)
+        // Linux CI 實測 5.50 ms；macOS 本地 0.27 ms（約 20×）。
         let sentenceBudget = 0.010
       #else
         // macOS 本地實測 0.27–0.47 ms；5 ms 之舊預算於慢機或負載下過緊，放寬至 7 ms。
@@ -198,10 +198,8 @@ extension HomaTestsRoot {
       print("// Advanced benchmark - Average time: \(averageTime)s")
       print("// Advanced benchmark - Total time: \(totalTime)s for \(iterations) iterations")
 
-      // 效能斷言：同前，Windows CI 另計。
-      #if os(Windows)
-        let advancedBudget = 0.040
-      #elseif os(Linux)
+      // 效能斷言：同前，Linux CI 另計。
+      #if os(Linux)
         let advancedBudget = 0.030
       #else
         let advancedBudget = 0.020

@@ -7,8 +7,6 @@ import SwiftExtension
   import Glibc
 #elseif canImport(Darwin)
   import Darwin
-#elseif canImport(ucrt)
-  import ucrt
 #endif
 
 // MARK: - ResourceLocator
@@ -28,8 +26,8 @@ import SwiftExtension
 /// 4. 呼叫端型別所屬 bundle 之同層目錄（`swift test` 的兄弟佈局）。
 /// 5. 編譯產物（執行檔或 dylib）所在目錄、其父目錄、以及其 `Contents/Resources/`。
 ///
-/// 每個候選位置都會依序試 `<名稱>.bundle`、`<名稱>.resources`（SwiftPM 在 Linux／Windows
-/// 的產出）與不帶副檔名的 `<名稱>` 目錄三種變體；`Bundle(url:)` 落空時再直接以檔案系統查找。
+/// 每個候選位置都會依序試 `<名稱>.bundle`、`<名稱>.resources`（SwiftPM 在 Linux 的產出）
+/// 與不帶副檔名的 `<名稱>` 目錄三種變體；`Bundle(url:)` 落空時再直接以檔案系統查找。
 public enum ResourceLocator {
   // MARK: Public
 
@@ -85,7 +83,7 @@ public enum ResourceLocator {
          let url = bundle.url(forResource: name, withExtension: ext) {
         return url
       }
-      // `Bundle(url:)` 在 Linux／Windows 對 SwiftPM 的 `.resources` 目錄未必可行，
+      // `Bundle(url:)` 在 Linux 對 SwiftPM 的 `.resources` 目錄未必可行，
       // 故再直接以檔案系統在各候選位置查找一次。
       for directory in resourceBundleCandidates(named: bundleName, anchor: anchor) {
         let direct = directory.appendingPathComponent(name).appendingPathExtension(ext)
@@ -129,7 +127,7 @@ public enum ResourceLocator {
   private static let mtxResourceRoot = NSMutex<URL?>(nil)
   private static let mtxSpecifiedBundles = NSMutex([String: URL]())
 
-  /// 資源 bundle 的三種候選名稱：Apple 平台為 `.bundle`，Linux／Windows 由 SwiftPM 產出為
+  /// 資源 bundle 的三種候選名稱：Apple 平台為 `.bundle`，Linux 由 SwiftPM 產出為
   /// `.resources`，亦容許不帶副檔名的目錄（自訂佈局）。
   private static func resourceBundleCandidateNames(for name: String) -> [String] {
     ["\(name).bundle", "\(name).resources", name]
@@ -193,7 +191,7 @@ public enum ResourceLocator {
       )
       return URL(fileURLWithPath: path).deletingLastPathComponent()
     #else
-      // Linux／Windows 沒有等價且可編譯的 API；改取宿主執行檔所在目錄。
+      // Linux 沒有等價且可編譯的 API；改取宿主執行檔所在目錄。
       return Bundle.main.executableURL?.deletingLastPathComponent()
     #endif
   }

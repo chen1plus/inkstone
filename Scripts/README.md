@@ -12,7 +12,7 @@ This folder contains `inkstone-update.swift` which automates the following proje
 - Revert only `Update-Info.plist` to its parent commit state and commit the revert as `[SUPPRESSOR]`.
 
 Usage:
-```pwsh
+```sh
 # from the repo root
 chmod +x Scripts/inkstone-update.swift
 Scripts/inkstone-update.swift --path .
@@ -37,9 +37,9 @@ Requirements:
 - Git in PATH and repo is clean (or you accept the script's behavior).
 
 Makefile usage:
-```pwsh
+```sh
 # Dry run
-$env:DRY_RUN='true'; make gitrelease
+DRY_RUN=true make gitrelease
 
 # Run the script (no push to remote by default)
 make gitrelease
@@ -56,7 +56,7 @@ Chinese is a character-level derivation of that mirror, and English is hand-writ
 provenance table, the supported Markdown subset and the update workflow.
 
 Makefile usage:
-```pwsh
+```sh
 make shortcuts        # compile every locale this toolchain owns
 make shortcutsCheck   # fail when a product is out of date
 make shortcutsList    # show each locale's source candidates and product

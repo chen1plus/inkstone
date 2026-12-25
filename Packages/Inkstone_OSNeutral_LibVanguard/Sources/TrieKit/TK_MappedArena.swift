@@ -21,7 +21,7 @@ extension VanguardTrie {
   /// 檔案頁，故不計入行程之 dirty footprint（實測 20MB 之映射區僅佔 0.06MB footprint，
   /// 而同量之匿名配置則全額計入）。
   ///
-  /// 無法建立映射時（唯讀沙盒、非 POSIX 平台、磁碟已滿、暫存目錄不可寫）自動退回
+  /// 無法建立映射時（唯讀沙盒、磁碟已滿、暫存目錄不可寫）自動退回
   /// 匿名記憶體：行為與純堆積版本相同，只是不吃這項好處。呼叫端亦得**主動**要求退回
   /// 匿名（`useFileBackedMapping: false`），供偏好設定關閉 MMAP 時使用。
   final class MappedArena {
@@ -46,12 +46,10 @@ extension VanguardTrie {
     }
 
     deinit {
-      #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
-        if isFileBacked {
-          munmap(base, capacity)
-          return
-        }
-      #endif
+      if isFileBacked {
+        munmap(base, capacity)
+        return
+      }
       base.deallocate()
     }
 
@@ -89,37 +87,33 @@ extension VanguardTrie {
     /// `MAP_SHARED` 係必要條件：`MAP_PRIVATE` 之寫入會觸發 copy-on-write、
     /// 令整段變成匿名頁，反而與純堆積版無異。
     private static func makeFileBackedMapping(capacity: Int) -> UnsafeMutableRawPointer? {
-      #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
-        let directory = NSTemporaryDirectory()
-        guard !directory.isEmpty else { return nil }
-        let template = directory + "inkstone-trie-arena.XXXXXX"
-        guard let path = strdup(template) else { return nil }
-        defer { free(path) }
-        let descriptor = mkstemp(path)
-        guard descriptor >= 0 else { return nil }
-        defer { close(descriptor) }
-        guard ftruncate(descriptor, off_t(capacity)) == 0 else {
-          unlink(path)
-          return nil
-        }
-        let mapped: UnsafeMutableRawPointer? = mmap(
-          nil,
-          capacity,
-          PROT_READ | PROT_WRITE,
-          MAP_SHARED,
-          descriptor,
-          0
-        )
-        guard let mapped, mapped != MAP_FAILED else {
-          unlink(path)
-          return nil
-        }
-        // 映射已成立，檔名即無用：先解除連結，行程結束時核心自行釋放。
+      let directory = NSTemporaryDirectory()
+      guard !directory.isEmpty else { return nil }
+      let template = directory + "inkstone-trie-arena.XXXXXX"
+      guard let path = strdup(template) else { return nil }
+      defer { free(path) }
+      let descriptor = mkstemp(path)
+      guard descriptor >= 0 else { return nil }
+      defer { close(descriptor) }
+      guard ftruncate(descriptor, off_t(capacity)) == 0 else {
         unlink(path)
-        return mapped
-      #else
         return nil
-      #endif
+      }
+      let mapped: UnsafeMutableRawPointer? = mmap(
+        nil,
+        capacity,
+        PROT_READ | PROT_WRITE,
+        MAP_SHARED,
+        descriptor,
+        0
+      )
+      guard let mapped, mapped != MAP_FAILED else {
+        unlink(path)
+        return nil
+      }
+      // 映射已成立，檔名即無用：先解除連結，行程結束時核心自行釋放。
+      unlink(path)
+      return mapped
     }
   }
 }

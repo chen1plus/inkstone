@@ -162,9 +162,8 @@
   - 工作說明：
     1. 把 `ShellHelper.shell(...)`、`shellWithPath(...)`、或直接 `Process` 的 `-c` 風格呼叫，替換為 `exec(_executable, args:, path:)`（或相等的低階 `Process` 呼叫，避免 shell string parsing）。
     2. 將 `firstCommand` / `secondCommand` 之類字串分離成 `executable` 與 `args`，不要把 CLI arguments 串成 `"chewing-cli init-database -t trie \(src) \(dst)"` 的單一字串傳入 `-c`。
-    3. 在 Windows (PowerShell) 分支，盡可能以 `Process` 的 `executableURL` 跟 `arguments` 形式呼叫，或在 `PowerShell` 測試代碼中將參數單獨放到變數以避免被 shell 擴展。
-    4. 新增單元測試：模擬惡意輸入（例如 `"; rm -rf /"` 之類）以證明無法注入。
-    5. Acceptance：`swift test` 在 `Source/Data` 子模組測試套件能過，且示例 `DataBuilder` 流程能以 exec 呼叫正確產生檔案。
+    3. 新增單元測試：模擬惡意輸入（例如 `"; rm -rf /"` 之類）以證明無法注入。
+    4. Acceptance：`swift test` 在 `Source/Data` 子模組測試套件能過，且示例 `DataBuilder` 流程能以 exec 呼叫正確產生檔案。
 
 - [x] ShellHelper API 安全性加強（重要）
 
@@ -180,8 +179,8 @@
   - 檔案/區域：`DataBuilder_ChewingRust.swift`、`DataBuilder_ChewingCBased.swift`、`DataBuilder_Protocol.swift`、`DataBuilder_...`。
   - 工作說明：
     1. 驗證 `PATH` 與 `PATH` 更新機制（例如使用 `Process` 的 `environment`），避免在 `-c` 下的 `which`/`env` 查找造成注入或路徑覆寫。
-    2. 在 Windows branch 與 non-windows 上皆使用 `exec` 形式啟動可執行檔，並以 path/args 的方式處理。
-    3. Acceptance：在 Linux/macOS/Windows 上都能成功執行，且無 `-c` 字串拼接或被 shell 解釋的情況。
+    2. 在 macOS 與 Linux 上皆使用 `exec` 形式啟動可執行檔，並以 path/args 的方式處理。
+    3. Acceptance：在 Linux/macOS 上都能成功執行，且無 `-c` 字串拼接或被 shell 解釋的情況。
 
 - [x] sqlite / prepared statements in DataBuilder components（高）
 

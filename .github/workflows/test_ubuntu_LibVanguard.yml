@@ -16,7 +16,7 @@ jobs:
       - uses: SwiftyLab/setup-swift@latest
         with:
           # Swift 6.4+ is required, cf. P216 §13.6.
-          # Pin 6.4.3-RELEASE explicitly (Windows uses the same pin).
+          # Pin 6.4.3-RELEASE explicitly.
           swift-version: "6.4.3"
       - uses: actions/checkout@v1
       - name: Clean

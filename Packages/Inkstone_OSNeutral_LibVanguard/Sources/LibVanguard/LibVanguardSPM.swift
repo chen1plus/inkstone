@@ -17,6 +17,4 @@
   @_exported import Glibc
 #elseif canImport(Darwin)
   @_exported import Darwin
-#elseif canImport(ucrt)
-  @_exported import ucrt
 #endif
