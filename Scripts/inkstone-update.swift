@@ -173,7 +173,8 @@ let swiftExtraFlags =
 func performDictionaryUpdate() {
   // 尋找目前的 version
   let escapedURL = NSRegularExpression.escapedPattern(for: vanguardURL)
-  let pattern = #"\.package\(url:\s*"\#(escapedURL)",\s*exact:\s*"([^"]+)"\),"#
+  // 結尾逗號設為可選：manifest 的依賴陣列不一定採用 trailing comma。
+  let pattern = #"\.package\(url:\s*"\#(escapedURL)",\s*exact:\s*"([^"]+)"\s*,?\s*\)"#
 
   guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else {
     print("Error: Invalid regex pattern")
