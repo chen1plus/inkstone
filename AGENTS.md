@@ -94,6 +94,11 @@ Reference `Documents/algorithm.md` for the deep algorithm write-up (zh-Hant).
   in Japanese, English, or Simplified Chinese. Exceptions: the owner's words quoted verbatim,
   i18n strings and terminology tables, and code/paths/API names. Replies to the owner are
   zh-Hant-TW too; the language they write in is not a cue to switch.
+- **The English for 「零聲母」 is `null onset` (attributive `null-onset`); the identifier and the JSON
+  key remain `nullOnset`.** The literal-zero renderings (zero onset · zero-onset · zero initials · zeroInitial) <!-- terminology-guard: allow -->
+  are banned by the maintainer (P414). The pre-commit hook (`vChewing-DevLogs/Tools/check_integrity.py`)
+  rejects any commit that carries one; a line that must quote one for the rule's own sake ends
+  with `terminology-guard: allow`.
 - **Reviews**: Highlight functional impact, state machine ramifications, and test coverage. Mention regression risk if tests are missing.
 - **Devlogs entry point**: `vChewing-DevLogs/KnowledgeMemo4LLM.md` is an *index* now — when it is reachable, read it together with `KnowledgeMemo_SubArticles/00-RuleIndex.md`, then read in full the sub-articles the index routes your task to. Reading the index alone is not enough.
 - **Dependencies**: Prefer SwiftPM-targeted adjustments. When external patches are unavoidable, document rationale in code comments and PR description.
