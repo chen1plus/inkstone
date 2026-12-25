@@ -85,27 +85,6 @@
           }
         }
 
-        // MARK: (header: Text("Quick Setup:"))
-
-        Section {
-          HStack {
-            Button("i18n:Settings.OpenConfigAssistant.ButtonTitle".i18n) {
-              // 判準於按下之當下求值（見 AssistantLauncher 之註解）。
-              activeAlert = .openConfigAssistant(bundled: AssistantLauncher.hasBundledAssistant)
-            }
-            Spacer()
-          }
-          HStack {
-            Button("i18n:Settings.ImportConfigFromClipboard.ButtonTitle".i18n) {
-              activeAlert = .clipboardImport(
-                preparation: PrefsExchange.prepare(
-                  fromClipboardString: NSPasteboard.general.string(forType: .string)
-                )
-              )
-            }
-            Spacer()
-          }
-        }
       }.formStyled()
         .frame(
           minWidth: CtlSettingsUI.formWidth,
@@ -130,10 +109,6 @@
 
     private enum ActiveAlert {
       case fartWarning
-      case clipboardImport(preparation: PrefsExchange.Preparation)
-      case clipboardImportSucceeded
-      /// 兩態共用一 case：`bundled` 決定文案與按鈕之組數。
-      case openConfigAssistant(bundled: Bool)
     }
 
     @State
@@ -149,12 +124,6 @@
     private var activeAlertTitle: String {
       switch activeAlert {
       case .fartWarning: return "i18n:Common.Warning".i18n
-      case let .clipboardImport(preparation): return preparation.alertTitle
-      case .clipboardImportSucceeded: return "i18n:Settings.ImportConfigFromClipboard.Succeeded.AlertTitle".i18n
-      case let .openConfigAssistant(bundled):
-        return bundled
-          ? "i18n:Settings.OpenConfigAssistant.Choose.AlertTitle".i18n
-          : "i18n:Settings.OpenConfigAssistant.Unbundled.AlertTitle".i18n
       case .none: return ""
       }
     }
@@ -163,16 +132,6 @@
       switch activeAlert {
       case .fartWarning:
         return Text("i18n:UserDef.kShouldNotFartInLieuOfBeep.description".i18n)
-      case let .clipboardImport(preparation):
-        return Text(preparation.alertMessage)
-      case .clipboardImportSucceeded:
-        return Text("i18n:Settings.ImportConfigFromClipboard.Succeeded.AlertMessage".i18n)
-      case let .openConfigAssistant(bundled):
-        return Text(
-          bundled
-            ? "i18n:Settings.OpenConfigAssistant.Choose.AlertMessage".i18n
-            : "i18n:Settings.OpenConfigAssistant.Unbundled.AlertMessage".i18n
-        )
       case .none:
         return Text(verbatim: "")
       }
@@ -189,32 +148,6 @@
         Button("i18n:Common.LeaveItChecked".i18n, role: .cancel) {
           PrefMgr.shared.shouldNotFartInLieuOfBeep = true
           IMEApp.buzz()
-        }
-      case let .clipboardImport(preparation):
-        if case let .confirmApplying(_, payload, _, _) = preparation {
-          Button("i18n:Settings.ImportConfigFromClipboard.Confirm.ButtonApply".i18n) {
-            PrefsExchange.applyPayload(payload)
-            activeAlert = .clipboardImportSucceeded
-          }
-          // 取消即完全不寫入：載荷之套用一概留待上方之「套用」鈕。
-          Button("i18n:Common.Cancel".i18n, role: .cancel) {}
-        } else {
-          Button("i18n:Common.OK".i18n) {}
-        }
-      case .clipboardImportSucceeded:
-        Button("i18n:Common.OK".i18n) {}
-      case let .openConfigAssistant(bundled):
-        if bundled {
-          Button("i18n:Settings.OpenConfigAssistant.Choose.ButtonBundled".i18n) {
-            AssistantLauncher.openBundled()
-          }
-          Button("i18n:Settings.OpenConfigAssistant.Choose.ButtonOnline".i18n) {
-            AssistantLauncher.openOnline()
-          }
-        } else {
-          Button("i18n:Settings.OpenConfigAssistant.Unbundled.ButtonOnline".i18n) {
-            AssistantLauncher.openOnline()
-          }
         }
       case .none:
         EmptyView()

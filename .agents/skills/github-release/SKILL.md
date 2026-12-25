@@ -53,8 +53,7 @@ Scripts/inkstone-update.swift --path . --target-version <version>
 
 `make gitrelease` = default patch bump. The script runs
 `BuildVersionSpecifier.swift` (`Inkstone.xcodeproj/project.pbxproj`,
-`Update-Info.plist`, `Release-Version.plist`,
-`ValueAdd/WebConfigAssistant/version.txt`), commits `[VersionUp] <version> GM
+`Update-Info.plist`, `Release-Version.plist`), commits `[VersionUp] <version> GM
 Build <build>.`, tags it `v<version>`, then commits `[SUPPRESSOR]` reverting
 `Update-Info.plist`. It never pushes; keep any `DictionaryData - <date>`
 commit it makes.

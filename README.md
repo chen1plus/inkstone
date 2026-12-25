@@ -32,8 +32,6 @@
 
 建置用系統需求：要求 Xcode 27+、Swift 6.4 以上。
 
-- **（選用）建置配置助手**：`ValueAdd/WebConfigAssistant/` 是墨硯的配置助手（互動式設定向導）；其外部相依**只有一樣：`tsc`（TypeScript 7 之原生執行檔）**——**不需 node、亦不需 npm**（npm 版之 `tsc` 是 `#!/usr/bin/env node` 之啟動器，`make check-tsc` 會擋下它）。取得管道有三條，逐字步驟見[助手之說明 §三.1](ValueAdd/WebConfigAssistant/README.md)。**未裝 `tsc` 亦不影響輸入法本體之建置**——只是不會把助手收錄進 `Inkstone.app`。
-
 編譯出的成品對應系統需求：
 
 - 至少 macOS 12 Monterey。
@@ -75,14 +73,3 @@
 
 如果安裝若干次後，發現程式修改的結果並沒有出現、或甚至輸入法已無法再選用的話，請重新登入系統。
 
-### 配置助手（Configuration Assistant）
-
-`ValueAdd/WebConfigAssistant/` 是墨硯的配置助手：以 TypeScript 寫成，編譯後成為**單檔自足**的 `assistant.html`——一份在瀏覽器內運作的互動式設定向導，用來產生可匯入墨硯的「配置包」。該目錄自有[一份說明](ValueAdd/WebConfigAssistant/README.md)，此處只講它與本倉建置流程之關係。
-
-**它不是墨硯本體的建置相依**：不編它，`make debug`／`make release`／`make pkg` 一概照常。兩者之關係是：
-
-- **偵測到 `tsc` 時**：上述各目標（以及 Xcode 專案）會順帶編譯助手，並把它收錄進 `Inkstone.app/Contents/Resources/assistant/assistant.html`。
-- **未偵測到 `tsc` 時**：只印一則警告，**不中斷輸入法之建置**，該資源亦不收錄。故若您發現 app 內沒有配置助手，請先確認 `tsc` 是否在 `PATH` 內。
-- **單獨建置助手**：`cd ValueAdd/WebConfigAssistant && make bundle` ⇒ `dist/assistant.html`；`make audit` 為提交前之總檢，`make serve` 可本機預覽。
-
-**dev env 只需一樣：`tsc`（TypeScript 7 之原生執行檔）；不需 node、亦不需 npm**——助手之建置鏈自 Phase 246 起改以 macOS 內建之 JXA（`osascript -l JavaScript`）為 JS 宿主。**npm 版之 `tsc` 不可用**：它是 `#!/usr/bin/env node` 之啟動器，一經使用即等於仍依賴 node；`make check-tsc` 以「執行檔是否以 `#!` 起頭」判別並擋下之。原生 `tsc` 之取得有四條管道（Homebrew 之 `typescript` formula、npm registry 之平台套件、GitHub Releases、NuGet），見[助手之說明 §三.1](ValueAdd/WebConfigAssistant/README.md)。

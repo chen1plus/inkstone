@@ -79,25 +79,6 @@ extension SettingsPanesCocoa {
             prefUITab: .tabGeneral
           )
         }?.boxed()
-        NSStackView.buildSection(width: contentWidth) {
-          NSStackView.build(.horizontal) {
-            AKButton(
-              "i18n:Settings.OpenConfigAssistant.ButtonTitle".i18n,
-              target: self,
-              action: #selector(beginOpenConfigAssistant(_:))
-            )
-            NSView()
-          }
-          NSStackView.build(.horizontal) {
-            AKButton(
-              "i18n:Settings.ImportConfigFromClipboard.ButtonTitle".i18n,
-              target: self,
-              action: #selector(beginClipboardImport(_:))
-            )
-            NSView()
-          }
-        }?.boxed()
-        NSView().makeSimpleConstraint(.height, relation: .equal, value: NSFont.systemFontSize)
       }
     }
 
@@ -122,67 +103,6 @@ extension SettingsPanesCocoa {
       btnLangSelector.action = #selector(updateUiLanguageAction(_:))
       btnLangSelector.target = self
       btnLangSelector.font = NSFont.systemFont(ofSize: 12)
-    }
-
-    /// 兩態分派：當前輸入法之 main bundle 內是否同捆 `assistant.html`（見 `AssistantLauncher`）。
-    /// 判準於按下之當下求值，不得於面板載入時快取。
-    @IBAction
-    func beginOpenConfigAssistant(_ sender: NSButton) {
-      asyncOnMain {
-        let window = CtlSettingsCocoa.shared?.window
-        let alert = NSAlert()
-        if AssistantLauncher.hasBundledAssistant {
-          alert.messageText = "i18n:Settings.OpenConfigAssistant.Choose.AlertTitle".i18n
-          alert.informativeText = "i18n:Settings.OpenConfigAssistant.Choose.AlertMessage".i18n
-          alert.addButton(withTitle: "i18n:Settings.OpenConfigAssistant.Choose.ButtonBundled".i18n)
-          alert.addButton(withTitle: "i18n:Settings.OpenConfigAssistant.Choose.ButtonOnline".i18n)
-          alert.beginSheetModal(at: window) { response in
-            switch response {
-            case .alertFirstButtonReturn: AssistantLauncher.openBundled()
-            case .alertSecondButtonReturn: AssistantLauncher.openOnline()
-            default: break
-            }
-          }
-        } else {
-          alert.messageText = "i18n:Settings.OpenConfigAssistant.Unbundled.AlertTitle".i18n
-          alert.informativeText = "i18n:Settings.OpenConfigAssistant.Unbundled.AlertMessage".i18n
-          alert.addButton(withTitle: "i18n:Settings.OpenConfigAssistant.Unbundled.ButtonOnline".i18n)
-          alert.beginSheetModal(at: window) { response in
-            guard response == .alertFirstButtonReturn else { return }
-            AssistantLauncher.openOnline()
-          }
-        }
-      }
-    }
-
-    @IBAction
-    func beginClipboardImport(_ sender: NSButton) {
-      asyncOnMain {
-        let window = CtlSettingsCocoa.shared?.window
-        let preparation = PrefsExchange.prepare(
-          fromClipboardString: NSPasteboard.general.string(forType: .string)
-        )
-        let alert = NSAlert()
-        alert.messageText = preparation.alertTitle
-        alert.informativeText = preparation.alertMessage
-        switch preparation {
-        case let .confirmApplying(_, payload, _, _):
-          alert.addButton(withTitle: "i18n:Settings.ImportConfigFromClipboard.Confirm.ButtonApply".i18n)
-          alert.addButton(withTitle: "i18n:Common.Cancel".i18n)
-          alert.beginSheetModal(at: window) { response in
-            // 取消即完全不寫入：載荷之套用一概留待「套用」鈕。
-            guard response == .alertFirstButtonReturn else { return }
-            PrefsExchange.applyPayload(payload)
-            window.callAlert(
-              title: "i18n:Settings.ImportConfigFromClipboard.Succeeded.AlertTitle".i18n,
-              text: "i18n:Settings.ImportConfigFromClipboard.Succeeded.AlertMessage".i18n
-            )
-          }
-        default:
-          alert.addButton(withTitle: "i18n:Common.OK".i18n)
-          alert.beginSheetModal(at: window)
-        }
-      }
     }
 
     @IBAction

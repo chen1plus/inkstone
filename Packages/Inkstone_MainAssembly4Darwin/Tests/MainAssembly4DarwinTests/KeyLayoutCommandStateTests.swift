@@ -12,7 +12,7 @@ import Testing
 /// ② 凡 modifier 規格**要求** Command 的條目，其目標 `keyMap` 的字母鍵輸出必須是 ASCII
 /// （不得是注音）。
 ///
-/// fixture 以 `#filePath` 錨定工作區根，故無須改動任何 manifest（同 `AssistantContractTests` 之例）。
+/// fixture 以 `#filePath` 錨定工作區根，故無須改動任何 manifest。
 @Suite(.serialized)
 final class KeyLayoutCommandStateTests {
   // MARK: Internal
