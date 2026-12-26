@@ -18,7 +18,7 @@ let package = Package(
     .macOS(.v12)
   ],
   dependencies: [
-    .package(url: "https://gitee.com/vChewing/vChewing-VanguardLexicon.git", exact: "5.2.3")
+    .package(url: "https://gitee.com/vChewing/vChewing-VanguardLexicon.git", exact: "5.2.4")
   ],
   targets: [
     .target(
