@@ -99,6 +99,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
           && handler.effectiveSpaceKeyBehaviorAgainstICB == 0
           && !handler.mixedAlnumBufferIsTonelessReading
       )
+      || isUnambiguousEnglishWordOnSpace
     if input.isSpace, commitsWholeMixedBufferOnSpace {
       guard !handler.isConsideredEmptyForNow else { return nil }
       // ★ 遞交內容取「已組字之中文 ＋ 整段原文 ＋ 半形空白字元」，其中之原文須**先取出再清空緩衝**
@@ -219,10 +220,11 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
         let ucCount = buffer.unicodeScalars.filter { "A" ... "Z" ~= $0 }.count
         return hasLower && ucCount >= 2
       }()
-      // 當 buffer 較長（>= 5 字元）時，即使 shouldPreferASCIIWordOnSpace 為 true
-      // 也嘗試 auto-split，以支援 hello你好 等長 ASCII prefix 的混輸情境。
+      // 即使 shouldPreferASCIIWordOnSpace 為 true，下列情形仍嘗試 auto-split，
+      // 以支援 hello你好／ai＋注音 等 ASCII prefix 的混輸情境。
+      // （長度 ≥ 5 不再無條件放行 auto-split：它會把「意圖明確的英文單字」
+      // 如 handsome／apple／hello 誤拆為 ASCII 前綴＋尾鍵讀音，見 IH-MixedAlnum-082。）
       if !shouldPreferASCIIWordOnSpace || twoCharPrefixIsPhonetic
-        || handler.mixedAlphanumericalBuffer.count >= 5
         || bufferHasMultipleUppercaseAndLowercase {
         // 先嘗試無 word-like 限制的 auto-split（fallback），以正確保留常見雙字母前綴（如 ai）。
         // 若 fallback 失敗，再嘗試 word-like 限制，以支援 hello你好 類型混輸。
@@ -926,6 +928,21 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
 
   private func isWordLikeASCIIPrefix(_ text: String) -> Bool {
     text.range(of: "^[A-Za-z]{3,}[A-Za-z0-9]*$", options: .regularExpression) != nil
+  }
+
+  /// 混打緩衝是否為「意圖明確的英文單字」，按下空白鍵時應整段確認而非送入 auto-split。
+  ///
+  /// 形態上須為一般英文詞形（全小寫或僅首字母大寫，長度 ≥ 5），且由系統英文拼字檢查
+  /// 確認為英文單字；同時既有槽序檢定須已判定其不是注音讀音。英文拼字檢查不認識的
+  /// 字母串（如 `aial`、`elloq`、`hellosu`、`macOSq`）不受影響，仍走既有 auto-split。
+  /// camelCase 前綴（`cOS`）不加此逃生口，故 `cOSmo` 這類 ASCII 前綴＋注音後綴仍可拆分。
+  private var isUnambiguousEnglishWordOnSpace: Bool {
+    let buffer = handler.mixedAlphanumericalBuffer
+    guard buffer.count >= 5,
+          buffer.range(of: "^[A-Z]?[a-z]+$", options: .regularExpression) != nil
+    else { return false }
+    guard shouldPreferASCIIWordPath(fullInput: buffer) else { return false }
+    return MixedAlnumEnglishWordChecker.isEnglishWord(buffer)
   }
 
   /// 判斷純英文字母之輸入是否應改走 ASCII 路徑（而非被注音吸收）。

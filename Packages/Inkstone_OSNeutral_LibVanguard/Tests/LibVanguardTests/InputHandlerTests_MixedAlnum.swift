@@ -2239,10 +2239,13 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.composer.isEmpty)
   }
 
-  /// 對照組：偏好維持預設「呼出選字窗」（1）或「輪替候選字」（2）時，混打空白鍵行為**不動**
-  /// ——同一組字仍走 auto-split（遞交 ASCII 前綴、尾鍵成讀音）。
-  @Test("IH-MixedAlnum-058 Mixed Space keeps status quo under default and revolve preferences", arguments: [1, 2])
-  func test_IH_MixedAlnum_058_MixedSpaceKeepsStatusQuoUnderDefaultAndRevolvePreferences(_ behavior: Int) throws {
+  /// 偏好維持預設「呼出選字窗」（1）或「輪替候選字」（2）時，意圖明確的英文單字
+  /// （`apple`）按空白鍵仍應整段確認：一次遞交原文 ＋ 半形空白，不得走 auto-split
+  /// 而被拆成 ASCII 前綴 ＋ 尾鍵讀音。
+  ///
+  /// 修正前此處為對照組（鎖住舊病灶）：預設偏好下 `apple ` 得到 `appl` ＋ ㄍ（＝`e`）。
+  @Test("IH-MixedAlnum-058 Mixed Space commits English word under default and revolve preferences", arguments: [1, 2])
+  func test_IH_MixedAlnum_058_MixedSpaceCommitsEnglishWordUnderDefaultAndRevolvePreferences(_ behavior: Int) throws {
     let (testHandler, testSession) = try prepareMixedModeHandler()
     testHandler.prefs.spaceKeyBehaviorAgainstICB = behavior
     injectSingleKeySuffixReadings(testHandler)
@@ -2257,14 +2260,15 @@ extension LibVanguardTestsRoot.InputHandlerTests {
 
     #expect(testHandler.triageInput(event: KBEvent.KeyEventData.spaceEvent.asEvent))
     #expect(
-      testSession.recentCommissions == ["appl"],
-      "偏好 \(behavior) 下 `apple` ＋ 空白應維持現狀（auto-split），實際得到 \(testSession.recentCommissions)"
+      testSession.recentCommissions == ["apple "],
+      "偏好 \(behavior) 下 `apple` ＋ 空白應整段遞交原文＋半形空白，實際得到 \(testSession.recentCommissions)"
     )
-    #expect(!testHandler.assembler.isEmpty, "偏好 \(behavior) 下尾鍵仍應成讀音、留在組字器內")
     #expect(
-      testHandler.assembler.actualKeys == ["ㄍ"],
-      "尾鍵 `e`（大千＝ㄍ）應留在組字器內，實際得到 \(testHandler.assembler.actualKeys)"
+      testHandler.assembler.isEmpty,
+      "英文單字不得留下任何讀音，實際得到 \(testHandler.assembler.actualKeys)"
     )
+    #expect(testHandler.composer.isEmpty)
+    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
   }
 
   /// Shift+Space 於預設偏好下仍為「整段緩衝加半形空白字元」，不受本 phase 影響。
@@ -2979,6 +2983,38 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
     #expect(testSession.recentCommissions.isEmpty)
     #expect(testHandler.generateStateOfInputting().displayedText == "＠")
+  }
+
+  /// 意圖明確的英文單字＋空白鍵：整段緩衝應自待選框確認遞交為原文＋半形空白，
+  /// 不得被 auto-split 拆成 ASCII 前綴＋注音後綴（例：`handsome ` 變成 `handsomㄍ`）。
+  ///
+  /// 判準為一般英文字詞的大小寫形態（全小寫或僅首字母大寫、長度 ≥ 5）、系統英文拼字
+  /// 檢查確認為英文單字，且既有槽序檢定確認其不可能是一個依注音槽序鍵入的讀音。
+  /// 含數字標點的混輸（`This5j;`）、拼字檢查不認識的字母串（`hellosu`）與 camelCase
+  /// 前綴＋注音後綴（`cOSq`）仍走既有 auto-split，見 IH-MixedAlnum-010／033。
+  @Test(
+    "IH-MixedAlnum-082 Mixed Space commits unambiguous English word whole",
+    arguments: ["handsome", "Handsome", "apple", "Apple", "hello", "Hello", "personal", "Personal", "school", "School"]
+  )
+  func test_IH_MixedAlnum_082_MixedSpaceCommitsUnambiguousEnglishWordWhole(_ word: String) throws {
+    let (testHandler, testSession) = try prepareMixedModeHandler()
+    injectSingleKeySuffixReadings(testHandler)
+    defer {
+      testHandler.currentLM.clearTemporaryData(isFiltering: false)
+      testHandler.clear()
+    }
+
+    typeSentence(word)
+    #expect(testHandler.mixedAlphanumericalBuffer == word)
+
+    #expect(testHandler.triageInput(event: KBEvent.KeyEventData.spaceEvent.asEvent))
+    #expect(
+      testSession.recentCommissions == [word + " "],
+      "`\(word) ` 應整段遞交原文＋半形空白，實際得到 \(testSession.recentCommissions)"
+    )
+    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
+    #expect(testHandler.assembler.isEmpty, "不得殘留任何讀音，實際得到 \(testHandler.assembler.actualKeys)")
+    #expect(testHandler.composer.isEmpty)
   }
 
   // MARK: - Test harness
