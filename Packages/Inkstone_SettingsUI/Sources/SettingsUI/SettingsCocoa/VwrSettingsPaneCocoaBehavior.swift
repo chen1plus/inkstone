@@ -27,12 +27,10 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )
-          if #available(macOS 12, *) {
-            UserDef.kShowNotificationsWhenTogglingCapsLock.renderCocoa(
-              fixWidth: contentWidth,
-              prefUITab: .tabBehavior
-            )
-          }
+          UserDef.kShowNotificationsWhenTogglingCapsLock.renderCocoa(
+            fixWidth: contentWidth,
+            prefUITab: .tabBehavior
+          )
           UserDef.kShowNotificationsWhenTogglingShift.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior

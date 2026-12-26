@@ -263,7 +263,7 @@ extension TDK4AppKit {
         .paragraphStyle: Self.sharedParagraphStyle,
         .foregroundColor: fontColorCandidate,
       ]
-      if #available(macOS 12, *), let languageTag = locale.languageTag {
+      if let languageTag = locale.languageTag {
         attrCandidate[.languageIdentifier] = languageTag as AnyObject
       }
       let delta: String = (isMatrix && displayedText.count < 2) ? "  　" : ""

@@ -6,9 +6,6 @@ import IMKSwift
 extension PrefMgr {
   public func fixOddPreferences() {
     fixOddPreferencesCore()
-    if #unavailable(macOS 12) {
-      showNotificationsWhenTogglingCapsLock = false
-    }
 
     if appleLanguages.isEmpty {
       OSUtils.defaultsStore.removeObject(forKey: UserDef.kAppleLanguages.rawValue)

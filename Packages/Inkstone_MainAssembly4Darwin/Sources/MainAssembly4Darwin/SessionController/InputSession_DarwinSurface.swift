@@ -187,15 +187,8 @@ extension SessionProtocol {
     defer { isASCIIMode = false }
     let nowMode = IMEApp.currentInputMode
     guard nowMode != .imeModeNULL else { return }
-    modeCheck: for neta in TISInputSource.allRegisteredInstancesOfThisInputMethod {
+    for neta in TISInputSource.allRegisteredInstancesOfThisInputMethod {
       guard !neta.isActivated else { continue }
-      osCheck: if #unavailable(macOS 12) {
-        neta.activate()
-        if !neta.isActivated {
-          break osCheck
-        }
-        break modeCheck
-      }
       let alert = (self as? InputSession)?.sharedAlertForInputModeToggling ?? NSAlert()
       let result = alert.runModal()
       NSApp.popup()
