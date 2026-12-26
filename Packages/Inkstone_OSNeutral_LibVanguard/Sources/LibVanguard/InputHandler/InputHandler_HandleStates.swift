@@ -11,20 +11,9 @@ import Foundation
 extension InputHandlerProtocol {
   // MARK: - 構築狀態（State Building）
 
-  /// 狂拼模式（Furious Typing Mode）的前方即時預覽。
-  ///
-  /// 當注拼槽內留有尚未完成拼寫的拼音時，以組字器的副本（copilot）試算「把暫存拼音當作
-  /// 前方讀音」之後的組句結果，並取出前方對應的文字作為即時預覽。
-  /// 僅在狂拼模式啟用、且游標位於組字區最前端時生效；回傳 nil 表示維持拼音原文顯示。
-  /// - Remark: 該屬性為無狀態的暫態試算，不對原組字器造成任何變更。
-  var furiousTypingPreviewedReading: String? {
-    furiousFrontContext?.preview
-  }
-
   /// 狂打模式（狂拼／狂注）的前方上下文：閘門判定＋讀音桶生成＋copilot 前方預覽試算。
   ///
-  /// 即時預覽（`furiousTypingPreviewedReading`）與前方候選清單
-  /// （`furiousTypingFrontCandidates`）共用同一份閘門與讀音桶，確保兩者行為一致。
+  /// 組字顯示、即時預覽與前方候選清單皆取自本結果，共用同一份閘門與讀音桶，確保行為一致。
   /// **讀音桶之來源依注拼槽之鍵盤家族分流**：拼音側由字母流反推可能之注音音節、
   /// 再展開聲調；注音側之未完成音節本身即讀音——惟該音節若僅為**合法前綴**（單聲母等），
   /// 則先以音節索引補全為完整讀音再展開聲調（與拼音側同構；見下）。
@@ -114,16 +103,6 @@ extension InputHandlerProtocol {
       bucket, tailText, crossingPair, mainValues, tailReading,
       copilot.assembledSentence, copilot.length
     )
-  }
-
-  /// 狂拼模式的前方候選清單：置頂為 copilot 預覽猜測值，其餘取自語言模組對讀音桶的查詢。
-  ///
-  /// 閘門與 `furiousFrontContext` 一致；狂拼停用或預覽無法成立時回傳 nil。
-  var furiousTypingFrontCandidates: [CandidateInState]? {
-    guard let furiousContext = furiousFrontContext else { return nil }
-    let candidates = buildFuriousFrontCandidates(from: furiousContext)
-    guard !candidates.isEmpty else { return nil }
-    return candidates
   }
 
   /// 注音狂打之簡拼 cells（α 之**注音對位**）：逐位置之注音前綴，供整詞簡拼查詢。
@@ -752,7 +731,7 @@ extension InputHandlerProtocol {
     }
     let reading: String = (noReading || hasPendingMixedAlnumBuffer)
       ? ""
-      : (furiousTypingPreviewedReading ?? readingForDisplay)
+      : readingForDisplay
     guard !reading.isEmpty else { return displayedText }
     let cursor = max(min(convertCursorForDisplay(assembler.cursor), displayedText.count), 0)
     let insertionIndex = displayedText.index(displayedText.startIndex, offsetBy: cursor)
@@ -1880,12 +1859,7 @@ extension InputHandlerProtocol {
     guard session.state.type == .ofEmpty, input.isMainAreaNumKey else { return false }
     guard input.isOptionHeld, !input.isHoldingAny([.command, .control]) else { return false }
     guard let strRAW = input.mainAreaNumKeyChar else { return false }
-    let newString: String = {
-      if input.isShiftHeld {
-        return strRAW.applyingTransformFW2HW(reverse: !prefs.halfWidthPunctuationEnabled)
-      }
-      return strRAW.applyingTransformFW2HW(reverse: false)
-    }()
+    let newString = strRAW.applyingTransformFW2HW(reverse: input.isShiftHeld)
     session.switchState(State.ofCommitting(textToCommit: newString))
     return true
   }

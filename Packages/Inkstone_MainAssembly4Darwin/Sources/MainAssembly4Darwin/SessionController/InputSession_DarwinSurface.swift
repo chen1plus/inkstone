@@ -144,8 +144,6 @@ extension InputSession {
 
   public func setDelegate(_ newDelegate: Any?) { inputController?.setDelegate(newDelegate) }
 
-  public func server() -> IMKServer { inputController!.server() }
-
   /// 共用的 NSAlert 副本、用於在輸入法切換失敗時提示使用者修改系統偏好設定。
   public var sharedAlertForInputModeToggling: NSAlert {
     let alert = NSAlert()

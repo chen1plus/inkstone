@@ -65,9 +65,8 @@ extension InputHandlerProtocol {
     case .romanNumerals:
       strCodePointBuffer.removeAll()
     }
-    var updatedState = generateStateOfInputting(sansReading: true)
     session.switchState(State.ofCommitting(textToCommit: committableDisplayText(sansReading: true)))
-    updatedState = generateStateOfInputting(guarded: true)
+    var updatedState = generateStateOfInputting(guarded: true)
     updatedState.tooltipDuration = 0
     updatedState.tooltip = newMethod.getTooltip(
       vertical: session.isVerticalTyping,

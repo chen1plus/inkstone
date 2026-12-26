@@ -1691,7 +1691,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       typeSentence("su3su3")
       typeSentence("su")
       let mainText = testHandler.assembler.assembledSentence.values.joined()
-      let speculation = testHandler.furiousTypingPreviewedReading ?? ""
+      let speculation = testHandler.furiousFrontContext?.preview ?? ""
       // 前提：待確認讀音在場、投機預覽確有其值（否則本測試目標無從判別其去留）。
       #expect(
         testHandler.mixedAlphanumericalBuffer == "su",
