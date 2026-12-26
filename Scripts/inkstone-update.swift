@@ -314,113 +314,44 @@ let tagOut = Shell.runExec(
 let highestTag = tagOut.output.split(separator: "\n").first.map(String.init) ?? ""
 print("Highest tag: \(highestTag)")
 
-// --- 新增: 從 Xcode 專案讀取目前的 MARKETING_VERSION 與 CURRENT_PROJECT_VERSION
-func locatePbxproj(at repo: String) -> String? {
-  let fm = FileManager.default
-  let preferred = repo + "/Inkstone.xcodeproj/project.pbxproj"
-  if fm.fileExists(atPath: preferred) {
-    return preferred
-  }
-  guard let files = try? fm.contentsOfDirectory(atPath: repo) else {
-    return nil
-  }
-  return files
-    .filter { $0.hasSuffix(".xcodeproj") }
-    .sorted()
-    .map { repo + "/" + $0 + "/project.pbxproj" }
-    .first(where: { fm.fileExists(atPath: $0) })
+// --- 從 Release-Version.plist（版本單一事實來源）讀取目前版號與 build number。
+let versionPlistRelPath = "Release-Version.plist"
+
+func readVersionPlist(at repo: String) -> (version: String, build: String)? {
+  let path = repo + "/" + versionPlistRelPath
+  guard let plist = NSDictionary(contentsOfFile: path),
+        let version = plist["CFBundleShortVersionString"] as? String,
+        let build = plist["CFBundleVersion"] as? String,
+        !version.isEmpty,
+        !build.isEmpty
+  else { return nil }
+  return (version, build)
 }
 
-func parsePbxProjectVersionAndBuild(_ pbxPath: String) -> (String, String)? {
-  var content = ""
-  do { content = try String(contentsOfFile: pbxPath, encoding: .utf8) } catch {
-    return nil
-  }
-  // 尋找 MARKETING_VERSION 與 CURRENT_PROJECT_VERSION
-  let marketingRegex = try? NSRegularExpression(
-    pattern: "MARKETING_VERSION = ([0-9]+\\.[0-9]+\\.[0-9]+);",
-    options: []
-  )
-  let buildRegex = try? NSRegularExpression(
-    pattern: "CURRENT_PROJECT_VERSION = ([0-9]+);",
-    options: []
-  )
-  guard let mrx = marketingRegex,
-        let marketingMatch = mrx.firstMatch(
-          in: content,
-          options: [],
-          range: NSRange(content.startIndex..., in: content)
-        ),
-        let marketRange = Range(marketingMatch.range(at: 1), in: content),
-        let brx = buildRegex,
-        let buildMatch = brx.firstMatch(
-          in: content,
-          options: [],
-          range: NSRange(content.startIndex..., in: content)
-        ),
-        let buildRange = Range(buildMatch.range(at: 1), in: content)
-  else {
-    return nil
-  }
-  return (String(content[marketRange]), String(content[buildRange]))
-}
-
-/// 檢查版本資訊是否確實寫入專案檔案（Xcode 專案 + 兩份 plist）。
-/// 只要有任何一處與期望值不符（或根本沒寫入），就回傳 false。
+/// 檢查版本資訊是否確實寫入 BuildVersionSpecifier 更新的兩份 plist。
+/// 只要有任何一處與期望值不符（或根本不存在），就回傳 false。
 func versionStampIsLanded(version: String, build: String) -> Bool {
-  guard let pbxPath = locatePbxproj(at: repoPath),
-        let pbxContent = try? String(contentsOfFile: pbxPath, encoding: .utf8)
-  else { return false }
-
-  let expectations = [
-    (#"MARKETING_VERSION = ([0-9]+\.[0-9]+\.[0-9]+);"#, version),
-    (#"CURRENT_PROJECT_VERSION = ([0-9]+);"#, build),
-  ]
-  for (pattern, expected) in expectations {
-    guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else { return false }
-    let matches = regex.matches(
-      in: pbxContent,
-      options: [],
-      range: NSRange(pbxContent.startIndex..., in: pbxContent)
-    )
-    // 專案內的每一處出現都必須符合期望值，有任何一處不符即視為未完成。
-    if matches.isEmpty { return false }
-    for match in matches {
-      guard let range = Range(match.range(at: 1), in: pbxContent),
-            String(pbxContent[range]) == expected
-      else { return false }
-    }
-  }
-
-  for plistRelPath in ["Update-Info.plist", "Release-Version.plist"] {
+  for plistRelPath in [versionPlistRelPath, "Update-Info.plist"] {
     let plistPath = repoPath + "/" + plistRelPath
-    guard FileManager.default.fileExists(atPath: plistPath) else { continue }
     guard let plist = NSDictionary(contentsOfFile: plistPath),
           (plist["CFBundleShortVersionString"] as? String) == version,
           (plist["CFBundleVersion"] as? String) == build
     else { return false }
   }
-
   return true
 }
 
-var useProjectVersion = false
 var currentVer = highestTag
-var currentBuild = "0"
-if let pbx = locatePbxproj(at: repoPath) {
-  if let (market, build) = parsePbxProjectVersionAndBuild(pbx) {
-    useProjectVersion = true
-    currentVer = market
-    currentBuild = build
-    print("Using project MARKETING_VERSION=\(market), CURRENT_PROJECT_VERSION=\(build) from \(pbx)")
-  } else {
-    print("Warning: Failed to parse project version from \(pbx). Falling back to highest tag.")
-  }
+if let plistVersion = readVersionPlist(at: repoPath) {
+  currentVer = plistVersion.version
+  print(
+    "Using Release-Version.plist version=\(plistVersion.version) (build \(plistVersion.build))"
+  )
 } else {
-  print("Warning: No usable project.pbxproj found. Falling back to highest tag.")
+  print("Warning: Could not read version from Release-Version.plist. Falling back to highest tag.")
 }
 
-func bumpTagFromProject(version: String) -> String {
+func bumpTag(from version: String) -> String {
   let tag = version.components(separatedBy: "-").first ?? version
   // 解析 semver: major.minor.patch（容忍舊制裸版號或 `v` 前綴）
   let numericTag = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
@@ -441,7 +372,7 @@ if let userVersion = targetVersion {
   newTag = normalized.components(separatedBy: "-").first ?? normalized
   print("Using manually specified version: \(newTag)")
 } else {
-  newTag = bumpTagFromProject(version: currentVer)
+  newTag = bumpTag(from: currentVer)
   print("New version: \(newTag)")
 }
 
@@ -479,7 +410,7 @@ if FileManager.default.fileExists(atPath: repoPath + "/BuildVersionSpecifier.swi
       exit(6)
     }
 
-    // 版本號沒真的寫進專案檔案的話，之後的 commit 與 tag 只會定在舊版本狀態。
+    // 版本號沒真的寫進兩份 plist 的話，之後的 commit 與 tag 只會定在舊版本狀態。
     guard versionStampIsLanded(version: base, build: "\(buildNum)") else {
       print("Error: Version stamp \(base) (build \(buildNum)) did not land; aborting before commit & tag.")
       exit(6)
@@ -501,9 +432,9 @@ if FileManager.default.fileExists(atPath: repoPath + "/BuildVersionSpecifier.swi
       exit(5)
     }
     let versionUpMsg = "[VersionUp] \(base) GM Build \(buildNum)."
-    // 專案內其他未提交的變更都會被 `git add -A` 一起收進版本提交，故先提醒。
+    // 倉庫內其他未提交的變更都會被 `git add -A` 一起收進版本提交，故先提醒。
     let versionedRelPaths = [
-      "Inkstone.xcodeproj/project.pbxproj", "Update-Info.plist", "Release-Version.plist",
+      "Update-Info.plist", "Release-Version.plist",
     ]
     let otherDirty = Shell.runExec(
       "/usr/bin/git",

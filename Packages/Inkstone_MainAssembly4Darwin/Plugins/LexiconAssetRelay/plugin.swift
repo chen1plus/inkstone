@@ -11,7 +11,7 @@ import PackagePlugin
 /// `LexiconZone/LexiconBuildTrigger` 以 host-only 建置一次、集中產物後，本 plugin 僅做位元組複製，
 /// 成本以毫秒計，且對兩個架構都是同一個輸出路徑下的同一份內容。
 ///
-/// 副作用（刻意、且已寫進 `AGENTS.md`）：裸跑 `swift build`／`swift test`／Xcode 建置時，若資產尚未產出，
+/// 副作用（刻意、且已寫進 `AGENTS.md`）：裸跑 `swift build`／`swift test` 時，若資產尚未產出，
 /// 本 plugin 會**明確報錯**並指出該跑哪一條命令——而不是讓 app 靜默地少掉原廠核心辭典。
 @main
 struct LexiconAssetRelayPlugin: BuildToolPlugin {

@@ -24,11 +24,11 @@ struct ShellArgumentsScanTests {
     }
   )
   func testNoUnsafeShellArgumentUsagesOutsideAllowedFiles() throws {
-    // 向上遍歷目錄直到找到 Inkstone.xcodeproj，以確定 repository 根目錄位置。
+    // 向上遍歷目錄直到找到主 app 原始碼目錄，以確定 repository 根目錄位置。
     var cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
     var root: URL?
     while true {
-      let candidate = cwd.appendingPathComponent("Inkstone.xcodeproj")
+      let candidate = cwd.appendingPathComponent("Sources/InkstoneIME_macOS")
       if FileManager.default.fileExists(atPath: candidate.path) {
         root = cwd
         break

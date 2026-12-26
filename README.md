@@ -51,25 +51,16 @@
 
 ## 建置流程
 
-安裝 Xcode 之後，請先配置 Xcode 允許其直接構建在專案所在的資料夾下的 build 資料夾內。步驟：
-```
-「Xcode」->「Preferences...」->「Locations」；
-「File」->「Project/WorkspaceSettings...」->「Advanced」；
-選「Custom」->「Relative to Workspace」即可。不選的話，make 的過程會出錯。
-```
-
 在終端機內定位到墨硯的克隆本地專案的本地倉庫的目錄之後，執行下列指令：
 
 - `make update`：取得最新詞庫資源（使用遠端 Swift Package plugin）。
 - `make release`：建置通用二進制版本（arm64 + x86_64），輸出至 `Build/Products/Release/`。
 - `make debug`：快速偵錯組建（單一架構）。
+- `make debuggable`：建置開發除錯宿主 `Build/Products/Debug/InkstoneDebuggable.app`（需 macOS 15.6 以上；不屬於正式發行產物）。
 - `make pkg`：建置通用版本並產生給 macOS 內建 Installer 開啟的 `.pkg` 安裝包（`Build/Inkstone-macOS-<版號>-unsigned.pkg`）。
 - `make pkg-signed`：同 `make pkg`，但另行以 Developer ID 簽章、送 Apple 公證並 staple。
 - `make install-release`：等於 `make pkg` 後直接開啟該 `.pkg`。
 
-或者直接開啟 Xcode 專案，Product -> Scheme 選「Inkstone」，編譯即可。
-
 第一次安裝完之後，如有修改原廠辭典與程式碼的話，只要重覆上述流程重新安裝輸入法即可。
 
 如果安裝若干次後，發現程式修改的結果並沒有出現、或甚至輸入法已無法再選用的話，請重新登入系統。
-

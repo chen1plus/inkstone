@@ -8,7 +8,7 @@ This folder contains `inkstone-update.swift` which automates the following proje
 - Compute a build number: major*1000 + minor*100 + patch*10.
 - Run `BuildVersionSpecifier.swift` with the computed version/build number. It is launched through `/usr/bin/swift` instead of its own shebang, so that a PATH-level `swift` shim (e.g. the swiftly proxy, which refuses to re-enter itself) cannot silently swallow the invocation.
 - Commit version bump using `[VersionUp] <version> GM Build <build>.` and create the corresponding tag.
-- Abort with a non-zero exit status unless the version bump really landed in `project.pbxproj`, both plists, the `[VersionUp]` commit was really created, and the tag was really created. The tag is never created from a stale tree.
+- Abort with a non-zero exit status unless the version bump really landed in both plists, the `[VersionUp]` commit was really created, and the tag was really created. The tag is never created from a stale tree.
 - Revert only `Update-Info.plist` to its parent commit state and commit the revert as `[SUPPRESSOR]`.
 
 Usage:
@@ -24,9 +24,9 @@ Scripts/inkstone-update.swift --path . --push      # enable push after manual co
 
 Notes & Safety:
 - This script does NOT run `git push` by default to avoid accidental remote changes.
-- The script assumes the repo root contains `BuildVersionSpecifier.swift` and `Update-Info.plist`.
+- The script assumes the repo root contains `BuildVersionSpecifier.swift`, `Release-Version.plist`, and `Update-Info.plist`.
 - The script detects submodule changes using `git status --porcelain` and checks for `Source/Data` and `DictionaryData` paths; adjust if submodules differ.
- - The script reads the current version and build number directly from the repo's Xcode project (`project.pbxproj`) and will base the new version bump on that.
+ - The script reads the current version and build number directly from `Release-Version.plist`, the release single source of truth, and bases the new version bump on that.
  - The script detects submodule changes using `git submodule status --recursive` and will commit any updated submodule pointers as a separate `Update Data - YYYYMMDD` commit before the `[VersionUp]` commit. If any submodule changes still remain before the `[VersionUp]` commit, the script will abort to avoid merging them into the version commit.
 - `git checkout HEAD~1 -- Update-Info.plist` reverts the file from the previous commit — ensure the HEAD commit is the VersionUp commit.
 - The `[VersionUp]` commit is created with `git add -A`, so any other uncommitted change would be swept into it; the script prints a warning listing such files. Commit unrelated work first.

@@ -7,7 +7,7 @@ stylesheet and the supported Markdown subset all live in that one script. The pe
 in the Markdown sources only.
 
 The script runs on the Swift 6.4 toolchain already required by this repository; it has no other
-dependency and is never part of a build (nothing in `Package.swift` or the Xcode project refers to it).
+dependency and is never part of a build (nothing in `Package.swift` refers to it).
 
 ## Locales and provenance
 

@@ -52,14 +52,14 @@ Scripts/inkstone-update.swift --path . --target-version <version>
 ```
 
 `make gitrelease` = default patch bump. The script runs
-`BuildVersionSpecifier.swift` (`Inkstone.xcodeproj/project.pbxproj`,
-`Update-Info.plist`, `Release-Version.plist`), commits `[VersionUp] <version> GM
+`BuildVersionSpecifier.swift` (`Update-Info.plist`, `Release-Version.plist`),
+commits `[VersionUp] <version> GM
 Build <build>.`, tags it `v<version>`, then commits `[SUPPRESSOR]` reverting
 `Update-Info.plist`. It never pushes; keep any `DictionaryData - <date>`
 commit it makes.
 
-Verify before pushing: new version in `Release-Version.plist` and
-`project.pbxproj`, `git tag --list v<version>` lists the tag and it points to
+Verify before pushing: new version in `Release-Version.plist`,
+`git tag --list v<version>` lists the tag and it points to
 the `[VersionUp]` commit; on failure stop, don't push. Sandbox `sandbox_apply`
 failure in `swift package resolve`: rerun with
 `SWIFT_EXTRA_FLAGS=--disable-sandbox`.

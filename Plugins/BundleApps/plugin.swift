@@ -1,11 +1,15 @@
 // MARK: - BundleApps Command Plugin
 
-// Assembles the macOS `.app` bundle for Inkstone, replicating the output
-// that `xcodebuild` produces from the xcodeproj.
+// Assembles the macOS `.app` bundles for Inkstone and the separate
+// InkstoneDebuggable diagnostics host.
 //
 // Usage:
 //   swift package --allow-writing-to-package-directory bundle-apps
 //   swift package --allow-writing-to-package-directory bundle-apps -- --debug
+//   make debuggable
+//
+// `make debuggable` builds `Packages/Inkstone_Debuggable` and its release-optimized
+// reranker helper, then invokes this plugin with `--debuggable --debug --build-dir`.
 //
 // For universal (arm64 + x86_64) builds, build externally first:
 //   (Do not use both archs on one command which causes lexicon build failures.)
@@ -24,6 +28,7 @@ struct BundleAppsPlugin: CommandPlugin {
   func performCommand(context: PluginContext, arguments: [String]) async throws {
     let packageDir = context.package.directoryURL
     let isDebug = arguments.contains("--debug")
+    let isDebuggable = arguments.contains("--debuggable")
     let configName = isDebug ? "Debug" : "Release"
     let outputDir = packageDir.appending(path: "Build/Products/\(configName)")
     let fm = FileManager.default
@@ -42,7 +47,7 @@ struct BundleAppsPlugin: CommandPlugin {
     let (marketingVersion, buildVersion) = try readVersionInfo(
       from: packageDir.appending(path: "Release-Version.plist")
     )
-    let deploymentTarget = "12.0"
+    let deploymentTarget = isDebuggable ? "15.6" : "12.0"
 
     // Xcode stamps a block of `DT*` build-environment metadata into Info.plist;
     // replicate it so SPM-assembled bundles are indistinguishable from Xcode-built
@@ -59,8 +64,19 @@ struct BundleAppsPlugin: CommandPlugin {
       guard fm.fileExists(atPath: dir.path) else {
         throw PluginError("Build directory not found: \(dir.path)")
       }
-      spmBuildDir = dir
-      print("📦 Using pre-built executables from \(dir.path)")
+      spmBuildDir = dir.resolvingSymlinksInPath()
+      print("📦 Using pre-built executables from \(spmBuildDir.path)")
+    } else if isDebuggable {
+      // The diagnostics host is a separate local package so its macOS 15.6 floor
+      // cannot raise the shipping IME's macOS 12 floor or slow down release builds.
+      let dir = packageDir.appending(path: "Packages/Inkstone_Debuggable/.build/\(configName.lowercased())")
+      guard fm.fileExists(atPath: dir.path) else {
+        throw PluginError(
+          "InkstoneDebuggable build products not found at \(dir.path). "
+            + "Run `make debuggable` from the repository root first."
+        )
+      }
+      spmBuildDir = dir.resolvingSymlinksInPath()
     } else {
       // Build for native architecture via the plugin API.
       let configuration: PackageManager.BuildConfiguration = isDebug ? .debug : .release
@@ -83,15 +99,16 @@ struct BundleAppsPlugin: CommandPlugin {
     }
 
     // Locate built executables.
-    let inkstoneExeURL = spmBuildDir.appending(path: "Inkstone")
+    let mainExecutableName = isDebuggable ? "InkstoneDebuggable" : "Inkstone"
+    let mainExeURL = spmBuildDir.appending(path: mainExecutableName)
     let rerankerExeURL = spmBuildDir.appending(path: "reranker")
-    guard fm.fileExists(atPath: inkstoneExeURL.path) else {
-      throw PluginError("Inkstone executable not found at \(inkstoneExeURL.path)")
+    guard fm.fileExists(atPath: mainExeURL.path) else {
+      throw PluginError("\(mainExecutableName) executable not found at \(mainExeURL.path)")
     }
     guard fm.fileExists(atPath: rerankerExeURL.path) else {
       throw PluginError(
         "reranker executable not found at \(rerankerExeURL.path). "
-          + "Build the LibVanguard reranker product first (see the Makefile's release/debug targets)."
+          + "Build the LibVanguard reranker product first (see the Makefile's release/debug/debuggable targets)."
       )
     }
 
@@ -103,36 +120,47 @@ struct BundleAppsPlugin: CommandPlugin {
     // Dynamic products (`Product.library(type: .dynamic)`) land here as `lib<Name>.dylib`.
     let spmDylibs = spmArtifacts.filter { $0.pathExtension == "dylib" }
 
-    // Prepare output directory.
-    //
-    // Only the artifact this plugin owns is removed.  The same
-    // `Build/Products/<Config>/` directory is also written by Xcode when the build
-    // location is `<workspace>/Build/Products` (Xcode's `IDECustomBuildProductsPath`),
-    // so removing the whole directory would destroy artifacts this plugin does not own
-    // (`InkstoneDebuggable.app`, the per-target `.o`/`.swiftmodule` blobs, and Xcode's
-    // own `.app.dSYM` bundles). The former `InkstoneInstaller.app` is swept explicitly
-    // so stale copies from earlier builds do not linger.
+    // Prepare output directory. Only the artifact this invocation owns is removed,
+    // so assembling InkstoneDebuggable.app does not disturb Inkstone.app (or vice versa).
     try fm.createDirectory(at: outputDir, withIntermediateDirectories: true)
-    let inkstoneApp = outputDir.appending(path: "Inkstone.app")
-    let legacyInstallerApp = outputDir.appending(path: "InkstoneInstaller.app")
-    try? fm.removeItem(at: inkstoneApp)
-    try? fm.removeItem(at: legacyInstallerApp)
+    let appName = isDebuggable ? "InkstoneDebuggable.app" : "Inkstone.app"
+    let appDir = outputDir.appending(path: appName)
+    try? fm.removeItem(at: appDir)
+    if !isDebuggable {
+      // The former installer bundle is swept explicitly so stale copies do not linger.
+      try? fm.removeItem(at: outputDir.appending(path: "InkstoneInstaller.app"))
+    }
 
-    // ── Step 2: Assemble Inkstone.app ──────────────────────────────────
-    print("📦 Assembling Inkstone.app...")
-    try assembleMainIMEApp(
-      appDir: inkstoneApp,
-      packageDir: packageDir,
-      executableURL: inkstoneExeURL,
-      spmBundles: spmBundles,
-      spmDylibs: spmDylibs,
-      rerankerExecutableURL: rerankerExeURL,
-      marketingVersion: marketingVersion,
-      buildVersion: buildVersion,
-      deploymentTarget: deploymentTarget,
-      buildMetadata: buildMetadata
-    )
-    print("  ✓ Inkstone.app assembled.")
+    // ── Step 2: Assemble the requested app bundle ──────────────────────
+    print("📦 Assembling \(appName)...")
+    if isDebuggable {
+      try assembleDebuggableApp(
+        appDir: appDir,
+        packageDir: packageDir,
+        executableURL: mainExeURL,
+        spmBundles: spmBundles,
+        spmDylibs: spmDylibs,
+        rerankerExecutableURL: rerankerExeURL,
+        marketingVersion: marketingVersion,
+        buildVersion: buildVersion,
+        deploymentTarget: deploymentTarget,
+        buildMetadata: buildMetadata
+      )
+    } else {
+      try assembleMainIMEApp(
+        appDir: appDir,
+        packageDir: packageDir,
+        executableURL: mainExeURL,
+        spmBundles: spmBundles,
+        spmDylibs: spmDylibs,
+        rerankerExecutableURL: rerankerExeURL,
+        marketingVersion: marketingVersion,
+        buildVersion: buildVersion,
+        deploymentTarget: deploymentTarget,
+        buildMetadata: buildMetadata
+      )
+    }
+    print("  ✓ \(appName) assembled.")
 
     print("✅ Done. Output: \(outputDir.path)")
   }
@@ -291,14 +319,7 @@ extension BundleAppsPlugin {
     // `LibVanguard` package now, so its bundle is `LibVanguard_LXAssemblyMaterials4Tests.bundle`.
     // A prefix match on `LibVanguard_` would wrongly drop `LibVanguard_BPMFVS.bundle`,
     // which the BPMFVS lookup table needs at runtime — hence the exact-name match.
-    let excludedBundlePrefixes = ["VanguardLexicon_"]
-    let excludedBundleNames: Set<String> = ["LibVanguard_LXAssemblyMaterials4Tests"]
-    for bundle in spmBundles {
-      let name = bundle.lastPathComponent
-      if excludedBundlePrefixes.contains(where: { name.hasPrefix($0) }) { continue }
-      if excludedBundleNames.contains(name) { continue }
-      try fm.copyItem(at: bundle, to: resources.appending(path: name))
-    }
+    try copySPMResourceBundles(spmBundles, to: resources)
 
     // ── Lexicon metadata（簽章之前）──
     // `_COMMIT_HASH` 之 tag SHA 與 `_VENDOR` 之 Team ID 皆須在簽名前蓋章。建置階段尚不知
@@ -333,6 +354,104 @@ extension BundleAppsPlugin {
     // 正式發行版由 BuildPKG.sh 以發行 Team ID 重簽所有巢狀程式碼。
     try codesign(at: rerankerExecutable, hardenedRuntime: false)
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
+  }
+
+  /// Assembles the developer-only diagnostics host. It is deliberately unsigned by hardened
+  /// runtime and has no sandbox entitlements, matching the former Xcode target's build settings.
+  private func assembleDebuggableApp(
+    appDir: URL,
+    packageDir: URL,
+    executableURL: URL,
+    spmBundles: [URL],
+    spmDylibs: [URL],
+    rerankerExecutableURL: URL,
+    marketingVersion: String,
+    buildVersion: String,
+    deploymentTarget: String,
+    buildMetadata: [String: Any]
+  ) throws {
+    let fm = FileManager.default
+    let contents = appDir.appending(path: "Contents")
+    let macOS = contents.appending(path: "MacOS")
+    let resources = contents.appending(path: "Resources")
+    let srcRes = packageDir.appending(
+      path: "Packages/Inkstone_Debuggable/Sources/InkstoneDebuggable/Resources"
+    )
+
+    try fm.createDirectory(at: macOS, withIntermediateDirectories: true)
+    try fm.createDirectory(at: resources, withIntermediateDirectories: true)
+
+    // ── Executable and release-optimized reranker helper ──
+    let mainExecutable = macOS.appending(path: "InkstoneDebuggable")
+    try fm.copyItem(at: executableURL, to: mainExecutable)
+    let rerankerExecutable = macOS.appending(path: "reranker")
+    try fm.copyItem(at: rerankerExecutableURL, to: rerankerExecutable)
+
+    // ── Frameworks (SwiftPM dynamic products) ──
+    let mainEmbeddedDylibs = try embedLinkedDylibs(
+      of: mainExecutable, into: appDir, availableDylibs: spmDylibs
+    )
+    let rerankerEmbeddedDylibs = try embedLinkedDylibs(
+      of: rerankerExecutable, into: appDir, availableDylibs: spmDylibs
+    )
+    var embeddedDylibs = mainEmbeddedDylibs
+    for dylib in rerankerEmbeddedDylibs where !embeddedDylibs.contains(dylib) {
+      embeddedDylibs.append(dylib)
+    }
+
+    // ── PkgInfo ──
+    try Data("APPLMACV".utf8).write(to: contents.appending(path: "PkgInfo"))
+
+    // ── Info.plist ──
+    try processInfoPlist(
+      source: srcRes.appending(path: "Info.plist"),
+      destination: contents.appending(path: "Info.plist"),
+      substitutions: [
+        "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inkstone.debuggable",
+        "$(MARKETING_VERSION)": marketingVersion,
+        "$(CURRENT_PROJECT_VERSION)": buildVersion,
+        "$(EXECUTABLE_NAME)": "InkstoneDebuggable",
+        "$(PRODUCT_NAME)": "InkstoneDebuggable",
+        "$(MACOSX_DEPLOYMENT_TARGET)": deploymentTarget,
+      ],
+      additionalKeys: [
+        "CFBundleIconFile": "AppIcon",
+      ].merging(buildMetadata) { _, new in new }
+    )
+
+    // ── Compile xcassets → Assets.car + AppIcon.icns ──
+    try compileXcassets(
+      input: srcRes.appending(path: "Images.xcassets"),
+      output: resources,
+      deploymentTarget: deploymentTarget,
+      appIcon: "AppIcon"
+    )
+
+    // ── SPM resource bundles from dependencies (lexicon and runtime assets) ──
+    try copySPMResourceBundles(spmBundles, to: resources)
+
+    // ── Lexicon metadata (before signing) ──
+    try stampLexiconMetadata(in: appDir, packageDir: packageDir)
+
+    // ── Ad-hoc signature without hardened runtime or sandbox entitlements ──
+    try codesign(at: rerankerExecutable, hardenedRuntime: false)
+    try codesign(
+      at: appDir, nestedCode: embeddedDylibs, hardenedRuntime: false
+    )
+  }
+
+  /// Copies dependency resource bundles into `Contents/Resources/`, excluding bundles that
+  /// only exist for test or build-tool material.
+  private func copySPMResourceBundles(_ spmBundles: [URL], to resources: URL) throws {
+    let fm = FileManager.default
+    let excludedBundlePrefixes = ["VanguardLexicon_"]
+    let excludedBundleNames: Set<String> = ["LibVanguard_LXAssemblyMaterials4Tests"]
+    for bundle in spmBundles {
+      let name = bundle.lastPathComponent
+      if excludedBundlePrefixes.contains(where: { name.hasPrefix($0) }) { continue }
+      if excludedBundleNames.contains(name) { continue }
+      try fm.copyItem(at: bundle, to: resources.appending(path: name))
+    }
   }
 
   /// Stamps `_COMMIT_HASH` (the pinned lexicon tag's SHA) and `_VENDOR` in the factory TextMap
@@ -550,7 +669,7 @@ extension BundleAppsPlugin {
     hardenedRuntime: Bool = true
   ) throws {
     for nested in nestedCode {
-      try codesign(at: nested)
+      try codesign(at: nested, hardenedRuntime: hardenedRuntime)
     }
     var arguments = ["--sign", "-", "--force"]
     if hardenedRuntime {
