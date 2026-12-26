@@ -6,7 +6,7 @@ import SwiftExtension
 
 // MARK: - DebuggableEnvironment
 
-/// InkstoneDebuggable 之啟動環境（GUI 與 headless CLI／MCP 共用）。
+/// DebugTarget 之啟動環境（GUI 與 headless CLI／MCP 共用）。
 enum DebuggableEnvironment {
   /// Debuggable 專用之隔離 defaults 容器。
   static let defaultsSuiteName = "com.ajarment.inkstone.debuggable.Diagnostics"

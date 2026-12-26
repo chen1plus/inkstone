@@ -57,7 +57,7 @@ public final class SecurityAgentHelper {
     vCLog(forced: true, "SecurityAgentHelper recorded a clean exit; the abnormal-death streak is cleared.")
   }
 
-  /// 供診斷宿主（`InkstoneDebuggable`）以合成內容觸發**同一條**呈現路徑，便於目視核對版面。
+  /// 供診斷宿主（`DebugTarget`）以合成內容觸發**同一條**呈現路徑，便於目視核對版面。
   ///
   /// 合成之「濫用者」即宿主自身，故訊息內容、警示組裝、視窗配置與非阻塞呈現皆與生產路徑一致。
   public func presentDiagnosticWarning() {

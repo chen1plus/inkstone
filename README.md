@@ -56,7 +56,7 @@
 - `make update`：取得最新詞庫資源（使用遠端 Swift Package plugin）。
 - `make release`：建置通用二進制版本（arm64 + x86_64），輸出至 `Build/Products/Release/`。
 - `make debug`：快速偵錯組建（單一架構）。
-- `make debuggable`：建置開發除錯宿主 `Build/Products/Debug/InkstoneDebuggable.app`（需 macOS 15.6 以上；不屬於正式發行產物）。
+- `make debuggable`：建置開發除錯宿主 `Build/Products/Debug/DebugTarget.app`（需 macOS 15.6 以上；不屬於正式發行產物）。
 - `make pkg`：建置通用版本並產生給 macOS 內建 Installer 開啟的 `.pkg` 安裝包（`Build/Inkstone-macOS-<版號>-unsigned.pkg`）。
 - `make pkg-signed`：同 `make pkg`，但另行以 Developer ID 簽章、送 Apple 公證並 staple。
 - `make install-release`：等於 `make pkg` 後直接開啟該 `.pkg`。

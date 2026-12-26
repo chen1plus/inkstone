@@ -1,5 +1,5 @@
 #!/bin/bash
-# RunStackLogRound.sh — unattended serial memory round for InkstoneDebuggable.
+# RunStackLogRound.sh — unattended serial memory round for DebugTarget.
 #
 # Launches the diagnostics host with MallocStackLogging=1 and drives a serial
 # SettingsUI / SettingsCocoa open-close cycle over the inkstonedbg:// URL scheme.
@@ -15,11 +15,11 @@
 
 set -u
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-APP_BIN="$REPO_ROOT/Build/Products/Debug/InkstoneDebuggable.app/Contents/MacOS/InkstoneDebuggable"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+APP_BIN="$REPO_ROOT/Build/Products/Debug/DebugTarget.app/Contents/MacOS/DebugTarget"
 LOG_FILE="$HOME/Library/Logs/InkstoneDebuggable.log"
 
-killall InkstoneDebuggable 2>/dev/null
+killall DebugTarget 2>/dev/null
 sleep 1
 env MallocStackLogging=1 "$APP_BIN" >/dev/null 2>&1 &
 APP_PID=$!
@@ -50,7 +50,7 @@ echo "[2/5] open SettingsUI"; open "inkstonedbg://openSettingsUI"; sleep 8; phas
 echo "[3/5] close SettingsUI"; open "inkstonedbg://closeSettingsUI"; sleep 8; phase "03-close-SUI"
 echo "[4/5] open+close SettingsCocoa"; open "inkstonedbg://openSettingsCocoa"; sleep 6; open "inkstonedbg://closeSettingsCocoa"; sleep 8; phase "05-final"
 
-killall InkstoneDebuggable 2>/dev/null
+killall DebugTarget 2>/dev/null
 echo "=== sample timeline ==="
 grep "internal=" "$LOG_FILE"
 echo "=== malloc_history dumps ==="

@@ -1,14 +1,14 @@
 // MARK: - BundleApps Command Plugin
 
 // Assembles the macOS `.app` bundles for Inkstone and the separate
-// InkstoneDebuggable diagnostics host.
+// DebugTarget diagnostics host.
 //
 // Usage:
 //   swift package --allow-writing-to-package-directory bundle-apps
 //   swift package --allow-writing-to-package-directory bundle-apps -- --debug
 //   make debuggable
 //
-// `make debuggable` builds `Packages/Inkstone_Debuggable` and its release-optimized
+// `make debuggable` builds `Packages/DebugTarget` and its release-optimized
 // reranker helper, then invokes this plugin with `--debuggable --debug --build-dir`.
 //
 // For universal (arm64 + x86_64) builds, build externally first:
@@ -69,10 +69,10 @@ struct BundleAppsPlugin: CommandPlugin {
     } else if isDebuggable {
       // The diagnostics host is a separate local package so its macOS 15.6 floor
       // cannot raise the shipping IME's macOS 12 floor or slow down release builds.
-      let dir = packageDir.appending(path: "Packages/Inkstone_Debuggable/.build/\(configName.lowercased())")
+      let dir = packageDir.appending(path: "Packages/DebugTarget/.build/\(configName.lowercased())")
       guard fm.fileExists(atPath: dir.path) else {
         throw PluginError(
-          "InkstoneDebuggable build products not found at \(dir.path). "
+          "DebugTarget build products not found at \(dir.path). "
             + "Run `make debuggable` from the repository root first."
         )
       }
@@ -99,7 +99,7 @@ struct BundleAppsPlugin: CommandPlugin {
     }
 
     // Locate built executables.
-    let mainExecutableName = isDebuggable ? "InkstoneDebuggable" : "Inkstone"
+    let mainExecutableName = isDebuggable ? "DebugTarget" : "Inkstone"
     let mainExeURL = spmBuildDir.appending(path: mainExecutableName)
     let rerankerExeURL = spmBuildDir.appending(path: "reranker")
     guard fm.fileExists(atPath: mainExeURL.path) else {
@@ -121,9 +121,9 @@ struct BundleAppsPlugin: CommandPlugin {
     let spmDylibs = spmArtifacts.filter { $0.pathExtension == "dylib" }
 
     // Prepare output directory. Only the artifact this invocation owns is removed,
-    // so assembling InkstoneDebuggable.app does not disturb Inkstone.app (or vice versa).
+    // so assembling DebugTarget.app does not disturb Inkstone.app (or vice versa).
     try fm.createDirectory(at: outputDir, withIntermediateDirectories: true)
-    let appName = isDebuggable ? "InkstoneDebuggable.app" : "Inkstone.app"
+    let appName = isDebuggable ? "DebugTarget.app" : "Inkstone.app"
     let appDir = outputDir.appending(path: appName)
     try? fm.removeItem(at: appDir)
     if !isDebuggable {
@@ -134,7 +134,7 @@ struct BundleAppsPlugin: CommandPlugin {
     // ── Step 2: Assemble the requested app bundle ──────────────────────
     print("📦 Assembling \(appName)...")
     if isDebuggable {
-      try assembleDebuggableApp(
+      try assembleDebugTargetApp(
         appDir: appDir,
         packageDir: packageDir,
         executableURL: mainExeURL,
@@ -356,9 +356,9 @@ extension BundleAppsPlugin {
     try codesign(at: appDir, entitlements: processedEntitlements, nestedCode: embeddedDylibs)
   }
 
-  /// Assembles the developer-only diagnostics host. It is deliberately unsigned by hardened
-  /// runtime and has no sandbox entitlements, matching the former Xcode target's build settings.
-  private func assembleDebuggableApp(
+  /// Assembles the developer-only diagnostics host without hardened runtime or sandbox
+  /// entitlements, matching the former Xcode target's build settings.
+  private func assembleDebugTargetApp(
     appDir: URL,
     packageDir: URL,
     executableURL: URL,
@@ -375,14 +375,14 @@ extension BundleAppsPlugin {
     let macOS = contents.appending(path: "MacOS")
     let resources = contents.appending(path: "Resources")
     let srcRes = packageDir.appending(
-      path: "Packages/Inkstone_Debuggable/Sources/InkstoneDebuggable/Resources"
+      path: "Packages/DebugTarget/Sources/DebugTarget/Resources"
     )
 
     try fm.createDirectory(at: macOS, withIntermediateDirectories: true)
     try fm.createDirectory(at: resources, withIntermediateDirectories: true)
 
     // ── Executable and release-optimized reranker helper ──
-    let mainExecutable = macOS.appending(path: "InkstoneDebuggable")
+    let mainExecutable = macOS.appending(path: "DebugTarget")
     try fm.copyItem(at: executableURL, to: mainExecutable)
     let rerankerExecutable = macOS.appending(path: "reranker")
     try fm.copyItem(at: rerankerExecutableURL, to: rerankerExecutable)
@@ -410,8 +410,8 @@ extension BundleAppsPlugin {
         "$(PRODUCT_BUNDLE_IDENTIFIER)": "com.ajarment.inkstone.debuggable",
         "$(MARKETING_VERSION)": marketingVersion,
         "$(CURRENT_PROJECT_VERSION)": buildVersion,
-        "$(EXECUTABLE_NAME)": "InkstoneDebuggable",
-        "$(PRODUCT_NAME)": "InkstoneDebuggable",
+        "$(EXECUTABLE_NAME)": "DebugTarget",
+        "$(PRODUCT_NAME)": "DebugTarget",
         "$(MACOSX_DEPLOYMENT_TARGET)": deploymentTarget,
       ],
       additionalKeys: [

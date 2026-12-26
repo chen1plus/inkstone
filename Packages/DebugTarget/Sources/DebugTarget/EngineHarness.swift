@@ -257,7 +257,7 @@ final class CountingDefaultsStore: DefaultsStore, @unchecked Sendable {
 
 // MARK: - EngineHarness
 
-/// 打字引擎之測試掛具：在 `InkstoneDebuggable` 進程內另立一個 `InputSession`，直接以 `KBEvent`
+/// 打字引擎之測試掛具：在 `DebugTarget` 進程內另立一個 `InputSession`，直接以 `KBEvent`
 /// 驅動，量測「每次按鍵在主執行緒上花了多少時間」。
 ///
 /// 使用方式（外部控制，經既有之 `inkstonedbg://` URL 通道）：

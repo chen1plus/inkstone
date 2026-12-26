@@ -3,7 +3,7 @@ import Foundation
 import SwiftUI
 
 @main
-struct InkstoneDebuggableMain {
+struct DebugTargetMain {
   @MainActor
   static func main() async {
     let arguments = Array(CommandLine.arguments.dropFirst())
@@ -18,6 +18,6 @@ struct InkstoneDebuggableMain {
       let cliArguments = Array(arguments[(cliIndex + 1)...])
       exit(await DebuggableHeadless.runCLI(arguments: cliArguments))
     }
-    InkstoneDebuggableApp.main()
+    DebugTargetApp.main()
   }
 }

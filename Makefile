@@ -104,7 +104,7 @@ NEXUS_DIR     := .build/out/Products/release
 RERANKER_ARM64_SCRATCH := .build/reranker-arm64
 RERANKER_X86_64_SCRATCH := .build/reranker-x86_64
 RERANKER_DEBUG_SCRATCH := .build/reranker-debug
-DEBUGGABLE_BUILD_DIR := Packages/Inkstone_Debuggable/.build/debug
+DEBUG_TARGET_BUILD_DIR := Packages/DebugTarget/.build/debug
 # Active macOS SDK version, used to re-stamp LC_BUILD_VERSION.sdk on the universal executables.
 # SwiftPM otherwise records the deployment target as the sdk, which makes macOS Tahoe treat the
 # IME as a legacy app and disables the Liquid Glass appearance; bundle-apps re-signs afterward.
@@ -253,15 +253,15 @@ debuggable: lexiconModern
 	@# The diagnostics host is developer-only and lives in its own package (macOS 15.6 floor),
 	@# so the shipping app's macOS 12 build never compiles it. Its reranker helper is still
 	@# release-optimized for the same timeout reason as `make debug`.
-	@echo "Building reranker (Release helper for InkstoneDebuggable)..."
+	@echo "Building reranker (Release helper for DebugTarget)..."
 	@swift build --package-path Packages/Inkstone_OSNeutral_LibVanguard \
 		--scratch-path $(RERANKER_DEBUG_SCRATCH) --configuration release --product reranker
-	@echo "Building InkstoneDebuggable (Debug)..."
-	@swift build --package-path Packages/Inkstone_Debuggable \
-		--cache-path "$(CURDIR)/.build/cache" --configuration debug --product InkstoneDebuggable
-	@cp -f $(RERANKER_DEBUG_SCRATCH)/out/Products/Release/reranker $(DEBUGGABLE_BUILD_DIR)/reranker
-	@echo "Assembling InkstoneDebuggable.app (Debug)..."
-	swift package --allow-writing-to-package-directory bundle-apps -- --debuggable --debug --build-dir $(DEBUGGABLE_BUILD_DIR)
+	@echo "Building DebugTarget (Debug)..."
+	@swift build --package-path Packages/DebugTarget \
+		--cache-path "$(CURDIR)/.build/cache" --configuration debug --product DebugTarget
+	@cp -f $(RERANKER_DEBUG_SCRATCH)/out/Products/Release/reranker $(DEBUG_TARGET_BUILD_DIR)/reranker
+	@echo "Assembling DebugTarget.app (Debug)..."
+	swift package --allow-writing-to-package-directory bundle-apps -- --debuggable --debug --build-dir $(DEBUG_TARGET_BUILD_DIR)
 
 DSTROOT = /Library/Input Methods
 VC_APP_ROOT = $(DSTROOT)/Inkstone.app

@@ -96,9 +96,9 @@ enum DebuggableHeadless {
 
   static let helpText = """
   Usage:
-    InkstoneDebuggable --mcp [--reset-prefs]
-    InkstoneDebuggable --cli [--reset-prefs] <command> [options] [--cli <command> [options]]...
-    InkstoneDebuggable --help
+    DebugTarget --mcp [--reset-prefs]
+    DebugTarget --cli [--reset-prefs] <command> [options] [--cli <command> [options]]...
+    DebugTarget --help
 
   Commands:
     type <keys> [--parser N] [--furious MODE]
@@ -133,7 +133,7 @@ enum DebuggableHeadless {
   (com.ajarment.inkstone.debuggable.Diagnostics). Preferences persist unless
   --reset-prefs is given. Multiple --cli segments execute in order within one process, so
   harness state persists across them, for example:
-    InkstoneDebuggable --cli type "su3 " --cli wait --ms 300 --cli state
+    DebugTarget --cli type "su3 " --cli wait --ms 300 --cli state
   The legacy --bench command-line option still launches the GUI; use --cli bench for a
   headless run.
   """
@@ -189,7 +189,7 @@ enum DebuggableHeadless {
       }
       return resultCode
     } catch {
-      writeStderr("InkstoneDebuggable: \(error.localizedDescription)")
+      writeStderr("DebugTarget: \(error.localizedDescription)")
       return 2
     }
   }
@@ -199,7 +199,7 @@ enum DebuggableHeadless {
     do {
       try DebuggableEnvironment.prepare(resetPreferences: arguments.contains("--reset-prefs"))
     } catch {
-      writeStderr("InkstoneDebuggable: \(error.localizedDescription)")
+      writeStderr("DebugTarget: \(error.localizedDescription)")
       return 1
     }
     while let line = readLine() {
@@ -249,7 +249,7 @@ enum DebuggableHeadless {
       return resultResponse(id: idValue ?? NSNull(), result: [
         "protocolVersion": version,
         "capabilities": ["tools": [:]],
-        "serverInfo": ["name": "InkstoneDebuggable", "version": bundleVersion],
+        "serverInfo": ["name": "DebugTarget", "version": bundleVersion],
       ])
     case "ping":
       return resultResponse(id: idValue ?? NSNull(), result: [:])
