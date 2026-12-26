@@ -151,10 +151,10 @@ struct LexiconPinSite {
 
 /// 語料庫版本在本倉的全部落地點。新增依賴宣告時必須一併加進來，否則該鏈路會靜默落後。
 ///
-/// 目前只有一筆：`LexiconZone/LexiconBuildTrigger` 這一支套件，現代建置鏈以當前工具鏈
+/// 目前只有一筆：`Lexicon/` 這一支套件，現代建置鏈以當前工具鏈
 /// 建置它，故依賴宣告也只有一處。
 let lexiconPinSites = [
-  LexiconPinSite(packageDirRelPath: "LexiconZone/LexiconBuildTrigger"),
+  LexiconPinSite(packageDirRelPath: "Lexicon"),
 ]
 
 let vanguardURL = "https://gitee.com/vChewing/vChewing-VanguardLexicon.git"
@@ -167,7 +167,7 @@ let swiftExtraFlags =
 
 // 1) 檢查並更新 DictionaryData (VanguardLexicon)
 // 由於不再使用 submodule，我們直接檢查各 manifest 的 Package.swift 是否需要更新 Dependency。
-// 語料庫的依賴宣告只有一處（`LexiconZone/LexiconBuildTrigger`），現代鏈路以當前工具鏈
+// 語料庫的依賴宣告只有一處（`Lexicon/`），現代鏈路以當前工具鏈
 // 建置它，故提升版本時只需更新這一處。
 
 func performDictionaryUpdate() {

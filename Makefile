@@ -78,20 +78,20 @@ spmLinuxTest-LibVanguard:
 # 產出原廠辭典（`.txtMap`）與兩份使用者片語範本。關鍵在於它**只建置一次、且與 `--arch` 無關**：
 # 遠端 lexicon 的兩支 buildTool plugin 之 build command 沒有 `inputFiles`，SwiftPM 因而對每個
 # destination 各跑一次；只要把它們掛在 app 自己的建置目標上，`make release` 的 arm64／x86_64 兩個
-# slice 就會各編一次辭典（實測各 35–49 秒）。改由 `LexiconZone/LexiconBuildTrigger`（host-only）
+# slice 就會各編一次辭典（實測各 35–49 秒）。改由 `Lexicon/`（host-only）
 # 產製、集中到 `$(LEXICON_ASSETS_DIR)` 後，app 側只剩一個純複製的本地 plugin
 #（`Packages/Inkstone_MainAssembly4Darwin/Plugins/LexiconAssetRelay`），成本以毫秒計。
 # 資產目錄 `$(LEXICON_ASSETS_DIR)` 已被 `.gitignore` 既有的 `[Bb]uild` 通用規則涵蓋。
 #
 # `MODERN_SWIFT_EXTRA_FLAGS`：自身已受外層沙箱拘束的環境需傳
 # `--disable-sandbox`，否則 manifest 編譯即敗（`sandbox-exec: sandbox_apply: Operation not permitted`）。
-LEXICON_ASSETS_DIR := LexiconZone/Build
+LEXICON_ASSETS_DIR := Lexicon/Build
 MODERN_SWIFT_EXTRA_FLAGS ?=
 
 .PHONY: lexiconModern
 
 lexiconModern:
-	@$(MAKE) --no-print-directory -C LexiconZone/LexiconBuildTrigger build collect \
+	@$(MAKE) --no-print-directory -C Lexicon build collect \
 		COLLECT_DIR="$(CURDIR)/$(LEXICON_ASSETS_DIR)" \
 		MODERN_SWIFT_EXTRA_FLAGS="$(MODERN_SWIFT_EXTRA_FLAGS)"
 

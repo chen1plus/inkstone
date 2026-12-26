@@ -10,7 +10,7 @@
 # 兩次（實測各 35–49 秒）。本套件不下 `--arch`／`--triple`，故只建一次。
 LEXICON_CONFIG ?= release
 MODERN_SCRATCH ?= .build/.modern
-# 產物集中處。倉根 `Makefile` 會顯式覆寫成固定路徑（`LexiconZone/Build`）；單獨跑本檔時預設落在本目錄的
+# 產物集中處。倉根 `Makefile` 會顯式覆寫成固定路徑（`Lexicon/Build`）；單獨跑本檔時預設落在本目錄的
 # `Build/`（已被 `.gitignore` 的通用 `[Bb]uild` 規則涵蓋）。
 COLLECT_DIR ?= Build
 # manifest 快取一律落在本目錄內（`--cache-path`）：SwiftPM 預設寫 `~/Library/org.swift.swiftpm`，

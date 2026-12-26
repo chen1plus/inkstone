@@ -4,7 +4,7 @@
 # VanguardLexicon 於 `_VENDOR` 與 `_COMMIT_HASH` 兩筆 meta 條目寫入佔位符：
 #   `_VENDOR_PLACEHOLDER`、`_COMMIT_HASH_PLACEHOLDER`（score 皆為 0）。
 # 本倉的建置鏈在 `codesign` 之前呼叫本腳本：
-#   - `_COMMIT_HASH_PLACEHOLDER` → `LexiconZone/LexiconBuildTrigger` 當前 pin 之 tag SHA
+#   - `_COMMIT_HASH_PLACEHOLDER` → `Lexicon/` 當前 pin 之 tag SHA
 #     （取自 `Package.resolved` 的 `state.revision`；先驗其版本與 manifest 的 `exact:` 相符）；
 #   - `_VENDOR_PLACEHOLDER` → 呼叫端給的 Apple Developer Team ID；建置階段尚不知簽名者，
 #     故 bundle 組裝時先落 `VANGUARDLEXICON`，發佈簽名腳本再以 `--upgrade-vendor` 換成
@@ -22,7 +22,7 @@
 set -euo pipefail
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PIN_SITE="$REPO_ROOT/LexiconZone/LexiconBuildTrigger"
+PIN_SITE="$REPO_ROOT/Lexicon"
 COMMIT_PLACEHOLDER="_COMMIT_HASH_PLACEHOLDER"
 VENDOR_PLACEHOLDER="_VENDOR_PLACEHOLDER"
 # 需求文字曾把替換目標寫成 `_VENDORPLACEHOLDER_`；實際預設值是 `_VENDOR_PLACEHOLDER`。

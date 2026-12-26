@@ -29,7 +29,7 @@ let package = Package(
     .package(path: "../Inkstone_UpdateSputnik"),
   ],
   targets: [
-    // 語料庫資產的注入已改由本地 plugin 純複製完成（來源是 `LexiconZone/LexiconBuildTrigger` 之
+    // 語料庫資產的注入已改由本地 plugin 純複製完成（來源是 `Lexicon/` 之
     // 帶外產物）：遠端 lexicon 的兩支 buildTool plugin 每遇一個 destination 就重跑一次辭典編譯，
     // 令 `make release` 的兩個 slice 各建一次。詳見 `Plugins/LexiconAssetRelay/plugin.swift`。
     .plugin(

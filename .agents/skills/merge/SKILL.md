@@ -29,7 +29,7 @@ rebase; prefix editor-risk `git` commands with `GIT_EDITOR=true`.
    Intended changes = committed diff vs `origin/main` plus intended
    uncommitted work. Unrelated dirty work that cannot be clearly separated:
    stop and report — never silently discard, stash, or commit it. Never
-   commit generated assets (`LexiconZone/Build/`, `Build/`, `.build/`);
+   commit generated assets (`Lexicon/Build/`, `Build/`, `.build/`);
    tracked generated lexicon assets in the diff: stop and report
    (`AGENTS.md` section 5).
 2. `swift --version` must be 6.4+ (`Package.swift:1`). Otherwise stop

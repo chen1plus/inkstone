@@ -107,10 +107,10 @@ struct LexiconPinSite {
 
 /// 語料庫版本在本倉的全部落地點。新增依賴宣告時必須一併加進來，否則該鏈路會靜默落後。
 ///
-/// 目前只有一筆：`LexiconZone/LexiconBuildTrigger` 這一支套件，現代建置鏈以當前工具鏈
+/// 目前只有一筆：`Lexicon/` 這一支套件，現代建置鏈以當前工具鏈
 /// 建置它，故依賴宣告也只有一處。
 let lexiconPinSites = [
-  LexiconPinSite(packageDirRelPath: "LexiconZone/LexiconBuildTrigger"),
+  LexiconPinSite(packageDirRelPath: "Lexicon"),
 ]
 
 let vanguardURL = "https://gitee.com/vChewing/vChewing-VanguardLexicon.git"

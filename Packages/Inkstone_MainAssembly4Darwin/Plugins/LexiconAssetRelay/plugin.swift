@@ -8,7 +8,7 @@ import PackagePlugin
 ///
 /// 動機：那兩支 plugin 的 build command **無 `inputFiles`**，SwiftPM 因此對每個 destination 各跑一次，
 /// `make release` 的 arm64 與 x86_64 兩個 slice 便各建一次原廠核心辭典（各約 35–49 秒）。改為由
-/// `LexiconZone/LexiconBuildTrigger` 以 host-only 建置一次、集中產物後，本 plugin 僅做位元組複製，
+/// `Lexicon/` 以 host-only 建置一次、集中產物後，本 plugin 僅做位元組複製，
 /// 成本以毫秒計，且對兩個架構都是同一個輸出路徑下的同一份內容。
 ///
 /// 副作用（刻意、且已寫進 `AGENTS.md`）：裸跑 `swift build`／`swift test` 時，若資產尚未產出，
@@ -22,7 +22,7 @@ struct LexiconAssetRelayPlugin: BuildToolPlugin {
     let repository = context.package.directoryURL
       .deletingLastPathComponent()
       .deletingLastPathComponent()
-    let assetsDirectory = repository.appendingPathComponent("LexiconZone").appendingPathComponent("Build")
+    let assetsDirectory = repository.appendingPathComponent("Lexicon").appendingPathComponent("Build")
 
     let sources = Self.assetNames.map { assetsDirectory.appendingPathComponent($0) }
     let missing = sources.filter { !FileManager.default.fileExists(atPath: $0.path) }
