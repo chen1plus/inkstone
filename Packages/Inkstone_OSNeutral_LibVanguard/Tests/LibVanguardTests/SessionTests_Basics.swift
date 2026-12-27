@@ -1207,7 +1207,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       #expect(testSession.rerankCoordinator?.scheduledCount == 1)
     }
 
-    @Test("P403 Chinese mode limit gates rerank scheduling")
+    @Test("P403/P423 Chinese mode behavior gates rerank scheduling")
     func p403ChineseModeLimitGatesRerank() throws {
       let env = testEnv!
       let backend = RerankTestBackend(selectingIndex: 1)
@@ -1218,7 +1218,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
         testSession.resetRerankScheduling()
         testSession.rerankCoordinator = nil
         env.prefs.useExternalReranker = false
-        env.prefs.externalRerankerChineseModeLimit = 0
+        env.prefs.externalRerankerChineseModeBehavior = 0
         testSession.inputMode = .imeModeCHT
         runtime.free()
       }
@@ -1229,9 +1229,13 @@ extension LibVanguardTestsRoot.InputHandlerTests {
         (0, .imeModeCHT, true),
         (1, .imeModeCHS, false),
         (1, .imeModeCHT, true),
+        (3, .imeModeCHS, true),
+        (3, .imeModeCHT, true),
+        (4, .imeModeCHS, true),
+        (4, .imeModeCHT, true),
       ]
       for (limit, mode, allowed) in cases {
-        env.prefs.externalRerankerChineseModeLimit = limit
+        env.prefs.externalRerankerChineseModeBehavior = limit
         if testSession.inputMode != mode {
           testSession.inputMode = mode
         }

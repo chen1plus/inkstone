@@ -91,7 +91,7 @@ public enum SettingsUserDefTabs {
     .kUpperCaseLetterKeyBehavior: [.tabBehavior],
     .kUseAftermarketCoreLexicon: [.tabDictionary],
     .kUseDynamicCandidateWindowOrigin: [.tabCandidates],
-    .kExternalRerankerChineseModeLimit: [.tabDOTF],
+    .kExternalRerankerChineseModeBehavior: [.tabDOTF],
     .kExternalRerankerDisabledClients: [.tabDOTF],
     .kExternalRerankerEffectivenessRate: [.tabDOTF],
     .kExternalRerankerManifestPath: [.tabDOTF],
