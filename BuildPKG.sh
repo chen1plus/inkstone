@@ -41,7 +41,6 @@ fi
 
 TARGET='Inkstone'
 IME_APP="Build/Products/Release/${TARGET}.app"
-KEYLAYOUT_RESOURCES="Sources/InkstoneIME_macOS/Resources"
 ASSETS_DIR="ValueAdd/PKGInstallerAssets"
 OUTPUT_DIR="Build"
 
@@ -114,11 +113,6 @@ if [ ! -d "${IME_APP}" ]; then
     exit 1
 fi
 
-if [ ! -d "${KEYLAYOUT_RESOURCES}" ]; then
-    echo "Error: ${KEYLAYOUT_RESOURCES} not found." >&2
-    exit 1
-fi
-
 # Prepare a local staging area.
 STAGING_ROOT="${SCRIPT_DIR}/.build/pkg-staging/root"
 RESOURCES_STAGING="${SCRIPT_DIR}/.build/pkg-staging/resources"
@@ -127,7 +121,6 @@ DISTRIBUTION_XML="${SCRIPT_DIR}/.build/pkg-staging/distribution.xml"
 ENTITLEMENTS_STAGING="${SCRIPT_DIR}/.build/pkg-staging/Inkstone.entitlements"
 rm -rf "${SCRIPT_DIR}/.build/pkg-staging"
 mkdir -p "${STAGING_ROOT}/Library/Input Methods"
-mkdir -p "${STAGING_ROOT}/Library/Keyboard Layouts"
 mkdir -p "${RESOURCES_STAGING}"
 mkdir -p "${SCRIPTS_STAGING}"
 
@@ -138,18 +131,6 @@ trap cleanup_staging EXIT
 
 # Stage the IME app bundle.
 cp -R "${IME_APP}" "${STAGING_ROOT}/Library/Input Methods/"
-
-# The Ukelele layouts are bundled inside `Inkstone.app/Contents/Resources/` (flat) and are
-# registered as the input method's private keyboard layouts. They are still staged into
-# `~/Library/Keyboard Layouts/` as well, because such a registration only becomes visible to
-# other processes (including the client that draws the on-screen keyboard) after one login
-# cycle; the loose copies keep the first run of a fresh login working. Once the switch has a
-# restart prompt, this staging block goes away and uninstalling the app becomes enough.
-
-for keylayout in "${KEYLAYOUT_RESOURCES}"/Inkstone*.keylayout; do
-    [ -e "${keylayout}" ] || continue
-    cp "${keylayout}" "${STAGING_ROOT}/Library/Keyboard Layouts/"
-done
 
 # Inspect the signature on a bundle. Returns 0 if the bundle is signed by the
 # given Team ID and spctl accepts it, 1 otherwise.
@@ -313,7 +294,7 @@ fi
 
 # Build the component package. The install-location is the root of the chosen
 # target volume; combined with -target CurrentUserHomeDirectory this installs
-# directly into ~/Library/Input Methods and ~/Library/Keyboard Layouts.
+# directly into ~/Library/Input Methods.
 mkdir -p "${OUTPUT_DIR}"
 run_with_filtered_stderr pkgbuild \
     --root "${STAGING_ROOT}" \

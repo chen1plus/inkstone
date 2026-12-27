@@ -124,8 +124,6 @@
 "i18n:KeyboardLayout.AppleABC" = "Apple ABC (equivalent to English US)";
 "i18n:KeyboardLayout.AppleChewingDachen" = "Apple Chewing - Dachen";
 "i18n:KeyboardLayout.AppleChewingEtenTraditional" = "Apple Chewing - Eten Traditional";
-"i18n:KeyboardLayout.AppleZhuyinBopomofoDachen" = "Apple Zhuyin Bopomofo (Standard)";
-"i18n:KeyboardLayout.AppleZhuyinEtenTraditional" = "Apple Zhuyin Eten (Traditional)";
 "i18n:KeyboardLayout.Dachen26" = "Dachen 26 (libChewing)";
 "i18n:KeyboardLayout.DachenMicrosoftStandard" = "Dachen (Microsoft Standard / Wang / 01, etc.)";
 "i18n:KeyboardLayout.DachenTraditional" = "Dachen Trad.";
@@ -380,8 +378,6 @@
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "Automatically correct reading combinations when typing";
 "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.description" = "Switches only Inkstone's internal Alphanumerical mode without changing the macOS input source, avoiding the IMK lag caused by switching input sources. Apps not in the list keep their own Alphanumerical state (or the shared state if sharing across clients is enabled).";
 "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.shortTitle" = "Automatically enter English (Alphanumerical) mode when switching to specified apps";
-"i18n:UserDef.kBasicKeyboardLayout.description" = "Choose the macOS-level basic keyboard layout for Zhuyin typing: keystrokes are translated as if on a standard layout, and the on-screen keyboard is displayed accordingly.";
-"i18n:UserDef.kBasicKeyboardLayout.shortTitle" = "Basic Keyboard Layout:";
 "i18n:UserDef.kBeepSoundPreference.option.0" = "Muted";
 "i18n:UserDef.kBeepSoundPreference.option.1" = "Use OS Settings";
 "i18n:UserDef.kBeepSoundPreference.option.2" = "Use Inkstone SFX";

@@ -63,8 +63,6 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
       InputSession.isASCIIModeForAllClients = false
     }
     env.prefs.shareAlphanumericalModeStatusAcrossClients = false
-    env.host.isDynamicBasicKeyboardLayoutEnabled = { true }
-    env.prefs.basicKeyboardLayout = "com.apple.keylayout.ZhuyinBopomofo"
     env.prefs.alphanumericalKeyboardLayout = "com.apple.keylayout.ABC"
     env.prefs.autoASCIIModeClients = [bundleID]
 

@@ -50,7 +50,7 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 - `Plugins/BundleApps/`: CommandPlugin that assembles the `Inkstone.app` bundle (codesigning, entitlements, SPM bundle filtering).
 - `Lexicon/`: a throwaway **host-only** SwiftPM package whose single target hosts the remote lexicon's two build-tool plugins *purely to trigger their build*. It produces `VanguardFactoryDict4Typing.txtMap`, `template-associatedPhrases-chs.txt`, and `template-associatedPhrases-cht.txt` into `Lexicon/Build/` (`make lexiconModern`), compiled once host-only instead of once per destination. It builds `--configuration release` (`LEXICON_CONFIG`, see §2), because the lexicon's data-build step is CPU-heavy and a debug plugin is markedly slower. 4.8.0 no longer produces a `.revlookup`; the plugin re-runs on every invocation (~35 s in debug; ~49 s when the whole release build is cold), having no inputs to compare against.
 - `Makefile`: Root-level automation for universal binary builds (`swift build --arch arm64/x86_64`, `lipo` merge), lexicon toolchain integration, and CommandPlugin invocation.
-- `BuildPKG.sh` + `ValueAdd/PKGInstallerAssets/`: stages the built `Inkstone.app`, keyboard layouts, and pkg pre/post-install scripts, then uses `pkgbuild` / `productbuild` to assemble the macOS Installer `.pkg` (resources include welcome, license, conclusion, and background image).
+- `BuildPKG.sh` + `ValueAdd/PKGInstallerAssets/`: stages the built `Inkstone.app` and pkg pre/post-install scripts, then uses `pkgbuild` / `productbuild` to assemble the macOS Installer `.pkg` (resources include welcome, license, conclusion, and background image).
 
 ## 4. Runtime Flow & Key Concepts
 

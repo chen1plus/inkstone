@@ -32,15 +32,6 @@ public final class UserDefRenderableCocoa: NSObject, Identifiable {
         objOptions.append((currentTIS.id, currentTIS.titleLocalized))
       }
       self.optionsLocalizedAsIdentifiables = objOptions
-    case .kBasicKeyboardLayout:
-      IMKHelper.allowedBasicLayoutsAsTISInputSources.forEach { currentTIS in
-        guard let currentTIS = currentTIS else {
-          objOptions.append(nil)
-          return
-        }
-        objOptions.append((currentTIS.id, currentTIS.titleLocalized))
-      }
-      self.optionsLocalizedAsIdentifiables = objOptions
     case .kKeyboardParser4Zhuyin:
       KeyboardParser.allCases.forEach { currentParser in
         if [7].contains(currentParser.rawValue) { intOptions.append(nil) }
@@ -693,10 +684,5 @@ final class ParserSlotActionProxy: NSObject {
     guard let sender = sender as? AKPopUpButton else { return }
     let raw = sender.selectedTag()
     PrefMgr.shared.keyboardParser = raw
-    // 與「直接設定」之按鈕同步調：排列定了，客體之鍵盤佈局亦須跟著走（P364）。
-    if let parser = KeyboardParser(rawValue: raw),
-       let layout = UserDef.resolvedScreenKeyboardLayout(for: parser) {
-      PrefMgr.shared.basicKeyboardLayout = layout
-    }
   }
 }

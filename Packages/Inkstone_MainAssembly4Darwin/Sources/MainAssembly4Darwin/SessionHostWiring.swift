@@ -59,7 +59,6 @@ extension SessionHost {
       NSPasteboard.general.setString(str, forType: .string)
     }
     // IMKHelper / Broadcaster 動作依賴。
-    host.isDynamicBasicKeyboardLayoutEnabled = { IMKHelper.isDynamicBasicKeyboardLayoutEnabled }
     host.postEventForClosingAllPanels = { Broadcaster.shared.postEventForClosingAllPanels() }
     // Controller 生命週期。
     host.isControllerAddressAlive = { IMKControllerLifetimeTracker.shared().isAddressAlive($0) }

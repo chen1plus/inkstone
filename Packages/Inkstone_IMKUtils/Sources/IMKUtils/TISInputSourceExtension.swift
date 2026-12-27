@@ -46,8 +46,7 @@
 
     @discardableResult
     public static func registerInputMethod() -> Bool {
-      // P365：一律重新登記，**不得**因「模式早已登記」而跳過——私有佈局只在（重新）登記時被掃描；
-      // 若因短路而略過，升級後新增或改名的佈局就永遠不會被登記（實測：升級路徑下 0 筆）。
+      // 一律重新登記：升級後新增或改名的輸入模式也須重新掃描，不得因「早已登記」而跳過。
       consoleLog("Registering input source.")
       if !TISInputSource.registerInputSource() {
         consoleLog("Input source registration failed.")
@@ -68,7 +67,6 @@
           succeeded = false
         }
       }
-      consoleLog("Bundled keyboard layouts: \(IMKHelper.bundledKeyLayoutAvailabilitySummary())")
       return succeeded
     }
 
@@ -121,16 +119,6 @@
         TISGetInputSourceProperty(self, kTISPropertyInputModeID),
         to: NSString.self
       ) as String? ?? ""
-    }
-
-    public var inkstoneLocalizedName: String {
-      switch identifier {
-      case "com.apple.keylayout.ZhuyinBopomofo":
-        return "i18n:KeyboardLayout.AppleZhuyinBopomofoDachen".i18n
-      case "com.apple.keylayout.ZhuyinEten":
-        return "i18n:KeyboardLayout.AppleZhuyinEtenTraditional".i18n
-      default: return localizedName
-      }
     }
   }
 
@@ -222,11 +210,11 @@
       result.forEach {
         let newNeta1 = TISInputSource.KeyboardLayout(
           id: $0.inputModeID,
-          titleLocalized: $0.inkstoneLocalizedName
+          titleLocalized: $0.localizedName
         )
         let newNeta2 = TISInputSource.KeyboardLayout(
           id: $0.identifier,
-          titleLocalized: $0.inkstoneLocalizedName
+          titleLocalized: $0.localizedName
         )
         resultDictionary[$0.inputModeID] = newNeta1
         resultDictionary[$0.identifier] = newNeta2

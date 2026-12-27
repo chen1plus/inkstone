@@ -124,8 +124,6 @@
 "i18n:KeyboardLayout.AppleABC" = "Apple ABC (與 Apple 美規鍵盤等價)";
 "i18n:KeyboardLayout.AppleChewingDachen" = "Apple 大千注音鍵盤佈局";
 "i18n:KeyboardLayout.AppleChewingEtenTraditional" = "Apple 倚天傳統鍵盤佈局";
-"i18n:KeyboardLayout.AppleZhuyinBopomofoDachen" = "Apple 標準注音鍵盤佈局 (大千)";
-"i18n:KeyboardLayout.AppleZhuyinEtenTraditional" = "Apple 倚天注音鍵盤佈局 (傳統)";
 "i18n:KeyboardLayout.Dachen26" = "酷音大千二十六鍵排列";
 "i18n:KeyboardLayout.DachenMicrosoftStandard" = "大千排列 (微軟標準/王安/零壹/仲鼎/國喬)";
 "i18n:KeyboardLayout.DachenTraditional" = "大千傳統";
@@ -380,8 +378,6 @@
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "敲字時自動糾正讀音組合";
 "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.description" = "只切換墨硯內建的英數模式，不變更系統輸入源（輸入法），可避免 macOS 切換輸入源時的 IMK 延遲。清單外的 App 會沿用其原本的英數模式狀態（若啟用跨客體共用英數狀態，則沿用共用的英數狀態）。";
 "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.shortTitle" = "切換到指定 App 時自動進入英文（英數）模式";
-"i18n:UserDef.kBasicKeyboardLayout.description" = "請選擇 macOS 基礎鍵盤佈局。注音打字時，按鍵一律依標準鍵位翻譯，螢幕鍵盤亦隨之顯示。";
-"i18n:UserDef.kBasicKeyboardLayout.shortTitle" = "基礎鍵盤佈局:";
 "i18n:UserDef.kBeepSoundPreference.option.0" = "靜音";
 "i18n:UserDef.kBeepSoundPreference.option.1" = "使用系統音效";
 "i18n:UserDef.kBeepSoundPreference.option.2" = "使用墨硯音效";

@@ -58,7 +58,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kExternalRerankerDisabledClients = "ExternalRerankerDisabledClients"
   case kKanjiConversionPreferences = "KanjiConversionPreferences"
   case kKeyboardParser4Zhuyin = "KeyboardParser4Zhuyin"
-  case kBasicKeyboardLayout = "BasicKeyboardLayout"
   case kAlphanumericalKeyboardLayout = "AlphanumericalKeyboardLayout"
   case kShowModeDescriptionOnActivatingServer = "ShowModeDescriptionOnActivatingServer"
   case kShowNotificationsWhenTogglingCapsLock = "ShowNotificationsWhenTogglingCapsLock"
@@ -736,7 +735,6 @@ extension UserDef {
     case .kExternalRerankerDisabledClients: return .arrayOfStrings([])
     case .kKanjiConversionPreferences: return .integer(0)
     case .kKeyboardParser4Zhuyin: return .integer(0)
-    case .kBasicKeyboardLayout: return .string(Self.kDefaultBasicKeyboardLayout)
     case .kAlphanumericalKeyboardLayout: return .string(Self.kDefaultAlphanumericalKeyboardLayout)
     case .kShowModeDescriptionOnActivatingServer: return .bool(false)
     case .kShowNotificationsWhenTogglingCapsLock: return .bool(true)
@@ -946,10 +944,6 @@ extension UserDef {
     case .kKeyboardParser4Zhuyin: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kKeyboardParser4Zhuyin.shortTitle",
         description: "i18n:UserDef.kKeyboardParser4Zhuyin.description"
-      )
-    case .kBasicKeyboardLayout: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kBasicKeyboardLayout.shortTitle",
-        description: "i18n:UserDef.kBasicKeyboardLayout.description"
       )
     case .kAlphanumericalKeyboardLayout: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kAlphanumericalKeyboardLayout.shortTitle",
@@ -1482,7 +1476,6 @@ extension UserDef {
   ]
 
   private static let kDefaultCandidateKeys = "123456"
-  private static let kDefaultBasicKeyboardLayout = "com.apple.keylayout.ZhuyinBopomofo"
   private static let kDefaultAlphanumericalKeyboardLayout = {
     return "com.apple.keylayout.ABC"
   }()

@@ -44,12 +44,7 @@ sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Dachen.keylayout
 sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.bom
 sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.plist
 
-# P.S. The six `Inkstone *.keylayout` files are still installed by the pkg installer (they keep the
-# on-screen keyboard working during the first login cycle, before the input method's own private
-# copies become visible to other processes). `InkstoneKeyLayout.bundle` is a legacy artifact of
-# releases up to 5.0.6 and is listed above only for cleanup.
-# P.S. 六份 `Inkstone *.keylayout` 仍由 pkg 安裝包安裝：輸入法自帶的私有佈局須跨一次登入週期才對
-# 其他行程可見，故首個登入週期仍靠這些鬆散檔提供螢幕鍵盤。`InkstoneKeyLayout.bundle` 係 5.0.6 以前
-# 之產物，列於此僅為清理殘檔。
+# P.S. The six `Inkstone *.keylayout` files and `InkstoneKeyLayout.bundle` are legacy artifacts of
+# releases that still shipped the on-screen keyboard layouts; they are listed above only for cleanup.
 
 # EOF.

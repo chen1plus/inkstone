@@ -41,10 +41,6 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabKeyboard
           )
-          UserDef.kBasicKeyboardLayout.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabKeyboard
-          )
           UserDef.kAlphanumericalKeyboardLayout.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabKeyboard
@@ -95,13 +91,11 @@ extension SettingsPanesCocoa {
     @IBAction
     func quickSetupButtonDachen(_: NSControl) {
       PrefMgr.shared.keyboardParser = 0
-      PrefMgr.shared.basicKeyboardLayout = "com.apple.keylayout.ZhuyinBopomofo"
     }
 
     @IBAction
     func quickSetupButtonEtenTraditional(_: NSControl) {
       PrefMgr.shared.keyboardParser = 1
-      PrefMgr.shared.basicKeyboardLayout = "com.apple.keylayout.ZhuyinEten"
     }
   }
 }

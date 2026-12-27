@@ -124,8 +124,6 @@
 "i18n:KeyboardLayout.AppleABC" = "Apple ABC (与 Apple 美规键盘等价)";
 "i18n:KeyboardLayout.AppleChewingDachen" = "Apple 大千注音键盘布局";
 "i18n:KeyboardLayout.AppleChewingEtenTraditional" = "Apple 倚天传统键盘布局";
-"i18n:KeyboardLayout.AppleZhuyinBopomofoDachen" = "Apple 标准注音键盘布局 (大千)";
-"i18n:KeyboardLayout.AppleZhuyinEtenTraditional" = "Apple 倚天注音键盘布局 (传统)";
 "i18n:KeyboardLayout.Dachen26" = "酷音大千二十六键排列";
 "i18n:KeyboardLayout.DachenMicrosoftStandard" = "大千排列 (微软标准/王安/零壹/仲鼎/国乔)";
 "i18n:KeyboardLayout.DachenTraditional" = "大千传统";
@@ -380,8 +378,6 @@
 "i18n:UserDef.kAutoCorrectReadingCombination.shortTitle" = "敲字时自动纠正读音组合";
 "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.description" = "只切换墨砚内建的英数模式，不变更系统输入源（输入法），可避免 macOS 切换输入源时的 IMK 延迟。清单外的 App 会沿用其原本的英数模式状态（若启用跨客体共用英数状态，则沿用共用的英数状态）。";
 "i18n:UserDef.kAutoSwitchToASCIIModeForSpecifiedClients.shortTitle" = "切换到指定 App 时自动进入英文（英数）模式";
-"i18n:UserDef.kBasicKeyboardLayout.description" = "请选择 macOS 基础键盘布局。注音打字时，按键一律依标准键位翻译，荧幕键盘亦随之显示。";
-"i18n:UserDef.kBasicKeyboardLayout.shortTitle" = "基础键盘布局:";
 "i18n:UserDef.kBeepSoundPreference.option.0" = "静音";
 "i18n:UserDef.kBeepSoundPreference.option.1" = "使用系统音效";
 "i18n:UserDef.kBeepSoundPreference.option.2" = "使用墨砚音效";

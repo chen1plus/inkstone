@@ -38,7 +38,6 @@ public protocol PrefMgrProtocol {
   var keyboardParser: Int { get set }
   var keyboardParser4Zhuyin: Int { get set }
   var kanjiConversionPreferences: Int { get set }
-  var basicKeyboardLayout: String { get set }
   var alphanumericalKeyboardLayout: String { get set }
   var showModeDescriptionOnActivatingServer: Bool { get set }
   var showNotificationsWhenTogglingCapsLock: Bool { get set }

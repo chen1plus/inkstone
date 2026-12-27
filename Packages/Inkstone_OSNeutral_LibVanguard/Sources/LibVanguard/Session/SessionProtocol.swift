@@ -221,10 +221,10 @@ extension SessionProtocol {
   /// - Note: `lastAppliedKeyboardLayout` 在 async block 內部寫入（而非同步寫入），
   ///   避免 async task 靜默失敗（例：clientProxy 為 nil）時緩存變成「已套用但未實際發生」的髒狀態。
   public func setKeyLayout() {
-    let targetLayout: String =
-      (isASCIIMode && host.isDynamicBasicKeyboardLayoutEnabled())
-        ? prefs.alphanumericalKeyboardLayout
-        : prefs.basicKeyboardLayout
+    // 注音模式固定套用 Apple 的大千佈局；英數模式套用使用者指定的英數鍵盤佈局。
+    let targetLayout: String = isASCIIMode
+      ? prefs.alphanumericalKeyboardLayout
+      : "com.apple.keylayout.ZhuyinBopomofo"
     guard targetLayout != lastAppliedKeyboardLayout else { return }
     asyncOnMain(bypassAsync: OSUtils.isRunningUnitTests) { [weak self] in
       guard let this = self else { return }

@@ -234,20 +234,6 @@
                   Text(theEntry.titleLocalized).tag(theEntry.id)
                 }
               }
-            case (.string, .kBasicKeyboardLayout):
-              Picker(LocalizedStringKey(metaData.shortTitle ?? ""), selection: binding) {
-                ForEach(
-                  0 ... (IMKHelper.allowedBasicLayoutsAsTISInputSources.count - 1),
-                  id: \.self
-                ) { id in
-                  let theEntry = IMKHelper.allowedBasicLayoutsAsTISInputSources[id]
-                  if let theEntry = theEntry {
-                    Text(theEntry.titleLocalized).tag(theEntry.id)
-                  } else {
-                    Divider()
-                  }
-                }
-              }
             case (.string, .kUserDataFolderSpecified): EmptyView()
             default: EmptyView()
             }
@@ -323,12 +309,6 @@
               }
               .onChange(of: binding.wrappedValue) { newValue in
                 PrefMgr.shared.keyboardParser = newValue
-                // 「直接設定」之按鈕一向是「設排列 ＋ 設佈局」一起做；此處補上佈局那半步，
-                // 否則客體之鍵盤佈局（螢幕鍵盤所見者）仍停在舊值（P364）。
-                if let parser = KeyboardParser(rawValue: newValue),
-                   let layout = UserDef.resolvedScreenKeyboardLayout(for: parser) {
-                  PrefMgr.shared.basicKeyboardLayout = layout
-                }
               }
             case .integer where !options.isEmpty:
               VStack(alignment: .leading) {

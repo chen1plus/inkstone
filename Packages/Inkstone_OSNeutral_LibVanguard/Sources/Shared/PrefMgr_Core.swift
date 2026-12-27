@@ -56,7 +56,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _appleLanguages.store = store
     _keyboardParser4Zhuyin.store = store
     _kanjiConversionPreferences.store = store
-    _basicKeyboardLayout.store = store
     _alphanumericalKeyboardLayout.store = store
     _showModeDescriptionOnActivatingServer.store = store
     _showNotificationsWhenTogglingCapsLock.store = store
@@ -260,9 +259,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kKanjiConversionPreferences)
   public var kanjiConversionPreferences: Int
-
-  @AppProperty(userDef: .kBasicKeyboardLayout)
-  public var basicKeyboardLayout: String
 
   @AppProperty(userDef: .kAlphanumericalKeyboardLayout)
   public var alphanumericalKeyboardLayout: String

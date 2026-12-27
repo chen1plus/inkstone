@@ -99,8 +99,6 @@ public final class SessionHost {
 
   // MARK: - IMKHelper / Broadcaster 動作依賴
 
-  /// 是否啟用動態鍵盤佈局。
-  public var isDynamicBasicKeyboardLayoutEnabled: () -> Bool = { false }
   /// 關閉所有浮動視窗。
   public var postEventForClosingAllPanels: () -> () = {}
 

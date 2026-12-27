@@ -19,7 +19,6 @@ public enum SettingsUserDefTabs {
     .kAutoCorrectReadingCombination: [.tabBehavior],
     .kAutoASCIIModeClients: [.tabClients],
     .kAutoSwitchToASCIIModeForSpecifiedClients: [.tabClients],
-    .kBasicKeyboardLayout: [.tabKeyboard],
     .kBeepSoundPreference: [.tabBehavior],
     .kBypassNonAppleCapsLockHandling: [.tabBehavior],
     .kCNS11643Enabled: [.tabDictionary],

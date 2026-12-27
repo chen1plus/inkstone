@@ -18,25 +18,16 @@
             Spacer()
             Button {
               PrefMgr.shared.keyboardParser = 0
-              basicKeyboardLayout = "com.apple.keylayout.ZhuyinBopomofo"
             } label: {
               Text("↻ㄅ" + " " + "i18n:KeyboardLayout.DachenTraditional".i18n)
             }
             Button {
               PrefMgr.shared.keyboardParser = 1
-              basicKeyboardLayout = "com.apple.keylayout.ZhuyinEten"
             } label: {
               Text("↻ㄅ" + " " + "i18n:KeyboardLayout.EtenTraditionalShort".i18n)
             }
-            Button {
-              PrefMgr.shared.keyboardParser = 100
-              basicKeyboardLayout = "com.apple.keylayout.ABC"
-            } label: {
-              Text("↻Ａ")
-            }
           }
           UserDef.kKeyboardParser4Zhuyin.renderUI()
-          UserDef.kBasicKeyboardLayout.renderUI()
           UserDef.kAlphanumericalKeyboardLayout.renderUI()
         }
         Section(header: Text("i18n:Settings.SectionKeyboardShortcuts".i18n)) {
@@ -48,16 +39,6 @@
           maxHeight: CtlSettingsUI.contentMaxHeight
         )
     }
-
-    // MARK: Private
-
-    // MARK: - AppStorage Variables
-
-    @AppStorage(
-      wrappedValue: UserDef.kBasicKeyboardLayout.stringDefaultValue,
-      UserDef.kBasicKeyboardLayout.rawValue
-    )
-    private var basicKeyboardLayout: String
   }
 
   // MARK: - VwrSettingsPaneKeyboard_KeyboardShortcuts
@@ -92,4 +73,3 @@
       VwrSettingsPaneKeyboard()
     }
   }
-

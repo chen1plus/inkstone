@@ -165,18 +165,8 @@ extension SessionProtocol {
       return handledEmacVIM
     }
 
-    // 注音鍵盤強制將當前鍵盤佈局翻譯為美規鍵盤（或指定的其它鍵盤佈局）。
-    do {
-      var defaultLayout = LatinKeyboardMappings(rawValue: prefs.basicKeyboardLayout) ??
-        .qwerty
-      if let parser = KeyboardParser(rawValue: prefs.keyboardParser) {
-        switch parser {
-        case .ofDachen26, .ofFakeSeigyou, .ofIBM, .ofSeigyou, .ofStandard: defaultLayout = .qwerty
-        default: break
-        }
-      }
-      eventToDeal = eventToDeal.layoutTranslated(to: defaultLayout)
-    }
+    // 注音鍵盤強制將當前鍵盤佈局翻譯為美規鍵盤。
+    eventToDeal = eventToDeal.layoutTranslated(to: .qwerty)
 
     // Apple 數字小鍵盤處理
     if eventToDeal.isNumericPadKey,
@@ -212,7 +202,7 @@ extension SessionProtocol {
       if [.ofEmpty].contains(state.type) { ui?.tooltipUI?.hide() }
 
       // 將 Apple 動態鍵盤佈局的 RAW 輸出轉為 ABC 輸出，除非轉換結果與轉換前的內容一致。
-      if host.isDynamicBasicKeyboardLayoutEnabled(), event.text != eventToDeal.text {
+      if event.text != eventToDeal.text {
         switchState(.ofCommitting(textToCommit: eventToDeal.text))
         return true
       }
