@@ -11,12 +11,12 @@
 // `make debuggable` builds `Packages/DebugTarget` and its release-optimized
 // reranker helper, then invokes this plugin with `--debuggable --debug --build-dir`.
 //
-// For universal (arm64 + x86_64) builds, build externally first:
-//   (Do not use both archs on one command which causes lexicon build failures.)
-//   swift build -c release --arch x86_64
-//   swift build -c release --arch arm64
+// For universal (arm64 + x86_64) builds, build externally first (the lexicon assets are
+// produced out of band by `make lexiconModern`, so one dual-arch build is enough):
+//   swift build -c release --arch arm64 --arch x86_64
 //   swift package --allow-writing-to-package-directory bundle-apps \
-//     -- --build-dir .build/apple/Products/Release
+//     -- --build-dir .build/out/Products/Release
+// The reranker helper must sit in that build directory alongside `Inkstone`.
 
 import Foundation
 import PackagePlugin
@@ -321,6 +321,12 @@ extension BundleAppsPlugin {
     // which the BPMFVS lookup table needs at runtime — hence the exact-name match.
     try copySPMResourceBundles(spmBundles, to: resources)
 
+    // ── SDK stamp（簽章之前）──
+    // SwiftPM writes the deployment target into LC_BUILD_VERSION.sdk; restore the active SDK
+    // so macOS Tahoe does not treat the IME as a legacy app and disable Liquid Glass.
+    try restampSDKBuildVersion(of: mainExecutable)
+    try restampSDKBuildVersion(of: rerankerExecutable)
+
     // ── Lexicon metadata（簽章之前）──
     // `_COMMIT_HASH` 之 tag SHA 與 `_VENDOR` 之 Team ID 皆須在簽名前蓋章。建置階段尚不知
     // 簽名者，故先落規定的 `VANGUARDLEXICON`；發佈簽名腳本會再升級成實際 Team ID。
@@ -474,6 +480,33 @@ extension BundleAppsPlugin {
         "--vendor", "VANGUARDLEXICON",
       ]
     )
+  }
+
+  /// Rewrites `LC_BUILD_VERSION.sdk` to the active macOS SDK while preserving `minos`.
+  ///
+  /// SwiftPM writes the deployment target into the sdk field, which makes macOS Tahoe treat
+  /// the input method as a legacy app and disables the Liquid Glass appearance. `vtool`
+  /// invalidates any existing signature, so this must run before the final `codesign`.
+  private func restampSDKBuildVersion(of executable: URL) throws {
+    let sdk = try capture("/usr/bin/xcrun", arguments: ["--sdk", "macosx", "--show-sdk-version"])
+    let buildInfo = try capture("/usr/bin/vtool", arguments: ["-show-build", executable.path])
+    var minos: String?
+    for line in buildInfo.split(separator: "\n") {
+      let trimmed = line.trimmingCharacters(in: .whitespaces)
+      if trimmed.hasPrefix("minos ") {
+        minos = String(trimmed.dropFirst("minos ".count))
+        break
+      }
+    }
+    guard let minos else {
+      throw PluginError("No LC_BUILD_VERSION minos found in \(executable.path).")
+    }
+    let stamped = executable.appendingPathExtension("restamped")
+    try run("/usr/bin/vtool", arguments: [
+      "-set-build-version", "macos", minos, sdk,
+      "-output", stamped.path, executable.path
+    ])
+    _ = try FileManager.default.replaceItemAt(executable, withItemAt: stamped)
   }
 }
 

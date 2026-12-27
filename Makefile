@@ -41,13 +41,9 @@ shortcutsCheck:
 shortcutsList:
 	@export LC_ALL=C; "$(SHORTCUTS_GENERATOR)" --list
 
-# ── SPM-based build targets ──────────────────────────────────────────
-
-spmDebug:
-	swift build -c debug
-
-spmRelease:
-	swift build -c release
+# ── SPM-based maintenance targets ────────────────────────────────────
+# 建置入口一律是下方的 `make debug`／`make release`；這裡只放套件層級的
+# 清理與檢查，不再另設會繞過 lexiconModern 的裸建置別名。
 
 spmLintFormat:
 	cd ./Packages/ && make lint --file=./Makefile || true
@@ -81,126 +77,77 @@ spmLinuxTest-LibVanguard:
 # slice 就會各編一次辭典（實測各 35–49 秒）。改由 `Lexicon/`（host-only）
 # 產製、集中到 `$(LEXICON_ASSETS_DIR)` 後，app 側只剩一個純複製的本地 plugin
 #（`Packages/Inkstone_MainAssembly4Darwin/Plugins/LexiconAssetRelay`），成本以毫秒計。
+# 產製與收集以前散在 `Lexicon/makefile`，再從本檔遞迴呼叫；現在整段只住這裡。
 # 資產目錄 `$(LEXICON_ASSETS_DIR)` 已被 `.gitignore` 既有的 `[Bb]uild` 通用規則涵蓋。
 #
 # `MODERN_SWIFT_EXTRA_FLAGS`：自身已受外層沙箱拘束的環境需傳
 # `--disable-sandbox`，否則 manifest 編譯即敗（`sandbox-exec: sandbox_apply: Operation not permitted`）。
-LEXICON_ASSETS_DIR := Lexicon/Build
+LEXICON_DIR := Lexicon
+LEXICON_ASSETS_DIR := $(LEXICON_DIR)/Build
+LEXICON_SCRATCH := $(LEXICON_DIR)/.build/.modern
+LEXICON_CONFIG ?= release
+LEXICON_PIN := $(shell sed -n 's/.*exact: "\([0-9][0-9.]*\)".*/\1/p' $(LEXICON_DIR)/Package.swift | head -1)
 MODERN_SWIFT_EXTRA_FLAGS ?=
 
 .PHONY: lexiconModern
 
 lexiconModern:
-	@$(MAKE) --no-print-directory -C Lexicon build collect \
-		COLLECT_DIR="$(CURDIR)/$(LEXICON_ASSETS_DIR)" \
-		MODERN_SWIFT_EXTRA_FLAGS="$(MODERN_SWIFT_EXTRA_FLAGS)"
+	@export LC_ALL=C; \
+	set -eu; \
+	pin='$(LEXICON_PIN)'; \
+	if [ -z "$$pin" ]; then \
+		echo "無法自 $(LEXICON_DIR)/Package.swift 取得 lexicon 版本 pin。" >&2; exit 1; \
+	fi; \
+	echo "Building the lexicon assets with the active Swift toolchain (host-only, $(LEXICON_CONFIG))…"; \
+	swift build \
+		--package-path "$(CURDIR)/$(LEXICON_DIR)" \
+		--scratch-path "$(CURDIR)/$(LEXICON_SCRATCH)" \
+		--cache-path "$(CURDIR)/$(LEXICON_DIR)/.build/cache" \
+		--configuration '$(LEXICON_CONFIG)' \
+		$(MODERN_SWIFT_EXTRA_FLAGS); \
+	src="$(CURDIR)/$(LEXICON_SCRATCH)"; \
+	dst="$(CURDIR)/$(LEXICON_ASSETS_DIR)"; \
+	rm -rf "$$dst"; mkdir -p "$$dst"; \
+	copied=0; \
+	for pattern in \
+			'plugins/outputs/*/*/destination/VanguardTextMapPlugin/VanguardLexiconData/Build/*/vanguard-textmap/*.txtMap' \
+			'plugins/outputs/*/*/destination/VanguardTextMapPlugin/VanguardLexiconData/Build/*/vanguard-textmap/*.revlookup' \
+			'plugins/outputs/*/*/destination/TextTemplateAssetInjectorPlugin/TextTemplateAssets/template-associatedPhrases-*.txt'; do \
+		for hit in $$src/$$pattern; do \
+			[ -f "$$hit" ] || continue; \
+			cp -f "$$hit" "$$dst/$$(basename "$$hit")"; \
+			echo "  → $$(basename "$$hit")"; \
+			copied=$$((copied+1)); \
+		done; \
+	done; \
+	if [ "$$copied" -eq 0 ]; then \
+		echo "未找到任何 plugin 產物，請確認建置是否成功。" >&2; exit 1; \
+	fi; \
+	printf '%s\n' "$$pin" > "$$dst/.lexicon-stamp"; \
+	echo "已集中 $$copied 個產物至 $$dst/（pin $$pin）。"
 
 # ── App Bundle Assembly (via SwiftPM CommandPlugin) ──────────────────
 
-UNIVERSAL_DIR := .build/universal-release
-ARM64_DIR     := .build/arm64-apple-macosx/release
-X86_64_DIR    := .build/x86_64-apple-macosx/release
-NEXUS_DIR     := .build/out/Products/release
-RERANKER_ARM64_SCRATCH := .build/reranker-arm64
-RERANKER_X86_64_SCRATCH := .build/reranker-x86_64
+# SwiftPM 以 `--arch arm64 --arch x86_64` 一次建置即直接產出通用執行檔、通用動態庫與資源包，
+# 全部落在同一個產品目錄；無須再逐架構建置、複製、`lipo`。`reranker` 屬於
+# `Inkstone_OSNeutral_LibVanguard` 套件，因此另行以同樣的雙架構旗標建置，再放進產品目錄供外掛取用。
+#
+# `LC_BUILD_VERSION.sdk` 的修正（SwiftPM 會把部署目標寫進 sdk 欄位，使 macOS Tahoe 將輸入法
+# 視為舊版 App 而停用 Liquid Glass）已移入 BundleApps 外掛：由外掛在簽名前對主執行檔與 reranker
+# 重蓋 SDK 版本，Makefile 不再碰 `vtool`。
+UNIVERSAL_DIR := .build/out/Products/Release
+RERANKER_UNIVERSAL_SCRATCH := .build/reranker-universal
 RERANKER_DEBUG_SCRATCH := .build/reranker-debug
 DEBUG_TARGET_BUILD_DIR := Packages/DebugTarget/.build/debug
-# Active macOS SDK version, used to re-stamp LC_BUILD_VERSION.sdk on the universal executables.
-# SwiftPM otherwise records the deployment target as the sdk, which makes macOS Tahoe treat the
-# IME as a legacy app and disables the Liquid Glass appearance; bundle-apps re-signs afterward.
-MACOS_SDK_VER := $(shell xcrun --sdk macosx --show-sdk-version 2>/dev/null)
 
-universal-build: lexiconModern
-	@# Remove previously-built binary artifacts from ARM64_DIR, X86_64_DIR, and NEXUS_DIR.
-	@rm -f $(ARM64_DIR)/Inkstone
-	@rm -f $(X86_64_DIR)/Inkstone
-	@rm -f $(NEXUS_DIR)/Inkstone
-	@rm -f $(UNIVERSAL_DIR)/reranker
-	@# Dynamic products (`Product.library(type: .dynamic)`) are architecture-specific, so
-	@# stale copies must go as well — a leftover dylib would otherwise be lipo'd and embedded.
-	@rm -f $(ARM64_DIR)/*.dylib $(X86_64_DIR)/*.dylib
-	@echo "Building arm64 (Release)..."
-	@mkdir -p $(NEXUS_DIR)
-	@touch $(NEXUS_DIR)/.pre-build-marker
-	swift build -c release --arch arm64
-	@# Check whether the built binary is at the Nexus path and its modified time is fresh. If these conditions are met, copy it to ARM64_DIR.
-	@if [ -f $(NEXUS_DIR)/Inkstone ] && [ $(NEXUS_DIR)/Inkstone -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
-		mkdir -p $(ARM64_DIR); \
-		cp -f $(NEXUS_DIR)/Inkstone $(ARM64_DIR)/Inkstone; \
-	fi
-	@# Resource bundles are arch-independent but in Swift 6.4 also land only in the Nexus path; copy them to ARM64_DIR so the later bundle loop finds them.
-	@for bundle in $(NEXUS_DIR)/*.bundle; do \
-		if [ -d "$$bundle" ]; then \
-			mkdir -p $(ARM64_DIR); \
-			cp -R "$$bundle" $(ARM64_DIR)/; \
-		fi; \
-	done
-	@# Dynamic products are architecture-specific: keep this arch's copies for the later lipo pass.
-	@for dylib in $(NEXUS_DIR)/*.dylib; do \
-		if [ -f "$$dylib" ]; then \
-			mkdir -p $(ARM64_DIR); \
-			cp -f "$$dylib" $(ARM64_DIR)/; \
-		fi; \
-	done
-	@echo "Building x86_64 (Release)..."
-	@touch $(NEXUS_DIR)/.pre-build-marker
-	swift build -c release --arch x86_64
-	@# Check whether the built binary is at the Nexus path and its modified time is fresh. If these conditions are met, copy it to X86_64_DIR.
-	@if [ -f $(NEXUS_DIR)/Inkstone ] && [ $(NEXUS_DIR)/Inkstone -nt $(NEXUS_DIR)/.pre-build-marker ]; then \
-		mkdir -p $(X86_64_DIR); \
-		cp -f $(NEXUS_DIR)/Inkstone $(X86_64_DIR)/Inkstone; \
-	fi
-	@for dylib in $(NEXUS_DIR)/*.dylib; do \
-		if [ -f "$$dylib" ]; then \
-			mkdir -p $(X86_64_DIR); \
-			cp -f "$$dylib" $(X86_64_DIR)/; \
-		fi; \
-	done
-	@echo "Building reranker (arm64, Release)..."
+release: lexiconModern
+	@echo "Building universal executables and dynamic products..."
+	swift build -c release --arch arm64 --arch x86_64
+	@echo "Building reranker (universal, Release)..."
 	@swift build --package-path Packages/Inkstone_OSNeutral_LibVanguard \
-		--scratch-path $(RERANKER_ARM64_SCRATCH) --configuration release --arch arm64 --product reranker
-	@echo "Building reranker (x86_64, Release)..."
-	@swift build --package-path Packages/Inkstone_OSNeutral_LibVanguard \
-		--scratch-path $(RERANKER_X86_64_SCRATCH) --configuration release --arch x86_64 --product reranker
-	@echo "Creating universal binaries..."
-	@mkdir -p $(UNIVERSAL_DIR)
-	@lipo -create $(ARM64_DIR)/Inkstone $(X86_64_DIR)/Inkstone \
-		-output $(UNIVERSAL_DIR)/Inkstone
-	@lipo -create $(RERANKER_ARM64_SCRATCH)/out/Products/Release/reranker \
-		$(RERANKER_X86_64_SCRATCH)/out/Products/Release/reranker \
-		-output $(UNIVERSAL_DIR)/reranker
-	@# Dynamic products need their own per-arch lipo: the bundles below are arch-independent,
-	@# the executables are handled above, and neither loop would carry a `.dylib` across.
-	@for dylib in $(ARM64_DIR)/*.dylib; do \
-		if [ -f "$$dylib" ]; then \
-			name=$$(basename "$$dylib"); \
-			if [ -f "$(X86_64_DIR)/$$name" ]; then \
-				lipo -create "$(ARM64_DIR)/$$name" "$(X86_64_DIR)/$$name" \
-					-output "$(UNIVERSAL_DIR)/$$name"; \
-			else \
-				echo "  ⚠️  dylib $$name has no x86_64 slice; copying arm64 only."; \
-				cp -f "$(ARM64_DIR)/$$name" "$(UNIVERSAL_DIR)/$$name"; \
-			fi; \
-		fi; \
-	done
-	@for bundle in $(ARM64_DIR)/*.bundle; do \
-		if [ -d "$$bundle" ]; then \
-			rm -rf "$(UNIVERSAL_DIR)/$$(basename $$bundle)"; \
-			cp -R "$$bundle" $(UNIVERSAL_DIR)/; \
-		fi; \
-	done
-	@# Re-stamp LC_BUILD_VERSION so the sdk field reflects the real macOS SDK (e.g. 27.0) while
-	@# preserving the deployment target as minos. SwiftPM writes the deployment target into sdk,
-	@# which disables Liquid Glass on macOS Tahoe; bundle-apps re-signs the assembled app afterward.
-	@for bin in Inkstone reranker; do \
-		minos=$$(otool -l -arch arm64 $(UNIVERSAL_DIR)/$$bin 2>/dev/null | awk '/LC_BUILD_VERSION/{f=1} f && /minos/{print $$2; exit}'); \
-		vtool -set-build-version macos $$minos $(MACOS_SDK_VER) \
-			-output $(UNIVERSAL_DIR)/$$bin.tmp $(UNIVERSAL_DIR)/$$bin && \
-		mv $(UNIVERSAL_DIR)/$$bin.tmp $(UNIVERSAL_DIR)/$$bin; \
-	done
-	@echo "  ✓ Universal binaries ready."
-
-release: universal-build
+		--scratch-path $(RERANKER_UNIVERSAL_SCRATCH) --configuration release \
+		--arch arm64 --arch x86_64 --product reranker
+	@cp -f $(RERANKER_UNIVERSAL_SCRATCH)/out/Products/Release/reranker $(UNIVERSAL_DIR)/reranker
 	@echo "Assembling app bundles..."
 	swift package --allow-writing-to-package-directory bundle-apps -- --build-dir $(UNIVERSAL_DIR)
 
@@ -329,7 +276,7 @@ clean:
 	cd ./Packages/ && make clean --file=./Makefile || true
 	swift package clean || true
 	rm -rf Build/Products || true
-	rm -rf .build-universal || true
+	rm -rf $(LEXICON_DIR)/.build $(LEXICON_DIR)/Build || true
 
 clean-spm:
 	find . -name ".build" -exec rm -rf {} \;
