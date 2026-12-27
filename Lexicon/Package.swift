@@ -11,7 +11,7 @@ let package = Package(
   name: "LexiconBuildTrigger",
   platforms: [.macOS(.v12)],
   dependencies: [
-    .package(url: "https://gitee.com/vChewing/vChewing-VanguardLexicon.git", exact: "5.2.4")
+    .package(url: "https://gitee.com/vChewing/vChewing-VanguardLexicon.git", exact: "5.2.5")
   ],
   targets: [
     .target(
