@@ -2988,13 +2988,18 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// 意圖明確的英文單字＋空白鍵：整段緩衝應自待選框確認遞交為原文＋半形空白，
   /// 不得被 auto-split 拆成 ASCII 前綴＋注音後綴（例：`handsome ` 變成 `handsomㄍ`）。
   ///
-  /// 判準為一般英文字詞的大小寫形態（全小寫或僅首字母大寫、長度 ≥ 5）、系統英文拼字
+  /// 判準為一般英文字詞的大小寫形態（全小寫或僅首字母大寫、長度 ≥ 4）、系統英文拼字
   /// 檢查確認為英文單字，且既有槽序檢定確認其不可能是一個依注音槽序鍵入的讀音。
+  /// 關閉槽序檢定時，覆寫門檻取 1 次（與空白鍵既有之英文詞判準一致），見 IH-MixedAlnum-083。
   /// 含數字標點的混輸（`This5j;`）、拼字檢查不認識的字母串（`hellosu`）與 camelCase
   /// 前綴＋注音後綴（`cOSq`）仍走既有 auto-split，見 IH-MixedAlnum-010／033。
   @Test(
     "IH-MixedAlnum-082 Mixed Space commits unambiguous English word whole",
-    arguments: ["handsome", "Handsome", "apple", "Apple", "hello", "Hello", "personal", "Personal", "school", "School"]
+    arguments: [
+      "handsome", "Handsome", "apple", "Apple", "hello", "Hello", "personal", "Personal",
+      "school", "School", "make", "Make", "time", "Time", "good", "Good", "from", "From",
+      "this", "This", "with", "With",
+    ]
   )
   func test_IH_MixedAlnum_082_MixedSpaceCommitsUnambiguousEnglishWordWhole(_ word: String) throws {
     let (testHandler, testSession) = try prepareMixedModeHandler()
@@ -3011,6 +3016,48 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(
       testSession.recentCommissions == [word + " "],
       "`\(word) ` 應整段遞交原文＋半形空白，實際得到 \(testSession.recentCommissions)"
+    )
+    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
+    #expect(testHandler.assembler.isEmpty, "不得殘留任何讀音，實際得到 \(testHandler.assembler.actualKeys)")
+    #expect(testHandler.composer.isEmpty)
+  }
+
+  /// 回歸：四字母英文單字 `make`／`Make` 加空白鍵應整段遞交為原文＋半形空白，
+  /// 不得因前兩鍵恰為辭典認得之注音讀音（大千排列 `ma`＝`ㄇㄩ`）就遭 auto-split
+  /// 拆成 `mak` ＋ 尾鍵 `e`（＝ㄍ）。
+  ///
+  /// 同時涵蓋槽序檢定開啟／關閉：使用者預設關閉槽序檢定，此時 `make` 只有一次非前進
+  /// 槽位消費（尾鍵 `e` 覆寫聲母），故「意圖明確英文詞」之覆寫門檻須為 1，
+  /// 方能與空白鍵既有之英文詞判準一致並在 auto-split 之前確認整段原文。
+  @Test(
+    "IH-MixedAlnum-083 Four-letter English word space commit survives phonetic prefix",
+    arguments: [false, true], ["make", "Make"]
+  )
+  func test_IH_MixedAlnum_083_FourLetterEnglishWordSpaceCommitSurvivesPhoneticPrefix(
+    _ sequentialOrderJudge: Bool,
+    _ word: String
+  ) throws {
+    let (testHandler, testSession) = try prepareMixedModeHandler()
+    testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = sequentialOrderJudge
+    testHandler.ensureKeyboardParser()
+    injectSingleKeySuffixReadings(testHandler)
+    // 真辭典收有 `ㄇㄩ`；此處明確注入，令 `ma` 通過「前兩鍵為佔兩槽且詞庫有命中」之檢定。
+    testHandler.currentLM.insertTemporaryData(
+      unigram: .init(keyArray: ["ㄇㄩ"], value: "呣", score: -1), isFiltering: false
+    )
+    defer {
+      testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
+      testHandler.currentLM.clearTemporaryData(isFiltering: false)
+      testHandler.clear()
+    }
+
+    typeSentence(word)
+    #expect(testHandler.mixedAlphanumericalBuffer == word)
+
+    #expect(testHandler.triageInput(event: KBEvent.KeyEventData.spaceEvent.asEvent))
+    #expect(
+      testSession.recentCommissions == [word + " "],
+      "槽序檢定=\(sequentialOrderJudge) 下 `\(word) ` 應整段遞交原文＋半形空白，實際得到 \(testSession.recentCommissions)"
     )
     #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
     #expect(testHandler.assembler.isEmpty, "不得殘留任何讀音，實際得到 \(testHandler.assembler.actualKeys)")
