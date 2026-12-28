@@ -338,7 +338,7 @@ extension TDK4AppKit {
     /// 0) Please go to Step 1. Reason: IMK Candidate Window support has been removed in this repo.
     /// 1) Make sure the usage of ".languageIdentifier" is disabled in the Dev Zone of the Inkstone Preferences.
     /// 2) Run "make update" in the project folder to download the latest git-submodule of dictionary file.
-    /// 3) Run "make install-release" (or build the pkg with "make pkg" and open it). It will
+    /// 3) Run "make install" (or build the pkg with "make pkg" and open it). It will
     ///    install the input method into "~/Library/Input Methods/". Remember to ENABLE BOTH "Inkstone-CHS"
     ///    and "Inkstone-CHT" input sources in System Preferences / Settings.
     /// 4) Type Zhuyin "ej3" (ㄍㄨˇ).

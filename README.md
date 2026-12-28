@@ -54,7 +54,7 @@
 - `make debuggable`：建置開發除錯宿主 `Build/Products/Debug/DebugTarget.app`（需 macOS 15.6 以上；不屬於正式發行產物）。
 - `make pkg`：建置通用版本並產生給 macOS 內建 Installer 開啟的 `.pkg` 安裝包（`Build/Inkstone-macOS-<版號>-unsigned.pkg`）。
 - `make pkg-signed`：同 `make pkg`，但另行以 Developer ID 簽章、送 Apple 公證並 staple。
-- `make install-release`：等於 `make pkg` 後直接開啟該 `.pkg`。
+- `make install`：等於 `make pkg` 後直接開啟該 `.pkg`。
 
 第一次安裝完之後，如有修改原廠辭典與程式碼的話，只要重覆上述流程重新安裝輸入法即可。
 

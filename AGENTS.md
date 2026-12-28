@@ -25,7 +25,7 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 - **Build system**: Swift Package Manager (SwiftPM, `swift-tools-version` 6.4) via `Package.swift` root manifest. App bundle assembly and universal binary scripting via `Makefile` with `BundleApps` CommandPlugin.
 - **CLI builds**:
   - Universal binary release: `make release` (builds arm64 + x86_64, creates the ad-hoc signed `Inkstone.app` in `Build/Products/Release/`).
-  - PKG release: `make pkg` depends on `release` and runs `BuildPKG.sh` to produce `Build/Inkstone-macOS-<version>-unsigned.pkg`; `make pkg-signed` signs and notarizes it. `make install-release` builds `pkg` and opens the unsigned package in macOS Installer.
+  - PKG release: `make pkg` depends on `release` and runs `BuildPKG.sh` to produce `Build/Inkstone-macOS-<version>-unsigned.pkg`; `make pkg-signed` signs and notarizes it. `make install` builds `pkg` and opens the unsigned package in macOS Installer.
   - Debug native build: `make debug` (single-arch; `Inkstone.app` output under `Build/Products/Debug/`).
   - Developer diagnostics host: `make debuggable` (native-arch Debug build of the separate `Packages/DebugTarget` package, macOS 15.6+; creates `Build/Products/Debug/DebugTarget.app` with a release-optimized reranker helper). It is not part of `make release` or `make pkg`.
   - Package-only tests: `cd Packages/Inkstone_OSNeutral_LibVanguard && swift build && swift test`.

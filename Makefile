@@ -1,7 +1,6 @@
 .PHONY: all
 
 all: release
-install: install-release
 RELEASE_VERSION := $(shell /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Release-Version.plist 2>/dev/null)
 update:
 	@echo "Running lexicon update script for Inkstone-macOS..."
@@ -265,9 +264,9 @@ formatObjC:
 		printf '%s\n' "$$files" | tr '\n' '\0' | xargs -0 "$$cf" --style=file -i; \
 	fi
 
-.PHONY: install-release
+.PHONY: install
 
-install-release: pkg
+install: pkg
 	@open "Build/Inkstone-macOS-$(RELEASE_VERSION)-unsigned.pkg"
 
 .PHONY: clean
