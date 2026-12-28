@@ -515,6 +515,8 @@
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.shortTitle" = "以使用者提供的 `symbols.dat` 資料完全取代層級符號選單內容";
 "i18n:UserDef.kRespectClientAccentColor.description" = "這會使田所選字窗的高亮候選字詞背景色優先改用當前接收文字輸入的客體應用的強調主題色，與 macOS 內建輸入法的行為一致。如果當前接收文字輸入的客體應用沒有專門指定強調主題色（或者系統主題色被設定為非預設值）的話，則會自動改用系統偏好設定內的系統全域強調主題色。注意：該特性在啟用了康熙文字轉換模式時不會生效。";
 "i18n:UserDef.kRespectClientAccentColor.shortTitle" = "遵循客體應用或系統全域的強調色偏好設定";
+"i18n:UserDef.kRestoreInkstoneAfterSecureInput.description" = "macOS 在密碼欄位取得焦點時，會強制把輸入源切換為系統的英文鍵盤佈局並啟用安全輸入（SecureEventInput）。但有時離開密碼欄位後，系統沒有把輸入源切換回原本的輸入法，便停留在該英文鍵盤佈局。勾選此項後，只要安全輸入結束、且目前的輸入源仍不是墨硯，墨硯就會自動切回安全輸入開始前所選的墨硯模式。此功能僅在安全輸入開始前所選的是墨硯時生效。若安全輸入仍被其他 App 佔用，系統會拒絕切換，此時無法自動切回。";
+"i18n:UserDef.kRestoreInkstoneAfterSecureInput.shortTitle" = "安全輸入結束後自動切回墨硯";
 "i18n:UserDef.kRomanNumeralOutputFormat.description" = "羅馬數字輸入模式可以在敲 [Opt]+[符號選單鍵] 切換輸入方式時啟用，支援 [1, 3999] 閉區間內的整數。輸入成功或失敗後，該模式會自動關閉。";
 "i18n:UserDef.kRomanNumeralOutputFormat.option.0" = "ASCII 大寫";
 "i18n:UserDef.kRomanNumeralOutputFormat.option.1" = "ASCII 小寫";

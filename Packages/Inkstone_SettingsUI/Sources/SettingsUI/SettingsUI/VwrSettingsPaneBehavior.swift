@@ -106,6 +106,10 @@
         Section {
           UserDef.kClassicHaninKeyboardSymbolModeShortcutEnabled.renderUI()
         }
+
+        Section {
+          UserDef.kRestoreInkstoneAfterSecureInput.renderUI()
+        }
       }.formStyled()
         .frame(
           minWidth: CtlSettingsUI.formWidth,

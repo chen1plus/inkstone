@@ -33,6 +33,7 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _alwaysUsePCBWithElectronBasedClients.store = store
     _securityHardenedCompositionBuffer.store = store
     _checkAbusersOfSecureEventInputAPI.store = store
+    _restoreInkstoneAfterSecureInput.store = store
     _securityAgentSessionBootedAt.store = store
     _securityAgentSessionHeartbeatAt.store = store
     _securityAgentSessionCleanExitAt.store = store
@@ -191,6 +192,9 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kCheckAbusersOfSecureEventInputAPI)
   public var checkAbusersOfSecureEventInputAPI: Bool
+
+  @AppProperty(userDef: .kRestoreInkstoneAfterSecureInput)
+  public var restoreInkstoneAfterSecureInput: Bool
 
   @AppProperty(userDef: .kSecurityAgentSessionBootedAt)
   public var securityAgentSessionBootedAt: Double

@@ -26,6 +26,8 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kAlwaysUsePCBWithElectronBasedClients = "AlwaysUsePCBWithElectronBasedClients"
   case kSecurityHardenedCompositionBuffer = "SecurityHardenedCompositionBuffer"
   case kCheckAbusersOfSecureEventInputAPI = "CheckAbusersOfSecureEventInputAPI"
+  /// 是否在安全輸入（SecureEventInput）結束後，自動切回安全輸入開始前所選的墨硯輸入模式。預設 `false`。
+  case kRestoreInkstoneAfterSecureInput = "RestoreInkstoneAfterSecureInput"
   /// 安全代理掃描器上一輪之起動時刻（`timeIntervalSince1970`；0 即無紀錄）。
   case kSecurityAgentSessionBootedAt = "_SecurityAgent_SessionBootedAt"
   /// 安全代理掃描器上一輪之最後心跳時刻（`timeIntervalSince1970`；0 即無紀錄）。
@@ -742,6 +744,7 @@ extension UserDef {
     case .kAlwaysUsePCBWithElectronBasedClients: return .bool(true)
     case .kSecurityHardenedCompositionBuffer: return .bool(false)
     case .kCheckAbusersOfSecureEventInputAPI: return .bool(true)
+    case .kRestoreInkstoneAfterSecureInput: return .bool(false)
     case .kSecurityAgentSessionBootedAt: return .double(0)
     case .kSecurityAgentSessionHeartbeatAt: return .double(0)
     case .kSecurityAgentSessionCleanExitAt: return .double(0)
@@ -887,6 +890,10 @@ extension UserDef {
     case .kCheckAbusersOfSecureEventInputAPI: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.shortTitle",
         description: "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.description"
+      )
+    case .kRestoreInkstoneAfterSecureInput: return .init(
+        userDef: self, shortTitle: "i18n:UserDef.kRestoreInkstoneAfterSecureInput.shortTitle",
+        description: "i18n:UserDef.kRestoreInkstoneAfterSecureInput.description"
       )
     case .kSecurityAgentSessionBootedAt: return nil
     case .kSecurityAgentSessionHeartbeatAt: return nil

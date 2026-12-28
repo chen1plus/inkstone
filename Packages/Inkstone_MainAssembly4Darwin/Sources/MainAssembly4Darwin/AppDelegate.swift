@@ -131,6 +131,7 @@ extension AppDelegate {
       // 安全代理檢查（行程掃描）與語音引擎預熱無需在啟動瞬間完成。
       // 掃描計時器之部署本身即含首輪掃描，故此處不得再另行 fire——否則每輪起動會掃兩趟。
       SecurityAgentHelper.shared.deployTimer()
+      SecureInputRestorationWatcher.shared.deployTimer()
       SpeechSputnik.shared.refreshStatus() // 根據現狀條件決定是否初期化語音引擎。
     }
 

@@ -142,6 +142,18 @@
       ) as String? ?? ""
     }
 
+    public var inputSourceType: String {
+      unsafeBitCast(
+        TISGetInputSourceProperty(self, kTISPropertyInputSourceType),
+        to: NSString.self
+      ) as String? ?? ""
+    }
+
+    /// 目前選中的鍵盤輸入源。
+    public static var currentKeyboardInputSource: TISInputSource {
+      TISCopyCurrentKeyboardInputSource().takeRetainedValue()
+    }
+
     public var scriptCode: Int {
       // Shiki's note: There is no "kTISPropertyScriptCode" in TextInputSources.h file.
       // Using Mzp's latest solution in his blog: https://mzp.hatenablog.com/entry/2018/07/16/212026

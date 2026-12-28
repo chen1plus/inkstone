@@ -65,6 +65,7 @@ public enum SettingsUserDefTabs {
     .kReflectBPMFVSInCompositionBuffer: [.tabBehavior],
     .kReplaceSymbolMenuNodeWithUserSuppliedData: [.tabDictionary],
     .kRespectClientAccentColor: [.tabCandidates],
+    .kRestoreInkstoneAfterSecureInput: [.tabBehavior],
     .kRomanNumeralOutputFormat: [.tabOutput],
     .kSecurityHardenedCompositionBuffer: [.tabDevZone],
     .kShareAlphanumericalModeStatusAcrossClients: [.tabBehavior],

@@ -15,6 +15,7 @@ public protocol PrefMgrProtocol {
   var alwaysUsePCBWithElectronBasedClients: Bool { get set }
   var securityHardenedCompositionBuffer: Bool { get set }
   var checkAbusersOfSecureEventInputAPI: Bool { get set }
+  var restoreInkstoneAfterSecureInput: Bool { get set }
   var securityAgentSessionBootedAt: Double { get set }
   var securityAgentSessionHeartbeatAt: Double { get set }
   var securityAgentSessionCleanExitAt: Double { get set }
