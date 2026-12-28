@@ -129,6 +129,7 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _mixedAlphanumericalEnabled.store = store
     _mixedAlnumJudgeReadingsBySequentialRawKeyOrder.store = store
     _enableLatchedAlnumStateInMixedAlnumMode.store = store
+    _mixedAlnumCommitEnglishWordWithSpace.store = store
     _furiousTypingEnabled4Zhuyin.store = store
     _userPhrasesDatabaseBypassed.store = store
     _candidateListTextSize.store = store
@@ -486,6 +487,9 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kEnableLatchedAlnumStateInMixedAlnumMode)
   public var enableLatchedAlnumStateInMixedAlnumMode: Bool
+
+  @AppProperty(userDef: .kMixedAlnumCommitEnglishWordWithSpace)
+  public var mixedAlnumCommitEnglishWordWithSpace: Bool
 
   @AppProperty(userDef: .kFuriousTypingEnabled4Zhuyin)
   public var furiousTypingEnabled4Zhuyin: Bool

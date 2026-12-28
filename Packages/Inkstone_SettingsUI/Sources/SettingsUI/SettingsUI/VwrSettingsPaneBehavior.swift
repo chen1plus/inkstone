@@ -30,6 +30,7 @@
 
         Section {
           UserDef.kSpaceKeyBehaviorAgainstICB.renderUI()
+          UserDef.kMixedAlnumCommitEnglishWordWithSpace.renderUI()
           UserDef.kPreferredRevolverForceLevel.renderUI()
           UserDef.kEscToCleanInputBuffer.renderUI()
           UserDef.kAlsoConfirmAssociatedCandidatesByEnter.renderUI()

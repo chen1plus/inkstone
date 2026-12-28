@@ -80,6 +80,7 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kMixedAlphanumericalEnabled = "MixedAlphanumericalEnabled"
   case kMixedAlnumJudgeReadingsBySequentialRawKeyOrder = "MixedAlnumJudgeReadingsBySequentialRawKeyOrder"
   case kEnableLatchedAlnumStateInMixedAlnumMode = "EnableLatchedAlnumStateInMixedAlnumMode"
+  case kMixedAlnumCommitEnglishWordWithSpace = "MixedAlnumCommitEnglishWordWithSpace"
   case kFuriousTypingEnabled4Zhuyin = "FuriousTypingEnabled4Zhuyin"
   case kCNS11643Enabled = "CNS11643Enabled"
   case kSymbolInputEnabled = "SymbolInputEnabled"
@@ -783,6 +784,7 @@ extension UserDef {
     case .kMixedAlphanumericalEnabled: return .bool(false)
     case .kMixedAlnumJudgeReadingsBySequentialRawKeyOrder: return .bool(true)
     case .kEnableLatchedAlnumStateInMixedAlnumMode: return .bool(false)
+    case .kMixedAlnumCommitEnglishWordWithSpace: return .bool(true)
     case .kFuriousTypingEnabled4Zhuyin: return .bool(false)
     case .kCNS11643Enabled: return .bool(false)
     case .kSymbolInputEnabled: return .bool(true)
@@ -1107,6 +1109,11 @@ extension UserDef {
         userDef: self,
         shortTitle: "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.shortTitle",
         description: "i18n:UserDef.kEnableLatchedAlnumStateInMixedAlnumMode.description"
+      )
+    case .kMixedAlnumCommitEnglishWordWithSpace: return .init(
+        userDef: self,
+        shortTitle: "i18n:UserDef.kMixedAlnumCommitEnglishWordWithSpace.shortTitle",
+        description: "i18n:UserDef.kMixedAlnumCommitEnglishWordWithSpace.description"
       )
     case .kFuriousTypingEnabled4Zhuyin: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kFuriousTypingEnabled4Zhuyin.shortTitle",

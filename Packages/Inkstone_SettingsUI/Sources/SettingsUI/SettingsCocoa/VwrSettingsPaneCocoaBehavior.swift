@@ -73,6 +73,10 @@ extension SettingsPanesCocoa {
             fixWidth: contentWidth,
             prefUITab: .tabBehavior
           )
+          UserDef.kMixedAlnumCommitEnglishWordWithSpace.renderCocoa(
+            fixWidth: contentWidth,
+            prefUITab: .tabBehavior
+          )
           UserDef.kPreferredRevolverForceLevel.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior

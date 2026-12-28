@@ -3064,6 +3064,48 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.composer.isEmpty)
   }
 
+  @Test("IH-MixedAlnum-084 English word Space commit defaults on")
+  func test_IH_MixedAlnum_084_EnglishWordSpaceCommitDefaultsOn() throws {
+    let (testHandler, _) = try prepareMixedModeHandler()
+    defer { testHandler.clear() }
+
+    #expect(
+      (UserDef.kMixedAlnumCommitEnglishWordWithSpace.dataType.defaultValue as? Bool) == true,
+      "該偏好之預設值應為 true"
+    )
+    #expect(
+      testHandler.prefs.mixedAlnumCommitEnglishWordWithSpace,
+      "未經使用者改動時，執行期讀值應為 true"
+    )
+  }
+
+  /// 停用後回到舊制：較長的英文字串仍先嘗試拆成 ASCII 前綴＋注音後綴。
+  @Test("IH-MixedAlnum-085 Disabling English word Space commit restores legacy auto-split")
+  func test_IH_MixedAlnum_085_DisablingEnglishWordSpaceCommitRestoresLegacyAutoSplit() throws {
+    let (testHandler, testSession) = try prepareMixedModeHandler()
+    testHandler.prefs.mixedAlnumCommitEnglishWordWithSpace = false
+    injectSingleKeySuffixReadings(testHandler)
+    defer {
+      testHandler.prefs.mixedAlnumCommitEnglishWordWithSpace = true
+      testHandler.currentLM.clearTemporaryData(isFiltering: false)
+      testHandler.clear()
+    }
+
+    typeSentence("apple")
+    #expect(testHandler.mixedAlphanumericalBuffer == "apple")
+
+    #expect(testHandler.triageInput(event: KBEvent.KeyEventData.spaceEvent.asEvent))
+    #expect(
+      testSession.recentCommissions == ["appl"],
+      "停用後 `apple ` 應回到舊制 auto-split，實際得到 \(testSession.recentCommissions)"
+    )
+    #expect(
+      testHandler.assembler.actualKeys == ["ㄍ"],
+      "停用後尾鍵 `e`（＝ㄍ）應留在組字器內，實際得到 \(testHandler.assembler.actualKeys)"
+    )
+    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
+  }
+
   // MARK: - Test harness
 
   private struct MixedBufferExitScenario: Sendable {

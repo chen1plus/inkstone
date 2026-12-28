@@ -224,8 +224,11 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
       // 以支援 hello你好／ai＋注音 等 ASCII prefix 的混輸情境。
       // （「意圖明確的英文單字」如 make／apple／handsome 不再放行 auto-split：
       // 它會把單字誤拆為 ASCII 前綴＋尾鍵讀音，見 IH-MixedAlnum-082。）
+      // 停用空白鍵英文單字確認時，恢復舊制對長度 ≥ 5 緩衝的無條件 auto-split。
+      let legacyLongBufferAutoSplit = !handler.prefs.mixedAlnumCommitEnglishWordWithSpace
+        && handler.mixedAlphanumericalBuffer.count >= 5
       if !shouldPreferASCIIWordOnSpace || twoCharPrefixIsPhonetic
-        || bufferHasMultipleUppercaseAndLowercase {
+        || bufferHasMultipleUppercaseAndLowercase || legacyLongBufferAutoSplit {
         // 先嘗試無 word-like 限制的 auto-split（fallback），以正確保留常見雙字母前綴（如 ai）。
         // 若 fallback 失敗，再嘗試 word-like 限制，以支援 hello你好 類型混輸。
         if tryAutoSplitASCIIAndPhoneticSuffix(
@@ -938,7 +941,9 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
   /// 覆寫門檻取 1（與空白鍵既有之英文詞判準一致）：關閉槽序檢定時，四字母詞如 `make`
   /// 只有一次非前進槽位消費（尾鍵 `e` 覆寫聲母），仍應視為意圖明確的英文單字。
   /// camelCase 前綴（`cOS`）不加此逃生口，故 `cOSmo` 這類 ASCII 前綴＋注音後綴仍可拆分。
+  /// 可由偏好 `MixedAlnumCommitEnglishWordWithSpace` 停用。
   private var isUnambiguousEnglishWordOnSpace: Bool {
+    guard handler.prefs.mixedAlnumCommitEnglishWordWithSpace else { return false }
     let buffer = handler.mixedAlphanumericalBuffer
     guard buffer.count >= 4,
           buffer.range(of: "^[A-Z]?[a-z]+$", options: .regularExpression) != nil
