@@ -110,10 +110,6 @@ extension SettingsPanesCocoa {
               renderable.currentControl?
                 .action = #selector(self.lxmgrSyncLMPrefsWithReplacementTable(_:))
             }
-          UserDef.kSuppressFactoryUnigramsOfKanaSyllables.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabDictionary
-          )
         }?.boxed()
         NSStackView.buildSection(width: contentWidth) {
           UserDef.kFetchSuggestionsFromPerceptionOverrideModel.renderCocoa(

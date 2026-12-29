@@ -84,7 +84,6 @@ public enum SettingsUserDefTabs {
     .kSpecifyShiftSpaceKeyBehavior4CandidateWindow: [.tabBehavior],
     .kSpecifyShiftSpaceKeyBehavior4EmptyState: [.tabBehavior],
     .kSpecifyShiftTabKeyBehavior: [.tabBehavior],
-    .kSuppressFactoryUnigramsOfKanaSyllables: [.tabDictionary],
     .kSuppressTooltipForIntonationKeyOverrideEvents: [.tabBehavior],
     .kSymbolInputEnabled: [.tabDictionary],
     .kTogglingAlphanumericalModeWithLShift: [.tabBehavior],

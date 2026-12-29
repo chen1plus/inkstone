@@ -22,6 +22,16 @@ struct PrefMgrJapaneseRemovalMigrationTests {
     }
   }
 
+  @Test("舊假名音節抑制偏好被清除")
+  func legacyKanaSuppressionKeyIsPurged() {
+    withCleanDefaults { defaults in
+      defaults.set(true, forKey: "SuppressFactoryUnigramsOfKanaSyllables")
+      let prefs = PrefMgr(store: defaults)
+      prefs.fixOddPreferencesCore()
+      #expect(defaults.object(forKey: "SuppressFactoryUnigramsOfKanaSyllables") == nil)
+    }
+  }
+
   @Test("Shift/Eisu 同步偏好更名後承接舊值，且冪等")
   func legacyShiftEisuTogglePreferenceIsMigrated() {
     withCleanDefaults { defaults in

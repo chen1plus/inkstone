@@ -681,26 +681,6 @@ extension LXAssembly.LXFacade {
   /// but must rank behind the lexicon's canonical full-width entry.
   private static let generatedHalfWidthPunctuationPenalty = 0.0001
 
-  /// TextMap build output normalizes raw kana weights, so suppression must key off
-  /// the entry value's script rather than a hard-coded probability bucket.
-  private static func isKanaSyllableValue(_ value: String) -> Bool {
-    guard !value.isEmpty else { return false }
-    return value.unicodeScalars.allSatisfy { scalar in
-      switch scalar.value {
-      case 0x3031 ... 0x3035, // 假名迭代符號 (Kana Iteration Marks: ゝゞヽヾ〵)
-           0x3040 ... 0x309F, // 平假名 (Hiragana)
-           0x30A0 ... 0x30FF, // 片假名 (Katakana)
-           0x31F0 ... 0x31FF, // 片假名拼音擴展 (Katakana Phonetic Extensions)
-           0xFF66 ... 0xFF9F, // 半形片假名 (Half-width Katakana)
-           0x1AFF0 ... 0x1AFFF, // 假名擴展-B (Kana Extended-B, 含閩南語假名等)
-           0x1B000 ... 0x1B16F: // 假名補充 & 擴展-A (Hentaigana / Historic)
-        return true
-      default:
-        return false
-      }
-    }
-  }
-
   /// - Parameter supplyLimit: 本次取用之上限（nil＝不限）；只計主條目、不含半形變體之補列。
   private func makeFactoryUnigrams(
     entries: [VanguardTrie.Trie.Entry],
@@ -716,11 +696,6 @@ extension LXAssembly.LXFacade {
     var extraHalfWidthGrams: [Homa.Gram] = []
     for entry in entries where entry.typeID == entryType {
       guard grams.count < limit else { break }
-      if entryType == .nonKanji,
-         config.suppressFactoryUnigramsOfKanaSyllables,
-         Self.isKanaSyllableValue(entry.value) {
-        continue
-      }
       // 當前打字方式所屬那一側之狂打啟用時，抑制來自原廠核心辭典（TextMapTrie）的注音文資料。
       if entryType == .zhuyinwen, config.shouldSuppressFactoryZhuyinwenData {
         continue
@@ -770,11 +745,6 @@ extension LXAssembly.LXFacade {
     var extraHalfWidthGrams: [Homa.Gram] = []
     for queriedGram in queriedGrams {
       guard grams.count < limit else { break }
-      if entryType == .nonKanji,
-         config.suppressFactoryUnigramsOfKanaSyllables,
-         Self.isKanaSyllableValue(queriedGram.value) {
-        continue
-      }
       // 當前打字方式所屬那一側之狂打啟用時，抑制來自原廠核心辭典（TextMapTrie）的注音文資料。
       if entryType == .zhuyinwen, config.shouldSuppressFactoryZhuyinwenData {
         continue

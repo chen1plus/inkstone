@@ -177,7 +177,7 @@ LexiconAssembly 對多個子語言模型進行匯整、去重、替換與增益�
 
 ## 字典與語料：VanguardLexicon
 
-本專案的字典與語料由外部倉庫 `vChewing-VanguardLexicon` 維護。工廠詞庫由遠端 Swift Package plugin `VanguardTextMapPlugin` 編譯為 Vanguard TextMap 格式（`.txtMap`），但**不在 app 自身的建置圖內**：`Lexicon/`（`make lexiconModern`，host-only）只建一次、集中到 `Lexicon/Build/`，再由 `Inkstone_MainAssembly4Darwin` 的本地 `LexiconAssetRelayPlugin` 複製進資源 bundle（非 git 子模組）；`make` 各建置入口直接前置 `lexiconModern`，並以 `Lexicon/Build/` 內的 pin 戳記記錄目前資產對應的語料庫版本；執行期後端為 `VanguardTrie.TextMapTrie`。
+本專案的字典與語料由外部倉庫 `vChewing-VanguardLexicon` 維護。工廠詞庫由遠端 Swift Package plugin `VanguardTextMapPlugin` 編譯為 Vanguard TextMap 格式（`.txtMap`），但**不在 app 自身的建置圖內**：`Lexicon/`（`make lexiconModern`，host-only）只建一次、集中到 `Lexicon/Build/`，接著由 `Scripts/strip-factory-kana.swift` 移除型別 8 的純假名音節條目與型別 9 的純假名條目（如 `ごめんなさい`；混排詞與顏文字保留），再由 `Inkstone_MainAssembly4Darwin` 的本地 `LexiconAssetRelayPlugin` 複製進資源 bundle（非 git 子模組）；`make` 各建置入口直接前置 `lexiconModern`，並以 `Lexicon/Build/` 內的 pin 戳記記錄目前資產對應的語料庫版本；執行期後端為 `VanguardTrie.TextMapTrie`。
 
 開發者一般不建議在本倉庫中直接修改大型辭典腳本或編譯產物，除非有特定任務。
 

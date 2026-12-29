@@ -86,7 +86,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kFuriousTypingEnabled4Zhuyin = "FuriousTypingEnabled4Zhuyin"
   case kCNS11643Enabled = "CNS11643Enabled"
   case kSymbolInputEnabled = "SymbolInputEnabled"
-  case kSuppressFactoryUnigramsOfKanaSyllables = "SuppressFactoryUnigramsOfKanaSyllables"
   case kCurrencyNumeralsEnabled = "CurrencyNumeralsEnabled"
   case kHalfWidthPunctuationEnabled = "HalfWidthPunctuationEnable"
   case kCursorPlacementAfterSelectingCandidate = "CursorBehaviorAfterConfirmingCandidate"
@@ -791,7 +790,6 @@ extension UserDef {
     case .kFuriousTypingEnabled4Zhuyin: return .bool(false)
     case .kCNS11643Enabled: return .bool(false)
     case .kSymbolInputEnabled: return .bool(true)
-    case .kSuppressFactoryUnigramsOfKanaSyllables: return .bool(false)
     case .kCurrencyNumeralsEnabled: return .bool(false)
     case .kHalfWidthPunctuationEnabled: return .bool(false)
     case .kCursorPlacementAfterSelectingCandidate: return .integer(1)
@@ -1132,11 +1130,6 @@ extension UserDef {
       )
     case .kSymbolInputEnabled: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kSymbolInputEnabled.shortTitle"
-      )
-    case .kSuppressFactoryUnigramsOfKanaSyllables: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kSuppressFactoryUnigramsOfKanaSyllables.shortTitle",
-        description: "i18n:UserDef.kSuppressFactoryUnigramsOfKanaSyllables.description"
       )
     case .kCurrencyNumeralsEnabled: return .init(
         userDef: self,

@@ -76,6 +76,7 @@ spmLinuxTest-LibVanguard:
 # slice 就會各編一次辭典（實測各 35–49 秒）。改由 `Lexicon/`（host-only）
 # 產製、集中到 `$(LEXICON_ASSETS_DIR)` 後，app 側只剩一個純複製的本地 plugin
 #（`Packages/Inkstone_MainAssembly4Darwin/Plugins/LexiconAssetRelay`），成本以毫秒計。
+# 集中後由 `Scripts/strip-factory-kana.swift` 從原廠辭典移除假名音節條目（混排詞與顏文字保留）。
 # 產製與收集以前散在 `Lexicon/makefile`，再從本檔遞迴呼叫；現在整段只住這裡。
 # 資產目錄 `$(LEXICON_ASSETS_DIR)` 已被 `.gitignore` 既有的 `[Bb]uild` 通用規則涵蓋。
 #
@@ -121,6 +122,11 @@ lexiconModern:
 	done; \
 	if [ "$$copied" -eq 0 ]; then \
 		echo "未找到任何 plugin 產物，請確認建置是否成功。" >&2; exit 1; \
+	fi; \
+	if [ -f "$$dst/VanguardFactoryDict4Typing.txtMap" ]; then \
+		swift "$(CURDIR)/Scripts/strip-factory-kana.swift" "$$dst/VanguardFactoryDict4Typing.txtMap"; \
+	else \
+		echo "未找到原廠核心辭典。" >&2; exit 1; \
 	fi; \
 	printf '%s\n' "$$pin" > "$$dst/.lexicon-stamp"; \
 	echo "已集中 $$copied 個產物至 $$dst/（pin $$pin）。"

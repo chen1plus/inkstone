@@ -100,7 +100,6 @@ public protocol PrefMgrProtocol {
   var mixedAlnumCommitEnglishWordWithSpace: Bool { get set }
   var furiousTypingEnabled4Zhuyin: Bool { get set }
   var symbolInputEnabled: Bool { get set }
-  var suppressFactoryUnigramsOfKanaSyllables: Bool { get set }
   var currencyNumeralsEnabled: Bool { get set }
   var halfWidthPunctuationEnabled: Bool { get set }
   var escToCleanInputBuffer: Bool { get set }

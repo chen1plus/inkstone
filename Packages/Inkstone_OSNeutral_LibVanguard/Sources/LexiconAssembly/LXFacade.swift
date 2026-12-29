@@ -108,7 +108,6 @@ extension LXAssembly {
       public var deltaOfCalendarYears: Int = -2_000
       public var allowRescoringSingleKanjiCandidates = false
       public var bypassUserPhrasesData = false
-      public var suppressFactoryUnigramsOfKanaSyllables = false
       /// 是否抑制來自原廠核心辭典（TextMapTrie）的注音文（zhuyinwen）資料。
       ///
       /// 語意為「**狂打確實生效中**」。唯一寫入端為 `syncPrefs()`。
@@ -390,7 +389,6 @@ extension LXAssembly {
       config.alwaysSupplyETenDOSUnigrams = prefs.enforceETenDOSCandidateSequence
       config.fetchSuggestionsFromPerceptionOverrideModel = prefs.fetchSuggestionsFromPerceptionOverrideModel
       config.bypassUserPhrasesData = prefs.userPhrasesDatabaseBypassed
-      config.suppressFactoryUnigramsOfKanaSyllables = prefs.suppressFactoryUnigramsOfKanaSyllables
       // 核心辭典之 MMAP 讀取：本開關不影響查詢、只影響載入方式。載入係行程級動作，
       // 故兩支連線 API 由呼叫端傳入一份 `Config`（`makeCoreLexiconConfig(from:)` 即其取值處）；
       // 此處之鏡像供持有本實例 `config` 之側讀到同一值。
@@ -942,14 +940,7 @@ extension LXAssembly {
 
       if hasFactoryCoreUnigramsFor(keyArray: keyArray) { return true }
 
-      // nonKanji: 若啟用假名抑制，須走完整查詢以正確過濾
-      if config.suppressFactoryUnigramsOfKanaSyllables {
-        if !factoryUnigramsFor(key: keyChain, keyArray: keyArray, entryType: .nonKanji).isEmpty {
-          return true
-        }
-      } else if hasFactoryUnigramsFor(keyArray: keyArray, entryType: .nonKanji) {
-        return true
-      }
+      if hasFactoryUnigramsFor(keyArray: keyArray, entryType: .nonKanji) { return true }
 
       if keyChain.hasPrefix("_"), keyChain.count > 1 {
         if hasFactoryChoppedUnigramsFor(keyArray: keyArray, entryType: .letterPunctuations) {

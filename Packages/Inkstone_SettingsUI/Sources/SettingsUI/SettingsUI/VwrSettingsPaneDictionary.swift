@@ -141,7 +141,6 @@
               SettingsUIHost.shared.loadUserPhraseReplacement()
             }
           }
-          UserDef.kSuppressFactoryUnigramsOfKanaSyllables.renderUI()
         }
 
         Section {

@@ -140,7 +140,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _togglingAlphanumericalModeWithRShift.store = store
     _cns11643Enabled.store = store
     _symbolInputEnabled.store = store
-    _suppressFactoryUnigramsOfKanaSyllables.store = store
     _candidateKeys.store = store
     _phraseReplacementEnabled.store = store
     _associatedPhrasesEnabled.store = store
@@ -554,11 +553,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     didSet { didAskForSyncingLMPrefs?() }
   }
 
-  @AppProperty(userDef: .kSuppressFactoryUnigramsOfKanaSyllables)
-  public var suppressFactoryUnigramsOfKanaSyllables: Bool {
-    didSet { didAskForSyncingLMPrefs?() }
-  }
-
   @AppProperty(userDef: .kCandidateKeys)
   public var candidateKeys: String {
     didSet {
@@ -664,6 +658,7 @@ extension PrefMgr {
     defaults.removeObject(forKey: "AllowBoostingSingleKanjiAsUserPhrase")
     // 移除已隨日文功能一併移除的設定。
     defaults.removeObject(forKey: "ShowNotificationsWhenTogglingEisu")
+    defaults.removeObject(forKey: "SuppressFactoryUnigramsOfKanaSyllables")
     // 日文介面已退場：若使用者曾把介面語言指定為日文，清除該自訂值、回到跟隨系統。
     if let firstLanguage = defaults.stringArray(forKey: UserDef.kAppleLanguages.rawValue)?
       .first?.lowercased(),

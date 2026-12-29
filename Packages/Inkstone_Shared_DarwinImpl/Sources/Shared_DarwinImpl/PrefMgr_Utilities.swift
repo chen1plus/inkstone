@@ -48,7 +48,6 @@ extension PrefMgr {
     togglingAlphanumericalModeWithRShift = togglingAlphanumericalModeWithRShift
     cns11643Enabled = cns11643Enabled
     symbolInputEnabled = symbolInputEnabled
-    suppressFactoryUnigramsOfKanaSyllables = suppressFactoryUnigramsOfKanaSyllables
     phraseReplacementEnabled = phraseReplacementEnabled
     associatedPhrasesEnabled = associatedPhrasesEnabled
     // ③ 依平臺與系統版本刻意同步：macOS 10.8+ 為 no-op；古早 macOS 與非 Darwin 才實際落盤。
