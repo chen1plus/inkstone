@@ -43,12 +43,7 @@ extension TDK4AppKit {
       layout: UILayoutOrientation = .vertical, locale: String = "",
       role: CandidatePanelRole = .ofCandidates
     ) {
-      self._maxLinesPerPage = max(1, lines)
-      self.isExpanded = expanded
-      self.layout = .horizontal
-      self.selectionKeys = "123456789"
-      self.candidateDataAll = []
-      // 以上只是為了糊弄 compiler。接下來才是正式的初期化。
+      prepareForReconstruction(lines: lines, isExpanded: expanded)
       construct(
         candidates: candidates,
         isExpanded: expanded,
@@ -99,10 +94,10 @@ extension TDK4AppKit {
     static var shitCell = CandidateCellData4AppKit(key: " ", displayedText: "💩", isSelected: false)
     static var blankCell = CandidateCellData4AppKit(key: " ", displayedText: "　", isSelected: false)
 
-    private(set) var _maxLinesPerPage: Int
-    private(set) var layout: UILayoutOrientation
-    private(set) var selectionKeys: String
-    private(set) var candidateDataAll: [CandidateCellData4AppKit]
+    private(set) var _maxLinesPerPage: Int = 1
+    private(set) var layout: UILayoutOrientation = .vertical
+    private(set) var selectionKeys: String = "123456789"
+    private(set) var candidateDataAll: [CandidateCellData4AppKit] = []
     private(set) var candidateLines: [[CandidateCellData4AppKit]] = []
     private(set) var highlightedIndex: Int = 0
     private(set) var currentLineNumber = 0
@@ -323,13 +318,8 @@ extension TDK4AppKit {
       if isHorizontal {
         scrollOffset += CGFloat(delta) * lineStep
       } else {
-        guard !candidateLines.isEmpty else { return }
-        var cur = 0, bestDist = CGFloat.greatestFiniteMagnitude
-        for (i, col) in candidateLines.enumerated() {
-          let d = abs(scrollOffset - (col.first?.visualOrigin.x ?? 0))
-          if d < bestDist { bestDist = d; cur = i }
-        }
-        let target = max(0, min(candidateLines.count - 1, cur + delta))
+        guard let nearest = nearestColumn(forOffset: scrollOffset) else { return }
+        let target = max(0, min(candidateLines.count - 1, nearest.index + delta))
         scrollOffset = candidateLines[target].first?.visualOrigin.x ?? 0
       }
       clampScrollOffset()
@@ -340,13 +330,8 @@ extension TDK4AppKit {
       if isHorizontal {
         scrollOffset = round(scrollOffset / lineStep) * lineStep
       } else {
-        guard !candidateLines.isEmpty else { return }
-        var bestX: CGFloat = 0, bestDist = CGFloat.greatestFiniteMagnitude
-        for col in candidateLines {
-          let d = abs(scrollOffset - (col.first?.visualOrigin.x ?? 0))
-          if d < bestDist { bestDist = d; bestX = col.first?.visualOrigin.x ?? 0 }
-        }
-        scrollOffset = bestX
+        guard let nearest = nearestColumn(forOffset: scrollOffset) else { return }
+        scrollOffset = nearest.origin
       }
       clampScrollOffset()
     }
@@ -389,12 +374,7 @@ extension TDK4AppKit {
       layout: UILayoutOrientation = .vertical, locale: String = "",
       role: CandidatePanelRole = .ofCandidates
     ) {
-      _maxLinesPerPage = max(1, lines)
-      isExpanded = expanded
-      self.layout = .horizontal
-      self.selectionKeys = "123456789"
-      candidateDataAll = []
-      // 以上只是為了糊弄 compiler。接下來才是正式的初期化。
+      prepareForReconstruction(lines: lines, isExpanded: expanded)
       construct(
         candidates: candidates,
         isExpanded: expanded,
@@ -490,6 +470,33 @@ extension TDK4AppKit {
 
     private func clampScrollOffset() {
       scrollOffset = max(0, min(scrollOffset, maxScrollOffset))
+    }
+
+    /// 直向矩陣中，距離指定捲動偏移最近之列的索引與其原點 X。
+    private func nearestColumn(forOffset offset: CGFloat) -> (index: Int, origin: CGFloat)? {
+      guard !candidateLines.isEmpty else { return nil }
+      var bestIndex = 0
+      var bestOrigin: CGFloat = 0
+      var bestDistance = CGFloat.greatestFiniteMagnitude
+      for (i, col) in candidateLines.enumerated() {
+        let origin = col.first?.visualOrigin.x ?? 0
+        let distance = abs(offset - origin)
+        if distance < bestDistance {
+          bestDistance = distance
+          bestIndex = i
+          bestOrigin = origin
+        }
+      }
+      return (bestIndex, bestOrigin)
+    }
+
+    /// `init` 與 `reinit` 共用之欄位重置。
+    private func prepareForReconstruction(lines: Int, isExpanded expanded: Bool) {
+      _maxLinesPerPage = max(1, lines)
+      isExpanded = expanded
+      layout = .horizontal
+      selectionKeys = "123456789"
+      candidateDataAll = []
     }
 
     /// 初期化（或者自我重新初期化）一個選字窗專用資料池。
@@ -1141,6 +1148,37 @@ extension TDK4AppKit.CandidatePool4AppKit {
     return (totalAccuSize, resultLines)
   }
 
+  /// 由已排版的行計算高亮列與高亮格的矩形。
+  static func highlightRects(
+    forLine line: [CandidateCellData4AppKit], layout: UILayoutOrientation
+  )
+    -> (lineRect: CGRect, cellRect: CGRect, cell: CandidateCellData4AppKit)? {
+    guard let highlightedCell = line.first(where: { $0.isHighlighted }),
+          let firstCell = line.first,
+          let lastCell = line.last else { return nil }
+
+    let cellRect = CGRect(
+      origin: highlightedCell.visualOrigin,
+      size: highlightedCell.visualDimension
+    )
+    let lineMinX = firstCell.visualOrigin.x
+    let lineMinY = firstCell.visualOrigin.y
+    let lineWidth: CGFloat
+    let lineHeight: CGFloat
+    switch layout {
+    case .horizontal:
+      lineWidth = (lastCell.visualOrigin.x + lastCell.visualDimension.width) - lineMinX
+      lineHeight = line.map(\.visualDimension.height).max() ?? cellRect.height
+    case .vertical:
+      lineHeight = (lastCell.visualOrigin.y + lastCell.visualDimension.height) - lineMinY
+      lineWidth = line.map(\.visualDimension.width).max() ?? cellRect.width
+    }
+    let lineRect = CGRect(
+      x: lineMinX, y: lineMinY, width: lineWidth, height: lineHeight
+    )
+    return (lineRect, cellRect, highlightedCell)
+  }
+
   func updateMetrics() {
     // 先測量頂部 pane（unfinished reading）的尺寸；nil／空字串時整段為零、pane 隱藏。
     let strUnfinishedReading = attributedDescriptionUnfinishedReading
@@ -1180,23 +1218,10 @@ extension TDK4AppKit.CandidatePool4AppKit {
     // 第二趟：從已排好的 cell 中反推 highlighted rects。
     var highlightedCellRect: CGRect = .zero
     var highlightedLineRect: CGRect = .zero
-    let allCells = currentPageLines.flatMap { $0 }
-    if let hCell = allCells.first(where: { $0.isHighlighted }),
-       let hLine = currentPageLines.first(where: { $0.contains(where: { $0.isHighlighted }) }),
-       let first = hLine.first, let last = hLine.last {
-      highlightedCellRect = CGRect(origin: hCell.visualOrigin, size: hCell.visualDimension)
-      let minX = first.visualOrigin.x
-      let minY = first.visualOrigin.y
-      switch layout {
-      case .horizontal:
-        let width = (last.visualOrigin.x + last.visualDimension.width) - minX
-        let height = hLine.map(\.visualDimension.height).max() ?? highlightedCellRect.height
-        highlightedLineRect = CGRect(x: minX, y: minY, width: width, height: height)
-      case .vertical:
-        let height = (last.visualOrigin.y + last.visualDimension.height) - minY
-        let width = hLine.map(\.visualDimension.width).max() ?? highlightedCellRect.width
-        highlightedLineRect = CGRect(x: minX, y: minY, width: width, height: height)
-      }
+    if let hLine = currentPageLines.first(where: { $0.contains(where: { $0.isHighlighted }) }),
+       let rects = Self.highlightRects(forLine: hLine, layout: layout) {
+      highlightedCellRect = rects.cellRect
+      highlightedLineRect = rects.lineRect
     }
 
     // 空白 cell 尺寸補償。
@@ -1358,6 +1383,29 @@ extension TDK4AppKit.CandidatePool4AppKit {
 
   private var sharedParagraphStyle: NSParagraphStyle { CandidateCellData4AppKit.sharedParagraphStyle }
 
+  /// 單格屬性字串（含高亮）；非當前行另以灰色覆寫前景色。
+  private func attributedCellString(
+    for cell: CandidateCellData4AppKit, lineID: Int
+  )
+    -> NSMutableAttributedString {
+    let cellString = NSMutableAttributedString(
+      attributedString: attributedString(
+        for: cell,
+        noSpacePadding: false,
+        withHighlight: true,
+        isMatrix: isMatrix
+      )
+    )
+    if lineID != currentLineNumber {
+      cellString.addAttribute(
+        .foregroundColor,
+        value: NSColor.gray,
+        range: .init(location: 0, length: cellString.string.utf16.count)
+      )
+    }
+    return cellString
+  }
+
   private var attributedDescriptionHorizontal: NSAttributedString {
     let paragraphStyle = sharedParagraphStyle
     let attrCandidate: [NSAttributedString.Key: Any] = [
@@ -1371,22 +1419,7 @@ extension TDK4AppKit.CandidatePool4AppKit {
     for lineID in lineRangeForCurrentPage {
       let arrLine = candidateLines[lineID]
       arrLine.enumerated().forEach { cellID, currentCell in
-        let cellString = NSMutableAttributedString(
-          attributedString: attributedString(
-            for: currentCell,
-            noSpacePadding: false,
-            withHighlight: true,
-            isMatrix: isMatrix
-          )
-        )
-        if lineID != currentLineNumber {
-          cellString.addAttribute(
-            .foregroundColor,
-            value: NSColor.gray,
-            range: .init(location: 0, length: cellString.string.utf16.count)
-          )
-        }
-        result.append(cellString)
+        result.append(attributedCellString(for: currentCell, lineID: lineID))
         if cellID < arrLine.count - 1 {
           result.append(spacer)
         }
@@ -1417,22 +1450,7 @@ extension TDK4AppKit.CandidatePool4AppKit {
         if !fallbackedLineRangeForCurrentPage.contains(lineID) { continue }
         if !(0 ..< lineData.count).contains(inlineIndex) { continue }
         let currentCell = lineData[inlineIndex]
-        let cellString = NSMutableAttributedString(
-          attributedString: attributedString(
-            for: currentCell,
-            noSpacePadding: false,
-            withHighlight: true,
-            isMatrix: isMatrix
-          )
-        )
-        if lineID != currentLineNumber {
-          cellString.addAttribute(
-            .foregroundColor,
-            value: NSColor.gray,
-            range: .init(location: 0, length: cellString.string.utf16.count)
-          )
-        }
-        result.append(cellString)
+        result.append(attributedCellString(for: currentCell, lineID: lineID))
         if isMatrix, currentCell.displayedText.count > 1 {
           if currentCell.isHighlighted {
             spacer.addAttribute(
@@ -1489,22 +1507,15 @@ extension TDK4AppKit.CandidatePool4AppKit {
       .foregroundColor: tooltipColorText,
     ]
     let fontSize = CGFloat(positionCounterTextSize)
-    let verticalInset = max((fontSize * 0.12).rounded(.up), 1)
-    let horizontalInset = max((fontSize * 0.12).rounded(.up), 1)
-    let attachment = NSTextAttachment()
-    let badgeCell = RoundedBadgeTextAttachmentCell(
+    let inset = max((fontSize * 0.12).rounded(.up), 1)
+    return attributedBadge(
       label: " \(tooltip) ",
       attributes: attrTooltip,
       backgroundColor: tooltipColorBG,
-      padding: .init(
-        top: verticalInset,
-        left: horizontalInset,
-        bottom: verticalInset,
-        right: horizontalInset
-      )
+      fontSize: fontSize,
+      verticalInset: inset,
+      horizontalInset: inset
     )
-    attachment.attachmentCell = badgeCell
-    return .init(attachment: attachment)
   }
 
   private var attributedDescriptionReverseLookup: NSAttributedString {
@@ -1523,26 +1534,12 @@ extension TDK4AppKit.CandidatePool4AppKit {
       if maxLinesPerPage == 1, addedCounter == 2 { break }
     }
     guard !segments.isEmpty else { return NSAttributedString(string: "") }
-    let label = segments.joined()
-    let fontSize = CGFloat(reverseLookupTextSize)
-    let referenceHeight = positionCounterBadgeHeight()
-    let contentHeight = badgeContentHeight(label: label, attributes: attrReverseLookup)
-    let verticalInset = max((referenceHeight - contentHeight) / 2, 1)
-    let horizontalInset = max((fontSize * 0.45).rounded(.up), 4)
-    let attachment = NSTextAttachment()
-    let badgeCell = RoundedBadgeTextAttachmentCell(
-      label: label,
+    return attributedBadge(
+      label: segments.joined(),
       attributes: attrReverseLookup,
       backgroundColor: .clear,
-      padding: .init(
-        top: verticalInset,
-        left: horizontalInset,
-        bottom: verticalInset,
-        right: horizontalInset
-      )
+      fontSize: CGFloat(reverseLookupTextSize)
     )
-    attachment.attachmentCell = badgeCell
-    return .init(attachment: attachment)
   }
 
   // MARK: Reading Disambiguation
@@ -1562,26 +1559,12 @@ extension TDK4AppKit.CandidatePool4AppKit {
       // 繼承 reverse lookup 區域的文字顏色，但透明度降為 80%
       .foregroundColor: CandidateCellData4AppKit.absoluteTextColor.withAlphaComponent(0.8),
     ]
-    let label = " \(readingText) "
-    let fontSize = CGFloat(readingTextSize)
-    let referenceHeight = positionCounterBadgeHeight()
-    let contentHeight = badgeContentHeight(label: label, attributes: attrReading)
-    let verticalInset = max((referenceHeight - contentHeight) / 2, 1)
-    let horizontalInset = max((fontSize * 0.45).rounded(.up), 4)
-    let attachment = NSTextAttachment()
-    let badgeCell = RoundedBadgeTextAttachmentCell(
-      label: label,
+    return attributedBadge(
+      label: " \(readingText) ",
       attributes: attrReading,
       backgroundColor: .clear,
-      padding: .init(
-        top: verticalInset,
-        left: horizontalInset,
-        bottom: verticalInset,
-        right: horizontalInset
-      )
+      fontSize: CGFloat(readingTextSize)
     )
-    attachment.attachmentCell = badgeCell
-    return .init(attachment: attachment)
   }
 
   // MARK: Unfinished Reading Pane (頂部)
@@ -1600,26 +1583,12 @@ extension TDK4AppKit.CandidatePool4AppKit {
       .font: Self.blankCell.phraseFontEmphasized(size: paneTextSize),
       .foregroundColor: CandidateCellData4AppKit.plainTextColor,
     ]
-    let label = "✍️ \(readingText)"
-    let fontSize = CGFloat(paneTextSize)
-    let referenceHeight = positionCounterBadgeHeight()
-    let contentHeight = badgeContentHeight(label: label, attributes: attrPane)
-    let verticalInset = max((referenceHeight - contentHeight) / 2, 1)
-    let horizontalInset = max((fontSize * 0.45).rounded(.up), 4)
-    let attachment = NSTextAttachment()
-    let badgeCell = RoundedBadgeTextAttachmentCell(
-      label: label,
+    return attributedBadge(
+      label: "✍️ \(readingText)",
       attributes: attrPane,
       backgroundColor: .clear,
-      padding: .init(
-        top: verticalInset,
-        left: horizontalInset,
-        bottom: verticalInset,
-        right: horizontalInset
-      )
+      fontSize: CGFloat(paneTextSize)
     )
-    attachment.attachmentCell = badgeCell
-    return .init(attachment: attachment)
   }
 
   // MARK: Reading Disambiguation Logic
@@ -1666,6 +1635,41 @@ extension TDK4AppKit.CandidatePool4AppKit {
 // MARK: - Badge Helpers
 
 extension TDK4AppKit.CandidatePool4AppKit {
+  /// 建立文字徽章屬性字串；預設以位置計數器徽章之高度為準，垂直置中內容並維持
+  /// 至少 1 點的上下內距；水平內距則依字級推得。傳入明確 inset 時覆寫對應值。
+  fileprivate func attributedBadge(
+    label: String,
+    attributes: [NSAttributedString.Key: Any],
+    backgroundColor: NSColor,
+    fontSize: CGFloat,
+    verticalInset: CGFloat? = nil,
+    horizontalInset: CGFloat? = nil
+  )
+    -> NSAttributedString {
+    let resolvedVerticalInset: CGFloat
+    if let verticalInset {
+      resolvedVerticalInset = verticalInset
+    } else {
+      let referenceHeight = positionCounterBadgeHeight()
+      let contentHeight = badgeContentHeight(label: label, attributes: attributes)
+      resolvedVerticalInset = max((referenceHeight - contentHeight) / 2, 1)
+    }
+    let resolvedHorizontalInset = horizontalInset ?? max((fontSize * 0.45).rounded(.up), 4)
+    let attachment = NSTextAttachment()
+    attachment.attachmentCell = RoundedBadgeTextAttachmentCell(
+      label: label,
+      attributes: attributes,
+      backgroundColor: backgroundColor,
+      padding: .init(
+        top: resolvedVerticalInset,
+        left: resolvedHorizontalInset,
+        bottom: resolvedVerticalInset,
+        right: resolvedHorizontalInset
+      )
+    )
+    return .init(attachment: attachment)
+  }
+
   fileprivate func makePositionCounterBadgeCell() -> RoundedBadgeTextAttachmentCell {
     let positionCounterColorBG =
       TDK4AppKit.CandidateAppearance.isDarkModeResolved

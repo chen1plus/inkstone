@@ -1,4 +1,5 @@
 import AppKit
+import PopupUICommon
 import Shared_DarwinImpl
 
 // MARK: - StatusUI
@@ -18,19 +19,7 @@ public final class StatusUI: TooltipUI {
   /// zh-Hans 紅／zh-Hant 藍／default 藍。
   override public func sync(accent: HSBA?, locale: String) {
     usesBoldText = true
-    let themeColor: NSColor
-    if let accentColor = accent?.nsColor {
-      themeColor = accentColor
-    } else {
-      switch locale {
-      case "zh-Hans":
-        themeColor = .init(red: 255 / 255, green: 64 / 255, blue: 53 / 255, alpha: 1)
-      case "zh-Hant":
-        themeColor = .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: 1)
-      default:
-        themeColor = .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: 1)
-      }
-    }
+    let themeColor = accent?.nsColor ?? PopupUITheme.localeFallbackColor(locale: locale)
     let backgroundColor = themeColor.blended(withFraction: 0.5, of: .black) ?? themeColor
     applyTextColor(.white)
     applyBackgroundColor(backgroundColor)

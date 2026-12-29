@@ -1,5 +1,6 @@
 import AppKit
 import CoreText
+import PopupUICommon
 import Shared_DarwinImpl
 
 // MARK: - PopupCompositionBuffer
@@ -10,45 +11,18 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
   public init() {
     let contentRect = CGRect(x: 128.0, y: 128.0, width: 300.0, height: 20.0)
     let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel]
-    let panel = NSPanel(
+    let panel = PopupPanel.make(
       contentRect: contentRect,
       styleMask: styleMask,
-      backing: .buffered,
-      defer: false
+      levelOffset: 1
     )
-    panel.hasShadow = true
-    panel.backgroundColor = .clear
-    panel.isOpaque = false
     panel.appearance = NSAppearance(named: .darkAqua)
 
     self.visualEffectView = {
-      if NSApplication.uxLevel == .liquidGlass,
-         let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
-        let resultView = glassClass.init()
-        resultView.setValue(9.0, forKey: "cornerRadius")
-        resultView.appearance = NSAppearance(named: .darkAqua)
-        // macOS 27 的玻璃無需額外的底層 tint，因為文字顏色不再隨底部的內容而變化。
-        // resultView.setValue(0, forKey: "style")  // .clear
-        // let bgTintColor: NSColor = !NSApplication.isDarkMode ? .white : .black
-        // resultView.wantsLayer = true
-        // resultView.layer?.cornerRadius = Self.thePool.windowRadius
-        // resultView.layer?.masksToBounds = true
-        // resultView.layer?.backgroundColor = bgTintColor.withAlphaComponent(0.1).cgColor
-        return resultView
-      }
-      if NSApplication.uxLevel != .none {
-        let resultView = NSVisualEffectView()
-        resultView.material = .titlebar
-        resultView.blendingMode = .behindWindow
-        resultView.state = .active
-        resultView.appearance = NSAppearance(named: .darkAqua)
-        // 設置圓角以保持原有的視覺特性
-        resultView.wantsLayer = true
-        resultView.layer?.cornerRadius = 9
-        resultView.layer?.masksToBounds = true
-        return resultView
-      }
-      return nil
+      guard let resultView = PopupUIVisualEffect.makeView() else { return nil }
+      resultView.appearance = NSAppearance(named: .darkAqua)
+      PopupUIVisualEffect.configure(resultView, cornerRadius: 9)
+      return resultView
     }()
 
     self.compositionView = PopupCompositionView(frame: contentRect)
@@ -91,26 +65,17 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
     Self.currentWindow = panel
     super.init(window: panel)
 
-    self.observation = Broadcaster.shared
-      .observe(\.eventForClosingAllPanels, options: [.new]) { [weak self] _, _ in
-        asyncOnMain {
-          // 「收合所有面板」是請求、非狀態：遲到之請求不得收掉當下仍欲顯示之組字內容
-          // （Phase 307：啟用路徑所發之請求會遲於組字內容之顯示才落地）。
-          guard let this = self, !this.isRetainedOnCloseRequest else { return }
-          this.hide()
-        }
-      }
+    self.closeAllObserver = PopupUICloseAllObserver { [weak self] in
+      // 「收合所有面板」是請求、非狀態：遲到之請求不得收掉當下仍欲顯示之組字內容
+      // （Phase 307：啟用路徑所發之請求會遲於組字內容之顯示才落地）。
+      guard let this = self, !this.isRetainedOnCloseRequest else { return }
+      this.hide()
+    }
   }
 
   @available(*, unavailable)
   public required init?(coder _: NSCoder) {
     fatalError("init(coder:) has not been implemented")
-  }
-
-  deinit {
-    mainSync {
-      observation?.invalidate()
-    }
   }
 
   // MARK: Public
@@ -170,7 +135,7 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
 
     window?.orderFront(nil)
     set(windowOrigin: point)
-    window?.level = NSWindow.Level(Int(max(CGShieldingWindowLevel(), kCGPopUpMenuWindowLevel)) + 1)
+    window?.level = PopupPanel.level(offset: 1)
     window?.setIsVisible(true)
   }
 
@@ -196,11 +161,10 @@ public final class PopupCompositionBuffer: NSWindowController, PCBProtocol {
 
   private let prefs = PrefMgr.sharedSansDidSetOps
 
+  private var closeAllObserver: PopupUICloseAllObserver?
+
   private let compositionView: PopupCompositionView
   private let visualEffectView: NSView?
-
-  @objc
-  private var observation: NSKeyValueObservation?
 
   private func set(windowOrigin: CGPoint) {
     guard let window = window else { return }
@@ -345,7 +309,7 @@ private class PopupCompositionView: NSView {
   private var markedRange: NSRange = .init(location: NSNotFound, length: 0)
 
   private var textPadding: CGFloat {
-    ceil(NSFont.systemFontSize / 2)
+    PopupUITextLayout.textPadding
   }
 
   private var caretThickness: CGFloat {
@@ -357,15 +321,7 @@ private class PopupCompositionView: NSView {
   }
 
   private var themeColorCocoa: NSColor {
-    let alpha = desiredBackgroundAlpha
-    switch locale {
-    case "zh-Hans":
-      return .init(red: 255 / 255, green: 64 / 255, blue: 53 / 255, alpha: alpha)
-    case "zh-Hant":
-      return .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: alpha)
-    default:
-      return .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: alpha)
-    }
+    PopupUITheme.localeFallbackColor(locale: locale, alpha: desiredBackgroundAlpha)
   }
 
   private var markerColor: NSColor {
@@ -389,52 +345,16 @@ private class PopupCompositionView: NSView {
   }
 
   private func drawVerticalText(at point: CGPoint) {
-    let context: CGContext?
-    context = NSGraphicsContext.current?.cgContext
-    guard let context, attributedText.length > 0 else { return }
-
     let measuredRect = attributedText.boundingRect(
       with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude),
       options: [.usesLineFragmentOrigin, .usesFontLeading]
     ).integral
-
-    let textWidth: CGFloat
-    let textHeight: CGFloat
-    if usesVerticalTypesetting {
-      textWidth = max(measuredRect.height, 1)
-      textHeight = max(measuredRect.width, 1)
-    } else {
-      textWidth = max(measuredRect.width, 1)
-      textHeight = max(measuredRect.height, 1)
-    }
-
-    let framesetter = CTFramesetterCreateWithAttributedString(attributedText)
-    let frameAttributes: [CFString: Any] = [
-      kCTFrameProgressionAttributeName: CTFrameProgression.rightToLeft.rawValue,
-    ]
-
-    context.saveGState()
-    context.textMatrix = .identity
-    context.translateBy(x: 0, y: bounds.height)
-    context.scaleBy(x: 1, y: -1)
-
-    let path = CGMutablePath()
-    let frameRect = CGRect(
-      x: point.x,
-      y: bounds.height - point.y - textHeight,
-      width: textWidth,
-      height: textHeight
+    PopupUITextLayout.drawVertical(
+      attributedText: attributedText,
+      at: point,
+      textSize: CGSize(width: measuredRect.height, height: measuredRect.width),
+      boundsHeight: bounds.height
     )
-    path.addRect(frameRect)
-
-    let frame = CTFramesetterCreateFrame(
-      framesetter,
-      CFRangeMake(0, attributedText.length),
-      path,
-      frameAttributes as CFDictionary
-    )
-    CTFrameDraw(frame, context)
-    context.restoreGState()
   }
 
   private func commonInit() {
@@ -620,19 +540,9 @@ private class PopupCompositionView: NSView {
     let baseFont = bufferFont(
       size: CGFloat(PrefMgr.sharedSansDidSetOps.popupCompositionBufferTextSize)
     )
-    let paragraphStyle: NSParagraphStyle = {
-      let style = NSMutableParagraphStyle()
-      style.lineBreakMode = .byClipping
-      // 直書模式需要特殊設定
-      if usesVerticalTypesetting {
-        // 使用較緊密的行高以改善直書顯示
-        let fontSize = baseFont.pointSize
-        style.maximumLineHeight = fontSize * 1.1
-        style.minimumLineHeight = fontSize * 1.1
-        style.lineSpacing = -fontSize * 0.1
-      }
-      return style
-    }()
+    let paragraphStyle = PopupUITextLayout.paragraphStyle(
+      font: baseFont, isVertical: usesVerticalTypesetting
+    )
 
     var baseAttributes: [NSAttributedString.Key: Any] = [
       .font: baseFont,

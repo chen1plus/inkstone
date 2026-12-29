@@ -219,7 +219,9 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
       .first(where: { $0.contains(where: { $0.isHighlighted }) })
 
     if let line = highlightedLine,
-       let (highlightedLineRect, highlightedCellRect, highlightedCell) = computeHighlightRects(forLine: line) {
+       let (highlightedLineRect, highlightedCellRect, highlightedCell) = CandidatePool4AppKit.highlightRects(
+         forLine: line, layout: thePool.layout
+       ) {
       var highlightedLineRect = highlightedLineRect
       if thePool.isHorizontal {
         highlightedLineRect.size.width = max(highlightedLineRect.size.width, pageSize.width)
@@ -255,18 +257,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
         let lineHeight = line.map(\.visualDimension.height).max() ?? 0
         guard lineTop + lineHeight > clipMinY, lineTop < clipMaxY else { continue }
         for cell in line {
-          thePool.attributedStringHeader(for: cell).draw(
-            at: CGPoint(
-              x: cell.visualOrigin.x + 2 * padding + cell.headerDrawXOffset + drawOffsetX,
-              y: cell.visualOrigin.y + cell.headerDrawYOffset + drawOffsetY
-            )
-          )
-          thePool.attributedStringPhrase(for: cell, isMatrix: false).draw(
-            at: CGPoint(
-              x: cell.visualOrigin.x + 2 * padding + cell.phraseDrawXOffset + drawOffsetX,
-              y: cell.visualOrigin.y + padding + drawOffsetY
-            )
-          )
+          drawCell(cell, offsetX: drawOffsetX, offsetY: drawOffsetY, padding: padding)
         }
       }
     } else {
@@ -278,18 +269,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
         let lineWidth = line.map(\.visualDimension.width).max() ?? 0
         guard lineLeft + lineWidth > clipMinX, lineLeft < clipMaxX else { continue }
         for cell in line {
-          thePool.attributedStringHeader(for: cell).draw(
-            at: CGPoint(
-              x: cell.visualOrigin.x + 2 * padding + cell.headerDrawXOffset + drawOffsetX,
-              y: cell.visualOrigin.y + cell.headerDrawYOffset + drawOffsetY
-            )
-          )
-          thePool.attributedStringPhrase(for: cell, isMatrix: false).draw(
-            at: CGPoint(
-              x: cell.visualOrigin.x + 2 * padding + cell.phraseDrawXOffset + drawOffsetX,
-              y: cell.visualOrigin.y + padding + drawOffsetY
-            )
-          )
+          drawCell(cell, offsetX: drawOffsetX, offsetY: drawOffsetY, padding: padding)
         }
       }
     }
@@ -336,18 +316,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
         ).fill()
         cellHighlightedDrawn = true
       }
-      thePool.attributedStringHeader(for: currentCell).draw(
-        at: .init(
-          x: currentCell.visualOrigin.x + 2 * padding + currentCell.headerDrawXOffset,
-          y: currentCell.visualOrigin.y + currentCell.headerDrawYOffset
-        )
-      )
-      thePool.attributedStringPhrase(for: currentCell, isMatrix: false).draw(
-        at: .init(
-          x: currentCell.visualOrigin.x + 2 * padding + currentCell.phraseDrawXOffset,
-          y: currentCell.visualOrigin.y + padding
-        )
-      )
+      drawCell(currentCell, offsetX: 0, offsetY: 0, padding: padding)
     }
 
     let strPeripherals = thePool.attributedDescriptionBottomPanes
@@ -460,38 +429,28 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
     }
   }
 
-  // MARK: - Highlight Rect Computation (for scroll mode)
-
-  private func computeHighlightRects(forLine line: [CandidateCellData4AppKit])
-    -> (lineRect: CGRect, cellRect: CGRect, cell: CandidateCellData4AppKit)? {
-    guard let highlightedCell = line.first(where: { $0.isHighlighted }),
-          let firstCell = line.first,
-          let lastCell = line.last else { return nil }
-
-    let cellRect = CGRect(
-      origin: highlightedCell.visualOrigin,
-      size: highlightedCell.visualDimension
-    )
-
-    let lineMinX = firstCell.visualOrigin.x
-    let lineMinY = firstCell.visualOrigin.y
-    let lineWidth: CGFloat
-    let lineHeight: CGFloat
-
-    switch thePool.layout {
-    case .horizontal:
-      lineWidth = (lastCell.visualOrigin.x + lastCell.visualDimension.width) - lineMinX
-      lineHeight = line.map(\.visualDimension.height).max() ?? cellRect.height
-    case .vertical:
-      lineHeight = (lastCell.visualOrigin.y + lastCell.visualDimension.height) - lineMinY
-      lineWidth = line.map(\.visualDimension.width).max() ?? cellRect.width
-    }
-
-    let lineRect = CGRect(x: lineMinX, y: lineMinY, width: lineWidth, height: lineHeight)
-    return (lineRect, cellRect, highlightedCell)
-  }
-
   // MARK: - Shared Helpers
+
+  /// 繪製單格的選字鍵標籤與候選字詞；offset 供捲動模式套用視口位移。
+  private func drawCell(
+    _ cell: CandidateCellData4AppKit,
+    offsetX: CGFloat,
+    offsetY: CGFloat,
+    padding: CGFloat
+  ) {
+    thePool.attributedStringHeader(for: cell).draw(
+      at: CGPoint(
+        x: cell.visualOrigin.x + 2 * padding + cell.headerDrawXOffset + offsetX,
+        y: cell.visualOrigin.y + cell.headerDrawYOffset + offsetY
+      )
+    )
+    thePool.attributedStringPhrase(for: cell, isMatrix: false).draw(
+      at: CGPoint(
+        x: cell.visualOrigin.x + 2 * padding + cell.phraseDrawXOffset + offsetX,
+        y: cell.visualOrigin.y + padding + offsetY
+      )
+    )
+  }
 
   private func lineBackground(isCurrentLine: Bool, isMatrix: Bool) -> NSColor {
     guard isCurrentLine, isMatrix else { return .clear }
@@ -507,9 +466,15 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
 // MARK: - Mouse Interaction Handlers.
 
 extension GSI4AppKit.VwrCandidateGSI4AppKit {
+  /// 將滑鼠事件位置轉為本視圖之翻轉座標（原點在左上）。
+  private func viewPoint(for event: NSEvent) -> CGPoint {
+    var point = convert(event.locationInWindow, to: self)
+    point.y = bounds.height - point.y
+    return point
+  }
+
   private func findCell(from mouseEvent: NSEvent) -> Int? {
-    var clickPoint = convert(mouseEvent.locationInWindow, to: self)
-    clickPoint.y = bounds.height - clickPoint.y
+    var clickPoint = viewPoint(for: mouseEvent)
     guard bounds.contains(clickPoint) else { return nil }
     if rendersInScrollMode {
       clickPoint.y -= topPaneShift
@@ -577,8 +542,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
   }
 
   override func mouseDown(with event: NSEvent) {
-    var clickPoint = convert(event.locationInWindow, to: self)
-    clickPoint.y = bounds.height - clickPoint.y
+    let clickPoint = viewPoint(for: event)
 
     if isPointInScrollerThumb(clickPoint) {
       isDraggingScroller = true
@@ -613,8 +577,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
   override func mouseDragged(with event: NSEvent) {
     guard !isDraggingWindow else { return }
     if isDraggingScroller {
-      var clickPoint = convert(event.locationInWindow, to: self)
-      clickPoint.y = bounds.height - clickPoint.y
+      let clickPoint = viewPoint(for: event)
       let startRatio = scrollerRatio(for: scrollerDragStartPoint)
       let currentRatio = scrollerRatio(for: clickPoint)
       let delta = currentRatio - startRatio
@@ -675,8 +638,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
     let allConditionsMet = conditions.reduce(true) { $0 && $1 }
     guard allConditionsMet else { return }
     prepareMenu()
-    var clickPoint = convert(event.locationInWindow, to: self)
-    clickPoint.y = bounds.height - clickPoint.y
+    let clickPoint = viewPoint(for: event)
     theMenu?.popUp(positioning: nil, at: clickPoint, in: self)
   }
 
@@ -693,8 +655,7 @@ extension GSI4AppKit.VwrCandidateGSI4AppKit {
   }
 
   override func mouseMoved(with event: NSEvent) {
-    var point = convert(event.locationInWindow, to: self)
-    point.y = bounds.height - point.y
+    let point = viewPoint(for: event)
     let wasHovering = isHoveringScroller
     isHoveringScroller = isPointInScrollerTrack(point)
     if wasHovering != isHoveringScroller {

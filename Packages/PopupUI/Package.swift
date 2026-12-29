@@ -25,8 +25,18 @@ let package = Package(
       ]
     ),
     .target(
+      name: "PopupUICommon",
+      dependencies: [
+        .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
+      ],
+      swiftSettings: [
+        .defaultIsolation(MainActor.self), // set Default Actor Isolation
+      ]
+    ),
+    .target(
       name: "TooltipUI",
       dependencies: [
+        .target(name: "PopupUICommon"),
         .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
       ],
       swiftSettings: [
@@ -36,6 +46,7 @@ let package = Package(
     .target(
       name: "PopupCompositionBuffer",
       dependencies: [
+        .target(name: "PopupUICommon"),
         .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
       ],
       swiftSettings: [
@@ -54,6 +65,7 @@ let package = Package(
     .target(
       name: "TDK4AppKit",
       dependencies: [
+        .target(name: "PopupUICommon"),
         .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
       ],
       swiftSettings: [

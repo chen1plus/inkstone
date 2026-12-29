@@ -1,12 +1,13 @@
 # PopupUI
 
-墨硯的浮動視窗介面聚合套件，收納五個 target（由單一 `PopupUI` library product 出貨）：
+墨硯的浮動視窗介面聚合套件，收納五個公開 target（由單一 `PopupUI` library product 出貨）與一個內部共用支援 target：
 
 - `NotifierUI`：通知提示，以 macOS 內建通知中心（UserNotifications）發出橫幅，數秒後自動撤下。
 - `TooltipUI`：工具提示視窗（含打字模式提示用的 `StatusUI`）。
 - `PopupCompositionBuffer`：浮動組字窗。
 - `CandidateWindow`：選字窗的公開入口模組（`CtlCandidateTDK` 等型別別名）。
 - `TDK4AppKit`：選字窗實作，包含墨硯自家的次世代選字窗「田所(TDK)」。
+- `PopupUICommon`（內部）：跨模組共用的浮動窗支援程式碼（面板建立、視覺效果視圖、文字排版與直書繪製、locale 主題回退色、「收合所有面板」觀察者）；以 `package` 存取層級提供，不對外公開 API。
 
 ## CandidateWindow／TDK4AppKit
 

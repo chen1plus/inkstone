@@ -1,4 +1,5 @@
 import AppKit
+import PopupUICommon
 import Shared
 import Shared_DarwinImpl
 import SwiftExtension
@@ -17,12 +18,9 @@ extension GSI4AppKit {
     public required init(_ layout: UILayoutOrientation = .horizontal) {
       let contentRect = CGRect(x: 128.0, y: 128.0, width: 0.0, height: 0.0)
       let styleMask: NSWindow.StyleMask = [.nonactivatingPanel]
-      let panel = NSPanel(
-        contentRect: contentRect, styleMask: styleMask, backing: .buffered, defer: false
+      let panel = PopupPanel.make(
+        contentRect: contentRect, styleMask: styleMask, levelOffset: 2
       )
-      panel.level = NSWindow.Level(Int(max(CGShieldingWindowLevel(), kCGPopUpMenuWindowLevel)) + 2)
-      panel.hasShadow = true
-      panel.backgroundColor = NSColor.clear
       self.candidateView = Self.currentView
 
       super.init(window: .init())
@@ -41,12 +39,9 @@ extension GSI4AppKit {
         }
       }
 
-      self.observation = Broadcaster.shared
-        .observe(\.eventForClosingAllPanels, options: [.new]) { [weak self] _, _ in
-          asyncOnMain {
-            self?.respondToEventsForClosingPanels()
-          }
-        }
+      self.closeAllObserver = PopupUICloseAllObserver { [weak self] in
+        self?.respondToEventsForClosingPanels()
+      }
     }
 
     @available(*, unavailable)
@@ -58,7 +53,6 @@ extension GSI4AppKit {
       mainSync {
         currentMenu = nil
         window = nil
-        observation?.invalidate()
       }
     }
 
@@ -196,8 +190,7 @@ extension GSI4AppKit {
       defer { updateDisplay() }
       if isInScrollMode {
         let result = Self.thePool.consecutivelyFlipLines(isBackward: false, count: Self.thePool.maxLinesPerPage)
-        Self.thePool.computeCandidateOnlySize()
-        Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+        finalizeScrollModeNavigation()
         return result
       }
       return Self.thePool.flipPage(isBackward: false)
@@ -208,8 +201,7 @@ extension GSI4AppKit {
       defer { updateDisplay() }
       if isInScrollMode {
         let result = Self.thePool.consecutivelyFlipLines(isBackward: true, count: Self.thePool.maxLinesPerPage)
-        Self.thePool.computeCandidateOnlySize()
-        Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+        finalizeScrollModeNavigation()
         return result
       }
       return Self.thePool.flipPage(isBackward: true)
@@ -220,8 +212,7 @@ extension GSI4AppKit {
       defer { updateDisplay() }
       if isInScrollMode {
         let result = Self.thePool.consecutivelyFlipLines(isBackward: true, count: 1)
-        Self.thePool.computeCandidateOnlySize()
-        Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+        finalizeScrollModeNavigation()
         return result
       }
       return Self.thePool.consecutivelyFlipLines(isBackward: true, count: 1)
@@ -232,8 +223,7 @@ extension GSI4AppKit {
       defer { updateDisplay() }
       if isInScrollMode {
         let result = Self.thePool.consecutivelyFlipLines(isBackward: false, count: 1)
-        Self.thePool.computeCandidateOnlySize()
-        Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+        finalizeScrollModeNavigation()
         return result
       }
       return Self.thePool.consecutivelyFlipLines(isBackward: false, count: 1)
@@ -243,8 +233,7 @@ extension GSI4AppKit {
     public func highlightNextCandidate() -> Bool {
       defer {
         if isInScrollMode {
-          Self.thePool.computeCandidateOnlySize()
-          Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+          finalizeScrollModeNavigation()
         }
         updateDisplay()
       }
@@ -255,8 +244,7 @@ extension GSI4AppKit {
     public func highlightPreviousCandidate() -> Bool {
       defer {
         if isInScrollMode {
-          Self.thePool.computeCandidateOnlySize()
-          Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+          finalizeScrollModeNavigation()
         }
         updateDisplay()
       }
@@ -365,21 +353,9 @@ extension GSI4AppKit {
 
     private let prefs = PrefMgr.sharedSansDidSetOps
 
-    @objc
-    private var observation: NSKeyValueObservation?
+    private var closeAllObserver: PopupUICloseAllObserver?
 
-    private let visualEffectView: NSView? = {
-      if NSApplication.uxLevel == .liquidGlass,
-         let glassClass = NSClassFromString("NSGlassEffectView") as? NSView.Type {
-        let resultView = glassClass.init()
-        return resultView
-      }
-      if NSApplication.uxLevel != .none {
-        let resultView = NSVisualEffectView()
-        return resultView
-      }
-      return nil
-    }()
+    private let visualEffectView: NSView? = PopupUIVisualEffect.makeView()
 
     private let candidateView: VwrCandidateGSI4AppKit
 
@@ -420,6 +396,12 @@ extension GSI4AppKit {
     }
 
     // MARK: - Window Update
+
+    /// 捲動模式換頁／移動高亮後，重算候選區尺寸並確保當前行可見。
+    private func finalizeScrollModeNavigation() {
+      Self.thePool.computeCandidateOnlySize()
+      Self.thePool.scrollToMakeLineVisible(Self.thePool.currentLineNumber)
+    }
 
     private func updateNSWindowModern(_ window: NSWindow) {
       if isInScrollMode {
@@ -471,28 +453,8 @@ extension GSI4AppKit {
     // MARK: - Visual Effect View
 
     private func updateEffectView() {
-      if NSApplication.uxLevel == .liquidGlass,
-         NSClassFromString("NSGlassEffectView") != nil,
-         let resultView = visualEffectView {
-        resultView.setValue(Self.thePool.windowRadius, forKey: "cornerRadius")
-        // macOS 27 的玻璃無需額外的底層 tint，因為文字顏色不再隨底部的內容而變化。
-        // resultView.setValue(0, forKey: "style")  // .clear
-        // let bgTintColor: NSColor = !NSApplication.isDarkMode ? .white : .black
-        // resultView.wantsLayer = true
-        // resultView.layer?.cornerRadius = Self.thePool.windowRadius
-        // resultView.layer?.masksToBounds = true
-        // resultView.layer?.backgroundColor = bgTintColor.withAlphaComponent(0.1).cgColor
-        return
-      }
-      if NSApplication.uxLevel != .none {
-        guard let resultView = visualEffectView as? NSVisualEffectView else { return }
-        resultView.material = .titlebar
-        resultView.blendingMode = .behindWindow
-        resultView.state = .active
-        resultView.wantsLayer = true
-        resultView.layer?.cornerRadius = Self.thePool.windowRadius
-        resultView.layer?.masksToBounds = true
-      }
+      guard let visualEffectView else { return }
+      PopupUIVisualEffect.configure(visualEffectView, cornerRadius: Self.thePool.windowRadius)
     }
 
     // MARK: - Window Frame

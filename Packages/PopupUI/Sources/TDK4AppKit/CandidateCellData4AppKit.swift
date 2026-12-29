@@ -1,5 +1,6 @@
 import AppKit
 import CoreText
+import PopupUICommon
 import Shared
 
 // MARK: - TDK4AppKit.CandidateCellData4AppKit
@@ -140,8 +141,8 @@ extension TDK4AppKit {
 
     var themeColorCocoa: NSColor {
       switch locale {
-      case .zhHans: return .init(red: 255 / 255, green: 64 / 255, blue: 53 / 255, alpha: 0.85)
-      case .none, .zhHant: return .init(red: 5 / 255, green: 127 / 255, blue: 255 / 255, alpha: 0.85)
+      case .zhHans: return PopupUITheme.localeFallbackColor(locale: "zh-Hans", alpha: 0.85)
+      case .none, .zhHant: return PopupUITheme.localeFallbackColor(locale: "zh-Hant", alpha: 0.85)
       case .ja: return .init(red: 167 / 255, green: 137 / 255, blue: 99 / 255, alpha: 0.85)
       }
     }

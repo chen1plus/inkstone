@@ -1,5 +1,6 @@
 import AppKit
 import CoreText
+import PopupUICommon
 import Shared_DarwinImpl
 
 // MARK: - TooltipUI
@@ -10,13 +11,9 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
   public init() {
     let contentRect = CGRect(x: 128.0, y: 128.0, width: 300.0, height: 20.0)
     let styleMask: NSWindow.StyleMask = [.borderless, .nonactivatingPanel]
-    let panel = NSPanel(
-      contentRect: contentRect, styleMask: styleMask, backing: .buffered, defer: false
+    let panel = PopupPanel.make(
+      contentRect: contentRect, styleMask: styleMask, levelOffset: 2
     )
-    panel.level = NSWindow.Level(Int(max(CGShieldingWindowLevel(), kCGPopUpMenuWindowLevel)) + 2)
-    panel.hasShadow = true
-    panel.backgroundColor = .clear
-    panel.isOpaque = false
     panel.isMovable = false
     self.tooltipView = TooltipContentView(frame: CGRect(origin: .zero, size: contentRect.size))
     tooltipView.wantsLayer = true
@@ -34,23 +31,14 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
     }
     updateWindowSize(to: tooltipView.intrinsicContentSize)
 
-    self.observation = Broadcaster.shared
-      .observe(\.eventForClosingAllPanels, options: [.new]) { [weak self] _, _ in
-        asyncOnMain {
-          self?.hide()
-        }
-      }
+    self.closeAllObserver = PopupUICloseAllObserver { [weak self] in
+      self?.hide()
+    }
   }
 
   @available(*, unavailable)
   public required init?(coder _: NSCoder) {
     fatalError("init(coder:) has not been implemented")
-  }
-
-  deinit {
-    mainSync {
-      observation?.invalidate()
-    }
   }
 
   // MARK: Public
@@ -173,9 +161,6 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
 
   // MARK: Internal
 
-  @objc
-  var observation: NSKeyValueObservation?
-
   /// 供子類別（StatusUI）設定的粗體文字旗標。
   var usesBoldText: Bool = false {
     didSet {
@@ -212,6 +197,8 @@ public class TooltipUI: NSWindowController, TooltipUIProtocol {
 
   /// 用於取消已被覆寫的延遲消失任務。
   private var showGeneration: Int = 0
+
+  private var closeAllObserver: PopupUICloseAllObserver?
 
   private let tooltipView: TooltipContentView
 
@@ -329,7 +316,7 @@ private final class TooltipContentView: NSView {
   private var cachedTextMetrics: CGSize = .zero
 
   private var textPadding: CGFloat {
-    ceil(NSFont.systemFontSize / 2)
+    PopupUITextLayout.textPadding
   }
 
   private var usesVerticalTypesetting: Bool {
@@ -376,16 +363,9 @@ private final class TooltipContentView: NSView {
   }
 
   private func paragraphStyleFor(font: NSFont) -> NSParagraphStyle {
-    let style = NSMutableParagraphStyle()
-    style.alignment = .left
-    style.lineBreakMode = .byClipping
-    if usesVerticalTypesetting {
-      let lineHeight = font.pointSize * 1.1
-      style.minimumLineHeight = lineHeight
-      style.maximumLineHeight = lineHeight
-      style.lineSpacing = -font.pointSize * 0.1
-    }
-    return style
+    PopupUITextLayout.paragraphStyle(
+      font: font, isVertical: usesVerticalTypesetting, alignment: .left
+    )
   }
 
   private func tooltipFont() -> NSFont {
@@ -413,40 +393,12 @@ private final class TooltipContentView: NSView {
   }
 
   private func drawVerticalText(at point: CGPoint) {
-    let graphicsContext: CGContext?
-    graphicsContext = NSGraphicsContext.current?.cgContext
-    guard let context = graphicsContext, attributedText.length > 0 else { return }
-
-    let textWidth = max(cachedTextMetrics.width, 1)
-    let textHeight = max(cachedTextMetrics.height, 1)
-
-    let framesetter = CTFramesetterCreateWithAttributedString(attributedText)
-    let frameAttributes: [CFString: Any] = [
-      kCTFrameProgressionAttributeName: CTFrameProgression.rightToLeft.rawValue,
-    ]
-
-    context.saveGState()
-    context.textMatrix = .identity
-    context.translateBy(x: 0, y: bounds.height)
-    context.scaleBy(x: 1, y: -1)
-
-    let path = CGMutablePath()
-    let frameRect = CGRect(
-      x: point.x,
-      y: bounds.height - point.y - textHeight,
-      width: textWidth,
-      height: textHeight
+    PopupUITextLayout.drawVertical(
+      attributedText: attributedText,
+      at: point,
+      textSize: cachedTextMetrics,
+      boundsHeight: bounds.height
     )
-    path.addRect(frameRect)
-
-    let frame = CTFramesetterCreateFrame(
-      framesetter,
-      CFRangeMake(0, attributedText.length),
-      path,
-      frameAttributes as CFDictionary
-    )
-    CTFrameDraw(frame, context)
-    context.restoreGState()
   }
 
   private func textDrawingOrigin() -> CGPoint {
@@ -587,5 +539,3 @@ private final class TooltipContentView: NSView {
     return ceil(maxAdvance)
   }
 }
-
-// MARK: - ShadowHostingView
