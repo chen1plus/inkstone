@@ -11,7 +11,7 @@ extension TDK4AppKit {
   /// 選字窗之外觀覆寫：跟隨系統（`auto`）、強制淺色（`light`）、強制深色（`dark`）。
   ///
   /// **本特性 jailed 於選字窗模組內**：不經偏好設定、不設設定介面；現行值僅由選字窗控制器之
-  /// `appearanceOverride`（`CtlCandidateTDK4AppKit`／`CtlCandidateGSI4AppKit`）寫入，
+  /// `appearanceOverride`（`CtlCandidateGSI4AppKit`）寫入，
   /// 模組內之一切顏色解析（文字色、底色、各徽章色）皆以 `isDarkModeResolved` 為準，
   /// 而不再各自去問 `NSApplication.isDarkMode`。是否對外開放給使用者決定，留待日後裁定。
   public enum CandidateAppearance: Int, Sendable {

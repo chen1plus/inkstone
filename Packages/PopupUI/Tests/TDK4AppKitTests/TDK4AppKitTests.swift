@@ -709,7 +709,7 @@ struct TDK4AppKitTests {
       // 以免斷言結果隨環境（runner 之系統外觀）而異。
       for appearance in [TDK4AppKit.CandidateAppearance.light, .dark] {
         TDK4AppKit.CandidateAppearance.current = appearance
-        guard let scan = OffscreenInkScan(view: TDK4AppKit.VwrCandidateTDK4AppKit(thePool: pool)) else {
+        guard let scan = OffscreenInkScan(view: GSI4AppKit.VwrCandidateGSI4AppKit(thePool: pool)) else {
           continue
         }
         let scale = scan.scale
@@ -768,15 +768,12 @@ struct TDK4AppKitTests {
 
     Appearance.current = .dark
     #expect(TDK4AppKit.CandidateCellData4AppKit.absoluteTextColor == .white)
-    let darkListBackground = TDK4AppKit.VwrCandidateTDK4AppKit.candidateListBackground
     let darkListBackgroundGSI = GSI4AppKit.VwrCandidateGSI4AppKit.candidateListBackground
 
     Appearance.current = .light
     #expect(TDK4AppKit.CandidateCellData4AppKit.absoluteTextColor == .black)
-    let lightListBackground = TDK4AppKit.VwrCandidateTDK4AppKit.candidateListBackground
     let lightListBackgroundGSI = GSI4AppKit.VwrCandidateGSI4AppKit.candidateListBackground
 
-    #expect(darkListBackground != lightListBackground, "TDK 視圖底應隨外觀覆寫切換")
     #expect(darkListBackgroundGSI != lightListBackgroundGSI, "GSI 視圖底應隨外觀覆寫切換")
   }
 
