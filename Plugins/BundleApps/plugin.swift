@@ -283,7 +283,6 @@ extension BundleAppsPlugin {
       ("Licenses/LICENSE-CHT.txt", "LICENSE-CHT.txt"),
       ("Licenses/LICENSE-CHS.txt", "LICENSE-CHS.txt"),
       ("Licenses/LICENSE-JPN.txt", "LICENSE-JPN.txt"),
-      ("fixinstall.sh", "fixinstall.sh"),
       ("uninstall.sh", "uninstall.sh"),
     ] {
       try fm.copyItem(
