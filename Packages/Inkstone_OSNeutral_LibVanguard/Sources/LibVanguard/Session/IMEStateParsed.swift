@@ -83,24 +83,16 @@ extension IMEStateParsed {
     )
   }
 
-  /// - Remark: Converter 為 nil 時不做追加漢字轉換。
-  public func getAttributedStringNormal(
-    _ converter: ((String) -> String)?
-  )
-    -> NSAttributedString {
+  public func getAttributedStringNormal() -> NSAttributedString {
     AttrStrULStyle.pack(
       state.displayTextSegments.map {
-        (converter?($0) ?? $0, .single)
+        ($0, .single)
       }
     )
   }
 
-  /// - Remark: Converter 為 nil 時不做追加漢字轉換。
-  public func getAttributedStringMarking(
-    _ converter: ((String) -> String)?
-  )
-    -> NSAttributedString {
-    let converted = (converter?(state.displayedText) ?? state.displayedText).map(\.description)
+  public func getAttributedStringMarking() -> NSAttributedString {
+    let converted = state.displayedText.map(\.description)
     let range2 = state.markedRange
     let range1 = 0 ..< range2.lowerBound
     let range3 = range2.upperBound ..< converted.count
@@ -113,24 +105,15 @@ extension IMEStateParsed {
   }
 }
 
-// MARK: - convertTextIfNeeded / displayedTextConverted / displayTextSegmentsConverted
+// MARK: - displayedTextConverted / displayTextSegmentsConverted
 
 extension IMEStateParsed {
-  private func convertTextIfNeeded(_ rawStr: String) -> String {
-    var result = SessionHost.shared.kanjiConversionIfRequired(rawStr)
-    if result.utf16.count != rawStr.utf16.count
-      || result.count != rawStr.count {
-      result = rawStr
-    }
-    return result
-  }
-
   public var displayedTextConverted: String {
-    convertTextIfNeeded(state.displayedText)
+    state.displayedText
   }
 
   public var displayTextSegmentsConverted: [String] {
-    state.displayTextSegments.map(convertTextIfNeeded)
+    state.displayTextSegments
   }
 }
 
@@ -155,22 +138,12 @@ extension IMEStateParsed {
 // MARK: - attributedString properties (backward compat on IMEStateData)
 
 extension IMEStateData {
-  /// 繁簡轉換
-  private func convertTextIfNeeded(_ rawStr: String) -> String {
-    var result = SessionHost.shared.kanjiConversionIfRequired(rawStr)
-    if result.utf16.count != rawStr.utf16.count
-      || result.count != rawStr.count {
-      result = rawStr
-    }
-    return result
-  }
-
   public var displayedTextConverted: String {
-    convertTextIfNeeded(displayedText)
+    displayedText
   }
 
   public var displayTextSegmentsConverted: [String] {
-    displayTextSegments.map(convertTextIfNeeded)
+    displayTextSegments
   }
 
   public var markedTargetExists: Bool {
@@ -188,11 +161,11 @@ extension IMEStateData {
   }
 
   public var attributedStringNormal: NSAttributedString {
-    getAttributedStringNormal(convertTextIfNeeded)
+    getAttributedStringNormal()
   }
 
   public var attributedStringMarking: NSAttributedString {
-    getAttributedStringMarking(convertTextIfNeeded)
+    getAttributedStringMarking()
   }
 
   public var attributedStringPlaceholder: NSAttributedString {
@@ -206,22 +179,16 @@ extension IMEStateData {
     )
   }
 
-  public func getAttributedStringNormal(
-    _ converter: ((String) -> String)?
-  )
-    -> NSAttributedString {
+  public func getAttributedStringNormal() -> NSAttributedString {
     IMEStateParsed.AttrStrULStyle.pack(
       displayTextSegments.map {
-        (converter?($0) ?? $0, .single)
+        ($0, .single)
       }
     )
   }
 
-  public func getAttributedStringMarking(
-    _ converter: ((String) -> String)?
-  )
-    -> NSAttributedString {
-    let converted = (converter?(displayedText) ?? displayedText).map(\.description)
+  public func getAttributedStringMarking() -> NSAttributedString {
+    let converted = displayedText.map(\.description)
     let range2 = markedRange
     let range1 = 0 ..< range2.lowerBound
     let range3 = range2.upperBound ..< converted.count

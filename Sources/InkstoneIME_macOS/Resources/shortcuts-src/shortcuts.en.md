@@ -44,7 +44,6 @@ These shortcuts are for toggling certain function modes. You can disable these s
 
 | Shortcuts | Function Modes |
 |-:|-|
-| ⌃⇧⌘ K | Revolve Kanji Conversion (Modern Trad. / KangXi; only effective in Traditional Chinese output mode). |
 | ⌃⇧⌘ O | Associated phrases mode. |
 | ⌃⇧⌘ L | CNS+GBEX mode (some candidates will be shown as blanks unless you install CNS / GBEX fonts separately). |
 | ⌃⇧⌘ H | Half-width punctuation mode. |

@@ -7,8 +7,7 @@ public enum DictType: Int, CaseIterable, Sendable {
   case zhHantHK = 1
   case zhHansSG = 2
   case zhHansJP = 3
-  case zhHantKX = 4
-  case zhHansCN = 5
+  case zhHansCN = 4
 
   // MARK: Public
 
@@ -18,7 +17,6 @@ public enum DictType: Int, CaseIterable, Sendable {
     case .zhHantHK: return "zh2HK"
     case .zhHansSG: return "zh2SG"
     case .zhHansJP: return "zh2JP"
-    case .zhHantKX: return "zh2KX"
     case .zhHansCN: return "zh2CN"
     }
   }

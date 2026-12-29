@@ -87,7 +87,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
         return true
       }
       host.crossConvert = { $0 }
-      host.kanjiConversionIfRequired = { $0 }
       host.checkIfPhrasePairExists = { _, _, _ in false }
       host.checkIfPhrasePairIsFiltered = { _, _, _ in false }
       host.updateUserPhraseWeight = { phrase, _ in phrase }

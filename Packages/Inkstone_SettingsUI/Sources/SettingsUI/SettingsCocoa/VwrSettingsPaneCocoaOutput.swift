@@ -23,10 +23,6 @@ extension SettingsPanesCocoa {
     var body: NSView? {
       NSStackView.build(.vertical, insets: .new(all: 14)) {
         NSStackView.buildSection(width: contentWidth) {
-          UserDef.kKanjiConversionPreferences.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabOutput
-          )
           UserDef.kTrimUnfinishedReadingsOnCommit.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabOutput

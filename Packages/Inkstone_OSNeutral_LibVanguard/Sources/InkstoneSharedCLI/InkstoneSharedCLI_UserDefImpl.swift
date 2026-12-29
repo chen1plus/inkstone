@@ -22,13 +22,11 @@ extension UserDef.MetaData {
   ///
   /// 判準（2026-09-24 修訂）：**凡以 `i18n:` 起頭者即為已遷移**——不要求鍵名恰好等於
   /// `i18n:UserDef.<case>.<field>`。舊制以「鍵名是否等於該 canonical 形式」為判準，
-  /// 對三條鍵誤報：
+  /// 對兩條鍵誤報：
   /// - `kCandidateListTextSize`／`kPopupCompositionBufferTextSize`：其 `options` 係
-  ///   「以值域逐值生成、標籤即該值本身」（`"12"`…`"196"`／`"18"`…`"40"`）；
-  /// - `kKanjiConversionPreferences`：其 `options` 用既有之 `i18n:KanjiConversionMode.*`
-  ///   命名空間（已遷移，只是不在 `UserDef` 之命名空間內）。
+  ///   「以值域逐值生成、標籤即該值本身」（`"12"`…`"196"`／`"18"`…`"40"`）。
   ///
-  /// 三者皆非「待遷移之英文原文」。修訂後 `list-pending-userdef` 與
+  /// 兩者皆非「待遷移之英文原文」。修訂後 `list-pending-userdef` 與
   /// `dump-userdef-metadata --strict` 只對**真欠譯**亮紅燈。
   ///
   /// 以 `Mirror` 走訪儲存屬性，使本檢查與 `UserDef.i18nKeyConvMap` 自動對位、不必重複欄位清單。

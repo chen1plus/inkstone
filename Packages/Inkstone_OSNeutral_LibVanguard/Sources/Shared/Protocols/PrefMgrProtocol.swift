@@ -36,7 +36,6 @@ public protocol PrefMgrProtocol {
   var checkUpdateAutomatically: Bool { get set }
   var userDataFolderSpecified: String { get set }
   var appleLanguages: [String] { get set }
-  var kanjiConversionPreferences: Int { get set }
   var alphanumericalKeyboardLayout: String { get set }
   var showModeDescriptionOnActivatingServer: Bool { get set }
   var showNotificationsWhenTogglingCapsLock: Bool { get set }
@@ -116,7 +115,6 @@ public protocol PrefMgrProtocol {
   var associatedPhrasesEnabled: Bool { get set }
   var usingHotKeyAssociates: Bool { get set }
   var usingHotKeyCNS: Bool { get set }
-  var usingHotKeyKanjiConversionMode: Bool { get set }
   var usingHotKeyHalfWidthPunctuation: Bool { get set }
   var usingHotKeyCurrencyNumerals: Bool { get set }
   var usingHotKeyRevLookup: Bool { get set }

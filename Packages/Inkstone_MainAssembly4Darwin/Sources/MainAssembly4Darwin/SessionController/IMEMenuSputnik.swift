@@ -24,23 +24,6 @@ struct IMEMenuSputnik {
     guard session?.inputControllerAssignedAddr != nil else { return nil }
     return session
   }
-
-  /// 依漢字轉換枚舉值回傳該模式在通知飄窗中使用的顯示名（l10n）。
-  private static func kanjiConversionModeTitle(for mode: Int) -> String {
-    var doConv = true
-    let result: String = {
-      switch mode {
-      case 1: return "i18n:KanjiConversionMode.KangXi".i18n
-      default:
-        doConv = false
-        return "i18n:KanjiConversionMode.ModernTrad".i18n
-      }
-    }()
-    if doConv {
-      return "i18n:KanjiConversionRevolution.Notification.Prefix".i18n + " → \(result)"
-    }
-    return "\(result) (\("i18n:KanjiConversionRevolution.Notification.Suffix.NoConv".i18n))"
-  }
 }
 
 extension IMEMenuSputnik {
@@ -196,25 +179,6 @@ extension IMEMenuSputnik {
         )
         .state(PrefMgr.shared.cns11643Enabled)
         .hotkey(PrefMgr.shared.usingHotKeyCNS ? "L" : "", mask: [.command, .control])
-      NSMenu.Item("i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle")?
-        .act(
-          register {
-            self.core?.resetInputHandler(forceComposerCleanup: true)
-            let newMode = (PrefMgr.shared.kanjiConversionPreferences + 1) % 2
-            PrefMgr.shared.kanjiConversionPreferences = newMode
-            Notifier
-              .notify(
-                message: Self.kanjiConversionModeTitle(for: newMode)
-                  + "\n"
-                  + "i18n:NotificationSwitch.Switched".i18n
-              )
-          }
-        )
-        .hotkey(
-          PrefMgr.shared.usingHotKeyKanjiConversionMode ? "K" : "",
-          mask: [.command, .control]
-        )
-        .nulled(currentInputMode != .imeModeCHT)
       NSMenu.Item("i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle")?
         .act(
           register {

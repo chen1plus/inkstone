@@ -59,7 +59,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kExternalRerankerManifestPath = "ExternalRerankerManifestPath"
   /// 停用外部 reranker 的用戶端 bundle identifier 清單。
   case kExternalRerankerDisabledClients = "ExternalRerankerDisabledClients"
-  case kKanjiConversionPreferences = "KanjiConversionPreferences"
   case kAlphanumericalKeyboardLayout = "AlphanumericalKeyboardLayout"
   case kShowModeDescriptionOnActivatingServer = "ShowModeDescriptionOnActivatingServer"
   case kShowNotificationsWhenTogglingCapsLock = "ShowNotificationsWhenTogglingCapsLock"
@@ -145,7 +144,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
 
   case kUsingHotKeyAssociates = "UsingHotKeyAssociates"
   case kUsingHotKeyCNS = "UsingHotKeyCNS"
-  case kUsingHotKeyKanjiConversionMode = "UsingHotKeyKanjiConversionMode"
   case kUsingHotKeyHalfWidthPunctuation = "UsingHotKeyHalfWidthPunctuation"
   case kUsingHotKeyCurrencyNumerals = "UsingHotKeyCurrencyNumerals"
   case kUsingHotKeyRevLookup = "UsingHotKeyRevLookup"
@@ -650,9 +648,6 @@ extension UserDef {
 
   public var validNumeralValueRange: ClosedRange<Int>? {
     switch self {
-    case .kKanjiConversionPreferences:
-      // 0 是不轉換，1 是康熙。
-      0 ... 1
     case .kSpecifyIntonationKeyBehavior: 0 ... 2
     case .kSpecifyShiftBackSpaceKeyBehavior: 0 ... 2
     case .kUpperCaseLetterKeyBehavior: 0 ... 4
@@ -755,7 +750,6 @@ extension UserDef {
     case .kExternalRerankerChineseModeBehavior: return .integer(0)
     case .kExternalRerankerManifestPath: return .string("")
     case .kExternalRerankerDisabledClients: return .arrayOfStrings([])
-    case .kKanjiConversionPreferences: return .integer(0)
     case .kAlphanumericalKeyboardLayout: return .string(Self.kDefaultAlphanumericalKeyboardLayout)
     case .kShowModeDescriptionOnActivatingServer: return .bool(false)
     case .kShowNotificationsWhenTogglingCapsLock: return .bool(true)
@@ -835,7 +829,6 @@ extension UserDef {
     case .kPhraseReplacementEnabled: return .bool(false)
     case .kUsingHotKeyAssociates: return .bool(true)
     case .kUsingHotKeyCNS: return .bool(true)
-    case .kUsingHotKeyKanjiConversionMode: return .bool(true)
     case .kUsingHotKeyHalfWidthPunctuation: return .bool(true)
     case .kUsingHotKeyCurrencyNumerals: return .bool(true)
     case .kUsingHotKeyRevLookup: return .bool(true)
@@ -958,14 +951,6 @@ extension UserDef {
     case .kExternalRerankerDisabledClients: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kExternalRerankerDisabledClients.shortTitle",
         description: "i18n:UserDef.kExternalRerankerDisabledClients.description"
-      )
-    case .kKanjiConversionPreferences: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kKanjiConversionPreferences.shortTitle",
-        description: "i18n:UserDef.kKanjiConversionPreferences.description",
-        options: [
-          0: "i18n:KanjiConversionMode.ModernTrad",
-          1: "i18n:KanjiConversionMode.KangXi",
-        ]
       )
     case .kAlphanumericalKeyboardLayout: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kAlphanumericalKeyboardLayout.shortTitle",
@@ -1398,10 +1383,6 @@ extension UserDef {
         shortTitle: "i18n:UserDef.kUsingHotKeyAssociates.shortTitle"
       )
     case .kUsingHotKeyCNS: return .init(userDef: self, shortTitle: "i18n:UserDef.kUsingHotKeyCNS.shortTitle")
-    case .kUsingHotKeyKanjiConversionMode: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle"
-      )
     case .kUsingHotKeyHalfWidthPunctuation: return .init(
         userDef: self,
         shortTitle: "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle"

@@ -32,11 +32,9 @@ enum HotenkaTestSupport {
     sourceLocation: SourceLocation = #_sourceLocation
   ) {
     let result1 = converter.convert(sampleInput, to: .zhHantTW)
-    let result2 = converter.convert(result1, to: .zhHantKX)
-    let result3 = converter.convert(result2, to: .zhHansJP)
+    let result2 = converter.convert(result1, to: .zhHansJP)
     #expect(result1 == "為家國命運而讀書", sourceLocation: sourceLocation)
-    #expect(result2 == "爲家國命運而讀書", sourceLocation: sourceLocation)
-    #expect(result3 == "為家国命運而読書", sourceLocation: sourceLocation)
+    #expect(result2 == "為家国命運而読書", sourceLocation: sourceLocation)
   }
 
   // MARK: Private

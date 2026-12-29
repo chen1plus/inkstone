@@ -121,9 +121,7 @@ extension SessionProtocol {
   }
 
   public var clientAccentColor: HSBA? {
-    var nullResponse = !prefs.respectClientAccentColor
-    nullResponse = nullResponse || prefs.kanjiConversionPreferences != 0
-    guard !nullResponse else { return nil }
+    guard prefs.respectClientAccentColor else { return nil }
     guard !host.isAccentColorCustomized() else { return nil }
     // 使用現成的 clientBundleIdentifier（已在 performServerActivation 期間記載）。
     return host.findAccentColor(clientBundleIdentifier)
@@ -206,25 +204,9 @@ extension SessionProtocol {
     []
   }
 
-  public func candidatePairs(conv: Bool = false) -> [CandidateInState] {
+  public func candidatePairs() -> [CandidateInState] {
     if !state.isCandidateContainer || state.candidates.isEmpty { return [] }
-    let keyChainOfFirstCandidate = state.candidates[0].keyArray.joined()
-    let punctuationKeyHeaderMatched = keyChainOfFirstCandidate.contains("_punct")
-    if !conv || prefs.cns11643Enabled || punctuationKeyHeaderMatched {
-      return state.candidates
-    }
-    let convertedCandidates = state.candidates.map {
-      theCandidatePair -> (
-        keyArray: [String],
-        value: String
-      ) in
-      var theCandidatePair = theCandidatePair
-      theCandidatePair.value = host.kanjiConversionIfRequired(
-        theCandidatePair.value
-      )
-      return theCandidatePair
-    }
-    return convertedCandidates
+    return state.candidates
   }
 
   public func candidatePairHighlightChanged(at theIndex: Int?) {

@@ -207,7 +207,7 @@ public final class MockSession: @MainActor SessionCoreProtocol {
     return controller
   }
 
-  public func candidatePairs(conv _: Bool) -> [CandidateInState] {
+  public func candidatePairs() -> [CandidateInState] {
     if !state.isCandidateContainer || state.candidates.isEmpty { return [] }
     return state.candidates
   }

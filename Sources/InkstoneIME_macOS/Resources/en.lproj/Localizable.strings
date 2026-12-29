@@ -116,10 +116,6 @@
 "i18n:InfoMessage.YouMayFollow" = "You may follow:";
 "i18n:InputMode.SwitchToInputMode:%@" = "Switch to %@ Input Mode";
 "i18n:InputMode.TargetInputModeActivationRequired" = "Target Input Mode Activation Required";
-"i18n:KanjiConversionMode.KangXi" = "KangXi";
-"i18n:KanjiConversionMode.ModernTrad" = "Modern Traditional";
-"i18n:KanjiConversionRevolution.Notification.Prefix" = "Kanji Conversion";
-"i18n:KanjiConversionRevolution.Notification.Suffix.NoConv" = "No Conversion";
 "i18n:LanguageName.LocaleCodeEN" = "English";
 "i18n:LanguageName.LocaleCodeZHHans" = "Simplified Chinese";
 "i18n:LanguageName.LocaleCodeZHHant" = "Traditional Chinese";
@@ -387,7 +383,6 @@
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.description" = "Such abuse of SecureEventInput API in the background can hinder all 3rd-party input methods from being able to switch to. It is fine to use SecureEventInput for sensitive input fields. However, an app calling EnableSecureEventInput() is responsible to call DisableSecureEventInput() immediately right after the input field loses focus. This situation may also happen if an app is hanging in the background (or working as a helper application in the background) with its SecureEventInput left enabled.";
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.shortTitle" = "Actively check those processes abusing the SecureEventInput API";
 "i18n:UserDef.kCheckUpdateAutomatically.shortTitle" = "Check for updates automatically";
-"i18n:UserDef.kChineseConversionEnabled.shortTitle" = "Auto-convert traditional Chinese glyphs to KangXi characters";
 "i18n:UserDef.kClassicHaninKeyboardSymbolModeShortcutEnabled.shortTitle" = "Also use “\\” or “¥” key for Hanin Keyboard Symbol Input";
 "i18n:UserDef.kCNS11643Enabled.shortTitle" = "Enable CNS+GBEX Mode Support (2026-11-16)";
 "i18n:UserDef.kConsolidateContextOnCandidateSelection.description" = "For example: When typing “章太炎” and you want to override the “太” with “泰”, and the raw operation index range [1,2) which bounds are cutting the current node “章太炎” in range [0,3). If having lack of the pre-consolidation process, this word will become something like “張泰言” after the candidate selection. Only if we enable this consolidation, this word will become “章泰炎” which is the expected result that the context is kept as-is.";
@@ -453,8 +448,6 @@
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ This feature is useful ONLY WHEN the font you are using doesn't support dynamic vertical punctuations. However, typed vertical punctuations will always shown as vertical punctuations EVEN IF your editor has changed the typing direction to horizontal.";
 "i18n:UserDef.kHardenVerticalPunctuations.shortTitle" = "Harden vertical punctuations during vertical typing (not recommended)";
 "i18n:UserDef.kIsDebugModeEnabled.shortTitle" = "Debug Mode";
-"i18n:UserDef.kKanjiConversionPreferences.description" = "Revolves the kanji conversion mode between Modern Traditional and KangXi. This setting only takes effect in Traditional Chinese output mode. ‘Modern Traditional’ means no conversion: the output stays as standard Traditional Chinese, without KangXi glyphs applied.";
-"i18n:UserDef.kKanjiConversionPreferences.shortTitle" = "Kanji Conversion Mode:";
 "i18n:UserDef.kKeepReadingUponCompositionError.shortTitle" = "Allow backspace-editing miscomposed readings";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.0" = "2 Kanjis";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.1" = "2 Emojis (Wider)";
@@ -494,7 +487,7 @@
 "i18n:UserDef.kReflectBPMFVSInCompositionBuffer.shortTitle" = "Reflect ButKo BPMFVS in composition buffer";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.description" = "Single-tapping [Symbol Menu Key] without modifier keys triggers the hierarchical symbol menu. By enabling this feature, this symbol menu will represent only the contents supplied by `symbols.dat` which is optionally suppliable in the user dictionary folder, conforming to LibChewing symbol data file format. If toggling this off, these user-supplied contents will instead become the trailing subnode of the root node of the factory symbol menu contents.";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.shortTitle" = "Replace the entire hierarchical symbol menu contents with user-supplied `symbols.dat` data";
-"i18n:UserDef.kRespectClientAccentColor.description" = "This will force the highlighted candidate background color to follow the accent color of the current client app, behaving like what macOS built-in input methods do. If it doesn't have one (or the system accent color is set with a non-default value), then the system accent color will be used instead. Note that this won't be effective if KangXi conversion mode is enabled.";
+"i18n:UserDef.kRespectClientAccentColor.description" = "This will force the highlighted candidate background color to follow the accent color of the current client app, behaving like what macOS built-in input methods do. If it doesn't have one (or the system accent color is set with a non-default value), then the system accent color will be used instead.";
 "i18n:UserDef.kRespectClientAccentColor.shortTitle" = "Respect accent colors of the client app and the system";
 "i18n:UserDef.kRestoreInkstoneAfterSecureInput.description" = "When a password field gains focus, macOS forces the input source to a system ASCII keyboard layout and enables SecureEventInput. Sometimes, after leaving the password field, macOS fails to switch back to the previous input method and leaves the ASCII layout selected. When enabled, Inkstone automatically switches back to the Inkstone mode that was selected before secure input began as soon as secure input ends and the current input source is still not Inkstone. This only applies when Inkstone was the selected input source before secure input began. If another app is still holding SecureEventInput, macOS rejects the switch and Inkstone cannot switch back.";
 "i18n:UserDef.kRestoreInkstoneAfterSecureInput.shortTitle" = "Automatically switch back to Inkstone after secure input ends";
@@ -594,7 +587,4 @@
 "i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle" = "Currency Numeral Output";
 "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle" = "Half-Width Punctuation Mode";
 "i18n:UserDef.kUsingHotKeyInputMode.shortTitle" = "CHS / CHT Input Mode Switch";
-"i18n:UserDef.kUsingHotKeyKangXi.shortTitle" = "Force KangXi Writing";
-"i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "Revolve Kanji Conversion (Modern Trad. / KangXi)";
-"i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle" = "Revolve Kanji Conversion";
 "i18n:UserDef.kUsingHotKeyRevLookup.shortTitle" = "Reverse Lookup (Phonabets)";

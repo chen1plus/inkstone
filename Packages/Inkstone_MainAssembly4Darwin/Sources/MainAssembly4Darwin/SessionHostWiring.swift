@@ -88,7 +88,6 @@ extension SessionHost {
     }
     // ChineseConverter 動作依賴（繁簡轉換）。
     host.crossConvert = { ChineseConverter.crossConvert($0) }
-    host.kanjiConversionIfRequired = { ChineseConverter.kanjiConversionIfRequired($0) }
     // UserPhrase / CandidateTextService 動作依賴。
     host.updateUserPhraseWeight = { phrase, action in
       var phrase = phrase

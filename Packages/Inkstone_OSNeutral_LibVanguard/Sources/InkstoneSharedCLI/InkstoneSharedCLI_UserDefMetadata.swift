@@ -231,8 +231,7 @@ extension InkstoneSharedCLI {
   /// 判準與 app 側之 `UserDef.isMetadataPendingManualUpdate` **同源**：後者已於 2026-09-24
   /// 修訂為「凡以 `i18n:` 起頭者即為已遷移」（不再要求鍵名恰等於
   /// `i18n:UserDef.<case>.<field>`），故 `kCandidateListTextSize`／
-  /// `kPopupCompositionBufferTextSize`（標籤即其值之數字）與 `kKanjiConversionPreferences`
-  /// （用既有之 `i18n:KanjiConversionMode.*` 命名空間）三者之偽陽性已由該處根治。
+  /// `kPopupCompositionBufferTextSize`（標籤即其值之數字）兩者之偽陽性已由該處根治。
   /// 本函式只負責把「真欠譯」再細分為標籤欄位與選項兩類，俾便人工稽核。
   private static func pendingReason(metaData: UserDef.MetaData?) -> String {
     guard let metaData, metaData.hasFieldPendingManualUpdate else { return "none" }

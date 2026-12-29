@@ -136,14 +136,8 @@ extension SessionProtocol {
     }
     let phE = prefs.phraseReplacementEnabled && text.count > 1
     var text = text.trimmingCharacters(in: .newlines)
-    var replaced = false
     if phE, let queried = inputHandler?.currentLM.lxQuerier.replacementValue(for: text) {
-      replaced = true
       text = queried
-    }
-    var buffer = host.kanjiConversionIfRequired(text)
-    if phE, !replaced, let queried = inputHandler?.currentLM.lxQuerier.replacementValue(for: buffer) {
-      buffer = host.kanjiConversionIfRequired(queried)
     }
 
     func doCommit(_ theBuffer: String) {
@@ -152,9 +146,9 @@ extension SessionProtocol {
       }
     }
 
-    recordRerankCommittedText(buffer, isIntermediate: isIntermediate)
+    recordRerankCommittedText(text, isIntermediate: isIntermediate)
     asyncOnMain(bypassAsync: !isServingIMEItself || OSUtils.isRunningUnitTests) {
-      doCommit(buffer)
+      doCommit(text)
     }
   }
 

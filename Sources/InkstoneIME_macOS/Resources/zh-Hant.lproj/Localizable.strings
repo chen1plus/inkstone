@@ -116,10 +116,6 @@
 "i18n:InfoMessage.YouMayFollow" = "你可以照這樣:";
 "i18n:InputMode.SwitchToInputMode:%@" = "切換至%@輸入模式";
 "i18n:InputMode.TargetInputModeActivationRequired" = "得啟用對應的「輸入方式」";
-"i18n:KanjiConversionMode.KangXi" = "康熙正體";
-"i18n:KanjiConversionMode.ModernTrad" = "當代繁體中文";
-"i18n:KanjiConversionRevolution.Notification.Prefix" = "漢字轉換";
-"i18n:KanjiConversionRevolution.Notification.Suffix.NoConv" = "不轉換";
 "i18n:LanguageName.LocaleCodeEN" = "英文";
 "i18n:LanguageName.LocaleCodeZHHans" = "簡體中文";
 "i18n:LanguageName.LocaleCodeZHHant" = "繁體中文";
@@ -387,7 +383,6 @@
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.description" = "這種濫用會導致系統內的所有第三方輸入法全都無法正常使用（在輸入法選單內會變成灰色）。針對需要填寫敏感資料的場合，使用 SecureEventInput 無可厚非。但是，用 EnableSecureEventInput() 開啟該模式之後，就有義務在輸入窗格失焦的那一刻呼叫 DisableSecureEventInput() 來結束這種狀態。這種狀態還常見於後檯輔助 App 當中、或者某個 App 在叫出該模式之後失去回應（這樣的話，哪怕被切換到後檯，SecureEventInput 也不會自動解除）。";
 "i18n:UserDef.kCheckAbusersOfSecureEventInputAPI.shortTitle" = "主動偵測正在濫用 SecureEventInput API 的後檯執行緒";
 "i18n:UserDef.kCheckUpdateAutomatically.shortTitle" = "自動檢查軟體更新";
-"i18n:UserDef.kChineseConversionEnabled.shortTitle" = "自動將繁體中文字轉為康熙正體字";
 "i18n:UserDef.kClassicHaninKeyboardSymbolModeShortcutEnabled.shortTitle" = "亦使用「\\」或「¥」鍵啟用漢音鍵盤符號模式";
 "i18n:UserDef.kCNS11643Enabled.shortTitle" = "啟用 CNS+GBEX 模式支援 (2026-11-16)";
 "i18n:UserDef.kConsolidateContextOnCandidateSelection.description" = "打比方說，你敲了「章太炎」，你想將「太」改成「泰」。這個操作的作業索引範圍是開閉區間 [1,2)，會切到「章太炎」這個節點的所在索引範圍 [0,3)。如果沒有事前鞏固處理的話，這個詞會在你選字之後變成諸如「張泰言」這種你不想要的自動選字結果。當且僅當你啟用了這個鞏固功能的前提下，你選字之後的結果才會是「章泰炎」這種你想要的結果。";
@@ -453,8 +448,6 @@
 "i18n:UserDef.kHardenVerticalPunctuations.description" = "⚠︎ 該功能當且僅當目前的排版字型不支援縱排標點動態顯示轉義的情況下才有用。一旦使用了，所有敲出去的標點都會被永久轉換為靜態縱排標點：哪怕當前編輯器的排版模式已經改成橫排，這些已經輸入的標點也都還是縱排標點字元。";
 "i18n:UserDef.kHardenVerticalPunctuations.shortTitle" = "在縱排書寫時，強制轉換標點為縱排形式（不推薦）";
 "i18n:UserDef.kIsDebugModeEnabled.shortTitle" = "偵錯模式";
-"i18n:UserDef.kKanjiConversionPreferences.description" = "在當代繁體／康熙之間輪替漢字轉換模式。此設定僅對繁體中文輸出模式有效，簡體中文輸出模式下不適用。「當代繁體中文」即為不轉換——輸出維持標準繁體中文，不套用康熙字形。";
-"i18n:UserDef.kKanjiConversionPreferences.shortTitle" = "漢字轉換模式:";
 "i18n:UserDef.kKeepReadingUponCompositionError.shortTitle" = "允許對無效的讀音使用 BackSpace 編輯";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.0" = "兩個漢字";
 "i18n:UserDef.kMinCellWidthForHorizontalMatrix.option.1" = "兩個繪文字（更寬）";
@@ -494,7 +487,7 @@
 "i18n:UserDef.kReflectBPMFVSInCompositionBuffer.shortTitle" = "在組字區同步反映 ButKo BPMFVS";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.description" = "在未按住修飾鍵的情況下單擊[符號選單鍵]會觸發層級符號選單。啟用該功能後，該符號選單將僅呈現由 `symbols.dat` 提供的內容（該檔案可自行放置於使用者片語辭典目錄中，需遵循酷音符號資料檔案格式）。關閉該功能後，這些使用者提供的內容將改為追加至出廠符號選單根節點的末尾子節點。";
 "i18n:UserDef.kReplaceSymbolMenuNodeWithUserSuppliedData.shortTitle" = "以使用者提供的 `symbols.dat` 資料完全取代層級符號選單內容";
-"i18n:UserDef.kRespectClientAccentColor.description" = "這會使田所選字窗的高亮候選字詞背景色優先改用當前接收文字輸入的客體應用的強調主題色，與 macOS 內建輸入法的行為一致。如果當前接收文字輸入的客體應用沒有專門指定強調主題色（或者系統主題色被設定為非預設值）的話，則會自動改用系統偏好設定內的系統全域強調主題色。注意：該特性在啟用了康熙文字轉換模式時不會生效。";
+"i18n:UserDef.kRespectClientAccentColor.description" = "這會使田所選字窗的高亮候選字詞背景色優先改用當前接收文字輸入的客體應用的強調主題色，與 macOS 內建輸入法的行為一致。如果當前接收文字輸入的客體應用沒有專門指定強調主題色（或者系統主題色被設定為非預設值）的話，則會自動改用系統偏好設定內的系統全域強調主題色。";
 "i18n:UserDef.kRespectClientAccentColor.shortTitle" = "遵循客體應用或系統全域的強調色偏好設定";
 "i18n:UserDef.kRestoreInkstoneAfterSecureInput.description" = "macOS 在密碼欄位取得焦點時，會強制把輸入源切換為系統的英文鍵盤佈局並啟用安全輸入（SecureEventInput）。但有時離開密碼欄位後，系統沒有把輸入源切換回原本的輸入法，便停留在該英文鍵盤佈局。勾選此項後，只要安全輸入結束、且目前的輸入源仍不是墨硯，墨硯就會自動切回安全輸入開始前所選的墨硯模式。此功能僅在安全輸入開始前所選的是墨硯時生效。若安全輸入仍被其他 App 佔用，系統會拒絕切換，此時無法自動切回。";
 "i18n:UserDef.kRestoreInkstoneAfterSecureInput.shortTitle" = "安全輸入結束後自動切回墨硯";
@@ -594,7 +587,4 @@
 "i18n:UserDef.kUsingHotKeyCurrencyNumerals.shortTitle" = "大寫漢字數字輸出";
 "i18n:UserDef.kUsingHotKeyHalfWidthPunctuation.shortTitle" = "半形標點模式";
 "i18n:UserDef.kUsingHotKeyInputMode.shortTitle" = "簡體/繁體中文輸入模式切換";
-"i18n:UserDef.kUsingHotKeyKangXi.shortTitle" = "康熙正體字模式";
-"i18n:UserDef.kUsingHotKeyKanjiConversionMode.longTitle" = "輪替漢字轉換（當代繁體/康熙）";
-"i18n:UserDef.kUsingHotKeyKanjiConversionMode.shortTitle" = "輪替漢字轉換";
 "i18n:UserDef.kUsingHotKeyRevLookup.shortTitle" = "注音反查";

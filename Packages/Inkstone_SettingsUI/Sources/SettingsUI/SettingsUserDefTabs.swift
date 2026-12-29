@@ -49,7 +49,6 @@ public enum SettingsUserDefTabs {
     .kFuriousTypingEnabled4Zhuyin: [.tabBehavior],
     .kHardenVerticalPunctuations: [.tabOutput],
     .kIsDebugModeEnabled: [.tabGeneral],
-    .kKanjiConversionPreferences: [.tabOutput],
     .kKeepReadingUponCompositionError: [.tabBehavior],
     .kMinCellWidthForHorizontalMatrix: [.tabCandidates],
     .kMixedAlnumCommitEnglishWordWithSpace: [.tabBehavior],
@@ -106,7 +105,6 @@ public enum SettingsUserDefTabs {
     .kUsingHotKeyCurrencyNumerals: [.tabKeyboard],
     .kUsingHotKeyHalfWidthPunctuation: [.tabKeyboard],
     .kUsingHotKeyInputMode: [.tabKeyboard],
-    .kUsingHotKeyKanjiConversionMode: [.tabKeyboard],
     .kUsingHotKeyRevLookup: [.tabKeyboard],
   ]
 

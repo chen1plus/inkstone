@@ -55,7 +55,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _replaceSymbolMenuNodeWithUserSuppliedData.store = store
     _userDataFolderSpecified.store = store
     _appleLanguages.store = store
-    _kanjiConversionPreferences.store = store
     _alphanumericalKeyboardLayout.store = store
     _showModeDescriptionOnActivatingServer.store = store
     _showNotificationsWhenTogglingCapsLock.store = store
@@ -120,7 +119,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _candidateNarrationToggleType.store = store
     _usingHotKeyAssociates.store = store
     _usingHotKeyCNS.store = store
-    _usingHotKeyKanjiConversionMode.store = store
     _usingHotKeyHalfWidthPunctuation.store = store
     _usingHotKeyCurrencyNumerals.store = store
     _usingHotKeyRevLookup.store = store
@@ -255,9 +253,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kAppleLanguages)
   public var appleLanguages: [String]
-
-  @AppProperty(userDef: .kKanjiConversionPreferences)
-  public var kanjiConversionPreferences: Int
 
   @AppProperty(userDef: .kAlphanumericalKeyboardLayout)
   public var alphanumericalKeyboardLayout: String
@@ -459,9 +454,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
   @AppProperty(userDef: .kUsingHotKeyCNS)
   public var usingHotKeyCNS: Bool
 
-  @AppProperty(userDef: .kUsingHotKeyKanjiConversionMode)
-  public var usingHotKeyKanjiConversionMode: Bool
-
   @AppProperty(userDef: .kUsingHotKeyHalfWidthPunctuation)
   public var usingHotKeyHalfWidthPunctuation: Bool
 
@@ -571,10 +563,6 @@ extension PrefMgr {
   public func fixOddPreferencesCore() {
     // 自動糾正選字鍵 (利用其 didSet 特性)
     candidateKeys = candidateKeys
-    // 漢字轉換（當代繁體/康熙）的枚舉值糾錯；舊版 JIS 模式的值 2 於此歸零。
-    if ![0, 1].contains(kanjiConversionPreferences) {
-      kanjiConversionPreferences = 0
-    }
     // 其它多元選項參數自動糾錯。
     if ![0, 1, 2].contains(specifyIntonationKeyBehavior) {
       specifyIntonationKeyBehavior = 0
@@ -683,14 +671,12 @@ extension PrefMgr {
     // 非大千注音排列已移除：清除舊版排列偏好鍵，一律回歸標準大千排列。
     defaults.removeObject(forKey: "KeyboardParser")
     defaults.removeObject(forKey: "KeyboardParser4Zhuyin")
-    // 遷移舊設定：康熙/JIS 兩個布林 → 漢字轉換枚舉（P153）。
-    // JIS 模式已移除：舊康熙開關為真 → 1（康熙）；其餘（含僅開啟舊 JIS 開關者）→ 0（不轉換）。
-    if defaults.object(forKey: "ChineseConversionEnabled") != nil
-      || defaults.object(forKey: "ShiftJISShinjitaiOutputEnabled") != nil {
-      let oldKangXi = defaults.bool(forKey: "ChineseConversionEnabled")
-      kanjiConversionPreferences = oldKangXi ? 1 : 0
-      defaults.removeObject(forKey: "ChineseConversionEnabled")
-      defaults.removeObject(forKey: "ShiftJISShinjitaiOutputEnabled")
+    // 漢字轉換（康熙）模式已移除：清除舊版開關、枚舉與熱鍵鍵，輸出一律維持當代繁體。
+    for removedKey in [
+      "ChineseConversionEnabled", "ShiftJISShinjitaiOutputEnabled",
+      "KanjiConversionPreferences", "UsingHotKeyKanjiConversionMode",
+    ] {
+      defaults.removeObject(forKey: removedKey)
     }
     // 遷移舊設定：半形標點熱鍵 pref 更名（"UsingHotKeyHalfWidthASCII" → "UsingHotKeyHalfWidthPunctuation"）。
     // 舊 key 的用戶設定值搬移至新 key（若使用者曾自行調整過熱鍵開關）。

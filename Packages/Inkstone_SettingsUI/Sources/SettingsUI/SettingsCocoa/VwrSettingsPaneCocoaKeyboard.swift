@@ -42,10 +42,6 @@ extension SettingsPanesCocoa {
               fixWidth: contentHalfWidth,
               prefUITab: .tabKeyboard
             )
-            UserDef.kUsingHotKeyKanjiConversionMode.renderCocoa(
-              fixWidth: contentHalfWidth,
-              prefUITab: .tabKeyboard
-            )
             UserDef.kUsingHotKeyRevLookup.renderCocoa(
               fixWidth: contentHalfWidth,
               prefUITab: .tabKeyboard

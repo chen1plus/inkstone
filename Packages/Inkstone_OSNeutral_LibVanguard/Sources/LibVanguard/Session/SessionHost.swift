@@ -134,8 +134,6 @@ public final class SessionHost {
 
   /// 繁簡轉換。
   public var crossConvert: (String) -> String = { $0 }
-  /// 依偏好設定執行的繁簡轉換（含康熙模式）。
-  public var kanjiConversionIfRequired: (String) -> String = { $0 }
 
   // MARK: - UserPhrase / CandidateTextService 動作依賴
 

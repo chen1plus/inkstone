@@ -37,7 +37,6 @@
         VStack(alignment: .leading) {
           UserDef.kUsingHotKeyAssociates.renderUI()
           UserDef.kUsingHotKeyCNS.renderUI()
-          UserDef.kUsingHotKeyKanjiConversionMode.renderUI()
           UserDef.kUsingHotKeyRevLookup.renderUI()
         }
         Divider()

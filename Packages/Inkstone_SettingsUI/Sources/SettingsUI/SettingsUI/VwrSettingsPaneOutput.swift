@@ -11,7 +11,6 @@
     public var body: some View {
       Form {
         Section {
-          UserDef.kKanjiConversionPreferences.renderUI()
           UserDef.kTrimUnfinishedReadingsOnCommit.renderUI()
           UserDef.kRomanNumeralOutputFormat.renderUI()
         }

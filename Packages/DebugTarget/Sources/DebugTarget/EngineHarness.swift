@@ -446,7 +446,6 @@ enum EngineHarness {
     // 借用共享宿主上已接線之唯讀轉換；不借用任何會寫入使用者資料或發出通知之閉包。
     let sharedHost = SessionHost.shared
     host.crossConvert = sharedHost.crossConvert
-    host.kanjiConversionIfRequired = sharedHost.kanjiConversionIfRequired
     host.validateCandidateKeys = sharedHost.validateCandidateKeys
     let theSession = InputSession(
       preallocated: (),
@@ -786,7 +785,7 @@ extension EngineHarness {
     // 偏好讀取成本：`@AppProperty` 每次取值都向 `defaultsStore` 問一次；沙箱下可能經 cfprefsd。
     let prefProbeCount = 1_000
     let prefT0 = DispatchTime.now().uptimeNanoseconds
-    for _ in 0 ..< prefProbeCount { _ = prefs.kanjiConversionPreferences }
+    for _ in 0 ..< prefProbeCount { _ = prefs.usingHotKeyInputMode }
     let prefReadUS = Double(DispatchTime.now().uptimeNanoseconds - prefT0) / 1_000.0 / Double(prefProbeCount)
     let dictLoaded = FactoryDictionary.shared.trie != nil
     let hasUnigramN = session.currentLexicon.lxQuerier.hasUnigrams(for: ["ㄋ"])
