@@ -117,9 +117,6 @@ public protocol SessionProtocol: AnyObject, CtlCandidateDelegate,
 }
 
 extension SessionProtocol {
-  /// 未另行指定者一律落在行程級共享宿主。
-  public var host: SessionHost { host }
-
   /// 本會話此刻所用之辭典副本（隨宿主與輸入模式解析；P316）。
   public var currentLexicon: LXAssembly.LXFacade { host.lexicon(for: inputMode) }
 
