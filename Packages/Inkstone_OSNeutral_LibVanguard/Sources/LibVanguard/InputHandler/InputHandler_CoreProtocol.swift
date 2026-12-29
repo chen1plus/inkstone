@@ -368,31 +368,48 @@ extension InputHandlerProtocol {
       }
       if !overrideTaskResult { return }
       pomObservation = pomObservation2ndary ?? pomObservationPrimary
-      if let adjustedObservation = Homa.makePerceptionIntel(
+      memorizePOMObservation(
+        pomObservation,
         previouslyAssembled: preservedSentenceBeforeConsolidation,
-        currentAssembled: assembler.assembledSentence,
-        cursor: preservedCursorPosition
-      ) {
-        pomObservation = adjustedObservation
-      }
-      guard let pomObservation else { return }
-      pomProcessing: if pomObservation.scoreFromLM > -12,
-                        prefs.fetchSuggestionsFromPerceptionOverrideModel {
-        if skipObservation { break pomProcessing }
-        vCLog("POM: Start Observation.")
-        prefs.failureFlagForPOMObservation = true
-        currentLM.memorizePerception(
-          (pomObservation.contextualizedGramKey, pomObservation.candidate),
-          timestamp: Date().timeIntervalSince1970,
-          saveCallback: pomSaveCallback
-        )
-        prefs.failureFlagForPOMObservation = false
-      }
+        cursor: preservedCursorPosition,
+        skipObservation: skipObservation
+      )
     }
 
     if moveCursorAfterSelectingCandidate, respectCursorPushing {
       try? assembler.jumpCursorBySegment(to: .front)
     }
+  }
+
+  /// 將 POM 觀察寫入漸退記憶模組。
+  ///
+  /// 標準選字窗之固化（`consolidateNode`）與狂打就地選字皆共用此段：先以選字前後之
+  /// 組句校正觀察，再於分數門檻與偏好允許時寫入。
+  func memorizePOMObservation(
+    _ observation: Homa.PerceptionIntel?,
+    previouslyAssembled: [Homa.GramInPath],
+    cursor: Int,
+    skipObservation: Bool = false
+  ) {
+    guard !skipObservation else { return }
+    var pomObservation = observation
+    if let adjustedObservation = Homa.makePerceptionIntel(
+      previouslyAssembled: previouslyAssembled,
+      currentAssembled: assembler.assembledSentence,
+      cursor: cursor
+    ) {
+      pomObservation = adjustedObservation
+    }
+    guard let pomObservation, pomObservation.scoreFromLM > -12,
+          prefs.fetchSuggestionsFromPerceptionOverrideModel else { return }
+    vCLog("POM: Start Observation.")
+    prefs.failureFlagForPOMObservation = true
+    currentLM.memorizePerception(
+      (pomObservation.contextualizedGramKey, pomObservation.candidate),
+      timestamp: Date().timeIntervalSince1970,
+      saveCallback: pomSaveCallback
+    )
+    prefs.failureFlagForPOMObservation = false
   }
 
   public func previewCurrentCandidateAtCompositionBuffer() {
@@ -700,38 +717,12 @@ extension InputHandlerProtocol {
 
     if currentTypingMethod == .factory,
        let eTenCandidates = segregateCandidatesForETenDOS(from: arrCandidates) {
-      // 使用者自訂候選序：其優先權高於倚天中文 DOS 之候選序。
+      // 使用者自訂候選序：其優先權高於倚天中文 DOS 之候選序，但僅重排單讀音候選。
       let userSequence: [String] = currentLM.lxQuerier.candidateSequenceValues(for: eTenCandidates.reading)
-      if !userSequence.isEmpty {
-        // 先求得「若無使用者序時、倚天管線會陳列的單讀音候選」，再以使用者序重排之。
-        let eTenSingles = eTenSequencedSingleSegments(for: eTenCandidates)
-          ?? eTenCandidates.singleSegments
-        arrCandidates = eTenCandidates.longerSegments
-          + applyingCandidateSequence(userSequence, to: eTenSingles)
-      } else {
-        eTenSequenceEnforcement: if prefs.enforceETenDOSCandidateSequence {
-          let seq4ETen = currentLM.lxQuerier.supplementalValues(
-            for: eTenCandidates.reading,
-            strategy: .configuredLookup
-          )
-          guard !seq4ETen.isEmpty else { break eTenSequenceEnforcement }
-          let arrSeq4ETen: [Homa.CandidatePair] = seq4ETen.map {
-            .init(key: eTenCandidates.reading, value: $0)
-          }
-          arrCandidates = eTenCandidates.longerSegments + deduplicateCandidatesPreservingOrder(
-            arrSeq4ETen + eTenCandidates.singleSegments
-          )
-        } else {
-          let supplementalCandidates = supplementalETenSingleKanjiCandidates(
-            reading: eTenCandidates.reading,
-            existingSingleSegments: eTenCandidates.singleSegments
-          )
-          // 關閉強制排序時，保留既有候選順序，只把倚天獨有的單漢字候選補到尾端。
-          if !supplementalCandidates.isEmpty {
-            arrCandidates.append(contentsOf: supplementalCandidates)
-          }
-        }
-      }
+      arrCandidates = eTenSequencedCandidates(
+        for: eTenCandidates,
+        userSequence: userSequence
+      )
     }
 
     return arrCandidates.map { ($0.keyArray, $0.value) }
@@ -772,36 +763,49 @@ extension InputHandlerProtocol {
     return (singleSegments, longerSegments, reading)
   }
 
-  /// 倚天中文 DOS 管線下、單讀音候選之最終陳列序。
+  /// 倚天中文 DOS 管線下之最終候選陳列序。
   ///
-  /// 使用者自訂候選序須以此為基底：其序只重排、不新增，故須先知道「若無自訂序時
-  /// 倚天管線會陳列哪些候選」。強制排序開啟而倚天表無此讀音時回傳 `nil`，
-  /// 表示「無須更動」（沿用呼叫端既有之候選序）。
-  private func eTenSequencedSingleSegments(
+  /// 長詞（多段讀音）一律置於單讀音候選之前，與組字器依段長降冪的排序一致。
+  /// 單讀音候選之基底序：強制排序開啟時依倚天表（表內無此讀音時沿用既有候選）；
+  /// 未強制時沿用既有候選、並把倚天獨有的單漢字候選補到尾端。使用者自訂候選序
+  /// 若有，則只在該基底序上重排單讀音候選（只重排、不新增）。
+  private func eTenSequencedCandidates(
     for candidates: (
       singleSegments: [Homa.CandidatePair],
       longerSegments: [Homa.CandidatePair],
       reading: String
-    )
+    ),
+    userSequence: [String]
   )
-    -> [Homa.CandidatePair]? {
+    -> [Homa.CandidatePair] {
+    let singles: [Homa.CandidatePair]
     if prefs.enforceETenDOSCandidateSequence {
       let seq4ETen = currentLM.lxQuerier.supplementalValues(
         for: candidates.reading,
         strategy: .configuredLookup
       )
-      guard !seq4ETen.isEmpty else { return nil }
-      let arrSeq4ETen: [Homa.CandidatePair] = seq4ETen.map {
-        .init(key: candidates.reading, value: $0)
+      if seq4ETen.isEmpty {
+        singles = candidates.singleSegments
+      } else {
+        let arrSeq4ETen: [Homa.CandidatePair] = seq4ETen.map {
+          .init(key: candidates.reading, value: $0)
+        }
+        singles = deduplicateCandidatesPreservingOrder(
+          arrSeq4ETen + candidates.singleSegments
+        )
       }
-      return deduplicateCandidatesPreservingOrder(arrSeq4ETen + candidates.singleSegments)
-    }
-    return deduplicateCandidatesPreservingOrder(
-      candidates.singleSegments + supplementalETenSingleKanjiCandidates(
-        reading: candidates.reading,
-        existingSingleSegments: candidates.singleSegments
+    } else {
+      singles = deduplicateCandidatesPreservingOrder(
+        candidates.singleSegments + supplementalETenSingleKanjiCandidates(
+          reading: candidates.reading,
+          existingSingleSegments: candidates.singleSegments
+        )
       )
-    )
+    }
+    let orderedSingles = userSequence.isEmpty
+      ? singles
+      : applyingCandidateSequence(userSequence, to: singles)
+    return candidates.longerSegments + orderedSingles
   }
 
   /// 以使用者自訂候選序重排單讀音候選：列出的候選依序前置，其餘維持原本之相對順序。

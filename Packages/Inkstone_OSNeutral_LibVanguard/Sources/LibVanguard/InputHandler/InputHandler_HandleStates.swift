@@ -116,15 +116,10 @@ extension InputHandlerProtocol {
   ///   讀音），作為簡拼查詢只會灌爆候選窗、無資訊量。
   var furiousZhuyinAbbreviationCells: [String]? {
     guard isZhuyinFuriousTypingModeEffective else { return nil }
-    var cells: [String] = []
     let pendingReading = composer.getComposition()
+    let tailLimit = Self.maxZhuyinAbbreviationCells - (pendingReading.isEmpty ? 0 : 1)
+    var cells = trailingZhuyinAbbreviationCells(of: assembler, limit: tailLimit)
     if !pendingReading.isEmpty { cells.append(pendingReading) }
-    for key in assembler.keys.reversed() {
-      guard cells.count < Self.maxZhuyinAbbreviationCells else { break }
-      // 單注音格之連續鏈（含固化後之聲調變體桶）；遇完整音節即停。
-      guard let cell = phonabetCellText(ofKey: key) else { break }
-      cells.insert(cell, at: 0)
-    }
     guard cells.count >= 2 else { return nil }
     return cells
   }
@@ -411,7 +406,7 @@ extension InputHandlerProtocol {
     }
     // 僅使用者顯式選字（memorizePOM）才進入 POM 觀察；Enter 固化高亮候選不寫入。
     if memorizePOM {
-      memorizeFuriousPOMObservation(
+      memorizePOMObservation(
         pomObservation,
         previouslyAssembled: preservedSentenceBeforeConsolidation,
         cursor: preservedCursorPosition
@@ -450,42 +445,13 @@ extension InputHandlerProtocol {
     case .inserted, .overridden:
       assembler.protectSpan(matching: candidate.value, near: preservedCursorPosition)
     }
-    memorizeFuriousPOMObservation(
+    memorizePOMObservation(
       pomObservation,
       previouslyAssembled: preservedSentenceBeforeConsolidation,
       cursor: preservedCursorPosition
     )
     commitOverflownCompositionAsIntermediateIfNeeded()
     return true
-  }
-
-  /// 狂打之就地選字（copilot 窗）與標準窗選字所共用之 POM 觀察寫入。
-  ///
-  /// 兩者皆屬「使用者顯式選字」，故共用同一段；Enter 固化高亮候選不經此路徑。
-  private func memorizeFuriousPOMObservation(
-    _ rawObservation: Homa.PerceptionIntel?,
-    previouslyAssembled: [Homa.GramInPath],
-    cursor: Int
-  ) {
-    var pomObservation = rawObservation
-    if let adjustedObservation = Homa.makePerceptionIntel(
-      previouslyAssembled: previouslyAssembled,
-      currentAssembled: assembler.assembledSentence,
-      cursor: cursor
-    ) {
-      pomObservation = adjustedObservation
-    }
-    if let pomObservation, pomObservation.scoreFromLM > -12,
-       prefs.fetchSuggestionsFromPerceptionOverrideModel {
-      vCLog("POM: Start Observation.")
-      prefs.failureFlagForPOMObservation = true
-      currentLM.memorizePerception(
-        (pomObservation.contextualizedGramKey, pomObservation.candidate),
-        timestamp: Date().timeIntervalSince1970,
-        saveCallback: pomSaveCallback
-      )
-      prefs.failureFlagForPOMObservation = false
-    }
   }
 
   /// 生成「正在輸入」狀態。相關的內容會被拿給狀態機械用來處理在電腦螢幕上顯示的內容。
@@ -850,6 +816,29 @@ extension InputHandlerProtocol {
     State.ofAssociates(candidates: generateArrayOfAssociates(withPair: pair))
   }
 
+  /// 以當前組字器之標記範圍建構 marking state，並補上提示資訊。
+  private func makeMarkingState(
+    displayTextSegments: [String],
+    rawDisplayTextSegments: [String]?,
+    tooltipBackupForInputting: String
+  )
+    -> State {
+    var marking = State.ofMarking(
+      displayTextSegments: displayTextSegments,
+      markedReadings: Array(assembler.actualKeys[currentMarkedRange()]),
+      cursor: convertCursorForDisplay(assembler.cursor),
+      marker: convertCursorForDisplay(assembler.marker),
+      rawDisplayTextSegments: rawDisplayTextSegments
+    )
+    marking.tooltipBackupForInputting = tooltipBackupForInputting
+    if let generator = markingTooltipGenerator {
+      let result = generator(marking)
+      marking.data.tooltip = result.tooltip
+      marking.data.tooltipColorState = result.colorState
+    }
+    return marking
+  }
+
   // MARK: - 用以處理就地新增自訂語彙時的行為
 
   /// 用以處理就地新增自訂語彙時的行為。
@@ -947,19 +936,11 @@ extension InputHandlerProtocol {
         errorCallback?("D326DEA3")
         return true
       }
-      var marking = State.ofMarking(
+      let marking = makeMarkingState(
         displayTextSegments: state.displayTextSegments,
-        markedReadings: Array(assembler.actualKeys[currentMarkedRange()]),
-        cursor: convertCursorForDisplay(assembler.cursor),
-        marker: convertCursorForDisplay(assembler.marker),
-        rawDisplayTextSegments: state.data.rawDisplayTextSegments
+        rawDisplayTextSegments: state.data.rawDisplayTextSegments,
+        tooltipBackupForInputting: state.tooltipBackupForInputting
       )
-      marking.tooltipBackupForInputting = state.tooltipBackupForInputting
-      if let generator = markingTooltipGenerator {
-        let result = generator(marking)
-        marking.data.tooltip = result.tooltip
-        marking.data.tooltipColorState = result.colorState
-      }
       session.switchState(marking.markedRange.isEmpty ? marking.convertedToInputting : marking)
       return true
     }
@@ -977,19 +958,11 @@ extension InputHandlerProtocol {
         errorCallback?("9B51408D")
         return true
       }
-      var marking = State.ofMarking(
+      let marking = makeMarkingState(
         displayTextSegments: state.displayTextSegments,
-        markedReadings: Array(assembler.actualKeys[currentMarkedRange()]),
-        cursor: convertCursorForDisplay(assembler.cursor),
-        marker: convertCursorForDisplay(assembler.marker),
-        rawDisplayTextSegments: state.data.rawDisplayTextSegments
+        rawDisplayTextSegments: state.data.rawDisplayTextSegments,
+        tooltipBackupForInputting: state.tooltipBackupForInputting
       )
-      marking.tooltipBackupForInputting = state.tooltipBackupForInputting
-      if let generator = markingTooltipGenerator {
-        let result = generator(marking)
-        marking.data.tooltip = result.tooltip
-        marking.data.tooltipColorState = result.colorState
-      }
       session.switchState(marking.markedRange.isEmpty ? marking.convertedToInputting : marking)
       return true
     }
@@ -1154,7 +1127,7 @@ extension InputHandlerProtocol {
       return true
     }
 
-    if currentTypingMethod == .codePoint {
+    if [.codePoint, .romanNumerals].contains(currentTypingMethod) {
       if !strCodePointBuffer.isEmpty {
         func refreshState() {
           var updatedState = generateStateOfInputting(guarded: true)
@@ -1164,27 +1137,7 @@ extension InputHandlerProtocol {
         }
         strCodePointBuffer = strCodePointBuffer.dropLast(1).description
         if input.commonKeyModifierFlags == .option {
-          return revolveTypingMethod(to: .codePoint)
-        }
-        if !strCodePointBuffer.isEmpty {
-          refreshState()
-          return true
-        }
-      }
-      return revolveTypingMethod(to: .factory)
-    }
-
-    if currentTypingMethod == .romanNumerals {
-      if !strCodePointBuffer.isEmpty {
-        func refreshState() {
-          var updatedState = generateStateOfInputting(guarded: true)
-          updatedState.tooltipDuration = 0
-          updatedState.tooltip = session.state.tooltip
-          session.switchState(updatedState)
-        }
-        strCodePointBuffer = strCodePointBuffer.dropLast(1).description
-        if input.commonKeyModifierFlags == .option {
-          return revolveTypingMethod(to: .romanNumerals)
+          return revolveTypingMethod(to: currentTypingMethod)
         }
         if !strCodePointBuffer.isEmpty {
           refreshState()
@@ -1476,72 +1429,7 @@ extension InputHandlerProtocol {
   ///   - input: 輸入按鍵訊號。
   /// - Returns: 將按鍵行為「是否有處理掉」藉由 IMKInputSessionController 回報給 IMK。
   func handleForward(input: InputSignalProtocol) -> Bool {
-    guard let session = session else { return false }
-    let state = session.state
-    guard state.type == .ofInputting else { return false }
-    // 注拼槽有未完成拼裝的讀音時，不受理無修飾前後方向鍵的游標移動：
-    // 狂拼 copilot 窗可見 → 固化＋開正常選字窗＋同一事件導航高亮；否則 error 退回。
-    if let handled = handlePendingReadingCursorKeys(input) { return handled }
-
-    if !isComposerEmpty {
-      errorCallback?("B3BA5257")
-      return true
-    }
-
-    if input.isShiftHeld {
-      // Shift + ForwardArrow
-      if assembler.cursor < assembler.length {
-        assembler.marker = assembler.cursor
-        if input.isHoldingAny([.command, .option]) {
-          try? assembler.jumpCursorBySegment(to: .front, isMarker: true)
-        } else {
-          assembler.marker += 1
-          if isCursorCuttingChar(isMarker: true) {
-            try? assembler.jumpCursorBySegment(to: .front, isMarker: true)
-          }
-        }
-        var marking = State.ofMarking(
-          displayTextSegments: compositionBufferDisplayTextSegments(),
-          markedReadings: Array(assembler.actualKeys[currentMarkedRange()]),
-          cursor: convertCursorForDisplay(assembler.cursor),
-          marker: convertCursorForDisplay(assembler.marker),
-          rawDisplayTextSegments: rawDisplayTextSegmentsIfNeeded
-        )
-        marking.tooltipBackupForInputting = state.tooltip
-        if let generator = markingTooltipGenerator {
-          let result = generator(marking)
-          marking.data.tooltip = result.tooltip
-          marking.data.tooltipColorState = result.colorState
-        }
-        session.switchState(marking)
-      } else {
-        errorCallback?("BB7F6DB9")
-      }
-    } else if input.isOptionHeld, !input.isShiftHeld {
-      if input.isControlHeld {
-        return handleEnd()
-      }
-      // 游標跳轉動作無論怎樣都會執行，但如果出了執行失敗的結果的話則觸發報錯流程。
-      if (try? assembler.jumpCursorBySegment(to: .front)) == nil {
-        errorCallback?("33C3B580")
-        return true
-      }
-      session.switchState(generateStateOfInputting())
-    } else {
-      if !input.isCommandHeld, !input.isControlHeld,
-         splitPairedPunctuationIfCursorWouldCross(direction: .front) {
-        commitOverflownCompositionAsIntermediateIfNeeded()
-        session.switchState(generateStateOfInputting())
-        return true
-      }
-      if (try? assembler.moveCursorStepwise(to: .front)) != nil {
-        session.switchState(generateStateOfInputting())
-      } else {
-        errorCallback?("A96AAD58")
-      }
-    }
-
-    return true
+    handleCursorMovement(input: input, direction: .front)
   }
 
   // MARK: - 處理向後方向鍵的行為
@@ -1551,6 +1439,15 @@ extension InputHandlerProtocol {
   ///   - input: 輸入按鍵訊號。
   /// - Returns: 將按鍵行為「是否有處理掉」藉由 IMKInputSessionController 回報給 IMK。
   func handleBackward(input: InputSignalProtocol) -> Bool {
+    handleCursorMovement(input: input, direction: .rear)
+  }
+
+  /// 處理前後方向鍵的游標移動（向前與向後互為鏡像）。
+  private func handleCursorMovement(
+    input: InputSignalProtocol,
+    direction: Homa.Assembler.TypingDirection
+  )
+    -> Bool {
     guard let session = session else { return false }
     let state = session.state
     guard state.type == .ofInputting else { return false }
@@ -1559,65 +1456,77 @@ extension InputHandlerProtocol {
     if let handled = handlePendingReadingCursorKeys(input) { return handled }
 
     if !isComposerEmpty {
-      errorCallback?("6ED95318")
+      errorCallback?(direction == .front ? "B3BA5257" : "6ED95318")
       return true
     }
 
     if input.isShiftHeld {
-      // Shift + BackwardArrow
-      if assembler.cursor > 0 {
-        assembler.marker = assembler.cursor
-        let moved: Bool = {
-          if input.isHoldingAny([.command, .option]) {
-            return (try? assembler.jumpCursorBySegment(to: .rear, isMarker: true)) != nil
-          } else {
-            return (try? assembler.moveCursorStepwise(to: .rear, isMarker: true)) != nil
-          }
-        }()
-        guard moved else {
-          errorCallback?("D326DEA3")
-          return true
-        }
-        var marking = State.ofMarking(
-          displayTextSegments: compositionBufferDisplayTextSegments(),
-          markedReadings: Array(assembler.actualKeys[currentMarkedRange()]),
-          cursor: convertCursorForDisplay(assembler.cursor),
-          marker: convertCursorForDisplay(assembler.marker),
-          rawDisplayTextSegments: rawDisplayTextSegmentsIfNeeded
-        )
-        marking.tooltipBackupForInputting = state.tooltip
-        if let generator = markingTooltipGenerator {
-          let result = generator(marking)
-          marking.data.tooltip = result.tooltip
-          marking.data.tooltipColorState = result.colorState
-        }
-        session.switchState(marking)
-      } else {
-        errorCallback?("D326DEA3")
+      // Shift + ForwardArrow / BackwardArrow：延伸標記範圍。
+      let moved = extendMarkingSelection(to: direction, input: input)
+      guard moved else {
+        errorCallback?(direction == .front ? "BB7F6DB9" : "D326DEA3")
+        return true
       }
+      let marking = makeMarkingState(
+        displayTextSegments: compositionBufferDisplayTextSegments(),
+        rawDisplayTextSegments: rawDisplayTextSegmentsIfNeeded,
+        tooltipBackupForInputting: state.tooltip
+      )
+      session.switchState(marking)
     } else if input.isOptionHeld, !input.isShiftHeld {
-      if input.isControlHeld { return handleHome() }
+      if input.isControlHeld {
+        return direction == .front ? handleEnd() : handleHome()
+      }
       // 游標跳轉動作無論怎樣都會執行，但如果出了執行失敗的結果的話則觸發報錯流程。
-      if (try? assembler.jumpCursorBySegment(to: .rear)) == nil {
-        errorCallback?("8D50DD9E")
+      if (try? assembler.jumpCursorBySegment(to: direction)) == nil {
+        errorCallback?(direction == .front ? "33C3B580" : "8D50DD9E")
         return true
       }
       session.switchState(generateStateOfInputting())
     } else {
       if !input.isCommandHeld, !input.isControlHeld,
-         splitPairedPunctuationIfCursorWouldCross(direction: .rear) {
+         splitPairedPunctuationIfCursorWouldCross(direction: direction) {
         commitOverflownCompositionAsIntermediateIfNeeded()
         session.switchState(generateStateOfInputting())
         return true
       }
-      if (try? assembler.moveCursorStepwise(to: .rear)) != nil {
+      if (try? assembler.moveCursorStepwise(to: direction)) != nil {
         session.switchState(generateStateOfInputting())
       } else {
-        errorCallback?("7045E6F3")
+        errorCallback?(direction == .front ? "A96AAD58" : "7045E6F3")
       }
     }
 
     return true
+  }
+
+  /// 以 Shift + 方向鍵延伸標記範圍。
+  private func extendMarkingSelection(
+    to direction: Homa.Assembler.TypingDirection,
+    input: InputSignalProtocol
+  )
+    -> Bool {
+    switch direction {
+    case .front:
+      guard assembler.cursor < assembler.length else { return false }
+      assembler.marker = assembler.cursor
+      if input.isHoldingAny([.command, .option]) {
+        try? assembler.jumpCursorBySegment(to: .front, isMarker: true)
+      } else {
+        assembler.marker += 1
+        if isCursorCuttingChar(isMarker: true) {
+          try? assembler.jumpCursorBySegment(to: .front, isMarker: true)
+        }
+      }
+      return true
+    case .rear:
+      guard assembler.cursor > 0 else { return false }
+      assembler.marker = assembler.cursor
+      if input.isHoldingAny([.command, .option]) {
+        return (try? assembler.jumpCursorBySegment(to: .rear, isMarker: true)) != nil
+      }
+      return (try? assembler.moveCursorStepwise(to: .rear, isMarker: true)) != nil
+    }
   }
 
   // MARK: - 處理上下文候選字詞輪替（Tab 按鍵，或者 Shift+Space）

@@ -146,6 +146,23 @@ extension InputHandlerProtocol {
     return toneless
   }
 
+  /// 自組字器尾端起、向前收集**單注音鍵**（至多 `limit` 個；遇非單注音鍵即停）。
+  ///
+  /// 單注音格之連續鏈（含固化後之聲調變體桶）；遇完整音節即停。
+  func trailingZhuyinAbbreviationCells(
+    of targetAssembler: Homa.Assembler,
+    limit: Int
+  )
+    -> [String] {
+    var cells: [String] = []
+    for key in targetAssembler.keys.reversed() {
+      guard cells.count < limit else { break }
+      guard let cell = phonabetCellText(ofKey: key) else { break }
+      cells.insert(cell, at: 0)
+    }
+    return cells
+  }
+
   /// 狂打前方固化：把注拼槽的投機讀音固化進組字器（投機→實體）。
   @discardableResult
   func solidifyFuriousFrontReading() -> Bool {
@@ -175,12 +192,9 @@ extension InputHandlerProtocol {
           !topCandidate.current.isEmpty
     else { return false }
     let wordPair: CandidateInState = (keyArray: topCandidate.keyArray, value: topCandidate.current)
-    var cellKeys: [String] = []
-    for key in assembler.keys.reversed() {
-      guard cellKeys.count < Self.maxZhuyinAbbreviationCells - 1 else { break }
-      guard let cell = phonabetCellText(ofKey: key) else { break }
-      cellKeys.insert(cell, at: 0)
-    }
+    let cellKeys = trailingZhuyinAbbreviationCells(
+      of: assembler, limit: Self.maxZhuyinAbbreviationCells - 1
+    )
     guard !cellKeys.isEmpty,
           wordPair.keyArray.count == cellKeys.count + 1,
           zip(cellKeys, wordPair.keyArray).allSatisfy({ $1.hasPrefix($0) })
@@ -253,12 +267,9 @@ extension InputHandlerProtocol {
     var abbreviatedTailKeys: [String] = []
     if isZhuyinFuriousTypingModeEffective, !isBucketPinned, !isCrossBoundary,
        leadingOverlapCount == 0, candidate.keyArray.count >= 2 {
-      let tailLimit = Self.maxZhuyinAbbreviationCells - 1
-      for key in targetAssembler.keys.reversed() {
-        guard abbreviatedTailKeys.count < tailLimit else { break }
-        guard let cell = phonabetCellText(ofKey: key) else { break }
-        abbreviatedTailKeys.insert(cell, at: 0)
-      }
+      abbreviatedTailKeys = trailingZhuyinAbbreviationCells(
+        of: targetAssembler, limit: Self.maxZhuyinAbbreviationCells - 1
+      )
       // 逐位前綴對齊：尾段之每個單注音鍵須為候選對應讀音之起頭（簡拼語義）。
       // 要求「全部尾鍵皆對齊」——若有殘鍵未消費，覆寫 span 會把它留成孤鍵。
       if !abbreviatedTailKeys.isEmpty, candidate.keyArray.count >= abbreviatedTailKeys.count {

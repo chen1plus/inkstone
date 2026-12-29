@@ -143,29 +143,12 @@ extension InputHandlerProtocol {
 
     let partner = sentence[partnerIndex]
     guard partner.value != counterpart else { return }
-    let partnerLocation = starts[partnerIndex]
-    let candidate = Homa.CandidatePair(keyArray: partner.keyArray, value: counterpart)
-    let didOverride = assembler.overrideCandidate(
-      candidate,
-      at: partnerLocation,
-      overrideType: .withSpecified,
-      isExplicitlyOverridden: false,
-      perceptionHandler: { _ in } // 同步是衍生結果，不另記 POM 記憶。
-    )
-    guard didOverride else {
-      let didOverrideLiteral = (try? assembler.overrideCandidateLiteral(
-        counterpart,
-        at: partnerLocation,
-        overrideType: .withSpecified,
-        isExplicitlyOverridden: false,
-        perceptionHandler: { _ in }
-      )) != nil
-      guard didOverrideLiteral else {
-        // 使用者可能以不同索引鍵輸入了另一半（例如少按 Shift）；此時同步失敗
-        // 屬預期內的使用者輸入落差，只記錄、不蜂鳴。
-        vCLog("PAIRSYNC: failed to synchronize \(value) → \(counterpart)")
-        return
-      }
+    guard overridePunctuationComponentOrFallback(
+      key: partner.keyArray[0], value: counterpart, at: starts[partnerIndex]
+    ) else {
+      // 使用者可能以不同索引鍵輸入了另一半（例如少按 Shift）；此時同步失敗
+      // 屬預期內的使用者輸入落差，只記錄、不蜂鳴。
+      vCLog("PAIRSYNC: failed to synchronize \(value) → \(counterpart)")
       return
     }
   }
@@ -192,24 +175,36 @@ extension InputHandlerProtocol {
   // MARK: Private
 
   /// 以候選覆寫指定位置之標點元件；失敗時退回字面覆寫。
-  private func overridePunctuationComponent(key: String, value: String, at location: Int) {
+  @discardableResult
+  private func overridePunctuationComponentOrFallback(
+    key: String,
+    value: String,
+    at location: Int
+  )
+    -> Bool {
     let candidate = Homa.CandidatePair(keyArray: [key], value: value)
     let didOverride = assembler.overrideCandidate(
       candidate,
       at: location,
       overrideType: .withSpecified,
       isExplicitlyOverridden: false,
-      perceptionHandler: { _ in }
+      perceptionHandler: { _ in } // 同步／拆對是衍生結果，不另記 POM 記憶。
     )
-    guard !didOverride else { return }
-    let didOverrideLiteral = (try? assembler.overrideCandidateLiteral(
+    guard !didOverride else { return true }
+    return (try? assembler.overrideCandidateLiteral(
       value,
       at: location,
       overrideType: .withSpecified,
       isExplicitlyOverridden: false,
       perceptionHandler: { _ in }
     )) != nil
-    guard !didOverrideLiteral else { return }
+  }
+
+  /// 以候選覆寫指定位置之標點元件；失敗時退回字面覆寫，仍失敗則記錄並蜂鳴。
+  private func overridePunctuationComponent(key: String, value: String, at location: Int) {
+    guard !overridePunctuationComponentOrFallback(
+      key: key, value: value, at: location
+    ) else { return }
     vCLog("PAIRSPLIT: failed to override \(key) → \(value)")
     errorCallback?("PAIRSPLIT")
   }
