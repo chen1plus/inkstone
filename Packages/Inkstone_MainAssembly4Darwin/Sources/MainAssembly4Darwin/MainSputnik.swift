@@ -96,7 +96,7 @@ public final class MainSputnik4IME {
         let exitCode = IMKHelper.registerInputMethod()
         exit(exitCode)
       case "uninstall":
-        Uninstaller.printUninstallCLIGuidance()
+        UninstallGuidance.printCLIGuidance()
         return 1
       default: break
       }
@@ -111,7 +111,7 @@ public final class MainSputnik4IME {
   private static func handleTwoArgVarArgs(_ cmdParameters: [String]) -> Int32 {
     switch cmdParameters.first?.lowercased() {
     case "uninstall" where cmdParameters.last?.lowercased() == "--all":
-      Uninstaller.printUninstallCLIGuidance()
+      UninstallGuidance.printCLIGuidance()
       return 1
     case "--import-kimo":
       guard let path = cmdParameters.last else {

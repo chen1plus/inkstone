@@ -15,5 +15,4 @@
 @_exported import Shared_DarwinImpl
 @_exported import SwiftyCapsLockToggler
 @_exported import TooltipUI
-@_exported import Uninstaller
 @_exported import UpdateSputnik

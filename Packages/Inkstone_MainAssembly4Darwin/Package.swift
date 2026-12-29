@@ -25,7 +25,6 @@ let package = Package(
     .package(path: "../Inkstone_Shared_DarwinImpl"),
     .package(path: "../Inkstone_SettingsUI"),
     .package(path: "../Inkstone_OSNeutral_LibVanguard"),
-    .package(path: "../Inkstone_Uninstaller"),
     .package(path: "../Inkstone_UpdateSputnik"),
   ],
   targets: [
@@ -52,7 +51,6 @@ let package = Package(
         .product(name: "ModifierKeyHitChecker", package: "Inkstone_ModifierKeyHitChecker"),
         .product(name: "SwiftyCapsLockToggler", package: "HangarRash_SwiftyCapsLockToggler"),
         .product(name: "Vanguard", package: "Inkstone_OSNeutral_LibVanguard"),
-        .product(name: "Uninstaller", package: "Inkstone_Uninstaller"),
         .product(name: "UpdateSputnik", package: "Inkstone_UpdateSputnik"),
       ],
       resources: [

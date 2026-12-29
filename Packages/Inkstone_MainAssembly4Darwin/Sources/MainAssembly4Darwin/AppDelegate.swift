@@ -214,7 +214,7 @@ extension AppDelegate {
     let result = alert.runModal()
     NSApp.popup()
     guard result == NSApplication.ModalResponse.alertFirstButtonReturn else { return }
-    Uninstaller.showUninstallFailureGuidance()
+    UninstallGuidance.showFailureAlert()
     // Open Finder to reveal the three relevant locations so the user can remove them manually.
     FileOpenMethod.finder.open(url: URL(fileURLWithPath: LXMgr.dataFolderPath(isDefaultFolder: false)))
     FileOpenMethod.finder.open(url: LXMgr.appSupportURL)
