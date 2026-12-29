@@ -50,6 +50,13 @@ Commit intended work only, format `ModuleName // SubModuleName: Change.`
 zh-Hans-TW style (simplified characters, Taiwan vocabulary kept). No
 per-file license banners in Swift sources (`AGENTS.md:76`).
 
+If GitHub has a related issue, add a closing keyword to the commit message
+body so GitHub closes it automatically on push to `main`, e.g. `Closes #19.`
+(the existing `Closes #N.` convention). Look for the related issue in the
+branch name, existing commit messages, and `gh issue list --state open`.
+Include it only when an issue is actually related; do not invent issue
+numbers. Preserve the keyword when rebasing or amending commits.
+
 ## 3. Rebase onto `main` and conflicts
 
 1. `git fetch origin`; `git rebase origin/main` (non-interactive).
