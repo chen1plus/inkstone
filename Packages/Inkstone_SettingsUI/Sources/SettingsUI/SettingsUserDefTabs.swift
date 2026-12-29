@@ -76,7 +76,6 @@ public enum SettingsUserDefTabs {
     .kShowNotificationsWhenTogglingCapsLock: [.tabBehavior],
     .kShowNotificationsWhenTogglingShift: [.tabBehavior],
     .kSpaceKeyBehaviorAgainstICB: [.tabBehavior],
-    .kSpecifiedNotifyUIColorScheme: [.tabBehavior],
     .kSpecifyCmdOptCtrlEnterBehavior: [.tabBehavior],
     .kSpecifyIntonationKeyBehavior: [.tabBehavior],
     .kSpecifyShiftBackSpaceKeyBehavior: [.tabBehavior],

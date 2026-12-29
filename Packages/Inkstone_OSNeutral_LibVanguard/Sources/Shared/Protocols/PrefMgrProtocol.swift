@@ -41,7 +41,6 @@ public protocol PrefMgrProtocol {
   var showModeDescriptionOnActivatingServer: Bool { get set }
   var showNotificationsWhenTogglingCapsLock: Bool { get set }
   var showNotificationsWhenTogglingShift: Bool { get set }
-  var specifiedNotifyUIColorScheme: Int { get set }
   var candidateListTextSize: Int { get set }
   var popupCompositionBufferTextSize: Int { get set }
   var alwaysExpandCandidateWindow: Bool { get set }

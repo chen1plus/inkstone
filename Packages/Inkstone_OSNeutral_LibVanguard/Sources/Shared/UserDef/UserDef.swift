@@ -64,7 +64,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   case kShowModeDescriptionOnActivatingServer = "ShowModeDescriptionOnActivatingServer"
   case kShowNotificationsWhenTogglingCapsLock = "ShowNotificationsWhenTogglingCapsLock"
   case kShowNotificationsWhenTogglingShift = "ShowNotificationsWhenTogglingShift"
-  case kSpecifiedNotifyUIColorScheme = "OverrideNotifyUIColorScheme"
   case kCandidateListTextSize = "CandidateListTextSize"
   case kPopupCompositionBufferTextSize = "PopupCompositionBufferTextSize"
   case kAlwaysExpandCandidateWindow = "AlwaysExpandCandidateWindow"
@@ -669,9 +668,6 @@ extension UserDef {
     case .kExternalRerankerEffectivenessRate: 10 ... 100
     // 組句重排模型繁簡行為：0 不刻意限定、1 僅限繁體、2 僅限簡體、3 原模型為繁體、4 原模型為簡體（選項與 `metaData.options` 一致）。
     case .kExternalRerankerChineseModeBehavior: 0 ... 4
-    // 通知飄窗配色：-1 為淺色、0 為不指定、1 為深色（選項與 `metaData.options` 一致）。
-    // 不得寫成 `0 ... 2`：那會把 -1 夾成 0、令「淺色模式」失效。
-    case .kSpecifiedNotifyUIColorScheme: -1 ... 1
     // 數字小鍵盤：0…5 皆有實際行為（見 `InputHandler_HandleStates.swift` 之 `triagePrefs`）。
     // 不得寫成 `0 ... 2`：那會令選項 3／4／5 於匯入時被拒、於和解時被夾成 2。
     case .kNumPadCharInputBehavior: 0 ... 5
@@ -764,7 +760,6 @@ extension UserDef {
     case .kShowModeDescriptionOnActivatingServer: return .bool(false)
     case .kShowNotificationsWhenTogglingCapsLock: return .bool(true)
     case .kShowNotificationsWhenTogglingShift: return .bool(true)
-    case .kSpecifiedNotifyUIColorScheme: return .integer(0)
     case .kCandidateListTextSize: return .integer(16)
     case .kPopupCompositionBufferTextSize: return .integer(18)
     case .kAlwaysExpandCandidateWindow: return .bool(false)
@@ -991,16 +986,6 @@ extension UserDef {
         shortTitle: "i18n:UserDef.kShowNotificationsWhenTogglingShift.shortTitle",
         description: "i18n:UserDef.kShowNotificationsWhenTogglingShift.description",
         minimumOS: 10.15
-      )
-    case .kSpecifiedNotifyUIColorScheme: return .init(
-        userDef: self,
-        shortTitle: "i18n:UserDef.kSpecifiedNotifyUIColorScheme.shortTitle",
-        minimumOS: 10.14,
-        options: [
-          -1: "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.-1",
-          0: "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.0",
-          1: "i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.1",
-        ]
       )
     case .kCandidateListTextSize: return .init(
         userDef: self,

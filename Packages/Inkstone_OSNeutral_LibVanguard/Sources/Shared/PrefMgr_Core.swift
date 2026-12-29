@@ -60,7 +60,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
     _showModeDescriptionOnActivatingServer.store = store
     _showNotificationsWhenTogglingCapsLock.store = store
     _showNotificationsWhenTogglingShift.store = store
-    _specifiedNotifyUIColorScheme.store = store
     _alwaysExpandCandidateWindow.store = store
     _candidateWindowShowOnlyOneLine.store = store
     _shouldAutoReloadUserDataFiles.store = store
@@ -271,9 +270,6 @@ public final class PrefMgr: PrefMgrProtocol, Sendable {
 
   @AppProperty(userDef: .kShowNotificationsWhenTogglingShift)
   public var showNotificationsWhenTogglingShift: Bool
-
-  @AppProperty(userDef: .kSpecifiedNotifyUIColorScheme)
-  public var specifiedNotifyUIColorScheme: Int
 
   @AppProperty(userDef: .kAlwaysExpandCandidateWindow)
   public var alwaysExpandCandidateWindow: Bool
@@ -641,6 +637,8 @@ extension PrefMgr {
     let defaults: any DefaultsStore = store
     // 移除被刻意作廢的設定。
     defaults.removeObject(forKey: "AllowBoostingSingleKanjiAsUserPhrase")
+    // 通知飄窗配色外觀已隨通知改用系統通知中心（UserNotifications）而作廢：清除殘留鍵。
+    defaults.removeObject(forKey: "OverrideNotifyUIColorScheme")
     // 移除已隨日文功能一併移除的設定。
     defaults.removeObject(forKey: "ShowNotificationsWhenTogglingEisu")
     defaults.removeObject(forKey: "SuppressFactoryUnigramsOfKanaSyllables")

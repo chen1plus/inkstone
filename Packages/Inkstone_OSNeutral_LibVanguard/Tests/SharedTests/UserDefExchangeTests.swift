@@ -226,8 +226,8 @@ final class UserDefExchangeTests {
   /// 不變式：**凡 `metaData.options` 宣告之選項值，逐鍵驗證皆須接受**。
   ///
   /// 動機（2026-09-24，Phase 241 施工時查得之既有缺陷）：兩條鍵之 `options` 曾超出
-  /// `validNumeralValueRange`（`kSpecifiedNotifyUIColorScheme` 之 -1、
-  /// `kNumPadCharInputBehavior` 之 3／4／5），
+  /// `validNumeralValueRange`（`kNumPadCharInputBehavior` 之 3／4／5，另一條
+  /// `kSpecifiedNotifyUIColorScheme` 之 -1 已隨通知改用系統通知中心而移除），
   /// 而 `validateAndApply` 對整數一律以該值域把關 ⇒ **連 app 自己匯出的偏好包都會被拒**
   /// （使用者於介面內選了那些選項、匯出後再匯入即失敗）。本測試即以「選項 ⊆ 值域」為不變式，
   /// 使日後新增選項而忘了放寬值域時當場轉紅。
@@ -248,14 +248,12 @@ final class UserDefExchangeTests {
     #expect(checked >= 40, "受檢之選項數過少：\(checked)")
   }
 
-  /// 兩條曾與值域不一致之鍵，其值域之現行定版（絆線：日後動值域即會轉紅、須複查本註）。
+  /// 曾與值域不一致之鍵，其值域之現行定版（絆線：日後動值域即會轉紅、須複查本註）。
   @Test
   func testFormerlyMismatchedRanges() {
-    #expect(UserDef.kSpecifiedNotifyUIColorScheme.validNumeralValueRange == -1 ... 1)
     #expect(UserDef.kNumPadCharInputBehavior.validNumeralValueRange == 0 ... 5)
     // 逐鍵驗證亦須接受其值域之兩端。
     for (userDef, range) in [
-      (UserDef.kSpecifiedNotifyUIColorScheme, -1 ... 1),
       (UserDef.kNumPadCharInputBehavior, 0 ... 5),
     ] {
       for value in [range.lowerBound, range.upperBound] {

@@ -23,10 +23,6 @@ extension SettingsPanesCocoa {
     var body: NSView? {
       NSStackView.build(.vertical, insets: .new(all: 14)) {
         NSStackView.buildSection(width: contentWidth) {
-          UserDef.kSpecifiedNotifyUIColorScheme.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabBehavior
-          )
           UserDef.kShowNotificationsWhenTogglingCapsLock.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabBehavior

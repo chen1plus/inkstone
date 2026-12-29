@@ -525,10 +525,6 @@
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.1" = "呼出选字窗";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.2" = "轮替候选字（正向顺延）";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.shortTitle" = "空白键对内文组字区的行为:";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.-1" = "浅色模式";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.0" = "不指定";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.1" = "深色模式";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.shortTitle" = "通知飘窗配色外观:";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.description" = "如另有对点字/盲文功能的更专业的需求的话，请考虑使用专门的点字/盲文工具软体。若要使用「ButKo BPMFVS」或「点字 / 盲文 ASCII」功能，目前电脑另须安装符合相关标准的专用字型，方可确保相关资讯得以正常显示。";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.0" = "递交括弧注解标记";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.1" = "递交 HTML Ruby 注解标记";

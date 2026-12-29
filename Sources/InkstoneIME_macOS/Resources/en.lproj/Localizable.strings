@@ -525,10 +525,6 @@
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.1" = "Call candidate window";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.option.2" = "Revolve candidates (forward direction)";
 "i18n:UserDef.kSpaceKeyBehaviorAgainstICB.shortTitle" = "Space key behavior against inline composition buffer:";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.-1" = "Bright Mode";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.0" = "Not Specified";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.option.1" = "Dark Mode";
-"i18n:UserDef.kSpecifiedNotifyUIColorScheme.shortTitle" = "Notifier Window Color Scheme:";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.description" = "Please consider using those dedicated braille utility softwares if you have more professional necessities. Using ButKo BPMFVS / Braille ASCII also requires a standards-compliant font to be installed on this computer; otherwise, the related information may not display correctly.";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.0" = "Commit Bracketed Annotation";
 "i18n:UserDef.kSpecifyCmdOptCtrlEnterBehavior.option.1" = "Commit HTML Ruby Annotation";

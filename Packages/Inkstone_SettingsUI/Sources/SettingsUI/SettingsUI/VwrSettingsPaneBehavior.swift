@@ -11,7 +11,6 @@
     public var body: some View {
       Form {
         Section {
-          UserDef.kSpecifiedNotifyUIColorScheme.renderUI()
           UserDef.kShowNotificationsWhenTogglingCapsLock.renderUI()
           UserDef.kShowNotificationsWhenTogglingShift.renderUI()
           UserDef.kAlwaysShowTooltipTextsHorizontally.renderUI()
