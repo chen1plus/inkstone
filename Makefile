@@ -215,9 +215,6 @@ debuggable: lexiconModern
 	@echo "Assembling DebugTarget.app (Debug)..."
 	swift package --allow-writing-to-package-directory bundle-apps -- --debuggable --debug --build-dir $(DEBUG_TARGET_BUILD_DIR)
 
-DSTROOT = /Library/Input Methods
-VC_APP_ROOT = $(DSTROOT)/Inkstone.app
-
 # Pin LC_ALL so CJK collation stays identical regardless of the machine's locale settings.
 .PHONY: lint format lintFormat lintFormatUncommitted formatObjC
 

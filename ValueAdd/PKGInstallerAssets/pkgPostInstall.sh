@@ -11,25 +11,6 @@ login_group=$(id -gn "${login_user}")
 user_ime_path="${user_home}/Library/Input Methods/${TARGET}.app"
 user_kb_dir="${user_home}/Library/Keyboard Layouts"
 
-# If the package payload landed in the system Library (e.g. an older installer
-# workflow or an explicit root target), move it to the current user's home.
-sys_ime_path="/Library/Input Methods/${TARGET}.app"
-if [ -e "${sys_ime_path}" ]; then
-    mkdir -p "${user_home}/Library/Input Methods"
-    rm -rf "${user_ime_path}.moved" 2>/dev/null || true
-    mv "${sys_ime_path}" "${user_ime_path}" 2>/dev/null || cp -R "${sys_ime_path}" "${user_ime_path}"
-    rm -rf "${sys_ime_path}" 2>/dev/null || true
-fi
-
-for sys_item in /Library/Keyboard\ Layouts/"${TARGET}"*; do
-    [ -e "${sys_item}" ] || continue
-    item_name=$(basename "${sys_item}")
-    mkdir -p "${user_kb_dir}"
-    rm -rf "${user_kb_dir}/${item_name}.moved" 2>/dev/null || true
-    mv "${sys_item}" "${user_kb_dir}/${item_name}" 2>/dev/null || cp -R "${sys_item}" "${user_kb_dir}/${item_name}"
-    rm -rf "${sys_item}" 2>/dev/null || true
-done
-
 # Ensure the installed files are owned by the console user so they have full
 # control, even when the installer was executed with administrator privileges.
 if [ -d "${user_ime_path}" ]; then

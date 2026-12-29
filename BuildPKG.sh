@@ -2,8 +2,7 @@
 # BuildPKG.sh
 # Builds the Inkstone PKG installer using pkgbuild + productbuild.
 # The resulting installer always targets the current user's home directory and
-# never requests administrator credentials unless a suspicious Inkstone bundle
-# is detected in /Library/Input Methods that needs to be renamed.
+# never requests administrator credentials.
 
 set -e
 

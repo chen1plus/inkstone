@@ -76,29 +76,6 @@ trash_user_bundle() {
     fi
 }
 
-# Rename an existing system-level .app bundle in place with a timestamped
-# .appTrashed suffix. If the current process lacks write permission, request
-# administrator credentials via osascript. System bundles are not moved into
-# the user Trash to avoid root/user Trash directory mismatches.
-rename_system_bundle() {
-    src_path="$1"
-    [ -e "${src_path}" ] || return 0
-
-    src_dir=$(dirname "${src_path}")
-    dst_path=$(timestamped_name "${src_path}" "${src_dir}")
-
-    if mv "${src_path}" "${dst_path}" 2>/dev/null; then
-        return 0
-    fi
-
-    # Not enough permission: ask the user for admin.
-    if [ "$(id -u)" -ne 0 ]; then
-        escaped_src=$(printf '%q' "${src_path}")
-        escaped_dst=$(printf '%q' "${dst_path}")
-        osascript -e "do shell script \"mv ${escaped_src} ${escaped_dst}\" with administrator privileges" 2>/dev/null || true
-    fi
-}
-
 # Remove other Inkstone artifacts (keyboard layouts). No admin prompt is used.
 remove_artifacts() {
     for item in "$1"/${TARGET}*; do
@@ -106,15 +83,6 @@ remove_artifacts() {
         rm -rf "${item}" 2>/dev/null || true
     done
 }
-
-# Handle any Inkstone input method bundle left in the system directory.
-rename_system_bundle "/Library/Input Methods/${TARGET}.app"
-
-# When running as root, also remove old Inkstone keyboard layout artifacts in
-# system directories. We do not prompt for admin here.
-if [ "$(id -u)" -eq 0 ]; then
-    remove_artifacts "/Library/Keyboard Layouts"
-fi
 
 # Trash the old Inkstone IME bundle in the current user's home directory and
 # remove old keyboard layout artifacts there.

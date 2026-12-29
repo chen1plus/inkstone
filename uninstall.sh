@@ -78,25 +78,6 @@ rm -rf ~/Library/Mobile\ Documents/com~apple~CloudDocs/Inkstone/
 # yourself (or keep it); this script only deletes Inkstone's default locations.
 # 若曾在偏好設定自訂使用者資料目錄，請自行移除或保留；本腳本只清理 Inkstone 的預設位置。
 
-# If it is not properly installed, you also check the following possible paths to remove:
-# 如果輸入法沒能被正確安裝的話，您還需要清理下述檔案：
-sudo rm -rf /Library/Input\ Methods/Inkstone.app
-# 同上（系統層殘檔）。
-sudo rm -rf /Library/Keyboard\ Layouts/InkstoneKeyLayout.bundle
-sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ MiTAC.keylayout
-sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ IBM.keylayout
-sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ FakeSeigyou.keylayout
-sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Seigyou.keylayout
-sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ ETen.keylayout
-sudo rm -rf /Library/Keyboard\ Layouts/Inkstone\ Dachen.keylayout
-sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.bom
-sudo rm -rf /Library/Receipts/com.ajarment.inkstone.pkg.plist
-sudo rm -f /Library/Receipts/org.atelierInmu.Inkstone.bom
-sudo rm -f /Library/Receipts/org.atelierInmu.Inkstone.plist
-# 現代 macOS 的 pkg 收據位置。
-sudo rm -f /var/db/receipts/com.ajarment.inkstone.pkg.bom
-sudo rm -f /var/db/receipts/com.ajarment.inkstone.pkg.plist
-
 # P.S. The six `Inkstone *.keylayout` files and `InkstoneKeyLayout.bundle` are legacy artifacts of
 # releases that still shipped the on-screen keyboard layouts; they are listed above only for cleanup.
 
