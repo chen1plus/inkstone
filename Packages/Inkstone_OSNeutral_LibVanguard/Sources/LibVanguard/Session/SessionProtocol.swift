@@ -486,34 +486,8 @@ extension SessionProtocol {
     state = hintState
     // 提示態亦為逕行賦值：免疫值比照啟用路徑同步解除（此際已確定無組字內容）。
     syncPopupCompositionBufferRetention()
-    guard let statusUI = ui?.statusUI else { return }
-    // 顯示前依客體 accent 同步外觀（文字色／實色背景；StatusUI 實作、tooltip 為 no-op）。
-    statusUI.sync(accent: clientAccentColor, locale: localeForFontFallbacks)
-    // IMK 的 lineHeightRectangle 為螢幕座標（原點在左下角），故左上角頂點＝origin.y＋height；
-    // statusUI 會將此點視為其視窗左下角。坐標與文案在入隊前算妥，closure 不捕獲 self。
-    let lineHeightRect = updateVerticalTypingStatus()
-    // 若浮動組字窗（PCB）正在顯示，將給定點上抬至 PCB 頂端之上、避免提示與 PCB 重疊。
-    // 座標語義：PCB 橫排時以打字列底緣為窗底向上長出、可高於打字列頂端；直排時以打字列
-    // 底緣為窗頂（setFrameTopLeftPoint）向下長出、頂端恆不高於打字列頂端——故一律比對
-    // PCB 窗頂（frame 的 origin.y + height）即可，直排自然不觸發抬升（相容）。
-    // 坐標於入隊前算妥，closure 不捕獲 self。
-    var topLeftY = lineHeightRect.origin.y + lineHeightRect.size.height
-    if let pcb = ui?.pcb, pcb.isShown, let pcbFrame = pcb.frame {
-      topLeftY = max(topLeftY, pcbFrame.origin.y + pcbFrame.size.height)
-    }
-    let topLeftPoint = CGPoint(
-      x: lineHeightRect.origin.x, y: topLeftY
-    )
-    let heightDelta = lineHeightRect.size.height + 4.0
-    asyncOnMain(bypassAsync: OSUtils.isRunningUnitTests) {
-      statusUI.show(
-        tooltip: hintTooltip,
-        at: topLeftPoint,
-        bottomOutOfScreenAdjustmentHeight: heightDelta,
-        direction: .horizontal,
-        duration: 0.7
-      )
-    }
+    // accent／locale 同步、錨點計算與延後一拍顯示，統一交由一過性提示之共用實作處理。
+    showStatusHint(hintTooltip, duration: 0.7)
   }
 }
 
@@ -524,9 +498,9 @@ extension SessionProtocol {
 /// `SessionCoreProtocol`，故提示之入口須落在後者方能在該等泛型語境直接呼叫。
 /// 預設實作由本擴充提供，既有與新增之 conformer 皆無須實作（不破壞既有 conformer）。
 extension SessionCoreProtocol {
-  /// 以 StatusUI（`ui?.statusUI`）顯示一則一過性狀態提示，作法逐項同
-  /// `maybeShowModeDescriptionHintUponActivation()`：同步 accent／locale、以打字列行高矩形
-  /// 為錨點（PCB 顯示時抬升避讓），並延後至主執行緒下一拍顯示。
+  /// 以 StatusUI（`ui?.statusUI`）顯示一則一過性狀態提示：同步 accent／locale、以打字列
+  /// 行高矩形為錨點（PCB 顯示時抬升避讓），並延後至主執行緒下一拍顯示。
+  /// 打字模式提示（`maybeShowModeDescriptionHintUponActivation()`）亦由此實作顯示。
   ///
   /// 與打字模式提示之唯一差別在於**不把提示記錄於 state**：本函式不動 `state`，故不產生
   /// `.ofInputting`（先前之 bug 正是以 `generateStateOfInputting(guarded: true)` 承載提示、
@@ -543,9 +517,12 @@ extension SessionCoreProtocol {
     // 顯示前依客體 accent 同步外觀（文字色／實色背景；StatusUI 實作、tooltip 為 no-op）。
     statusUI.sync(accent: clientAccentColor, locale: localeForFontFallbacks)
     // IMK 的 lineHeightRectangle 為螢幕座標（原點在左下角），故左上角頂點＝origin.y＋height；
-    // statusUI 會將此點視為其視窗左下角。
+    // statusUI 會將此點視為其視窗左下角。坐標與文案在入隊前算妥，closure 不捕獲 self。
     let lineHeightRect = updateVerticalTypingStatus()
     // 若浮動組字窗（PCB）正在顯示，將給定點上抬至 PCB 頂端之上、避免提示與 PCB 重疊。
+    // 座標語義：PCB 橫排時以打字列底緣為窗底向上長出、可高於打字列頂端；直排時以打字列
+    // 底緣為窗頂（setFrameTopLeftPoint）向下長出、頂端恆不高於打字列頂端——故一律比對
+    // PCB 窗頂（frame 的 origin.y + height）即可，直排自然不觸發抬升（相容）。
     var topLeftY = lineHeightRect.origin.y + lineHeightRect.size.height
     if let pcb = ui?.pcb, pcb.isShown, let pcbFrame = pcb.frame {
       topLeftY = max(topLeftY, pcbFrame.origin.y + pcbFrame.size.height)
@@ -564,14 +541,4 @@ extension SessionCoreProtocol {
       )
     }
   }
-}
-
-// MARK: - File-Private Constants
-
-/// 尺寸恆非零的矩形，用來規避某些客體對零尺寸組字區的不良實作。
-extension CGRect {
-  fileprivate static let seniorTheBeast = CGRect(
-    origin: .init(x: 0, y: 0),
-    size: .init(width: 0.114, height: 0.514)
-  )
 }

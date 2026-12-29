@@ -28,31 +28,100 @@ extension SessionProtocol {
     guard let inputHandler = inputHandler, state.type == .ofMarking else { return false }
 
     let kvPair = state.data.userPhraseKVPair
-    var userPhrase = UserPhraseInsertable(
-      keyArray: kvPair.keyArray,
-      value: kvPair.value,
-      inputMode: inputMode
-    )
     var action = CandidateContextMenuAction.toBoost
     if Self.areWeNerfing { action = .toNerf }
     if addToFilter { action = .toFilter }
-    userPhrase = host.updateUserPhraseWeight(userPhrase, action)
-    guard host.writeUserPhrasesAtOnce(userPhrase, action == .toFilter) else { return false }
-    // 控頻之成效不在這條回呼鏈路上驗（落盤已非同步），故另排一次延後查核。
-    schedulePhraseOperationPostCheck(for: userPhrase, action: action)
 
-    // 後續操作。
-    let valueCurrent = userPhrase.value
-    let valueReversed = host.crossConvert(valueCurrent)
+    // 清詞對象須於組字器熱重載前取得：POM 建議取自當前組字器。
     let separator = inputHandler.keySeparator.isEmpty
       ? Homa.Assembler.theSeparator
       : inputHandler.keySeparator
-    let headReading = userPhrase.keyArray.joined(separator: separator)
+    let headReading = kvPair.keyArray.joined(separator: separator)
     var candidateTargets = inputHandler.activePOMCandidateValues()
-    if !valueCurrent.isEmpty {
-      candidateTargets.append(valueCurrent)
+    if !kvPair.value.isEmpty {
+      candidateTargets.append(kvPair.value)
     }
     let uniqueCandidateTargets = Array(Set(candidateTargets.filter { !$0.isEmpty }))
+
+    let outcome = applyUserPhraseOperation(
+      using: inputHandler,
+      keyArray: kvPair.keyArray,
+      value: kvPair.value,
+      action: action,
+      abortOnWriteFailure: true
+    ) { _, valueReversed in
+      // 將清詞（bleach）延遲至 asyncOnMain 執行，避免同步 JSON encode + disk write 阻塞 main thread。
+      guard !uniqueCandidateTargets.isEmpty || !headReading.isEmpty else { return }
+      asyncOnMain {
+        if !uniqueCandidateTargets.isEmpty {
+          self.host.bleachSpecifiedSuggestions(uniqueCandidateTargets, nil, IMEApp.currentInputMode)
+        }
+        if !headReading.isEmpty {
+          self.host.bleachSpecifiedSuggestions([], [headReading], IMEApp.currentInputMode)
+        }
+        self.host.bleachSpecifiedSuggestions(
+          [valueReversed], nil, IMEApp.currentInputMode.reversed
+        )
+      }
+    }
+    return outcome.didWrite
+  }
+}
+
+// MARK: - UserPhraseOperationOutcome
+
+/// 使用者片語操作（升權／降權／濾除）共用流程之結果。
+struct UserPhraseOperationOutcome {
+  /// 落盤是否受理（`host.writeUserPhrasesAtOnce` 之回傳值）。
+  let didWrite: Bool
+  /// 組字器熱重載是否成功；落盤失敗而中止者為 false。
+  let didUpdateAssembler: Bool
+}
+
+// MARK: - User Phrase Operation Pipeline
+
+extension SessionProtocol {
+  /// 使用者片語操作之共用流程（升權／降權／濾除）：
+  /// 更新權重 → 落盤 →（落盤受理時）安排控頻查核 → 暫存資料 → 清詞 → 重查組字器節點。
+  ///
+  /// 標記態之 `performUserPhraseOperation` 與選字窗之 `candidatePairManipulated` 共用本流程，
+  /// 兩者僅在下列參數上有所分歧：
+  /// - Parameters:
+  ///   - inputHandler: 當前輸入調度模組。
+  ///   - keyArray: 目標片語之讀音鍵陣列。
+  ///   - value: 目標片語之詞值。
+  ///   - action: 本次操作（升權／降權／濾除）。
+  ///   - abortOnWriteFailure: 落盤失敗時是否立即中止（不暫存資料、不清詞、不重查組字器）。
+  ///   - beforeApplyingTemporaryData: 暫存資料前之額外處置；選字窗路徑於單元測試中在此同步重載詞庫。
+  ///   - bleach: 清詞動作，接收本次片語之詞值與跨簡繁換寫值，於暫存資料之後、重查組字器之前執行。
+  /// - Returns: 落盤受理結果與組字器熱重載結果。
+  func applyUserPhraseOperation(
+    using inputHandler: Handler,
+    keyArray: [String],
+    value: String,
+    action: CandidateContextMenuAction,
+    abortOnWriteFailure: Bool,
+    beforeApplyingTemporaryData: () -> Void = {},
+    bleach: (_ valueCurrent: String, _ valueReversed: String) -> Void
+  ) -> UserPhraseOperationOutcome {
+    var userPhrase = UserPhraseInsertable(
+      keyArray: keyArray,
+      value: value,
+      inputMode: inputMode
+    )
+    userPhrase = host.updateUserPhraseWeight(userPhrase, action)
+    let didWrite = host.writeUserPhrasesAtOnce(userPhrase, action == .toFilter)
+    if didWrite {
+      // 控頻之成效不在這條回呼鏈路上驗（落盤已非同步），故另排一次延後查核。
+      schedulePhraseOperationPostCheck(for: userPhrase, action: action)
+    }
+    guard didWrite || !abortOnWriteFailure else {
+      return .init(didWrite: false, didUpdateAssembler: false)
+    }
+    beforeApplyingTemporaryData()
+
+    let valueCurrent = userPhrase.value
+    let valueReversed = host.crossConvert(valueCurrent)
 
     // 因為上述操作要等語言模組資料重載完成才會生效（除非遞交組字區），
     // 所以先暫時塞入臨時資料記錄，令當前組字器立刻用得上剛寫入的內容。
@@ -63,34 +132,18 @@ extension SessionProtocol {
         value: userPhrase.value,
         score: userPhrase.weight ?? 0
       ),
-      isFiltering: addToFilter
+      isFiltering: action == .toFilter
     )
+
+    bleach(valueCurrent, valueReversed)
 
     // 更新組字器內的單元圖資料。
     // 註：如果已經排除的內容是該讀音下唯一的記錄的話，
     // 則該內容的節點會繼續殘留在組字區內，只是無法再重新輸入了。
     // 次序不得顛倒：該更新會清空組字器的查詢快取、並就地重查所有既有節點，
     // 臨時資料記錄必須先入庫，否則本次重查的結果不含剛寫入的詞、也就無從立刻生效。
-    _ = inputHandler.updateUnigramData()
-
-    // 將清詞（bleach）延遲至 asyncOnMain 執行，避免同步 JSON encode + disk write 阻塞 main thread。
-    let bleachTargets = uniqueCandidateTargets
-    let bleachHeadReadings = headReading
-    let bleachReversedValue = valueReversed
-    if !bleachTargets.isEmpty || !bleachHeadReadings.isEmpty {
-      asyncOnMain {
-        if !bleachTargets.isEmpty {
-          self.host.bleachSpecifiedSuggestions(bleachTargets, nil, IMEApp.currentInputMode)
-        }
-        if !bleachHeadReadings.isEmpty {
-          self.host.bleachSpecifiedSuggestions([], [bleachHeadReadings], IMEApp.currentInputMode)
-        }
-        self.host.bleachSpecifiedSuggestions(
-          [bleachReversedValue], nil, IMEApp.currentInputMode.reversed
-        )
-      }
-    }
-    return true
+    let didUpdate = inputHandler.updateUnigramData()
+    return .init(didWrite: didWrite, didUpdateAssembler: didUpdate)
   }
 }
 
@@ -349,52 +402,34 @@ extension SessionProtocol {
     guard let inputHandler = inputHandler else { return }
 
     let rawPair = state.candidates[index]
-    var userPhrase = UserPhraseInsertable(
+    let outcome = applyUserPhraseOperation(
+      using: inputHandler,
       keyArray: rawPair.keyArray,
       value: rawPair.value,
-      inputMode: inputMode
-    )
-    userPhrase = host.updateUserPhraseWeight(userPhrase, action)
-
-    let succeeded = host.writeUserPhrasesAtOnce(userPhrase, action == .toFilter)
-    if succeeded { schedulePhraseOperationPostCheck(for: userPhrase, action: action) }
-
-    // 直接同步重載目前使用中的語言模組，以避免單元測試時不同 LM 實例之間資料不同步。
-    if OSUtils.isRunningUnitTests {
-      let phrasesPath = host.userDictDataURL(inputMode, .thePhrases).path
-      if action == .toFilter {
-        inputHandler.currentLM.reloadUserFilterDirectly(
-          path: host.userDictDataURL(inputMode, .theFilter).path
-        )
-      } else {
-        inputHandler.currentLM.loadUserPhrasesData(path: phrasesPath, filterPath: nil)
+      action: action,
+      abortOnWriteFailure: false,
+      beforeApplyingTemporaryData: {
+        // 直接同步重載目前使用中的語言模組，以避免單元測試時不同 LM 實例之間資料不同步。
+        guard OSUtils.isRunningUnitTests else { return }
+        let phrasesPath = host.userDictDataURL(inputMode, .thePhrases).path
+        if action == .toFilter {
+          inputHandler.currentLM.reloadUserFilterDirectly(
+            path: host.userDictDataURL(inputMode, .theFilter).path
+          )
+        } else {
+          inputHandler.currentLM.loadUserPhrasesData(path: phrasesPath, filterPath: nil)
+        }
       }
+    ) { valueCurrent, valueReversed in
+      // 開始針對使用者漸退模組的清詞處理
+      host.bleachSpecifiedSuggestions([valueCurrent], nil, IMEApp.currentInputMode)
+      host.bleachSpecifiedSuggestions(
+        [valueReversed], nil, IMEApp.currentInputMode.reversed
+      )
     }
 
-    // 後續操作。
-    let valueCurrent = userPhrase.value
-    let valueReversed = host.crossConvert(valueCurrent)
-
-    // 因為上述操作不會立即生效（除非遞交組字區），所以暫時塞入臨時資料記錄。
-    // 該臨時資料記錄會在接下來的語言模組資料重載過程中被自動清除。
-    currentLexicon.insertTemporaryData(
-      unigram: .init(
-        keyArray: userPhrase.keyArray,
-        value: userPhrase.value,
-        score: userPhrase.weight ?? 0
-      ),
-      isFiltering: action == .toFilter
-    )
-
-    // 開始針對使用者漸退模組的清詞處理
-    host.bleachSpecifiedSuggestions([valueCurrent], nil, IMEApp.currentInputMode)
-    host.bleachSpecifiedSuggestions(
-      [valueReversed], nil, IMEApp.currentInputMode.reversed
-    )
-    // 更新組字器內的單元圖資料。
-    let updateResult = inputHandler.updateUnigramData()
-    // 清詞完畢
-
+    let succeeded = outcome.didWrite
+    let updateResult = outcome.didUpdateAssembler
     var newState: State =
       updateResult
         ? inputHandler.generateStateOfCandidates(dodge: false)
