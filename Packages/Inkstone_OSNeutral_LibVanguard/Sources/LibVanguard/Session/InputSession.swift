@@ -269,7 +269,7 @@ public final class InputSession: SessionProtocol, Sendable {
       inputHandler.errorCallback = { [weak self] msg in self?.callError(msg) }
       inputHandler.filterabilityChecker = host.isStateDataFilterableForMarked
       inputHandler.notificationCallback = host.notify
-      inputHandler.pomSaveCallback = { self.host.savePerceptionOverrideModelData() }
+      inputHandler.pomSaveCallback = { [host] in host.savePerceptionOverrideModelData() }
       inputHandler.assembler.maxSegLength = prefs.maxCandidateLength
       inputHandler.ensureKeyboardParser()
     } else {
@@ -279,7 +279,7 @@ public final class InputSession: SessionProtocol, Sendable {
         errorCallback: { [weak self] msg in self?.callError(msg) },
         filterabilityChecker: host.isStateDataFilterableForMarked,
         notificationCallback: host.notify,
-        pomSaveCallback: { self.host.savePerceptionOverrideModelData() }
+        pomSaveCallback: { [host] in host.savePerceptionOverrideModelData() }
       )
     }
     if host !== SessionHost.shared, let handler = inputHandler {
@@ -287,11 +287,11 @@ public final class InputSession: SessionProtocol, Sendable {
       handler.isJISKeyboard = { [weak theHost] in theHost?.isKeyboardJIS() ?? false }
       handler.narrator = theHost.narrator()
     }
-    inputHandler?.markingTooltipGenerator = { state in
+    inputHandler?.markingTooltipGenerator = { [host] state in
       let result = IMEStateParsed(state).generateTooltipForMarking()
       var colorState = result.colorState
       var tooltip = result.tooltip
-      if self.host.prefs().phraseReplacementEnabled {
+      if host.prefs().phraseReplacementEnabled {
         colorState = .warning
         tooltip += "\n" + "i18n:PhraseOperation.PhraseReplacementInterfering".i18n
       }

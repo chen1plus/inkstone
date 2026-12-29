@@ -482,6 +482,27 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testSession.inputControllerAssignedAddr = nil
   }
 
+  /// 回歸（Issue #23）：`InputSession` 與 `InputHandler` 不得以強參照互相鎖死。
+  ///
+  /// `initInputHandler()` 寫入 `InputHandler` 的閉包（`pomSaveCallback`、
+  /// `markingTooltipGenerator`）若強捕獲 `self`，即與強屬性的 `inputHandler` 形成循環，
+  /// 令 `InputSession.deinit` 永不執行。此處以獨立宿主起一份會話、放掉唯一強參照後，
+  /// 驗證會話與其 handler 皆已釋放。
+  @Test("SS-Lifecycle-017 InputSession deallocates after handler callbacks are wired")
+  func test_SS_Lifecycle_017_SessionDeallocatesAfterHandlerCallbacksWired() throws {
+    let env = TestEnvironment()
+    weak var weakSession: InputSession?
+    weak var weakHandler: InputHandler?
+    do {
+      let session = InputSession(preallocated: (), host: env.host)
+      weakSession = session
+      weakHandler = session.inputHandler
+      #expect(weakHandler != nil)
+    }
+    #expect(weakSession == nil, "InputSession 仍被 InputHandler 的閉包強持有。")
+    #expect(weakHandler == nil, "InputHandler 仍被已釋放之會話或其他持有者強持有。")
+  }
+
   // MARK: - Test harness
 
   /// 建立帶有可攔截 statusUI 的 SessionUI 替身，對應 Darwin 端的
