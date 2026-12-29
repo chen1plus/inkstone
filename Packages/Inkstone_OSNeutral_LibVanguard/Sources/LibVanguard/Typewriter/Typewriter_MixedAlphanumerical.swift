@@ -554,8 +554,9 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
   /// 停用時退回舊制：動態注音排列不再委由引擎層判定（大千26 之相關檢定整條停用、
   /// 其餘動態排列改採「鍵數 == 佔用槽數」），且 `shouldPreferASCIIWordPath` 之
   /// 第一項證據（鍵序無以成讀音）一併失效。
+  /// 本值取自 `mixedAlnumEnforcesCSVTOrdering`（判準之單一正本）。
   private var judgeReadingsBySequentialRawKeyOrder: Bool {
-    handler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
+    handler.mixedAlnumEnforcesCSVTOrdering
   }
 
   /// 以陰平聲調確認混打之待確認讀音（注音狂打之空白鍵語義）。
@@ -813,10 +814,12 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
     // 坍縮到同一個 reading key（例如「zj/4」被糾正為「ㄈㄥˋ」而與「z/4」相同），
     // 導致 dedup 誤刪較長的合法 suffix，使 ASCII prefix 被錯誤拉長。
     trialComposer.phonabetCombinationCorrectionEnabled = false
-    // 大千排列為靜態一鍵一槽：啟用 CSVT 順序強制，逐字檢查 receiveKey 返回值。
-    // 若任何字元被拒絕，整個 suffix 候選直接作廢（return nil），
-    // 避免半成品 composer（如僅有 vowel）被 trailing space 誤判為合法。
-    trialComposer.enforceCSVTOrdering = true
+    // 後綴讀音之判定與混打其餘量測同一判準：`enforceCSVTOrdering` 隨「依槽序鍵入判定讀音」
+    // 偏好啟停（見 `mixedAlnumEnforcesCSVTOrdering`）。啟用時（大千排列為靜態一鍵一槽），
+    // 逐字檢查 receiveKey 返回值；若任何字元被拒絕，整個 suffix 候選直接作廢（return nil），
+    // 避免半成品 composer（如僅有 vowel）被 trailing space 誤判為合法。停用時回到舊制，
+    // 亂序之鍵就地吸納，與其餘讀音量測一致。
+    trialComposer.enforceCSVTOrdering = judgeReadingsBySequentialRawKeyOrder
     // 使用 UnicodeScalar iteration + receiveKey(fromScalar:) 繞過 Character/String 的 CFString 橋接。
     var scalarIndex = 0
     for scalar in suffixScalars {

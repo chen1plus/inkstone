@@ -87,6 +87,17 @@ extension InputHandlerProtocol {
     4
   }
 
+  /// 中英混打之讀音判準是否採「依槽序鍵入」之 CSVT 槽序檢定（**單一正本**）。
+  ///
+  /// 混打路徑上凡以試探注拼槽消化混打緩衝者，其 `enforceCSVTOrdering` 一律取自本值——
+  /// 沿革：此設定原在 `syncComposerWithMixedAlphanumericalBuffer`、
+  /// `mixedAlnumBufferIsTonelessReading`、`canonicalTonelessZhuyinReading` 三處各讀一次偏好，
+  /// 而打字機之 auto-split 後綴檢定（`buildAutoSplitCandidate`）另硬寫 `true`，停用偏好時
+  /// 遂生漂移。今一律收斂至此，消費端不得再自讀偏好或硬寫常數。
+  public var mixedAlnumEnforcesCSVTOrdering: Bool {
+    prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
+  }
+
   /// 中英混打層是否已接管當前之可列印鍵輸入（判準之單一正本）。
   ///
   /// 與 `handleComposition(input:)` 之分派條件同源（P294 收斂：該處原本自持一份逐字相同之
@@ -122,15 +133,11 @@ extension InputHandlerProtocol {
   ///      語義）。亂序之殘段縱令「各槽俱滿、可發音」，仍非一個讀音。
   ///   ② 該讀音**是某個讀音的起頭**（`isPrefix`，含完整音節）——擋掉前置之 ASCII 段落
   ///      （如 `fi`＝ㄑㄛ 可發音卻非任何讀音之起頭），亦擋掉「以別鍵補滿前三槽」之殘段。
-  ///   ③ 取讀音之來源須與該緩衝**一致**（見下之二選一）。
-  ///
-  /// **來源二選一，皆須「與緩衝一致」**：
-  ///   ① 注拼槽之投影仍在者 ⇒ 取該投影，**惟須與自緩衝重求之結果相同**。投影只是緩衝之
-  ///      投影，而投影之存活條件比緩衝寬鬆——凡「聲介韻三槽已滿」時，打字機慣以逐鍵消化
-  ///      就地補滿（實測 `us` 之投影為 ㄋㄠ，而該緩衝僅有 ㄧㄡ 一音節之鍵數）；不加此項
-  ///      一致性核對，殘段即會被誤認為完整讀音。
-  ///   ② 投影已空者 ⇒ 自緩衝重求。此路必要：凡「聲介韻三槽已滿、後續鍵無處可入」者，
-  ///      打字機即清空注拼槽、只把該段留在緩衝（實測 `1u`＝ㄅㄧ、`su`／`su;` 之投影皆已清空）。
+  ///   ③ 讀音一律自緩衝以試探注拼槽重求（`measureMixedAlnumBufferReading`），**不問**
+  ///      注拼槽之現行投影：投影只是緩衝之投影，存活條件比緩衝寬鬆（實測 `us` 之投影為
+  ///      ㄋㄠ，而該緩衝僅有 ㄧㄡ 一音節之鍵數），且打字機逐鍵消化後常已清空
+  ///      （實測 `1u`＝ㄅㄧ、`su`／`su;` 之投影皆已清空）。原「投影須與重求結果相同才採用」
+  ///      之核對，於相同時取回者仍是同一個值，故逕取重求結果即與之等價。
   ///
   /// - Important: 凡「該緩衝有讀音可示」之**顯示**路徑（如混打之 Tooltip 讀音預覽）應取本值
   ///   ——注拼槽之存亡只是打字機逐鍵消化之副作用（整段未被詞庫採納即被清空），不足為憑。
@@ -140,17 +147,12 @@ extension InputHandlerProtocol {
     let buffer = mixedAlphanumericalBuffer
     // 空緩衝恆不成立、亦免於「以空序列求值」之無謂運算。
     guard !buffer.isEmpty, buffer.count <= maxSingleSyllableKeyCount else { return nil }
-    // 條件①：該緩衝**恰為**一個依槽序鍵入之無調讀音——「無冗餘鍵」之核對與
-    // `mixedAlnumBufferIsTonelessReading` 同源（同一份量測，不另立第二套判準）。
-    guard mixedAlnumBufferIsTonelessReading else { return nil }
-    let canonical = canonicalTonelessZhuyinReading(ofBuffer: buffer) ?? ""
-    // 條件③：投影須與緩衝之消化結果一致（不得取較寬鬆之投影——投影只是緩衝之投影，
-    // 而投影之存活條件比緩衝寬鬆）。
-    var candidate = canonical
-    if composer.isPronounceable, composer.intonation.value.isEmpty {
-      let projected = composer.consonant.value + composer.semivowel.value + composer.vowel.value
-      if !projected.isEmpty, projected == canonical { candidate = projected }
-    }
+    // 條件①：以**一次**量測同時取得讀音與佔用槽數，免除重複試探注拼槽；
+    // 「鍵數 == 佔用槽數」即恰為一個讀音（與 `mixedAlnumBufferIsTonelessReading` 同源）。
+    guard let measurement = measureMixedAlnumBufferReading(buffer),
+          measurement.occupiedSlotCount == buffer.count
+    else { return nil }
+    let candidate = measurement.reading
     let index = Tekkon.SyllableIndex.shared(parser: composer.parser)
     // 條件②：`isComplete` 亦須收——實測 ㄋㄧㄠ（鍵序 `sul`）在索引內是完整讀音、卻非任何
     // 讀音之前綴，單憑 `isPrefix` 會漏掉一整類完整音節。惟兩者皆以**整段**為判。
@@ -208,24 +210,18 @@ extension InputHandlerProtocol {
   public var mixedAlnumBufferIsTonelessReading: Bool {
     let buffer = mixedAlphanumericalBuffer
     guard !buffer.isEmpty, buffer.count <= maxSingleSyllableKeyCount else { return false }
-    guard let reading = canonicalTonelessZhuyinReading(ofBuffer: buffer) else { return false }
     // 「鍵數 == 聲介韻佔用槽數」＝無冗餘鍵：該緩衝**恰為**一個讀音，而非「以別鍵補滿槽位」
-    // 之殘段。此核對之 `enforceCSVTOrdering` **隨「依槽序鍵入判定讀音」啟停**（見
-    // `canonicalTonelessZhuyinReading(ofBuffer:)` 之註）：停用者回到舊制、亂序之鍵被就地吸納。
-    var trialComposer = composer
-    trialComposer.clear()
-    trialComposer.enforceCSVTOrdering =
-      prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    trialComposer.receiveSequence(buffer)
-    let occupied = [
-      trialComposer.consonant.value, trialComposer.semivowel.value, trialComposer.vowel.value,
-    ].filter { !$0.isEmpty }.count
-    return !reading.isEmpty && occupied == buffer.count
+    // 之殘段。一次量測同時取得讀音與佔用槽數；`enforceCSVTOrdering` 隨「依槽序鍵入判定讀音」
+    // 啟停（見 `measureMixedAlnumBufferReading`）：停用者回到舊制、亂序之鍵被就地吸納。
+    guard let measurement = measureMixedAlnumBufferReading(buffer) else { return false }
+    return measurement.occupiedSlotCount == buffer.count
   }
 
   /// 以試探用之注拼槽副本求「該緩衝**恰為**一個依槽序鍵入之無調讀音」，非者回 `nil`。
   ///
-  /// - Important: `enforceCSVTOrdering` **隨「依槽序鍵入判定讀音」之偏好啟停**（P274）：
+  /// - Important: `enforceCSVTOrdering` **隨「依槽序鍵入判定讀音」之偏好啟停**（P274），
+  ///   其設定收斂於 `measureMixedAlnumBufferReading`（單一正本
+  ///   `mixedAlnumEnforcesCSVTOrdering`）：
   ///   - 啟用時（預設），`receiveSequence` 於任何一鍵被拒時即 `break`，而**不還原已寫入之槽**
   ///     ——故「以別鍵補滿槽位」之殘段會被就地拒收（實測：`us` 之槽值只餘 ㄧ、與 `su`＝ㄋㄧ
   ///     無從混淆）。「槽序倒退」之鍵被拒後，留在槽內者即「該緩衝之最長合法槽序前段」，
@@ -236,14 +232,31 @@ extension InputHandlerProtocol {
   /// - Note: 本函式只回「該緩衝所消化出之讀音」，**不**判其是否為真讀音——後者由呼叫端
   ///   以音節索引（`isPrefix`／`isComplete`）把守。
   public func canonicalTonelessZhuyinReading(ofBuffer buffer: String) -> String? {
+    measureMixedAlnumBufferReading(buffer)?.reading
+  }
+
+  /// 以試探注拼槽消化指定混打緩衝：一次回傳「無調讀音」與「佔用槽數」，非者回 `nil`。
+  ///
+  /// 本函式即混打側試探注拼槽（供讀音量測）之**唯一**建構點：`enforceCSVTOrdering` 在此
+  /// 依 `mixedAlnumEnforcesCSVTOrdering` 設定，呼叫端不得再自設。消化條件與
+  /// `canonicalTonelessZhuyinReading(ofBuffer:)` 同源：可發音且聲調槽為空。
+  /// - Note: 佔用槽數僅計聲、介、韻三槽（聲調槽已必空）；呼叫端以「鍵數 == 佔用槽數」
+  ///   核對「恰為一個讀音、無冗餘鍵」。
+  func measureMixedAlnumBufferReading(
+    _ buffer: String
+  )
+    -> (reading: String, occupiedSlotCount: Int)? {
     var trialComposer = composer
     trialComposer.clear()
-    let judgesByRawKeyOrder = prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    trialComposer.enforceCSVTOrdering = judgesByRawKeyOrder
+    trialComposer.enforceCSVTOrdering = mixedAlnumEnforcesCSVTOrdering
     trialComposer.receiveSequence(buffer)
     guard trialComposer.isPronounceable, trialComposer.intonation.value.isEmpty else { return nil }
     let reading = trialComposer.consonant.value + trialComposer.semivowel.value
       + trialComposer.vowel.value
-    return reading.isEmpty ? nil : reading
+    guard !reading.isEmpty else { return nil }
+    let occupiedSlotCount = [
+      trialComposer.consonant.value, trialComposer.semivowel.value, trialComposer.vowel.value,
+    ].filter { !$0.isEmpty }.count
+    return (reading, occupiedSlotCount)
   }
 }

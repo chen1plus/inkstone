@@ -2838,6 +2838,44 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
   }
 
+  /// auto-split 之後綴讀音檢定亦須隨「依槽序鍵入判定讀音」偏好啟停（單一判準）。
+  ///
+  /// 病灶原委：`buildAutoSplitCandidate` 自始硬寫 `enforceCSVTOrdering = true`，未乘上偏好，
+  /// 遂於停用者（聲韻並擊）仍把亂序後綴（`ls3`＝ㄋㄠˇ）拒於門外——`Hellols3` 無從拆成
+  /// `Hello` ＋ ㄋㄠˇ。修復後：
+  /// - 停用：後綴照舊消化為 ㄋㄠˇ，應拆前綴 `Hello` 並組出「腦」。
+  /// - 啟用：後綴被拒，不拆（整段留在混打緩衝）。
+  @Test("IH-MixedAlnum-086 Auto-split suffix follows slot-order judge switch", arguments: [true, false])
+  func test_IH_MixedAlnum_086_AutoSplitSuffixFollowsSlotOrderJudgeSwitch(_ judge: Bool) throws {
+    let (testHandler, testSession) = try prepareMixedModeHandler()
+    testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = judge
+    let cleanup = injectTemporaryGrams(testHandler, "ㄋㄠˇ 腦 -1")
+    defer {
+      testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
+      cleanup()
+      testHandler.clear()
+    }
+
+    typeSentence("Hellols3")
+    if judge {
+      #expect(testSession.recentCommissions.isEmpty, "啟用槽序檢定時亂序後綴不得被拆出")
+      #expect(
+        testHandler.mixedAlphanumericalBuffer == "Hellols3",
+        "啟用槽序檢定時整段應留在緩衝，實際得到 \(testHandler.mixedAlphanumericalBuffer)"
+      )
+    } else {
+      #expect(
+        testSession.recentCommissions == ["Hello"],
+        "停用槽序檢定後應拆出前綴 Hello，實際得到 \(testSession.recentCommissions)"
+      )
+      #expect(
+        testHandler.committableDisplayText(sansReading: true) == "腦",
+        "停用槽序檢定後後綴 ls3 應組出「腦」，實際得到 \(testHandler.committableDisplayText(sansReading: true))"
+      )
+      #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
+    }
+  }
+
   // MARK: - Test harness
 
   private struct MixedBufferExitScenario: Sendable {
