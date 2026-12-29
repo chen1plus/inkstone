@@ -15,7 +15,7 @@ let package = Package(
   dependencies: [
     .package(path: "../Inkstone_FolderMonitor"),
     .package(path: "../Jad_BookmarkManager"),
-    .package(path: "../Inkstone_ModifierKey"),
+    .package(path: "../ModifierKey"),
     .package(path: "../Inkstone_Hotenka"),
     .package(path: "../Inkstone_IMKUtils"),
     .package(path: "../Inkstone_OtherIMEDataReader"),
@@ -45,7 +45,7 @@ let package = Package(
         .product(name: "PopupUI", package: "PopupUI"),
         .product(name: "Shared_DarwinImpl", package: "Inkstone_Shared_DarwinImpl"),
         .product(name: "SettingsUI", package: "Inkstone_SettingsUI"),
-        .product(name: "ModifierKey", package: "Inkstone_ModifierKey"),
+        .product(name: "ModifierKey", package: "ModifierKey"),
         .product(name: "Vanguard", package: "Inkstone_OSNeutral_LibVanguard"),
         .product(name: "UpdateSputnik", package: "Inkstone_UpdateSputnik"),
       ],
