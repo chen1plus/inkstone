@@ -43,7 +43,7 @@ final class UserDefStoreSeamTests {
     #expect(storeB.object(forKey: UserDef.kCandidateKeys.rawValue) as? String == "123456789")
   }
 
-  /// 改名連儲存鍵一併改；舊鍵之承接由 `PrefMgrAftermarketCoreLexiconMigrationTests` 釘住。
+  /// 改名連儲存鍵一併改。
   @Test("The aftermarket preference uses its own storage key")
   func aftermarketPreferenceUsesItsOwnStorageKey() {
     #expect(UserDef.kUseAftermarketCoreLexicon.rawValue == "UseAftermarketCoreLexicon")
