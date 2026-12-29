@@ -57,7 +57,7 @@ jobs:
           packages=(
             './Packages/Inkstone_MainAssembly4Darwin'
             './Packages/Inkstone_OSNeutral_LibVanguard'
-            './Packages/Inkstone_CandidateWindow'
+            './Packages/PopupUI'
             './Packages/Inkstone_Hotenka'
             './Packages/Inkstone_OSFrameworkImpl'
             './Packages/Inkstone_SettingsUI'

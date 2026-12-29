@@ -16,7 +16,6 @@ let package = Package(
     .package(path: "../Inkstone_FolderMonitor"),
     .package(path: "../Jad_BookmarkManager"),
     .package(path: "../Inkstone_ModifierKey"),
-    .package(path: "../Inkstone_CandidateWindow"),
     .package(path: "../Inkstone_Hotenka"),
     .package(path: "../Inkstone_IMKUtils"),
     .package(path: "../Inkstone_OtherIMEDataReader"),
@@ -39,7 +38,6 @@ let package = Package(
       name: "MainAssembly4Darwin",
       dependencies: [
         .product(name: "BookmarkManager", package: "Jad_BookmarkManager"),
-        .product(name: "CandidateWindow", package: "Inkstone_CandidateWindow"),
         .product(name: "FolderMonitor", package: "Inkstone_FolderMonitor"),
         .product(name: "Hotenka", package: "Inkstone_Hotenka"),
         .product(name: "IMKUtils", package: "Inkstone_IMKUtils"),
