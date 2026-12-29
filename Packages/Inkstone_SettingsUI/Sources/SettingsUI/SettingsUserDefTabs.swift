@@ -51,7 +51,6 @@ public enum SettingsUserDefTabs {
     .kIsDebugModeEnabled: [.tabGeneral],
     .kKanjiConversionPreferences: [.tabOutput],
     .kKeepReadingUponCompositionError: [.tabBehavior],
-    .kKeyboardParser4Zhuyin: [.tabKeyboard],
     .kMinCellWidthForHorizontalMatrix: [.tabCandidates],
     .kMixedAlnumCommitEnglishWordWithSpace: [.tabBehavior],
     .kMixedAlnumJudgeReadingsBySequentialRawKeyOrder: [.tabBehavior],

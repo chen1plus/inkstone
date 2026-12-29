@@ -30,12 +30,10 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     let originalFurious = testHandler.prefs.furiousTypingEnabled4Zhuyin
     defer {
       testHandler.prefs.furiousTypingEnabled4Zhuyin = originalFurious
-      testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
       testHandler.ensureKeyboardParser()
     }
     testSession.resetInputHandler(forceComposerCleanup: true)
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
 
     // `el`＝ㄍㄠ：未完成音節即狂注之讀音素材 ⇒ 本窗即 copilot 窗。

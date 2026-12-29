@@ -8,6 +8,11 @@
 // ＋ `"FuriousTypingEnabled4Zhuyin"`。拼音側與雙拼整組移除後，這些舊鍵一律清除，
 // 注音側不再承接任何舊值、亦不被遷移碼覆寫。
 //
+// 非大千注音排列亦已整組移除：舊版排列偏好鍵 `"KeyboardParser"` 與
+// `"KeyboardParser4Zhuyin"` 一律清除，不再有 pref 承接（無論值是否 < 100）。
+// 引擎一律選用標準大千排列之行為（`Tekkon.Composer.parser == .ofDachen`）由 TekkonTests 驗證；
+// 本套件只依賴 Shared，故僅管偏好層。
+//
 // - Important: 被測之 `migrateDeprecatedSettings()` 與 `@AppProperty` 之讀寫現皆以
 //   `OSUtils.defaultsStore` 為據（見 `PrefMgr_Core.swift`），故兩者天然落在同一個 domain，
 //   無須再強制 `OSUtils.isRunningUnitTests` 之真偽，亦不再碰觸 `UserDefaults.standard`。
@@ -61,37 +66,58 @@ struct PrefMgrPinyinRemovalMigrationTests {
         defaults.set(value, forKey: key)
       }
       defaults.set(5, forKey: "KeyboardParser")
+      defaults.set(1, forKey: "KeyboardParser4Zhuyin")
       let prefs = PrefMgr(store: defaults)
       prefs.fixOddPreferencesCore()
       let afterFirst = defaults.sortedKeys
       prefs.fixOddPreferencesCore()
       #expect(defaults.sortedKeys == afterFirst)
+      #expect(afterFirst.count == defaults.sortedKeys.count)
     }
   }
 
-  @Test("④ KeyboardParser 舊值：<100 遷入注音槽位，>=100 忽略，舊鍵皆清除")
-  func legacyKeyboardParserMigration() {
-    // 注音系之舊值（< 100）遷入注音槽位。
+  @Test("④ 舊排列偏好鍵一律清除，不遷入任何 pref，亦無對應偏好項")
+  func legacyKeyboardParserKeysArePurgedFromUserDefaults() {
+    // 舊注音系之單一快取鍵（含 `< 100` 之動態排列值，如 1＝倚天傳統）：直接清除。
     withCleanDefaults { defaults in
-      defaults.set(5, forKey: "KeyboardParser")
+      defaults.set(1, forKey: "KeyboardParser")
       let prefs = PrefMgr(store: defaults)
       prefs.fixOddPreferencesCore()
-      #expect(prefs.keyboardParser4Zhuyin == 5)
-      #expect(prefs.keyboardParser == 5)
       #expect(defaults.object(forKey: "KeyboardParser") == nil)
+      // 舊鍵已無對應 pref：`UserDef.allCases` 不得再含任何排列偏好鍵。
+      #expect(!UserDef.allCases.map(\.rawValue).contains("KeyboardParser"))
+      #expect(!UserDef.allCases.map(\.rawValue).contains("KeyboardParser4Zhuyin"))
     }
-    // 拼音／雙拼系之舊值（>= 100）一律忽略，注音槽位維持原值，舊鍵仍清除。
+    // 現行注音排列鍵（值 1＝倚天傳統）：一併清除，不拘其值。
     withCleanDefaults { defaults in
       let prefs = PrefMgr(store: defaults)
-      defaults.set(2, forKey: UserDef.kKeyboardParser4Zhuyin.rawValue)
+      defaults.set(1, forKey: "KeyboardParser4Zhuyin")
+      prefs.fixOddPreferencesCore()
+      #expect(defaults.object(forKey: "KeyboardParser4Zhuyin") == nil)
+    }
+    // 舊拼音／雙拼系之值（>= 100）：同樣清除。
+    withCleanDefaults { defaults in
+      let prefs = PrefMgr(store: defaults)
+      defaults.set(1, forKey: "KeyboardParser4Zhuyin")
       defaults.set(120, forKey: "KeyboardParser")
       defaults.set(120, forKey: "KeyboardParser4Pinyin")
       defaults.set(121, forKey: "KeyboardParser4Dualpin")
       prefs.fixOddPreferencesCore()
-      #expect(prefs.keyboardParser4Zhuyin == 2)
+      #expect(defaults.object(forKey: "KeyboardParser4Zhuyin") == nil)
       #expect(defaults.object(forKey: "KeyboardParser") == nil)
       #expect(defaults.object(forKey: "KeyboardParser4Pinyin") == nil)
       #expect(defaults.object(forKey: "KeyboardParser4Dualpin") == nil)
+    }
+    // 乾淨的容器跑過遷移後：不得再有任何鍵可讀出排列值（預設即大千），
+    // 且 `PrefMgr` 不再暴露任何排列 pref（`keyboardParser` / `keyboardParser4Zhuyin` 皆已刪除）。
+    withCleanDefaults { defaults in
+      let prefs = PrefMgr(store: defaults)
+      prefs.fixOddPreferencesCore()
+      #expect(defaults.object(forKey: "KeyboardParser") == nil)
+      #expect(defaults.object(forKey: "KeyboardParser4Zhuyin") == nil)
+      let prefNames = Mirror(reflecting: prefs).children.compactMap(\.label)
+      #expect(!prefNames.contains("keyboardParser"))
+      #expect(!prefNames.contains("keyboardParser4Zhuyin"))
     }
   }
 
@@ -127,8 +153,7 @@ struct PrefMgrPinyinRemovalMigrationTests {
       #expect(prefs.spaceKeyBehaviorAgainstICB == 0)
       #expect(defaults.object(forKey: "ChooseCandidateUsingSpace") == nil)
 
-      // ④ 段三：單一 KeyboardParser → 注音槽位（< 100 ⇒ 注音側），舊鍵已清。
-      #expect(prefs.keyboardParser4Zhuyin == 0)
+      // ④ 段三（已改）：排列偏好鍵一律清除，不再遷入任何槽位。
       #expect(defaults.object(forKey: "KeyboardParser") == nil)
 
       // ⑤ 段四：康熙／JIS 兩布林 → 漢字轉換枚舉（(true, false) → 1），舊鍵已清。
@@ -136,7 +161,7 @@ struct PrefMgrPinyinRemovalMigrationTests {
       #expect(defaults.object(forKey: "ChineseConversionEnabled") == nil)
       #expect(defaults.object(forKey: "ShiftJISShinjitaiOutputEnabled") == nil)
 
-      // ⑥ 段五：半形標點熱鍵 pref 更名，舊鍵已清。
+      // ⑤ 段五：半形標點熱鍵 pref 更名，舊鍵已清。
       #expect(!prefs.usingHotKeyHalfWidthPunctuation)
       #expect(defaults.object(forKey: "UsingHotKeyHalfWidthASCII") == nil)
     }

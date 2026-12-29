@@ -25,19 +25,12 @@ public final class UserDefRenderableCocoa: NSObject, Identifiable {
     }
 
     var objOptions = [(String, String)?]()
-    var intOptions = [(Int, String)?]()
     checkDef: switch def {
     case .kAlphanumericalKeyboardLayout:
       IMKHelper.allowedAlphanumericalTISInputSources.forEach { currentTIS in
         objOptions.append((currentTIS.id, currentTIS.titleLocalized))
       }
       self.optionsLocalizedAsIdentifiables = objOptions
-    case .kKeyboardParser4Zhuyin:
-      KeyboardParser.allCases.forEach { currentParser in
-        if [7].contains(currentParser.rawValue) { intOptions.append(nil) }
-        intOptions.append((currentParser.rawValue, currentParser.localizedMenuName))
-      }
-      self.optionsLocalized = intOptions
     default: break checkDef
     }
 
@@ -329,17 +322,6 @@ extension UserDefRenderableCocoa {
             dropMenu.addItem(newItem)
           }
         } else {
-          // 排列槽若只以預設值直寫 `UserDefaults`，`PrefMgr.keyboardParser` 的
-          // 分流（槽位）一概不發生——與「直接設定」之按鈕
-          // 走的是不同條路，選了等於沒選（P364）。故改走與按鈕相同的入口。
-          if Self.parserSlots.contains(def) {
-            let proxy = ParserSlotActionProxy()
-            btnPopup.target = proxy
-            btnPopup.action = #selector(ParserSlotActionProxy.apply(_:))
-            objc_setAssociatedObject(
-              btnPopup, &Self.parserSlotProxyKey, proxy, .OBJC_ASSOCIATION_RETAIN
-            )
-          }
           optionsLocalized.forEach { entity in
             // nil 佔位只有在「上方已有內容」時才畫成分隔線；開頭或連續的 nil 直接略過。
             guard let tag = entity?.0, let title = entity?.1.i18n else {
@@ -363,19 +345,17 @@ extension UserDefRenderableCocoa {
         btnPopup.font = NSFont.systemFont(ofSize: 12)
         btnPopup.setFrameSize(btnPopup.fittingSize)
         btnPopup.select(itemShouldBeChosen)
-        // 非排列槽者：寫回偏好＋對外部變更保持同步；排列槽者已於上列接上專用代理。
-        if !Self.parserSlots.contains(def) {
-          let proxy = PopupPrefsActionProxy(
-            userDef: def,
-            objectMode: !optionsLocalizedAsIdentifiables.isEmpty,
-            popup: btnPopup
-          )
-          btnPopup.target = proxy
-          btnPopup.action = #selector(PopupPrefsActionProxy.commit(_:))
-          objc_setAssociatedObject(
-            btnPopup, &Self.popupProxyKey, proxy, .OBJC_ASSOCIATION_RETAIN
-          )
-        }
+        // 寫回偏好＋對外部變更保持同步。
+        let proxy = PopupPrefsActionProxy(
+          userDef: def,
+          objectMode: !optionsLocalizedAsIdentifiables.isEmpty,
+          popup: btnPopup
+        )
+        btnPopup.target = proxy
+        btnPopup.action = #selector(PopupPrefsActionProxy.commit(_:))
+        objc_setAssociatedObject(
+          btnPopup, &Self.popupProxyKey, proxy, .OBJC_ASSOCIATION_RETAIN
+        )
         return btnPopup
       case .arrayOfStrings, .dictionary: return nil
       default: return nil
@@ -416,15 +396,9 @@ extension UserDef {
   }
 }
 
-// MARK: - 排列槽之下拉選單（P364）
+// MARK: - 偏好寫回代理
 
 extension UserDefRenderableCocoa {
-  /// 排列槽（其寫入須經 `PrefMgr.keyboardParser` 之分流，與「直接設定」之按鈕同路）。
-  static let parserSlots: Set<UserDef> = [
-    .kKeyboardParser4Zhuyin,
-  ]
-
-  nonisolated(unsafe) static var parserSlotProxyKey: UInt8 = 0
   nonisolated(unsafe) static var popupProxyKey: UInt8 = 0
   nonisolated(unsafe) static var boolProxyKey: UInt8 = 0
   nonisolated(unsafe) static var comboProxyKey: UInt8 = 0
@@ -668,21 +642,5 @@ final class PopupPrefsActionProxy: NSObject {
     let number = value as? NSNumber
     let target = number?.intValue ?? (value as? Int)
     return menu.items.first { !$0.isSeparatorItem && $0.tag == target }
-  }
-}
-
-// MARK: - ParserSlotActionProxy
-
-/// 供排列槽之下拉選單用的動作代理：與「直接設定」之按鈕呼叫同一個 setter。
-///
-/// 之所以不沿用 `NSUserDefaultsController` 之繫結：那條路只寫 `UserDefaults`，不會走
-/// `PrefMgr.keyboardParser` 之分流（槽位），故與按鈕之效果
-/// 不一致——那正是「下拉選單失效、按鈕卻有效」的由來（P364）。
-final class ParserSlotActionProxy: NSObject {
-  @objc
-  func apply(_ sender: NSControl) {
-    guard let sender = sender as? AKPopUpButton else { return }
-    let raw = sender.selectedTag()
-    PrefMgr.shared.keyboardParser = raw
   }
 }

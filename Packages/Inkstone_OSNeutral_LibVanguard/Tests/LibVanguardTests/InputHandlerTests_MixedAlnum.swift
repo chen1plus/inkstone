@@ -27,11 +27,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   ///
   /// - Parameters:
   ///   - thePrefix: 要測試的前綴。
-  ///   - parser: 要測試的 Tekkon 注音排列（僅限靜態排列）。
-  /// - Warning: This unit test case is not designed for dynamic phonabet layouts.
+  ///   - parserConfig: 要測試的注音排列設定（僅標準大千；其餘排列已自引擎移除）。
   @Test("IH-MixedAlnum-001 Mixed alnum kanji input test (Izanami)", arguments: ["", "ai", "ello", "cOS"], [
     ("Dachen", Tekkon.MandarinParser.ofDachen, Tekkon.mapQwertyDachen),
-    ("ETen", Tekkon.MandarinParser.ofETen, Tekkon.mapQwertyETenTraditional),
   ])
   func test_IH_MixedAlnum_001_MixedAlnumKanjiInputTestIzanami(
     _ thePrefix: String,
@@ -66,15 +64,9 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.mixedAlphanumericalEnabled = true
     // Disable Perceptor for performance concerns.
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    // 設定 keyboard parser 以匹配指定的 Tekkon 注音排列。
-    // 直接設定 composer.parser（避免 ensureKeyboardParser 的 side effect）。
-    testHandler.composer.ensureParser(arrange: mandarinParser)
-    // 同步 prefs.keyboardParser 使 currentKeyboardParser 也保持對應。
-    switch mandarinParser {
-    case .ofDachen: testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-    case .ofETen: testHandler.prefs.keyboardParser = KeyboardParser.ofETen.rawValue
-    default: break
-    }
+    // 排列偏好已自引擎移除：ensureKeyboardParser() 一律指定標準大千排列。
+    testHandler.ensureKeyboardParser()
+    #expect(testHandler.composer.parser == .ofDachen)
 
     let keyMap: [Unicode.Scalar: Unicode.Scalar] = Dictionary(
       uniqueKeysWithValues: rawKeyMap.map { ($1, $0) }
@@ -83,7 +75,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     var failureReport: [String: String] = [:]
 
     // givenReadings: 要測試的 Readings，必須是注音（且所有聲調都是最後書寫，包括輕聲；陰平不寫）。
-    // 填寫空陣列的話，會自動測試倚天中文系統打字所支援的全部注音（ㄈㄨㄥˋ）除外。
+    // 填寫空陣列的話，會自動測試辭典所支援的全部注音（老國音 ㄈㄨㄥˋ 除外）。
     let givenReadings: [String] = []
     let readingsToTest: [String]
     if givenReadings.isEmpty {
@@ -95,9 +87,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     try readingsToTest.forEach { reading in
       // 唯一一例不需要測試的讀音「ㄈㄨㄥˋ」，因為這是老國音、不屬於「普通話/新國音」。
       guard !reading.hasPrefix("ㄈㄨㄥ") else { return }
-      // ETen 佈局下 a=ㄚ i=ㄞ 等兩字母前綴會被 composer 吸收、ello 前綴
-      // 的 vowel-only 讀音受 subset filter 影響而誤拆，均為已知限制。
-      if case .ofETen = mandarinParser, ["ai", "ello"].contains(thePrefix) { return }
       let hasIntonation = reading.unicodeScalars.last.map {
         Tekkon.allowedIntonations.contains($0)
       } ?? false
@@ -1243,7 +1232,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       cfg.alwaysSupplyETenDOSUnigrams = true
     }
 
-    // cOS + ㄆ（Dachen26 鍵序 q ）
+    // cOS + ㄆ（大千鍵序 q ）
     typeSentence("cOSq ")
     let allCommissions = testSession.recentCommissions.joined()
     #expect(allCommissions.contains("cOS"), "cOS prefix should be committed as ASCII")
@@ -1253,7 +1242,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.clear()
     testSession.resetInputHandler(forceComposerCleanup: true)
 
-    // macOS + ㄆ（Dachen26 鍵序 q ）
+    // macOS + ㄆ（大千鍵序 q ）
     typeSentence("macOSq ")
     let allCommissions2 = testSession.recentCommissions.joined()
     #expect(allCommissions2.contains("macOS"), "macOS prefix should be committed as ASCII")
@@ -1263,65 +1252,12 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.clear()
     testSession.resetInputHandler(forceComposerCleanup: true)
 
-    // cOS + ㄇㄛ（Dachen26 鍵序 ai ）
+    // cOS + ㄇㄛ（大千鍵序 ai ）
     typeSentence("cOSai ")
     let allCommissions3 = testSession.recentCommissions.joined()
     #expect(allCommissions3.contains("cOS"), "cOS prefix should be committed as ASCII")
     #expect(testHandler.assembler.length == 1, "Assembler should have one reading")
     #expect(testHandler.assembler.actualKeys.last == "ㄇㄛ", "Reading should be ㄇㄛ")
-  }
-
-  /// ETen 傳統佈局下，;、,、. 等符號鍵在 mixed mode 中必須被視為注音鍵，
-  /// 不得被 CJK 標點管線攔截。
-  /// 確認這些按鍵輸入後 assembler 中的讀音完整無損。
-  @Test("IH-MixedAlnum-034 ETen phonetic punctuation keys in mixed mode", arguments: [
-    ("ㄗㄨㄟˋ", ";xq4 "),
-    ("ㄓㄨㄢˇ", ",x83 "),
-    ("ㄔㄨㄢˊ", ".x82 "),
-  ])
-  func test_IH_MixedAlnum_034_EtenPhoneticPunctuationKeysInMixedMode(
-    _ scenario: (reading: String, typing: String)
-  ) throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    testHandler.clear()
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    // 本組測試用例驗的是**混打本身**：注音狂打須明確關閉，否則 P273 起「兩者並存」之語義會
-    // 一併生效（`typingMode` 成 `.zhuyinFuriousTyping`、空白鍵改為固化讀音），而本組測試用例
-    // 之期望值係為「混打單獨生效」而設。此為測試目標之隔離義務：`furiousTypingEnabled4Zhuyin`
-    // 係行程級偏好、會被其他 suite 留下（實測即然）。
-    testHandler.prefs.furiousTypingEnabled4Zhuyin = false
-    testHandler.prefs.mixedAlphanumericalEnabled = true
-    testHandler.prefs.keyboardParser = KeyboardParser.ofETen.rawValue
-    testHandler.composer.ensureParser(arrange: .ofETen)
-
-    testHandler.currentLM.setOptions { cfg in
-      cfg.alwaysSupplyETenDOSUnigrams = true
-    }
-    defer { testHandler.clear() }
-
-    typeSentence(scenario.typing)
-
-    // 確認 mixed buffer 為空（標點鍵已被正確當作注音鍵吸收）。
-    #expect(
-      testHandler.mixedAlphanumericalBuffer.isEmpty,
-      "ETen \(scenario.typing.trimmingCharacters(in: .whitespaces)) should not leave ASCII residue"
-    )
-    // 確認 Assembler 中有完整的讀音，未被 auto-split 撕裂。
-    #expect(
-      testHandler.assembler.length == 1,
-      "ETen \(scenario.typing): expected 1 key in assembler, got \(testHandler.assembler.length)"
-    )
-    guard let actualKey = testHandler.assembler.actualKeys.first else {
-      Issue.record("ETen \(scenario.typing): assembler is empty")
-      return
-    }
-    #expect(
-      actualKey == scenario.reading,
-      "ETen \(scenario.typing): expected reading \(scenario.reading), got \(actualKey)"
-    )
   }
 
   // MARK: - Ctrl + ASCII pass-through in half-width punctuation mode
@@ -1416,24 +1352,21 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     )
   }
 
-  // MARK: - ETen Pure-Digit Sequence Stays ASCII
+  // MARK: - Pure-Digit Sequence Stays ASCII
 
-  /// 倚天傳統佈局下，1-4 為聲調鍵、7-9/0 為韻母鍵，
-  /// 導致純數字序列（如 IP 位址 192.168.100.1）被 auto-split 誤拆為
-  /// 「聲調數字前綴 + 純數字注音後綴」（如 1 + 92=ㄣˊ=嗯）。
-  /// 修復後，開頭有被阻斷鍵且後綴全為 ASCII 數字時不拆分。
+  /// 大千排列下數字鍵皆為注音鍵，純數字序列（如 IP 位址 192.168.100.1）易被 auto-split 誤拆為
+  /// 「被阻斷之前綴 + 純數字注音後綴」。
+  /// 開頭有被阻斷鍵且後綴全為 ASCII 數字時不拆分。
   @Test("IH-MixedAlnum-037 Pure digit sequence stays ASCII", arguments: [
-    ("Dachen", Tekkon.MandarinParser.ofDachen, KeyboardParser.ofStandard.rawValue),
-    ("ETen", Tekkon.MandarinParser.ofETen, KeyboardParser.ofETen.rawValue),
+    ("Dachen", Tekkon.MandarinParser.ofDachen),
   ])
   func test_IH_MixedAlnum_037_PureDigitSequenceStaysASCII(
     _ label: String,
-    _ mandarinParser: Tekkon.MandarinParser,
-    _ keyboardParserRaw: Int
+    _ mandarinParser: Tekkon.MandarinParser
   ) throws {
     let (testHandler, testSession) = try prepareMixedModeHandler()
-    testHandler.prefs.keyboardParser = keyboardParserRaw
-    testHandler.composer.ensureParser(arrange: mandarinParser)
+    testHandler.ensureKeyboardParser()
+    #expect(testHandler.composer.parser == mandarinParser)
     defer { testHandler.clear() }
 
     // 不注入任何臨時辭典條目，模擬真實使用環境。
@@ -1741,49 +1674,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(
       testHandler.committableDisplayText(sansReading: true) == "蒿",
       "got \(testHandler.committableDisplayText(sansReading: true))"
-    )
-  }
-
-  /// 動態注音排列之合法編碼本即跳鍵改寫槽值（大千26 之 `qquu`＝ㄅㄚ：首擊為ㄆ、次擊覆寫為ㄅ；
-  /// 倚天26 之 `ge`＝ㄐㄧ：鍵 `g` 先寫ㄓ、鍵 `e` 再觸發糾正為ㄐ），
-  /// 故不得以「鍵數 == 佔用槽數」判其非單一音節——否則整段會被誤當成 ASCII 而滯留於緩衝。
-  /// 本測項斷言該類編碼被注拼槽吸收，與辭典內容無涉。
-  @Test("IH-MixedAlnum-044 Mixed dynamic layout multi-write keys stay phonetic", arguments: [
-    (id: "IH-MixedAlnum-044.A", parser: KeyboardParser.ofDachen26, keys: "qquu", expectedReading: "ㄅㄚ"),
-    (id: "IH-MixedAlnum-044.B", parser: KeyboardParser.ofETen26, keys: "ge", expectedReading: "ㄐㄧ"),
-  ])
-  func test_IH_MixedAlnum_044_MixedDynamicLayoutMultiWriteKeysStayPhonetic(
-    _ scenario: (id: String, parser: KeyboardParser, keys: String, expectedReading: String)
-  ) throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    testHandler.clear()
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    // 本組測試用例驗的是**混打本身**：注音狂打須明確關閉，否則 P273 起「兩者並存」之語義會
-    // 一併生效（`typingMode` 成 `.zhuyinFuriousTyping`、空白鍵改為固化讀音），而本組測試用例
-    // 之期望值係為「混打單獨生效」而設。此為測試目標之隔離義務：`furiousTypingEnabled4Zhuyin`
-    // 係行程級偏好、會被其他 suite 留下（實測即然）。
-    testHandler.prefs.furiousTypingEnabled4Zhuyin = false
-    testHandler.prefs.mixedAlphanumericalEnabled = true
-    testHandler.prefs.keyboardParser = scenario.parser.rawValue
-    testHandler.ensureKeyboardParser()
-    defer { testHandler.clear() }
-
-    typeSentence(scenario.keys)
-
-    #expect(
-      testHandler.composer.value == scenario.expectedReading,
-      "\(scenario.id): composer should hold \(scenario.expectedReading), got \(testHandler.composer.value)"
-    )
-    #expect(
-      testHandler.assembler.isEmpty,
-      "\(scenario.id): nothing should be inserted yet, got \(testHandler.assembler.actualKeys)"
-    )
-    #expect(
-      testSession.recentCommissions.isEmpty,
-      "\(scenario.id): expected no commission, got \(testSession.recentCommissions)"
     )
   }
 
@@ -2132,55 +2022,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testHandler.committableDisplayText(sansReading: true) == scenario.kanji,
       "\(scenario.token): 組字區應為 `\(scenario.kanji)`，實際得到 `\(testHandler.committableDisplayText(sansReading: true))`"
     )
-  }
-
-  /// 停用槽序檢定後之動態排列行為（與 IH-MixedAlnum-044 為對照組）：
-  /// ①大千26 之 `qquu`（跨鍵改寫槽值之合法編碼）不再被吸收為單一讀音——舊制對大千26
-  ///   整條停用該檢定，故該段滯留於 ASCII 緩衝、於按下空白鍵時以 `qquu ` 遞交；
-  /// ②倚天26 之 `ge`（ㄐㄧ）不受影響——舊制之豁免僅及大千26，其餘動態排列本就採
-  ///   「鍵數 == 佔用槽數」判定（`ge` 為 2 鍵 2 槽，故仍成立）。
-  @Test("IH-MixedAlnum-055 Mixed dynamic layout multi-write keys when judge disabled")
-  func test_IH_MixedAlnum_055_MixedDynamicLayoutMultiWriteKeysWhenJudgeDisabled() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    testHandler.clear()
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    // 本組測試用例驗的是**混打本身**：注音狂打須明確關閉，否則 P273 起「兩者並存」之語義會
-    // 一併生效（`typingMode` 成 `.zhuyinFuriousTyping`、空白鍵改為固化讀音），而本組測試用例
-    // 之期望值係為「混打單獨生效」而設。此為測試目標之隔離義務：`furiousTypingEnabled4Zhuyin`
-    // 係行程級偏好、會被其他 suite 留下（實測即然）。
-    testHandler.prefs.furiousTypingEnabled4Zhuyin = false
-    testHandler.prefs.mixedAlphanumericalEnabled = true
-    testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = false
-    defer {
-      testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-      testHandler.clear()
-    }
-
-    testHandler.prefs.keyboardParser = KeyboardParser.ofDachen26.rawValue
-    testHandler.ensureKeyboardParser()
-    typeSentence("qquu")
-    #expect(testHandler.mixedAlphanumericalBuffer == "qquu", "大千26：Space 之前 buffer 應為 `qquu`")
-    typeSentence(" ")
-    #expect(
-      testSession.recentCommissions.joined() == "qquu ",
-      "大千26：停用槽序檢定後應以 ASCII 遞交，實際得到 \(testSession.recentCommissions)"
-    )
-
-    testHandler.clear()
-    testSession.resetInputHandler(forceComposerCleanup: true)
-    testSession.recentCommissions.removeAll()
-
-    testHandler.prefs.keyboardParser = KeyboardParser.ofETen26.rawValue
-    testHandler.ensureKeyboardParser()
-    typeSentence("ge")
-    #expect(
-      testHandler.composer.value == "ㄐㄧ",
-      "倚天26：`ge` 應仍在注拼槽內，實際得到 `\(testHandler.composer.value)`"
-    )
-    #expect(testSession.recentCommissions.isEmpty, "倚天26：不得遞交任何內容")
   }
 
   /// 閂滯之上鎖點係以引擎層槽序檢定為定義，不受本開關影響：
@@ -2786,115 +2627,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
       testSession.recentCommissions.joined() == "?",
       "實際遞交 `\(testSession.recentCommissions.joined())`"
     )
-  }
-
-  /// 中英混打下，動態注音排列（如倚天26）之清槽／改寫／重插不得被槽序強制誤傷。
-  /// 重現途徑：混打緩衝觸發注拼槽重建（例如 Option+BkSp 清空整段緩衝）後，槽序強制若仍
-  /// 留在動態排列之注拼槽上，`dtjmk` 之第二音節會被拒收，停在「檔mk」而非「檔案」。
-  @Test("IH-MixedAlnum-076 ETen26 rebuild then dtjmk yields 檔案")
-  func test_IH_MixedAlnum_076_ETen26RebuildThenDTJMKYieldsFileName() throws {
-    let (testHandler, testSession) = try prepareMixedModeHandler()
-    let cleanup = injectTemporaryGrams(testHandler, "ㄉㄤˇ 檔 -1\nㄢˋ 案 -1")
-    defer {
-      cleanup()
-      testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-      testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-      testHandler.ensureKeyboardParser()
-      testHandler.clear()
-    }
-    testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-    testHandler.prefs.keyboardParser = KeyboardParser.ofETen26.rawValue
-    testHandler.ensureKeyboardParser()
-
-    typeSentence("ge")
-    #expect(testHandler.mixedAlphanumericalBuffer == "ge")
-    #expect(testHandler.composer.value == "ㄐㄧ")
-
-    // Option+BkSp 清空混打緩衝並重建注拼槽；槽序強制不得因此落在動態排列上。
-    #expect(testHandler.triageInput(event: KBEvent.KeyEventData.optionBackspaceEvent.asEvent))
-    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
-    #expect(
-      !testHandler.composer.enforceCSVTOrdering,
-      "動態排列之注拼槽重建後不得保留槽序強制"
-    )
-
-    typeSentence("dtjmk")
-    #expect(
-      testHandler.assembler.actualKeys == ["ㄉㄤˇ", "ㄢˋ"],
-      "實際讀音：\(testHandler.assembler.actualKeys)"
-    )
-    #expect(
-      testHandler.committableDisplayText(sansReading: true) == "檔案",
-      "實際組字：\(testHandler.committableDisplayText(sansReading: true))"
-    )
-    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
-    #expect(testSession.recentCommissions.isEmpty)
-  }
-
-  /// 混打緩衝重建注拼槽時，複合注音排列的合法讀音應完整重建，且槽序強制不得殘留。
-  @Test("IH-MixedAlnum-077 Compound layouts rebuild composer phonetically", arguments: [
-    (id: "IH-MixedAlnum-077.A", parser: KeyboardParser.ofETen26, keys: "mk", reading: "ㄢˋ"),
-    (id: "IH-MixedAlnum-077.B", parser: KeyboardParser.ofETen26, keys: "dtj", reading: "ㄉㄤˇ"),
-    (id: "IH-MixedAlnum-077.C", parser: KeyboardParser.ofDachen26, keys: "quuu", reading: "ㄆㄧㄚ"),
-    (id: "IH-MixedAlnum-077.D", parser: KeyboardParser.ofHsu, keys: "mk", reading: "ㄇㄤ"),
-    (id: "IH-MixedAlnum-077.E", parser: KeyboardParser.ofHsu, keys: "hf", reading: "ㄛˇ"),
-    (id: "IH-MixedAlnum-077.F", parser: KeyboardParser.ofStarlight, keys: "ba8", reading: "ㄅㄚˇ"),
-    (id: "IH-MixedAlnum-077.G", parser: KeyboardParser.ofAlvinLiu, keys: "qe", reading: "ㄔㄜ"),
-  ])
-  func test_IH_MixedAlnum_077_CompoundLayoutsRebuildComposerPhonetically(
-    _ scenario: (id: String, parser: KeyboardParser, keys: String, reading: String)
-  ) throws {
-    let (testHandler, _) = try prepareMixedModeHandler()
-    defer {
-      testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-      testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-      testHandler.ensureKeyboardParser()
-      testHandler.clear()
-    }
-    testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-    testHandler.prefs.keyboardParser = scenario.parser.rawValue
-    testHandler.ensureKeyboardParser()
-
-    testHandler.mixedAlphanumericalBuffer = scenario.keys
-    testHandler.syncComposerWithMixedAlphanumericalBuffer()
-
-    #expect(
-      testHandler.composer.value == scenario.reading,
-      "\(scenario.id): 期望 \(scenario.reading)，實際 \(testHandler.composer.value)"
-    )
-    #expect(
-      !testHandler.composer.enforceCSVTOrdering,
-      "\(scenario.id): 動態排列不得留住槽序強制"
-    )
-  }
-
-  /// auto-split 之尾段若為複合注音排列合法編碼，於槽序檢定開啟時仍應被判定為讀音。
-  @Test("IH-MixedAlnum-078 ETen26 auto-split accepts dynamic suffix")
-  func test_IH_MixedAlnum_078_ETen26AutoSplitAcceptsDynamicSuffix() throws {
-    let (testHandler, testSession) = try prepareMixedModeHandler()
-    let cleanup = injectTemporaryGrams(testHandler, "ㄢˋ 案 -1")
-    defer {
-      cleanup()
-      testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-      testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-      testHandler.ensureKeyboardParser()
-      testHandler.clear()
-    }
-    testHandler.prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder = true
-    testHandler.prefs.keyboardParser = KeyboardParser.ofETen26.rawValue
-    testHandler.ensureKeyboardParser()
-
-    typeSentence("HELLOmk")
-
-    #expect(
-      testSession.recentCommissions.joined() == "HELLO",
-      "ASCII 前綴應先行遞交，實際 \(testSession.recentCommissions)"
-    )
-    #expect(
-      testHandler.assembler.actualKeys == ["ㄢˋ"],
-      "尾段應被辨識為讀音，實際 \(testHandler.assembler.actualKeys)"
-    )
-    #expect(testHandler.mixedAlphanumericalBuffer.isEmpty)
   }
 
   /// 注音中英混打下，英數緩衝中的 Shift+2 應就是半形 `@`，不得先遞交英文再插入全形「＠」；

@@ -4,13 +4,13 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 
 ## 1. Project Snapshot
 
-- **Purpose**: Native Zhuyin / Bopomofo input method for macOS with multiple Zhuyin keyboard layouts, simplified ↔ traditional isolation, and a sandboxed distribution installer.
+- **Purpose**: Native Zhuyin / Bopomofo input method for macOS using the standard Dachen keyboard layout, with simplified ↔ traditional isolation and a sandboxed distribution installer.
 - **Implementation**: Pure Swift modules layered on AppKit/IMK. C(++)/ObjC(++) bridges exist only where Swift cannot interface directly with existing assets.
 - **Primary packages**:
   - `Inkstone_MainAssembly4Darwin`: IMK front-end (Darwin surface `InputSession_DarwinSurface`, session-controller bindings, `SessionHost` wiring, UI bridges, sandbox glue).
   - `Inkstone_OSNeutral_LibVanguard`: Typing FSM, session core protocol (`SessionCoreProtocol`), Tekkon integration, user preference wiring.
   - `Inkstone_Homa`（模組 `Homa`）: DAG-DP assembler (sentence assembler) with candidate override, consolidation, revolver, and perception hooks — a *target* of the `Inkstone_OSNeutral_LibVanguard` package since the 2026-09-13 merge.
-  - `Inkstone_Tekkon`（模組 `Tekkon`）: Keyboard parsers, Zhuyin/Bopomofo composer, phonabet utilities — likewise a target of `Inkstone_OSNeutral_LibVanguard`.
+  - `Inkstone_Tekkon`（模組 `Tekkon`）: Dachen keyboard parser, Zhuyin/Bopomofo composer, phonabet utilities — likewise a target of `Inkstone_OSNeutral_LibVanguard`.
   - `Inkstone_LexiconAssembly`（模組 `LexiconAssembly`）: LM instantiation facade, user phrase memory, perception override, associated phrases — likewise a target of `Inkstone_OSNeutral_LibVanguard`.
   - **That package also holds the whole typing closure**: since 2026-09-13 it carries the former `Inkstone_Shared`、`Inkstone_LexiconAssembly`、`Inkstone_Homa`、`Inkstone_Tekkon`、`Inkstone_BPMFVS`、`Inkstone_BrailleSputnik` packages as same-named targets, shipping as **one** dynamic library. Module names are unchanged, so `import Shared` / `import Tekkon` / … still work; only the package that vends them changed.
   - `Packages/Inkstone_OSNeutral_LibVanguard/Deps/VanguardSwiftExtension/`（模組 `SwiftExtension`）: general-purpose Swift/Foundation utilities. It sits **inside** the aggregate directory as a nested subpackage (SwiftPM accepts nested packages), which keeps the `.package(path:)` string identical in this repo and `vChewing-LibVanguard` — that is what lets the two manifests stay byte-identical. It was folded into the aggregate in the same 2026-09-13 merge, then extracted again to ship as its own dynamic product; see the *Dynamic products* note below. It ships as its own dynamic product — named `VanguardSwiftExtension` after its packaging role — while the module keeps its original name, so `import SwiftExtension` stays the spelling everywhere.
@@ -39,7 +39,7 @@ This handbook briefs AI coding assistants on the Inkstone (墨硯) macOS reposit
 - `Packages/Inkstone_OSNeutral_LibVanguard/Sources/LibVanguard/InputHandler/`: FSM split across triage, composition, candidate handling, and commissions; `InputHandler.swift` is the concrete handler class.
 - `Packages/Inkstone_OSNeutral_LibVanguard/Sources/LibVanguard/Session/`: OS-independent session system — `SessionCoreProtocol` (shared session base protocol with `switchState()`/`resetInputHandler()` defaults), `SessionProtocol` + `InputSession` (the session class), `IMEState` factories / `IMEStateParsed`, `SessionHost` (host-injection point for all OS-dependent actions), `SessionClientProxy` (cross-platform client-proxy abstraction). Darwin-specific behavior lives in MainAssembly4Darwin via `SessionHost` wiring + the Darwin surface.
 - `Packages/Inkstone_OSNeutral_LibVanguard/Sources/Homa/`: Assembler core (`Homa_Assembler.swift`, `Homa_PathFinder.swift`, candidate/consolidation APIs, etc.).
-- `Packages/Inkstone_OSNeutral_LibVanguard/Sources/Tekkon/`: Keyboard parsers, composer, Zhuyin constants.
+- `Packages/Inkstone_OSNeutral_LibVanguard/Sources/Tekkon/`: Dachen keyboard parser, composer, Zhuyin constants.
 - `Packages/Inkstone_OSNeutral_LibVanguard/Sources/LexiconAssembly/`: LM instantiators, perception override, associated phrase derivation.
 - `Packages/Inkstone_OSNeutral_LibVanguard/Deps/VanguardSwiftExtension/`: the general-purpose `SwiftExtension` utilities, kept as a **nested subpackage** inside the aggregate's own directory (SwiftPM accepts nested packages); placing it at `Deps/…` rather than as a sibling under `Packages/` makes `.package(path:)` resolve to the same relative path here and in `vChewing-LibVanguard`, which is what keeps the two manifests byte-identical. Package name and product name are `VanguardSwiftExtension`; the module/target name stays `SwiftExtension`, so call sites keep `import SwiftExtension`.
 - `Packages/Inkstone_OSFrameworkImpl/`: AppKit result-builder DSL for SettingsCocoa window, etc.

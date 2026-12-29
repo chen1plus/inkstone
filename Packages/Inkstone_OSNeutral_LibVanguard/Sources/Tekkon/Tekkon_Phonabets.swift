@@ -19,38 +19,8 @@ extension Tekkon {
   /// 定義注音排列的類型
   public enum MandarinParser: Int, Codable, Hashable, Sendable, CaseIterable {
     case ofDachen = 0
-    case ofDachen26 = 1
-    case ofETen = 2
-    case ofETen26 = 3
-    case ofHsu = 4
-    case ofIBM = 5
-    case ofMiTAC = 6
-    case ofSeigyou = 7
-    case ofFakeSeigyou = 8
-    case ofStarlight = 9
-    case ofAlvinLiu = 10
 
     // MARK: Public
-
-    public static let allDynamicZhuyinCases: [Self] = Self.allCases.filter(\.isDynamic)
-
-    public static let allStaticZhuyinCases: [Self] = Self.allCases.filter { !$0.isDynamic }
-
-    public var isDynamic: Bool {
-      switch self {
-      case .ofDachen: false
-      case .ofDachen26: true
-      case .ofETen: false
-      case .ofETen26: true
-      case .ofHsu: true
-      case .ofIBM: false
-      case .ofMiTAC: false
-      case .ofSeigyou: false
-      case .ofFakeSeigyou: false
-      case .ofStarlight: true
-      case .ofAlvinLiu: true
-      }
-    }
 
     public var allPossibleReadings: Set<String> {
       let intonations = " ˊˇˋ˙"
@@ -64,34 +34,6 @@ extension Tekkon {
       return Set(result)
     }
 
-    // MARK: Internal
-
-    var nameTag: String {
-      switch self {
-      case .ofDachen:
-        return "Dachen"
-      case .ofDachen26:
-        return "Dachen26"
-      case .ofETen:
-        return "ETen"
-      case .ofHsu:
-        return "Hsu"
-      case .ofETen26:
-        return "ETen26"
-      case .ofIBM:
-        return "IBM"
-      case .ofMiTAC:
-        return "MiTAC"
-      case .ofFakeSeigyou:
-        return "FakeSeigyou"
-      case .ofSeigyou:
-        return "Seigyou"
-      case .ofStarlight:
-        return "Starlight"
-      case .ofAlvinLiu:
-        return "AlvinLiu"
-      }
-    }
   }
 
   // MARK: - Phonabet Structure

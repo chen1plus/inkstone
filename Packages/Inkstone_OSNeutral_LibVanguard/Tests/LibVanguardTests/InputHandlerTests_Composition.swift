@@ -481,7 +481,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.prefs.useRearCursorMode = false
     // 使用大千（注音）解析器輸入三字詞「水果汁」。
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
 
     // 定義 keyEventData
@@ -912,7 +911,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
     testHandler.prefs.useRearCursorMode = false
     testHandler.prefs.consolidateContextOnCandidateSelection = true
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
     defer {
       testHandler.currentLM.clearTemporaryData(isFiltering: false)

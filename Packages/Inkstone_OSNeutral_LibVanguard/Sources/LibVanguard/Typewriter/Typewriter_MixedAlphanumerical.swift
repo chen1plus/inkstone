@@ -157,21 +157,12 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
           handler.composer.inputValidityCheck(charStr: $0.description)
         }
         guard isFullyParserCovered else { return false }
-        // 動態注音排列之合法編碼本即跨鍵改寫槽值（大千26 之 "qquu"＝ㄅㄚ 為 4 鍵 2 槽），
-        // 「鍵數 == 佔用槽數」對之恆不成立。啟用槽序檢定時，動態排列一律委由引擎層判定；
-        // 停用（舊制）時則退回計數式——動態排列之中僅大千26 因碼長不定而整條停用本檢查。
-        if handler.composer.parser.isDynamic {
-          if judgeReadingsBySequentialRawKeyOrder {
-            return handler.composer.isSequentiallyTypedRawKeyOrder(buffer)
-          }
-          guard handler.composer.parser != .ofDachen26 else { return false }
-        }
         var trialComposer = handler.composer
         trialComposer.clear()
         trialComposer.receiveSequence(buffer)
         guard trialComposer.isPronounceable else { return false }
-        // 「鍵數 == 佔用槽數」即「無冗餘鍵」：靜態注音排列之一鍵一槽前提成立；停用槽序檢定時，
-        // 動態排列（大千26 除外）亦回到此式。此式比引擎層之槽序檢定略嚴（另含同鍵之重寫），
+        // 「鍵數 == 佔用槽數」即「無冗餘鍵」：大千排列之一鍵一槽前提成立。
+        // 此式比引擎層之槽序檢定略嚴（另含同鍵之重寫），
         // 而該嚴格度在混打語境下是必要的——冗餘鍵正是「ASCII 前綴 + 注音後綴」之分界證據。
         let occupiedSlotCount = [
           trialComposer.consonant.value,
@@ -180,9 +171,9 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
           trialComposer.intonation.value,
         ].filter { !$0.isEmpty }.count
         guard buffer.count == occupiedSlotCount else { return false }
-        // 靜態排列 ＋ 啟用槽序檢定：計數式把守「無冗餘鍵」，另以引擎層槽序檢定把守「無亂序」
+        // 啟用槽序檢定時：計數式把守「無冗餘鍵」，另以引擎層槽序檢定把守「無亂序」
         // （P275：`oj4` 這類先韻後聲且帶聲調者，計數式無從分辨）。
-        if judgeReadingsBySequentialRawKeyOrder, !handler.composer.parser.isDynamic {
+        if judgeReadingsBySequentialRawKeyOrder {
           return handler.composer.isSequentiallyTypedRawKeyOrder(buffer)
         }
         return true
@@ -457,21 +448,13 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
           trialComposer.intonation.value,
         ].filter { !$0.isEmpty }.count
         // 「整段是否為單一讀音」之判準：
-        // - 動態注音排列之合法編碼本即跨鍵改寫槽值（大千26 之 "qquu"＝ㄅㄚ 為 4 鍵 2 槽），
-        //   「鍵數 == 佔用槽數」對之恆不成立，故啟用槽序檢定時委由引擎層判定。
-        // - 靜態注音排列之「鍵數 == 佔用槽數」即「無冗餘鍵」，而冗餘鍵在混打語境下是
+        // - 大千排列為一鍵一槽，「鍵數 == 佔用槽數」即「無冗餘鍵」，而冗餘鍵在混打語境下是
         //   「ASCII 前綴 + 注音後綴」之分界證據（如 "ai" + "i6"），不得放行。惟該式**無從分辨
         //   亂序**——先韻後聲且帶聲調者（`oj4`＝ㄟㄨˋ）與依序者（`jo4`＝ㄨㄟˋ）同為三鍵三槽
         //   （P275 實錄），故啟用槽序檢定時另以引擎層檢定把守「無亂序」。
-        // - 停用槽序檢定（舊制）時，動態排列一併退回「鍵數 == 佔用槽數」。
-        //   該式之值域恆 ≤ 4（單一讀音最多四槽），故本處無須如上方 buffer 檢查另設大千26 之豁免：
-        //   大千26 之跨鍵改寫編碼（`qquu`）本即無法通過該式。
         let fullInputIsSingleReading: Bool = {
           if judgeReadingsBySequentialRawKeyOrder {
-            guard handler.composer.parser.isDynamic else {
-              guard fullInput.count == occupiedSlotCount else { return false }
-              return handler.composer.isSequentiallyTypedRawKeyOrder(fullInput)
-            }
+            guard fullInput.count == occupiedSlotCount else { return false }
             return handler.composer.isSequentiallyTypedRawKeyOrder(fullInput)
           }
           return fullInput.count == occupiedSlotCount
@@ -711,8 +694,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
       if blockedPrefixLength > 0 {
         // 當開頭有被阻斷鍵（聲調數字或大寫字母）且後綴全為 ASCII 數字時，
         // 整段輸入極可能為純數字序列（如 IP 位址 192.168.100.1），不應拆分。
-        // 此狀況特別影響倚天傳統佈局：1-4 為聲調鍵、7-9/0 為韻母鍵，
-        // 導致如 192 被拆為 1(˙) + 92(ㄣˊ=嗯)。
+        // 大千排列下數字鍵皆為注音鍵，故純數字序列（如 IP 位址）易被誤拆並吸收。
         let suffixStr = String(fullInput.suffix(candidate.suffixLength))
         let suffixIsPureDigits = suffixStr.unicodeScalars.allSatisfy {
           $0.isASCII && CharacterSet.decimalDigits.contains($0)
@@ -801,7 +783,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
       return nil
     }
 
-    // 單一標點字元不得作為 ASCII 前綴（如倚天傳統布局的 ;→ㄗ ,→ㄓ .→ㄔ）。
+    // 單一標點字元不得作為 ASCII 前綴（大千排列的 ;→ㄤ、,→ㄝ、.→ㄡ 皆為注音鍵）。
     if prefixText.count == 1, !prefixHasASCIIAlnum,
        prefixText.unicodeScalars.allSatisfy(isPunctCharOrSymbol) {
       return nil
@@ -831,13 +813,10 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
     // 坍縮到同一個 reading key（例如「zj/4」被糾正為「ㄈㄥˋ」而與「z/4」相同），
     // 導致 dedup 誤刪較長的合法 suffix，使 ASCII prefix 被錯誤拉長。
     trialComposer.phonabetCombinationCorrectionEnabled = false
-    // 靜態排列啟用 CSVT 順序強制，逐字檢查 receiveKey 返回值。
+    // 大千排列為靜態一鍵一槽：啟用 CSVT 順序強制，逐字檢查 receiveKey 返回值。
     // 若任何字元被拒絕，整個 suffix 候選直接作廢（return nil），
     // 避免半成品 composer（如僅有 vowel）被 trailing space 誤判為合法。
-    // 動態排列之合法編碼本即會由引擎內部清槽、改寫或補回槽值，故改以引擎層
-    // `isSequentiallyTypedRawKeyOrder` 檢定整段後綴之鍵序。
-    let isDynamicLayout = trialComposer.parser.isDynamic
-    trialComposer.enforceCSVTOrdering = !isDynamicLayout
+    trialComposer.enforceCSVTOrdering = true
     // 使用 UnicodeScalar iteration + receiveKey(fromScalar:) 繞過 Character/String 的 CFString 橋接。
     var scalarIndex = 0
     for scalar in suffixScalars {
@@ -845,11 +824,6 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
       if !trialComposer.receiveKey(fromScalar: scalar) { return nil }
       scalarIndex += 1
     }
-    if isDynamicLayout {
-      let consumedSuffix = String(String.UnicodeScalarView(suffixScalars.prefix(scalarCount)))
-      guard trialComposer.isSequentiallyTypedRawKeyOrder(consumedSuffix) else { return nil }
-    }
-
     // Space handler 會以「buffer + " "」呼叫 auto-split，此時 space 本身即為無聲調確認。
     // 因此 suffix 若以 space 結尾，允許無調音但可發音的後綴（如 "u " → ㄧ）。
     guard trialComposer.isPronounceable,
@@ -958,9 +932,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
   /// 一、**鍵序無以成讀音**——該序列不是一個依注音槽序鍵入之讀音（亂序、覆寫修正、無以發音）；
   ///     權威為引擎層之 `isSequentiallyTypedRawKeyOrder`，對長度 ≥ 2 者即生效。
   ///     此項可經偏好 `MixedAlnumJudgeReadingsBySequentialRawKeyOrder` 停用（停用時本函式僅剩證據二）。
-  /// 二、**冗餘鍵**——鍵數多於其所佔用之槽數（如 "tod" 之 3 鍵僅佔 2 槽）。此項預設「一鍵一槽」，
-  ///     僅靜態注音排列適用：動態排列之合法編碼本即跨鍵改寫槽值，計數無意義
-  ///     （停用槽序檢定者，此項之適用範圍亦回到舊制）。
+  /// 二、**冗餘鍵**——鍵數多於其所佔用之槽數（如 "tod" 之 3 鍵僅佔 2 槽）。大千排列為一鍵一槽。
   /// - Parameter minimumOverwriteCount: 證據二所需之冗餘鍵次數下限。
   private func shouldPreferASCIIWordPath(fullInput: String, minimumOverwriteCount: Int = 2) -> Bool {
     guard fullInput.range(of: "^[A-Za-z]+$", options: .regularExpression) != nil else {
@@ -969,8 +941,6 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
     if judgeReadingsBySequentialRawKeyOrder {
       // 證據一：鍵序無以成讀音。
       if isNotSequentiallyTypedReading(fullInput) { return true }
-      // 證據二預設「一鍵一槽」，僅靜態注音排列適用。
-      guard !handler.composer.parser.isDynamic else { return false }
     }
     guard fullInput.count >= 3 else { return false }
     var trialComposer = handler.composer
@@ -1108,7 +1078,7 @@ public struct MixedAlphanumericalTypewriter<Handler: InputHandlerProtocol>: Type
   }
 
   private func inferredLatinKeyboardLayout() -> LatinKeyboardMappings {
-    // 注音路徑統一視為 QWERTY，避免額外讀取 keyboardParser（UserDefaults）。
+    // 注音路徑統一視為 QWERTY（標準大千排列）。
     .qwerty
   }
 }

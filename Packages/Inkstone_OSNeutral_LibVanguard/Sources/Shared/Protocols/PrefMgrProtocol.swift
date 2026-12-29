@@ -36,8 +36,6 @@ public protocol PrefMgrProtocol {
   var checkUpdateAutomatically: Bool { get set }
   var userDataFolderSpecified: String { get set }
   var appleLanguages: [String] { get set }
-  var keyboardParser: Int { get set }
-  var keyboardParser4Zhuyin: Int { get set }
   var kanjiConversionPreferences: Int { get set }
   var alphanumericalKeyboardLayout: String { get set }
   var showModeDescriptionOnActivatingServer: Bool { get set }

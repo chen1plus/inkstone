@@ -79,16 +79,12 @@ enum MixedAlnumSpaceDuty: Sendable {
 // MARK: - InputHandlerProtocol（混打緩衝之讀音量測）
 
 extension InputHandlerProtocol {
-  /// 注音排列下單一音節之最大鍵數（聲／介／韻／調各一鍵為通例；動態排列另有例外）。
+  /// 注音排列下單一音節之最大鍵數（聲／介／韻／調各一鍵為通例）。
   ///
-  /// - Note: 本值即「混打緩衝可否作為**一個**讀音被消化」之上界。大千26 之動態排列因
-  ///   跨鍵改寫槽值而碼長不定（`qquu`＝ㄅㄚ 為 4 鍵），故其上限另計。
+  /// - Note: 本值即「混打緩衝可否作為**一個**讀音被消化」之上界。大千排列為靜態一鍵一槽，
+  ///   單一音節最多四鍵。
   public var maxSingleSyllableKeyCount: Int {
-    switch composer.parser {
-    case .ofDachen26: 6 // 這是酷音大千26鍵的顯著缺點。
-    case .ofETen26: 5 // 僅一例：`ㄍㄧㄠˊ → vezf`。
-    default: 4 // 其餘所有注音排列，無論動態還是靜態排列，最大碼長均為 4。
-    }
+    4
   }
 
   /// 中英混打層是否已接管當前之可列印鍵輸入（判準之單一正本）。
@@ -219,7 +215,7 @@ extension InputHandlerProtocol {
     var trialComposer = composer
     trialComposer.clear()
     trialComposer.enforceCSVTOrdering =
-      prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder && !trialComposer.parser.isDynamic
+      prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
     trialComposer.receiveSequence(buffer)
     let occupied = [
       trialComposer.consonant.value, trialComposer.semivowel.value, trialComposer.vowel.value,
@@ -243,14 +239,9 @@ extension InputHandlerProtocol {
     var trialComposer = composer
     trialComposer.clear()
     let judgesByRawKeyOrder = prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    let isDynamicLayout = trialComposer.parser.isDynamic
-    trialComposer.enforceCSVTOrdering = judgesByRawKeyOrder && !isDynamicLayout
+    trialComposer.enforceCSVTOrdering = judgesByRawKeyOrder
     trialComposer.receiveSequence(buffer)
     guard trialComposer.isPronounceable, trialComposer.intonation.value.isEmpty else { return nil }
-    if judgesByRawKeyOrder, isDynamicLayout,
-       !trialComposer.isSequentiallyTypedRawKeyOrder(buffer) {
-      return nil
-    }
     let reading = trialComposer.consonant.value + trialComposer.semivowel.value
       + trialComposer.vowel.value
     return reading.isEmpty ? nil : reading

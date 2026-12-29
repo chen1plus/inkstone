@@ -68,20 +68,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     #expect(testHandler.composer.getComposition() == "ㄅㄧㄢ", "實得：\(testHandler.composer.getComposition())")
   }
 
-  /// 動態排列之逐槽覆寫不得被誤切：大千26 之 `qquu`＝ㄅㄚ（§3.2 之 ④d）。
-  @Test("IH-FuriousZhuyin-003 Dynamic layout slot overwrite is not chopped")
-  func test_IH_FuriousZhuyin_003_DynamicLayoutSlotOverwriteIsNotChopped() throws {
-    guard let testHandler, let testSession else {
-      Issue.record("testHandler and testSession at least one of them is nil.")
-      return
-    }
-    defer { testSession.resetInputHandler(forceComposerCleanup: true) }
-
-    let keys = typeZhuyinAndCollectReadingKeys("qquu", zhuyinFurious: true, parser: .ofDachen26)
-    #expect(keys.isEmpty, "實得：\(keys)")
-    #expect(testHandler.composer.getComposition() == "ㄅㄚ", "實得：\(testHandler.composer.getComposition())")
-  }
-
   /// 聲調鍵之語義不變：判準**永不**對聲調鍵切音節（§3.2 之條件 ②）。
   @Test("IH-FuriousZhuyin-004 Tone keys never trigger auto-chop")
   func test_IH_FuriousZhuyin_004_ToneKeysNeverTriggerAutoChop() throws {
@@ -1832,13 +1818,11 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   // MARK: - Test harness
 
   /// 把測試環境切成注音狂打（其餘輸入法一律關閉），並重置組字狀態。
-  private func enterZhuyinFuriousTestEnvironment(
-    parser: Tekkon.MandarinParser = .ofDachen
-  ) {
+  private func enterZhuyinFuriousTestEnvironment() {
     guard let testHandler, let testSession else { return }
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false // 免 POM 擾動置頂序。
-    testHandler.composer.ensureParser(arrange: parser)
+    testHandler.ensureKeyboardParser()
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
 
@@ -1846,7 +1830,6 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   private func leaveFuriousTestEnvironment() {
     guard let testHandler, let testSession else { return }
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
     testHandler.ensureKeyboardParser()
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
@@ -1858,8 +1841,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.furiousTypingEnabled4Zhuyin = true
     testHandler.prefs.mixedAlphanumericalEnabled = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-    testHandler.composer.ensureParser(arrange: .ofDachen)
+    testHandler.ensureKeyboardParser()
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
 
@@ -1872,8 +1854,7 @@ extension LibVanguardTestsRoot.InputHandlerTests {
     testHandler.prefs.furiousTypingEnabled4Zhuyin = false
     testHandler.prefs.mixedAlphanumericalEnabled = true
     testHandler.prefs.fetchSuggestionsFromPerceptionOverrideModel = false
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
-    testHandler.composer.ensureParser(arrange: .ofDachen)
+    testHandler.ensureKeyboardParser()
     testSession.resetInputHandler(forceComposerCleanup: true)
   }
 
@@ -1915,16 +1896,14 @@ extension LibVanguardTestsRoot.InputHandlerTests {
   /// - Parameters:
   ///   - keys: 鍵序（大千排列）。
   ///   - zhuyinFurious: 是否開啟注音狂打。
-  ///   - parser: 注音排列。
   private func typeZhuyinAndCollectReadingKeys(
     _ keys: String,
-    zhuyinFurious: Bool,
-    parser: Tekkon.MandarinParser = .ofDachen
+    zhuyinFurious: Bool
   )
     -> [String] {
     guard let testHandler, let testSession else { return [] }
     testHandler.prefs.furiousTypingEnabled4Zhuyin = zhuyinFurious
-    testHandler.composer.ensureParser(arrange: parser)
+    testHandler.ensureKeyboardParser()
     testSession.resetInputHandler(forceComposerCleanup: true)
     typeSentence(keys)
     return testHandler.assembler.actualKeys

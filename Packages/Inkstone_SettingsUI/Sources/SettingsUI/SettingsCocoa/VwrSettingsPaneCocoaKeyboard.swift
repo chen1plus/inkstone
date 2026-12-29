@@ -23,24 +23,6 @@ extension SettingsPanesCocoa {
     var body: NSView? {
       NSStackView.build(.vertical, insets: .new(all: 14)) {
         NSStackView.buildSection(width: contentWidth) {
-          NSStackView.build(.horizontal) {
-            "i18n:Settings.SectionQuickSetup".i18n.makeNSLabel(fixWidth: contentWidth)
-            NSView()
-            AKButton(
-              verbatim: "↻ㄅ" + " " + "i18n:KeyboardLayout.DachenTraditional".i18n,
-              target: self,
-              action: #selector(quickSetupButtonDachen(_:))
-            )
-            AKButton(
-              verbatim: "↻ㄅ" + " " + "i18n:KeyboardLayout.EtenTraditionalShort".i18n,
-              target: self,
-              action: #selector(quickSetupButtonEtenTraditional(_:))
-            )
-          }
-          UserDef.kKeyboardParser4Zhuyin.renderCocoa(
-            fixWidth: contentWidth,
-            prefUITab: .tabKeyboard
-          )
           UserDef.kAlphanumericalKeyboardLayout.renderCocoa(
             fixWidth: contentWidth,
             prefUITab: .tabKeyboard
@@ -86,16 +68,6 @@ extension SettingsPanesCocoa {
         }?.boxed()
         NSView().makeSimpleConstraint(.height, relation: .equal, value: NSFont.systemFontSize)
       }
-    }
-
-    @IBAction
-    func quickSetupButtonDachen(_: NSControl) {
-      PrefMgr.shared.keyboardParser = 0
-    }
-
-    @IBAction
-    func quickSetupButtonEtenTraditional(_: NSControl) {
-      PrefMgr.shared.keyboardParser = 1
     }
   }
 }

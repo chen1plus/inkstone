@@ -432,35 +432,17 @@ extension InputHandlerProtocol {
     session.updateCompositionBufferDisplay()
   }
 
-  /// 給注拼槽指定注音排列或拼音輸入種類之後，將注拼槽內容清空。
-  /// 若注拼槽現行排列與偏好所要求者不合，則就地重建。
+  /// 給注拼槽指定注音排列（固定為標準大千）之後，將注拼槽內容清空。
   ///
   /// 只該在「注拼槽必為空」的時機呼叫（例如啟用）：`ensureKeyboardParser()` 會清空注拼槽，
   /// 於組字途中呼叫即丟失未成音之緩衝（P364 之兩次失敗嘗試即此）。
   public func ensureKeyboardParserIfNeeded() {
-    guard composer.parser != mandarinParserForCurrentType else { return }
+    guard composer.parser != .ofDachen else { return }
     ensureKeyboardParser()
   }
 
-  /// 當前偏好所對應之注音／拼音排列。
-  var mandarinParserForCurrentType: Tekkon.MandarinParser {
-    switch currentKeyboardParserType {
-    case .ofStandard: return .ofDachen
-    case .ofDachen26: return .ofDachen26
-    case .ofETen: return .ofETen
-    case .ofHsu: return .ofHsu
-    case .ofETen26: return .ofETen26
-    case .ofIBM: return .ofIBM
-    case .ofMiTAC: return .ofMiTAC
-    case .ofFakeSeigyou: return .ofFakeSeigyou
-    case .ofSeigyou: return .ofSeigyou
-    case .ofStarlight: return .ofStarlight
-    case .ofAlvinLiu: return .ofAlvinLiu
-    }
-  }
-
   public func ensureKeyboardParser() {
-    composer.ensureParser(arrange: mandarinParserForCurrentType)
+    composer.ensureParser(arrange: .ofDachen)
     composer.clear()
     composer.phonabetCombinationCorrectionEnabled = prefs.autoCorrectReadingCombination
       && !prefs.mixedAlphanumericalEnabled
@@ -493,13 +475,8 @@ extension InputHandlerProtocol {
     // `us` 之投影成 ㄋㄧ、與 `su` 無從分辨），下游遂把非讀音之緩衝當成讀音素材。停用者
     // 回到舊制，該投影照舊以計數式消化、亂序之鍵就地吸納（聲韻並擊）。
     let judgesByRawKeyOrder = prefs.mixedAlnumJudgeReadingsBySequentialRawKeyOrder
-    let isDynamicLayout = rebuiltComposer.parser.isDynamic
-    rebuiltComposer.enforceCSVTOrdering = judgesByRawKeyOrder && !isDynamicLayout
+    rebuiltComposer.enforceCSVTOrdering = judgesByRawKeyOrder
     rebuiltComposer.receiveSequence(mixedAlphanumericalBuffer)
-    if judgesByRawKeyOrder, isDynamicLayout,
-       !rebuiltComposer.isSequentiallyTypedRawKeyOrder(mixedAlphanumericalBuffer) {
-      rebuiltComposer.clear()
-    }
     if !rebuiltComposer.isPronounceable {
       rebuiltComposer.clear()
     }
@@ -561,15 +538,8 @@ extension InputHandlerProtocol {
     return composer.isEmpty
   }
 
-  /// 獲取與當前注音排列有關的標點索引鍵，以英數下畫線「_」結尾。
-  var currentKeyboardParser: String { currentKeyboardParserType.name + "_" }
-  /// 標點／符號查表所用之方案名前綴（與 `currentKeyboardParser` 同值）。
-  var punctuationQueryParser: String { currentKeyboardParser }
-
-  /// 當前實際採用之注拼槽排列。
-  var currentKeyboardParserType: KeyboardParser {
-    KeyboardParser(rawValue: prefs.keyboardParser) ?? .ofStandard
-  }
+  /// 標點／符號查表所用之方案名前綴。墨硯僅支援標準大千排列，故固定為 `Standard_`。
+  var punctuationQueryParser: String { "Standard_" }
 
   /// 返回前一個游標位置的可解析的漢字讀音。
   /// 返回的內容分別是：「完整讀音」「去掉聲調的讀音」「是否有聲調」。

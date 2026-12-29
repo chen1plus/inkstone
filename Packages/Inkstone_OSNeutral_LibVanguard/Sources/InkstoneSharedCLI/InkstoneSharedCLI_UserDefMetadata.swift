@@ -30,9 +30,8 @@ extension InkstoneSharedCLI {
   /// - 不給任何 `locale=path` 時，仍輸出完整之程式面後設資料（標籤為空）——故本動詞在沒有
   ///   `.strings` 的環境下依然可用、且便於測試。
   /// - `--extra-label-prefix` 用於收錄「非 UserDef 命名空間、但助手也需要」之既有 i18n 鍵
-  ///   （如 `i18n:KeyboardLayout.`／`i18n:TypingMethod.`——墨硯之注音／拼音排列選單名稱係由
-  ///   `KeyboardParser.localizedMenuName` 供出，不經 `UserDef.metaData`）。此設計使助手不必
-  ///   手抄這些標籤、亦不必為此令本 CLI 相依 Tekkon。
+  ///   （如 `i18n:TypingMethod.`——該命名空間不屬 `UserDef.metaData` 之標籤）。此設計使助手
+  ///   不必手抄這些標籤、亦不必為此令本 CLI 相依 Tekkon。
   /// - Parameter arguments: 位置引數。`<locale>=<path>` 與 `--extra-label-prefix=<prefix>` 皆可
   ///   給任意組；`--strict` 至多一次。
   /// - Returns: 行程退出碼——`0` 成功；`1` 引數不合法或 `.strings` 讀不到；

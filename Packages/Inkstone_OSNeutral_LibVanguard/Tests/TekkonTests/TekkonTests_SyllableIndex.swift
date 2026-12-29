@@ -158,7 +158,22 @@ struct TekkonTestsSyllableIndex {
     let index = Tekkon.SyllableIndex.shared(parser: .ofDachen)
     let toneMarks: Set<Character> = ["ˊ", "ˇ", "ˋ", "˙", " "]
     var stems: Set<String> = []
-    for line in testTable4DynamicLayouts.split(separator: "\n").dropFirst() {
+    // 素材檔為讀音 → 五個已移除之動態排列鍵序；此處僅取讀音欄（見 TekkonTests_PhonabetAutoChopPredicate
+    // 對素材檔之就地解析），故不直接引用 `testTable4DynamicLayouts` 符號。
+    let assetPath = (#filePath as NSString).deletingLastPathComponent
+      + "/TestAssets_Tekkon/Tekkon_TestData.swift"
+    let assetText = (try? String(contentsOfFile: assetPath, encoding: .utf8)) ?? ""
+    let assetLines = assetText.replacingOccurrences(of: "\r\n", with: "\n")
+      .replacingOccurrences(of: "\r", with: "\n")
+      .components(separatedBy: "\n")
+    guard !assetText.isEmpty,
+          let start = assetLines.firstIndex(where: { $0.contains("let testTable4DynamicLayouts = \"\"\"") }),
+          let end = assetLines[start...].firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "\"\"\"" })
+    else {
+      Issue.record("未能讀取或定位素材檔之表格起訖錨點：\(assetPath)")
+      return
+    }
+    for line in assetLines[(start + 2) ..< end] {
       let parts = line.split(separator: " ").map { $0.replacingOccurrences(of: "_", with: " ") }
       guard let first = parts.first else { continue }
       var reading = String(first)
@@ -166,8 +181,8 @@ struct TekkonTestsSyllableIndex {
       stems.insert(reading)
     }
     #expect(stems.count == 422)
-    // 422 條之中，**421 條**為完整讀音；唯一之例外是 `ㄑ`——素材收錄它是因為五個動態排列
-    // 皆能將它編成單鍵、且原廠辭典確有 `ㄑ` 這個單符號詞條，惟它並非漢語音節。
+    // 422 條之中，**421 條**為完整讀音；唯一之例外是 `ㄑ`——素材收錄它是因為原廠辭典
+    // 確有 `ㄑ` 這個單符號詞條，惟它並非漢語音節。
     // 此即「音節表 vs 辭典」之職責邊界在資料上之現形。
     let notComplete = stems.filter { !index.isComplete($0) }.sorted()
     #expect(notComplete == ["ㄑ"], "非完整讀音者：\(notComplete)")
@@ -176,7 +191,7 @@ struct TekkonTestsSyllableIndex {
       Set(index.readings).subtracting(stems).sorted()
         == ["ㄈㄨㄥ", "ㄍㄧ", "ㄍㄨㄜ", "ㄎㄧㄡ", "ㄘㄟ"]
     )
-    // 反向落差恰為 1 條：`ㄑ`。素材收錄它是因為五個動態排列皆能將它編成單鍵、且原廠辭典
+    // 反向落差恰為 1 條：`ㄑ`。素材收錄它是因為原廠辭典
     // 確有 `ㄑ` 這個單符號詞條；惟它並非漢語音節，故不在索引之內。此即「音節表 vs 辭典」
     // 之職責邊界在資料上之現形。
     #expect(stems.subtracting(Set(index.readings)).sorted() == ["ㄑ"])
@@ -184,14 +199,12 @@ struct TekkonTestsSyllableIndex {
 
   // MARK: 共用快取
 
-  @Test("共用索引與排列無關")
+  @Test("共用索引與排列無關（僅存大千一條目）")
   func sharedIndexIsParserNeutral() {
-    let parsers: [Tekkon.MandarinParser] = [
-      .ofDachen, .ofDachen26, .ofETen, .ofHsu, .ofStarlight,
-    ]
-    let readings = parsers.map { Tekkon.SyllableIndex.shared(parser: $0).readings }
+    // 非大千排列已移除；唯一目錄即 `.ofDachen`，其快取內容須與全表一致。
+    #expect(Tekkon.MandarinParser.allCases == [.ofDachen])
+    let readings = Tekkon.MandarinParser.allCases.map { Tekkon.SyllableIndex.shared(parser: $0).readings }
     #expect(Set(readings.map { $0.count }) == [426])
-    for list in readings { #expect(list == readings[0]) }
     // 清快取之後仍可重建，且內容不變。
     Tekkon.SyllableIndex.clearSharedCache()
     let rebuilt = Tekkon.SyllableIndex.shared(parser: .ofDachen)

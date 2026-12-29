@@ -21,9 +21,8 @@ extension Tekkon {
   ///   故 `isComplete("ㄍ") == false` 而 `isPrefix("ㄍ") == true`。把單符號硬塞進來會使
   ///   「426」這個可稽核數字失去意義，並讓「可否提交」之判斷誤用 `isComplete`。
   ///
-  /// - Important: **排列中立**。注音是排列中立之表記，故 426 條詞幹對所有 `MandarinParser`
-  ///   皆相同，今日全部排列共用同一份索引。`shared(parser:)` 之 `parser` 參數為**未來之
-  ///   擴充位**——若某排列真有專屬之讀音集，屆時只需改本型別之建構，不必改簽名。
+  /// - Important: **排列中立**。注音是排列中立之表記。墨硯僅支援大千排列；
+  ///   `shared(parser:)` 之 `parser` 參數保留供呼叫端相容使用。
   ///
   /// 用法：
   /// ```swift
@@ -67,7 +66,7 @@ extension Tekkon {
     /// `defaultIsolation(MainActor.self)` 規範，故此處為 SE-0412 意義下之全域可變共享狀態，
     /// 必須明示其同步責任在本型別之 `sharedCacheLock`）。
     ///
-    /// - Parameter parser: 本索引被要求服務之排列。今日不影響內容（見型別說明）。
+    /// - Parameter parser: 本索引被要求服務之排列（目前僅大千；不影響內容）。
     public static func shared(parser: MandarinParser) -> Self {
       sharedCacheLock.lock()
       defer { sharedCacheLock.unlock() }
@@ -121,15 +120,13 @@ extension Tekkon {
     /// 讀音詞幹之唯一來源：`Tekkon.allBopomofoStems`（去重後升冪）。
     ///
     /// 之所以以它為正本：它是引擎既有之權威表，`MandarinParser.allPossibleReadings` 亦以它
-    /// 為來源。實測：動態排列測試資料之 422 條無調詞幹中，**421 條**為本表之成員，
-    /// 餘下 1 條為 `ㄑ`——該表收錄它是因為五個動態排列皆能將它編成單鍵，且原廠辭典確有
-    /// `ㄑ` 這個單符號詞條；惟它並非漢語音節，故**不在**本表之內。此即本型別之職責邊界
-    /// （音節表 vs 辭典）在資料上之現形。
+    /// 為來源。原廠辭典另收錄 `ㄑ` 這個單符號詞條；惟它並非漢語音節，故**不在**本表之內。
+    /// 此即本型別之職責邊界（音節表 vs 辭典）在資料上之現形。
     private static var canonicalReadings: [String] {
       Array(Set(Tekkon.allBopomofoStems)).sorted()
     }
 
-    /// 本索引被要求服務之排列（診斷用；今日不影響內容）。
+    /// 本索引被要求服務之排列（目前僅大千）。
     private let parser: MandarinParser
 
     private let completeSet: Set<String>

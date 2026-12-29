@@ -284,32 +284,8 @@
         VStack(alignment: .leading) {
           Group {
             switch def.dataType {
-            case .integer
-              where options.isEmpty
-              && ![.kKeyboardParser4Zhuyin]
-              .contains(def):
+            case .integer where options.isEmpty:
               Text("[Debug] Needs Review: \(def.rawValue)")
-            case .integer
-              where options.isEmpty
-              && [.kKeyboardParser4Zhuyin]
-              .contains(def): // 鐵恨注拼引擎的佈局模式選項（注音各佈局列示其值域）。
-              // 顯示仍綁 `@AppStorage`（否則按鈕改值時本列不會重繪——P364 之實測），
-              // 寫入則於變更後補走「直接設定」按鈕所用的同一個入口 `PrefMgr.keyboardParser`。
-              Picker(
-                LocalizedStringKey(metaData.shortTitle ?? ""),
-                selection: binding
-              ) {
-                ForEach(
-                  KeyboardParser.allCases,
-                  id: \.self
-                ) { item in
-                  if [7].contains(item.rawValue) { Divider() }
-                  Text(item.localizedMenuName).tag(item.rawValue)
-                }
-              }
-              .onChange(of: binding.wrappedValue) { newValue in
-                PrefMgr.shared.keyboardParser = newValue
-              }
             case .integer where !options.isEmpty:
               VStack(alignment: .leading) {
                 let shortTitle = metaData.shortTitle

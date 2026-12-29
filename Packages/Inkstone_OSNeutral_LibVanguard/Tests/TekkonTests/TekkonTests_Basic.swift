@@ -17,11 +17,13 @@ struct TekkonTestsBasic {
     #expect(composer.isEmpty)
     #expect(composer.count(withIntonation: true) == 0)
     #expect(composer.count(withIntonation: false) == 0)
-    var composer2 = Tekkon.Composer(arrange: .ofETen)
+    // The composer is Codable and carries its parser; the only supported layout is Dachen.
+    var composer2 = Tekkon.Composer(arrange: .ofDachen)
+    #expect(composer2.parser == .ofDachen)
     composer2.ensureParser(arrange: .ofDachen)
     #expect(composer == composer2)
     Tekkon.MandarinParser.allCases.forEach {
-      #expect($0.isDynamic.description != $0.nameTag)
+      #expect($0 == .ofDachen)
       composer.ensureParser(arrange: $0)
       _ = composer.translate(key: "q")
       _ = composer.translate(key: "幹")
@@ -69,10 +71,12 @@ struct TekkonTestsBasic {
     result = composer.inputValidityCheck(key: 0x002F)
     #expect(result == true)
 
-    // Testing Correct ETen26 Key
-    composer.ensureParser(arrange: .ofETen26)
-    result = composer.inputValidityCheck(key: 0x0062)
-    #expect(result == true)
+    // Non-Dachen layouts are removed: keys that were valid only on ETen26 ("b" is ㄅ on
+    // ETen26 but mapped to ㄖ on Dachen) must no longer resolve to an ETen26 phonabet.
+    composer.ensureParser(arrange: .ofDachen)
+    #expect(composer.parser == .ofDachen)
+    result = composer.inputValidityCheck(key: 0x0027) // "'" was ㄘ on ETen, invalid on Dachen.
+    #expect(result == false)
 
   }
 

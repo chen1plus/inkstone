@@ -25,7 +25,7 @@ enum DebuggableBenchmarkError: LocalizedError {
     case let .invalidCase(index, message):
       return "Invalid benchmark case #\(index): \(message)"
     case let .unsupportedKeyboardParser(rawValue):
-      return "readingChain input supports keyboardParser 0 (Standard / Dachen) only; got \(rawValue). Use keys for other parsers."
+      return "only the standard Dachen layout (keyboardParser 0) is supported; got \(rawValue)."
     case let .unableToReadRequest(message):
       return "Unable to read benchmark request: \(message)"
     case let .unableToWriteReport(message):
@@ -64,19 +64,14 @@ struct DebuggableBenchmarkRequest: Decodable {
           self.value = parsed
           return
         }
-        if let parser = KeyboardParser.allCases.first(where: {
-          let symbol = String(describing: $0)
-          let short = symbol.hasPrefix("of") ? String(symbol.dropFirst(2)) : symbol
-          return symbol.caseInsensitiveCompare(value) == .orderedSame
-            || short.caseInsensitiveCompare(value) == .orderedSame
-        }) {
-          self.value = parser.rawValue
+        if ["standard", "dachen"].contains(value.lowercased()) {
+          self.value = 0
           return
         }
       }
       throw DecodingError.dataCorruptedError(
         in: container,
-        debugDescription: "keyboardParser must be an integer raw value or a KeyboardParser name"
+        debugDescription: "keyboardParser must be 0 (Standard/Dachen); other layouts were removed"
       )
     }
 
@@ -404,8 +399,8 @@ enum DebuggableBenchmark {
     }
     let inputMode = try parseInputMode(request)
     let parserValue = request.keyboardParser?.value ?? 0
-    guard KeyboardParser(rawValue: parserValue) != nil else {
-      throw DebuggableBenchmarkError.invalidRequest("invalid keyboardParser \(parserValue)")
+    guard parserValue == 0 else {
+      throw DebuggableBenchmarkError.unsupportedKeyboardParser(parserValue)
     }
     let requestDir = requestURL.deletingLastPathComponent()
     let manifestPath = resolveManifestPath(request.manifestPath, relativeTo: requestDir)
@@ -447,9 +442,6 @@ enum DebuggableBenchmark {
       }
     }
     prefs.mostRecentInputMode = inputMode.rawValue
-    if let parser = request.keyboardParser {
-      prefs.keyboardParser = parser.value
-    }
     if let furious = request.furiousTyping?.lowercased() {
       switch furious {
       case "zhuyin":
@@ -496,8 +488,8 @@ enum DebuggableBenchmark {
       session.inputMode = inputMode
     }
     session.inputHandler?.ensureKeyboardParserIfNeeded()
-    let resolvedParser = prefs.keyboardParser
-    let resolvedParserName = KeyboardParser(rawValue: resolvedParser)?.name ?? "Unknown"
+    let resolvedParser = 0
+    let resolvedParserName = "Standard"
     let resolvedFurious: String = prefs.furiousTypingEnabled4Zhuyin ? "zhuyin" : "off"
     if request.cases.contains(where: { $0.keys == nil && ($0.readingChain?.isEmpty ?? true) }) {
       throw DebuggableBenchmarkError.invalidRequest(
@@ -548,9 +540,6 @@ enum DebuggableBenchmark {
         if let explicitKeys = benchmarkCase.keys {
           keys = explicitKeys
         } else {
-          guard KeyboardParser(rawValue: resolvedParser) == .ofStandard else {
-            throw DebuggableBenchmarkError.unsupportedKeyboardParser(resolvedParser)
-          }
           keys = try DachenReadingChainConverter.keys(for: benchmarkCase.readingChain ?? [])
         }
         let events = try makeEvents(for: keys)

@@ -13,21 +13,6 @@
     public var body: some View {
       Form {
         Section {
-          HStack(alignment: .top) {
-            Text("i18n:Settings.SectionQuickSetup".i18n)
-            Spacer()
-            Button {
-              PrefMgr.shared.keyboardParser = 0
-            } label: {
-              Text("↻ㄅ" + " " + "i18n:KeyboardLayout.DachenTraditional".i18n)
-            }
-            Button {
-              PrefMgr.shared.keyboardParser = 1
-            } label: {
-              Text("↻ㄅ" + " " + "i18n:KeyboardLayout.EtenTraditionalShort".i18n)
-            }
-          }
-          UserDef.kKeyboardParser4Zhuyin.renderUI()
           UserDef.kAlphanumericalKeyboardLayout.renderUI()
         }
         Section(header: Text("i18n:Settings.SectionKeyboardShortcuts".i18n)) {

@@ -21,7 +21,8 @@ import HomaSharedTestComponents
 extension LibVanguardTestsRoot.InputHandlerTests.Session {
   @Test("SS-CandidateWindow-001 Punctuation features and symbol menus")
   func test_SS_CandidateWindow_001_PunctuationFeaturesAndSymbolMenus() throws {
-    testHandler.prefs.keyboardParser = KeyboardParser.ofStandard.rawValue
+    // 排列偏好已自引擎移除；標點查表前綴固定為 `Standard_`（標準大千），無須再設定。
+    #expect(testHandler.punctuationQueryParser == "Standard_")
 
     let shiftCommaEvent = KBEvent.KeyEventData(
       type: .keyDown,

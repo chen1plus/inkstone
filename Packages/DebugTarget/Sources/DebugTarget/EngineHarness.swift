@@ -786,7 +786,7 @@ extension EngineHarness {
     // 偏好讀取成本：`@AppProperty` 每次取值都向 `defaultsStore` 問一次；沙箱下可能經 cfprefsd。
     let prefProbeCount = 1_000
     let prefT0 = DispatchTime.now().uptimeNanoseconds
-    for _ in 0 ..< prefProbeCount { _ = prefs.keyboardParser }
+    for _ in 0 ..< prefProbeCount { _ = prefs.kanjiConversionPreferences }
     let prefReadUS = Double(DispatchTime.now().uptimeNanoseconds - prefT0) / 1_000.0 / Double(prefProbeCount)
     let dictLoaded = FactoryDictionary.shared.trie != nil
     let hasUnigramN = session.currentLexicon.lxQuerier.hasUnigrams(for: ["ㄋ"])
@@ -796,7 +796,7 @@ extension EngineHarness {
     marked="\(clientProxy.markedText)" committed=\(clientProxy.committedText.count) \
     committedText="\(committedText)" \
     | mode=\(session.inputMode.rawValue) handler=\(session.inputHandler != nil) \
-    parser=\(prefs.keyboardParser) zhuyinParser=\(prefs.keyboardParser4Zhuyin) \
+    parser=Standard \
     | \(probeSummary) \
     | dict=\(dictLoaded) hasUnigram(ㄋ)=\(hasUnigramN) prefRead=\(String(format: "%.2fµs", prefReadUS)) \
     sandboxed=\(ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil)

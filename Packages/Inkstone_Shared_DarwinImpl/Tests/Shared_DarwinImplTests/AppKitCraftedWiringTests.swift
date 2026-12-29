@@ -25,7 +25,7 @@ final class AppKitCraftedWiringTests {
 
   @Test
   func testEnumPreferenceRendersCraftedPopUp() {
-    let view = UserDef.kKeyboardParser4Zhuyin.renderCocoa(fixWidth: 600)
+    let view = UserDef.kCandidateStateJKHLBehavior.renderCocoa(fixWidth: 600)
     let all = descendants(of: view)
     #expect(all.contains { $0 is AKPopUpButton })
     #expect(!all.contains { $0 is NSPopUpButton })
@@ -43,12 +43,12 @@ final class AppKitCraftedWiringTests {
     popup.popupMenu = menu
     popup.select(menu.items[1])
     let proxy = PopupPrefsActionProxy(
-      userDef: .kKeyboardParser4Zhuyin,
+      userDef: .kCandidateStateJKHLBehavior,
       objectMode: false,
       popup: popup
     )
     proxy.commit(popup)
-    #expect(OSUtils.defaultsStore.integer(forKey: UserDef.kKeyboardParser4Zhuyin.rawValue) == 2)
+    #expect(OSUtils.defaultsStore.integer(forKey: UserDef.kCandidateStateJKHLBehavior.rawValue) == 2)
   }
 
   @Test
@@ -63,12 +63,12 @@ final class AppKitCraftedWiringTests {
     popup.popupMenu = menu
     popup.select(menu.items[0])
     let proxy = PopupPrefsActionProxy(
-      userDef: .kKeyboardParser4Zhuyin,
+      userDef: .kCandidateStateJKHLBehavior,
       objectMode: false,
       popup: popup
     )
     defer { withExtendedLifetime(proxy) {} }
-    OSUtils.defaultsStore.set(2, forKey: UserDef.kKeyboardParser4Zhuyin.rawValue)
+    OSUtils.defaultsStore.set(2, forKey: UserDef.kCandidateStateJKHLBehavior.rawValue)
     NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: nil)
     #expect(popup.selectedTag() == 2, "外部改寫偏好後未同步下拉選單")
     #expect(popup.selectedTitle == "乙")

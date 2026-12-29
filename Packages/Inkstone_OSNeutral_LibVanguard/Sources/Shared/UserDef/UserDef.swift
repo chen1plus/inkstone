@@ -60,7 +60,6 @@ public enum UserDef: String, CaseIterable, Identifiable, Sendable {
   /// 停用外部 reranker 的用戶端 bundle identifier 清單。
   case kExternalRerankerDisabledClients = "ExternalRerankerDisabledClients"
   case kKanjiConversionPreferences = "KanjiConversionPreferences"
-  case kKeyboardParser4Zhuyin = "KeyboardParser4Zhuyin"
   case kAlphanumericalKeyboardLayout = "AlphanumericalKeyboardLayout"
   case kShowModeDescriptionOnActivatingServer = "ShowModeDescriptionOnActivatingServer"
   case kShowNotificationsWhenTogglingCapsLock = "ShowNotificationsWhenTogglingCapsLock"
@@ -652,9 +651,6 @@ extension UserDef {
 
   public var validNumeralValueRange: ClosedRange<Int>? {
     switch self {
-    case .kKeyboardParser4Zhuyin:
-      // 注音 parser 的值域。
-      0 ... 10
     case .kKanjiConversionPreferences:
       // 0 是不轉換，1 是康熙。
       0 ... 1
@@ -764,7 +760,6 @@ extension UserDef {
     case .kExternalRerankerManifestPath: return .string("")
     case .kExternalRerankerDisabledClients: return .arrayOfStrings([])
     case .kKanjiConversionPreferences: return .integer(0)
-    case .kKeyboardParser4Zhuyin: return .integer(0)
     case .kAlphanumericalKeyboardLayout: return .string(Self.kDefaultAlphanumericalKeyboardLayout)
     case .kShowModeDescriptionOnActivatingServer: return .bool(false)
     case .kShowNotificationsWhenTogglingCapsLock: return .bool(true)
@@ -976,10 +971,6 @@ extension UserDef {
           0: "i18n:KanjiConversionMode.ModernTrad",
           1: "i18n:KanjiConversionMode.KangXi",
         ]
-      )
-    case .kKeyboardParser4Zhuyin: return .init(
-        userDef: self, shortTitle: "i18n:UserDef.kKeyboardParser4Zhuyin.shortTitle",
-        description: "i18n:UserDef.kKeyboardParser4Zhuyin.description"
       )
     case .kAlphanumericalKeyboardLayout: return .init(
         userDef: self, shortTitle: "i18n:UserDef.kAlphanumericalKeyboardLayout.shortTitle",

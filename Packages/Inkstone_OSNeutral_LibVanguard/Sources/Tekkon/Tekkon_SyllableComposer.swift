@@ -114,7 +114,7 @@ extension Tekkon {
 
     /// 用於偵測「某個輸入字元訊號的合規性」的函式。
     ///
-    /// 注意：回傳結果會受到當前注音排列 parser 屬性的影響。
+    /// 注意：以標準大千排列判定按鍵合規性。
     /// - Parameters:
     ///   - key: 傳入的 UniChar 內容。
     public func inputValidityCheck(key inputKey: UInt16 = 0) -> Bool {
@@ -124,41 +124,17 @@ extension Tekkon {
 
     /// 用於偵測「某個輸入字元訊號的合規性」的函式。
     ///
-    /// 注意：回傳結果會受到當前注音排列 parser 屬性的影響。
+    /// 注意：以標準大千排列判定按鍵合規性。
     /// - Parameters:
     ///   - charStr: 傳入的字元（String）。
     public func inputValidityCheck(charStr input: String) -> Bool {
       guard let scalar = input.unicodeScalars.first else { return false }
-      switch parser {
-      case .ofDachen:
-        return Tekkon.mapQwertyDachen[scalar] != nil
-      case .ofDachen26:
-        return Tekkon.mapDachenCP26StaticKeys[scalar] != nil
-      case .ofETen:
-        return Tekkon.mapQwertyETenTraditional[scalar] != nil
-      case .ofHsu:
-        return Tekkon.mapHsuStaticKeys[scalar] != nil
-      case .ofETen26:
-        return Tekkon.mapETen26StaticKeys[scalar] != nil
-      case .ofIBM:
-        return Tekkon.mapQwertyIBM[scalar] != nil
-      case .ofMiTAC:
-        return Tekkon.mapQwertyMiTAC[scalar] != nil
-      case .ofSeigyou:
-        return Tekkon.mapSeigyou[scalar] != nil
-      case .ofFakeSeigyou:
-        return Tekkon.mapFakeSeigyou[scalar] != nil
-      case .ofStarlight:
-        return Tekkon.mapStarlightStaticKeys[scalar] != nil
-      case .ofAlvinLiu:
-        return Tekkon.mapAlvinLiuStaticKeys[scalar] != nil
-      }
+      return Tekkon.mapQwertyDachen[scalar] != nil
     }
 
     /// 接受傳入的按鍵訊號時的處理，處理對象為 String。
     /// 另有同名函式可處理 UniChar 與 Unicode Scalar 訊號。
     ///
-    /// 如果是諸如複合型注音排列的話，翻譯結果有可能為空，但翻譯過程已經處理好聲介韻調分配了。
     /// - Parameters:
     ///   - fromString: 傳入的 String 內容。
     @discardableResult
@@ -170,7 +146,6 @@ extension Tekkon {
     /// 接受傳入的按鍵訊號時的處理，處理對象為 Unicode Scalar。
     /// 另有同名函式可處理 UniChar 與 String 訊號。
     ///
-    /// 如果是諸如複合型注音排列的話，翻譯結果有可能為空，但翻譯過程已經處理好聲介韻調分配了。
     /// - Parameters:
     ///   - fromString: 傳入的 String 內容。
     @discardableResult
@@ -182,7 +157,6 @@ extension Tekkon {
     /// 接受傳入的按鍵訊號時的處理，處理對象為 UniChar。
     /// 其實也就是先將 UniChar 轉為 String 再交給某個同名異參的函式來處理而已。
     ///
-    /// 如果是諸如複合型注音排列的話，翻譯結果有可能為空，但翻譯過程已經處理好聲介韻調分配了。
     /// - Parameters:
     ///   - fromCharCode: 傳入的 UniChar 內容。
     @discardableResult
@@ -234,9 +208,8 @@ extension Tekkon {
           }
         }
       }
-      // 個別情形需強制聲介韻調的輸入順序。動態排列之合法編碼本即會由引擎內部清槽、改寫或
-      // 補回槽值，低層槽序無從區分其與亂序按鍵；此類排列之鍵序由 `isSequentiallyTypedRawKeyOrder` 判定。
-      if enforceCSVTOrdering, !parser.isDynamic {
+      // 個別情形需強制聲介韻調的輸入順序。大千排列為靜態一鍵一槽排列，低層槽序即可直接把守。
+      if enforceCSVTOrdering {
         let newSlot = thePhone.type.rawValue // 1=consonant, 2=semivowel, 3=vowel, 4=intonation
         let maxFilledSlot = [
           intonation.isEmpty ? 0 : PhoneType.intonation.rawValue,
@@ -304,19 +277,16 @@ extension Tekkon {
     /// 二、重播結束後組成之讀音可唸（`isPronounceable`）；
     /// 三、最終仍填著之各槽，其「最終值」首度出現之鍵序，須隨聲→介→韻→調之槽序單調不減；
     /// 四、重播期間若曾鍵入聲調，該聲調不得於最終狀態失落；
-    /// 五、於靜態注音排列、且非 `suffixOnly` 時，不得以另一鍵改寫既有之槽值（即不接受「按錯再按對」之覆寫修正）。
+    /// 五、非 `suffixOnly` 時，不得以另一鍵改寫既有之槽值（即不接受「按錯再按對」之覆寫修正）。
     ///
-    /// 條件三以「各槽最終值之首度出現鍵序」為準、不強求每一次寫入皆單調：動態注音排列
-    /// （大千26 等）之合法編碼本即會對同一槽先後寫入不同值（例如「qquu」＝ㄅㄚ：首擊為ㄆ、
-    /// 次擊覆寫為ㄅ），逐寫單調會誤殺此類合法輸入。同理，同值之重複寫入不留下可觀測之變化，
-    /// 亦不影響判定。條件五僅禁「以**另一鍵**改寫既有非空槽值」之修正行為；同鍵之重寫（含
-    /// 動態排列自身編碼所必需者）與本就不可觀測之同值重寫皆不在禁止之列。
+    /// 條件三以「各槽最終值之首度出現鍵序」為準、不強求每一次寫入皆單調：同值之重複寫入
+    /// 不留下可觀測之變化，亦不影響判定。條件五僅禁「以**另一鍵**改寫既有非空槽值」之修正
+    /// 行為；同鍵之重寫與本就不可觀測之同值重寫皆不在禁止之列。
     ///
     /// 本函式僅為引擎層之結構檢定；讀音是否真實存在於辭典，屬 Lexicon 之權責、不在檢定範圍。
     /// - Parameters:
     ///   - input: 傳入的按鍵序列（如大千排列之「cl」）。
     ///   - suffixOnly: 傳入 true 時放寬條件五（容忍覆寫修正），供「只檢定尾段（後綴）」之呼叫端使用。
-    ///     條件五本就僅適用於靜態注音排列（一鍵一注音者）；動態排列皆不在其限。
     /// - Returns: 是否符合上述條件。
     public func isSequentiallyTypedRawKeyOrder(
       _ input: some StringProtocol,
@@ -332,10 +302,8 @@ extension Tekkon {
       var previousValues: [String] = .init(repeating: "", count: 4)
       // 各槽現值之寫入者（鍵面字元）；供條件五判定「是否以另一鍵改寫」。
       var lastWritingKeyBySlot: [String?] = .init(repeating: nil, count: 4)
-      // 條件五僅於靜態注音排列、且非 suffixOnly 模式下生效：動態排列之合法編碼本即由引擎
-      // 跳鍵改寫槽值（如倚天26 之「ge」＝ㄐㄧ：鍵「g」先寫ㄓ、鍵「e」再觸發糾正為ㄐ），
-      // 該情形下「以另一鍵覆寫修正」無以定義。
-      let enforcesNoOverwriteCorrection = !suffixOnly && !parser.isDynamic
+      // 條件五僅於非 suffixOnly 模式下生效。
+      let enforcesNoOverwriteCorrection = !suffixOnly
       var toneEverTyped = false
       var keyOrder = 0
       for scalar in input.unicodeScalars {
@@ -401,366 +369,12 @@ extension Tekkon {
 
     // 注拼槽對內處理用函式都在這一小節。
 
-    /// 根據目前的注音排列設定來翻譯傳入的 String 訊號。
-    ///
-    /// 倚天或許氏鍵盤的處理函式會將分配過程代為處理過，此時回傳結果為空字串。
+    /// 依標準大千排列翻譯傳入的按鍵訊號。
     /// - Parameters:
     ///   - key: 傳入的 String 訊號。
     internal mutating func translate(key: Unicode.Scalar) -> Unicode.Scalar? {
-      switch parser {
-      case .ofDachen:
-        return Tekkon.mapQwertyDachen[key]
-      case .ofDachen26:
-        return handleDachen26(key: key)
-      case .ofETen:
-        return Tekkon.mapQwertyETenTraditional[key]
-      case .ofHsu:
-        return handleHsu(key: key)
-      case .ofETen26:
-        return handleETen26(key: key)
-      case .ofIBM:
-        return Tekkon.mapQwertyIBM[key]
-      case .ofMiTAC:
-        return Tekkon.mapQwertyMiTAC[key]
-      case .ofSeigyou:
-        return Tekkon.mapSeigyou[key]
-      case .ofFakeSeigyou:
-        return Tekkon.mapFakeSeigyou[key]
-      case .ofStarlight:
-        return handleStarlight(key: key)
-      case .ofAlvinLiu:
-        return handleAlvinLiu(key: key)
-      }
+      Tekkon.mapQwertyDachen[key]
     }
-
-    /// 所有動態注音排列都會用到的共用糾錯處理步驟。
-    /// - Parameter incomingPhonabet: 傳入的注音 Phonabet。
-    internal mutating func commonFixWhenHandlingDynamicArrangeInputs(
-      target incomingPhonabet: Phonabet
-    ) {
-      // 處理特殊情形。
-      switch incomingPhonabet.type {
-      case .semivowel:
-        // 這裡不處理「ㄍㄧ」到「ㄑㄧ」的轉換，因為只有倚天26需要處理這個。
-        switch (consonant.value, incomingPhonabet.value) {
-        case ("ㄓ", "ㄧ"), ("ㄓ", "ㄩ"): consonant <~ "ㄐ"
-        case ("ㄍ", "ㄩ"), ("ㄔ", "ㄧ"), ("ㄔ", "ㄩ"): consonant <~ "ㄑ"
-        case ("ㄕ", "ㄧ"), ("ㄕ", "ㄩ"): consonant <~ "ㄒ"
-        default: break
-        }
-        if incomingPhonabet.value == "ㄨ" {
-          fixValue("ㄐ", "ㄓ")
-          fixValue("ㄑ", "ㄔ")
-          fixValue("ㄒ", "ㄕ")
-        }
-      case .vowel:
-        if semivowel.isEmpty {
-          fixValue("ㄐ", "ㄓ")
-          fixValue("ㄑ", "ㄔ")
-          fixValue("ㄒ", "ㄕ")
-        }
-      default: break
-      }
-    }
-
-    /// 倚天忘形注音排列是複合注音排列，需要單獨處理。
-    ///
-    /// 回傳結果是空字串的話，不要緊，因為該函式內部已經處理過分配過程了。
-    /// - Parameters:
-    ///   - key: 傳入的 String 訊號。
-    internal mutating func handleETen26(key: Unicode.Scalar) -> Unicode.Scalar? {
-      guard var strReturn = Tekkon.mapETen26StaticKeys[key] else { return nil }
-
-      let keysToHandleHere = "dfhjklmnpqtw"
-
-      switch key {
-      case "d" where isPronounceable: strReturn = "˙"
-      case "f" where isPronounceable: strReturn = "ˊ"
-      case "j" where isPronounceable: strReturn = "ˇ"
-      case "k" where isPronounceable: strReturn = "ˋ"
-      case "e" where consonant.value == "ㄍ": consonant <~ "ㄑ"
-      case "p" where !consonant.isEmpty || semivowel.value == "ㄧ": strReturn = "ㄡ"
-      case "h" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄦ"
-      case "l" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄥ"
-      case "m" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄢ"
-      case "n" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄣ"
-      case "q" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄟ"
-      case "t" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄤ"
-      case "w" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄝ"
-      default: break
-      }
-
-      if keysToHandleHere.doesHave(key) {
-        receiveKey(fromPhonabet: strReturn)
-      }
-
-      // 處理公共特殊情形。
-      commonFixWhenHandlingDynamicArrangeInputs(target: Phonabet(strReturn))
-
-      if "dfjk ".doesHave(key), count() == 1 {
-        fixValue("ㄆ", "ㄡ")
-        fixValue("ㄇ", "ㄢ")
-        fixValue("ㄊ", "ㄤ")
-        fixValue("ㄋ", "ㄣ")
-        fixValue("ㄌ", "ㄥ")
-        fixValue("ㄏ", "ㄦ")
-      }
-
-      // 後置修正
-      if value == "ㄍ˙" { consonant <~ "ㄑ" }
-
-      // 這些按鍵在上文處理過了，就不要再回傳了。
-      if keysToHandleHere.doesHave(key) { return nil }
-
-      // 回傳結果是空字串的話，不要緊，因為上文已經代處理過分配過程了。
-      return strReturn
-    }
-
-    /// 許氏注音排列是複合注音排列，需要單獨處理。
-    ///
-    /// 回傳結果是空的話，不要緊，因為該函式內部已經處理過分配過程了。
-    /// - Parameters:
-    ///   - key: 傳入的 String 訊號。
-    internal mutating func handleHsu(key: Unicode.Scalar) -> Unicode.Scalar? {
-      guard var strReturn = Tekkon.mapHsuStaticKeys[key] else { return nil }
-
-      let keysToHandleHere = "acdefghjklmns"
-
-      switch key {
-      case "d" where isPronounceable: strReturn = "ˊ"
-      case "f" where isPronounceable: strReturn = "ˇ"
-      case "s" where isPronounceable: strReturn = "˙"
-      case "j" where isPronounceable: strReturn = "ˋ"
-      case "a" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄟ"
-      case "v" where !semivowel.isEmpty: strReturn = "ㄑ"
-      case "c" where !semivowel.isEmpty: strReturn = "ㄒ"
-      case "e" where !semivowel.isEmpty: strReturn = "ㄝ"
-      case "g" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄜ"
-      case "h" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄛ"
-      case "k" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄤ"
-      case "m" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄢ"
-      case "n" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄣ"
-      case "l":
-        if value.isEmpty, !consonant.isEmpty, !semivowel.isEmpty {
-          strReturn = "ㄦ"
-        } else if consonant.isEmpty, semivowel.isEmpty {
-          strReturn = "ㄌ"
-        } else {
-          strReturn = "ㄥ"
-        }
-      default: break
-      }
-
-      if keysToHandleHere.doesHave(key) {
-        receiveKey(fromPhonabet: strReturn)
-      }
-
-      // 處理公共特殊情形。
-      commonFixWhenHandlingDynamicArrangeInputs(target: Phonabet(strReturn))
-
-      if "dfjs ".doesHave(key), count() == 1 {
-        fixValue("ㄒ", "ㄕ")
-        fixValue("ㄍ", "ㄜ")
-        fixValue("ㄋ", "ㄣ")
-        fixValue("ㄌ", "ㄦ")
-        fixValue("ㄎ", "ㄤ")
-        fixValue("ㄇ", "ㄢ")
-        fixValue("ㄐ", "ㄓ")
-        fixValue("ㄑ", "ㄔ")
-        fixValue("ㄒ", "ㄕ")
-        fixValue("ㄏ", "ㄛ")
-      }
-
-      // 後置修正
-      if value == "ㄔ˙" { consonant <~ "ㄑ" }
-
-      // 這些按鍵在上文處理過了，就不要再回傳了。
-      if keysToHandleHere.doesHave(key) { return nil }
-
-      // 回傳結果是空的話，不要緊，因為上文已經代處理過分配過程了。
-      return strReturn
-    }
-
-    /// 星光注音排列是複合注音排列，需要單獨處理。
-    ///
-    /// 回傳結果是空的話，不要緊，因為該函式內部已經處理過分配過程了。
-    /// - Parameters:
-    ///   - key: 傳入的 String 訊號。
-    internal mutating func handleStarlight(key: Unicode.Scalar) -> Unicode.Scalar? {
-      guard var strReturn = Tekkon.mapStarlightStaticKeys[key] else { return nil }
-
-      let keysToHandleHere = "efgklmnt"
-
-      switch key {
-      case "e" where "ㄧㄩ".doesHave(semivowel.value): strReturn = "ㄝ"
-      case "f" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄠ"
-      case "g" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄥ"
-      case "k" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄤ"
-      case "l" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄦ"
-      case "m" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄢ"
-      case "n" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄣ"
-      case "t" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄟ"
-      default: break
-      }
-
-      if keysToHandleHere.doesHave(key) {
-        receiveKey(fromPhonabet: strReturn)
-      }
-
-      // 處理公共特殊情形。
-      commonFixWhenHandlingDynamicArrangeInputs(target: Phonabet(strReturn))
-
-      if "67890 ".doesHave(key), count() == 1 {
-        fixValue("ㄈ", "ㄠ")
-        fixValue("ㄍ", "ㄥ")
-        fixValue("ㄎ", "ㄤ")
-        fixValue("ㄌ", "ㄦ")
-        fixValue("ㄇ", "ㄢ")
-        fixValue("ㄋ", "ㄣ")
-        fixValue("ㄊ", "ㄟ")
-      }
-
-      // 這些按鍵在上文處理過了，就不要再回傳了。
-      if keysToHandleHere.doesHave(key) { return nil }
-
-      // 回傳結果是空的話，不要緊，因為上文已經代處理過分配過程了。
-      return strReturn
-    }
-
-    /// 酷音大千二十六鍵注音排列是複合注音排列，需要單獨處理。
-    ///
-    /// 回傳結果是空的話，不要緊，因為該函式內部已經處理過分配過程了。
-    /// - Parameters:
-    ///   - key: 傳入的 String 訊號。
-    internal mutating func handleDachen26(key: Unicode.Scalar) -> Unicode.Scalar? {
-      guard var strReturn = Tekkon.mapDachenCP26StaticKeys[key] else { return nil }
-
-      switch key {
-      case "e" where isPronounceable: strReturn = "ˊ"
-      case "r" where isPronounceable: strReturn = "ˇ"
-      case "d" where isPronounceable: strReturn = "ˋ"
-      case "y" where isPronounceable: strReturn = "˙"
-      case "b" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄝ"
-      case "i" where vowel.isEmpty || vowel.value == "ㄞ": strReturn = "ㄛ"
-      case "l" where vowel.isEmpty || vowel.value == "ㄤ": strReturn = "ㄠ"
-      case "n" where !consonant.isEmpty || !semivowel.isEmpty:
-        if value == "ㄙ" { consonant.clear() }
-        strReturn = "ㄥ"
-      case "o" where vowel.isEmpty || vowel.value == "ㄢ": strReturn = "ㄟ"
-      case "p" where vowel.isEmpty || vowel.value == "ㄦ": strReturn = "ㄣ"
-      case "q" where consonant.isEmpty || consonant.value == "ㄅ": strReturn = "ㄆ"
-      case "t" where consonant.isEmpty || consonant.value == "ㄓ": strReturn = "ㄔ"
-      case "w" where consonant.isEmpty || consonant.value == "ㄉ": strReturn = "ㄊ"
-      case "m":
-        switch (semivowel.value, vowel.value) {
-        case ("ㄩ", _):
-          semivowel.clear()
-          strReturn = "ㄡ"
-        case (_, "ㄡ"):
-          vowel.clear()
-          strReturn = "ㄩ"
-        default:
-          strReturn = (!semivowel.isEmpty || !"ㄐㄑㄒ".doesHave(consonant.value)) ? "ㄡ" : "ㄩ"
-        }
-      case "u":
-        switch (semivowel.value, vowel.value) {
-        case ("ㄧ", "ㄚ"):
-          semivowel.clear()
-          vowel.clear()
-        case ("ㄧ", _):
-          semivowel.clear()
-          strReturn = "ㄚ"
-        case (_, "ㄚ"):
-          strReturn = "ㄧ"
-        default: strReturn = semivowel.isEmpty ? "ㄧ" : "ㄚ"
-        }
-      default: break
-      }
-
-      // 回傳結果是空的話，不要緊，因為上文已經代處理過分配過程了。
-      return strReturn
-    }
-
-    /// 劉氏擬音注音排列是複合注音排列，需要單獨處理。
-    ///
-    /// 回傳結果是空的話，不要緊，因為該函式內部已經處理過分配過程了。
-    /// - Remark: 該處理兼顧了「原旨排列方案」與「微軟新注音相容排列方案」。
-    /// - Parameters:
-    ///   - key: 傳入的 String 訊號。
-    internal mutating func handleAlvinLiu(key: Unicode.Scalar) -> Unicode.Scalar? {
-      guard var strReturn = Tekkon.mapAlvinLiuStaticKeys[key] else { return nil }
-
-      // 前置處理專有特殊情形。
-      if strReturn != "ㄦ" && !vowel.isEmpty { fixValue("ㄦ", "ㄌ") }
-
-      let keysToHandleHere = "dfjlegnhkbmc"
-
-      switch key {
-      case "d" where isPronounceable: strReturn = "˙"
-      case "f" where isPronounceable: strReturn = "ˊ"
-      case "j" where isPronounceable: strReturn = "ˇ"
-      case "l" where isPronounceable: strReturn = "ˋ"
-      case "e" where "ㄧㄩ".doesHave(semivowel.value): strReturn = "ㄝ"
-      case "g" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄤ"
-      case "n" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄣ"
-      case "h" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄞ"
-      case "k" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄟ"
-      case "b" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄢ"
-      case "m" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄥ"
-      case "c" where !consonant.isEmpty || !semivowel.isEmpty: strReturn = "ㄝ"
-      default: break
-      }
-
-      if keysToHandleHere.doesHave(key) {
-        receiveKey(fromPhonabet: strReturn)
-      }
-
-      // 處理公共特殊情形。
-      commonFixWhenHandlingDynamicArrangeInputs(target: Phonabet(strReturn))
-
-      if "dfjl ".doesHave(key), count() == 1 {
-        fixValue("ㄑ", "ㄔ")
-        fixValue("ㄊ", "ㄦ")
-        fixValue("ㄍ", "ㄤ")
-        fixValue("ㄏ", "ㄞ")
-        fixValue("ㄐ", "ㄓ")
-        fixValue("ㄎ", "ㄟ")
-        fixValue("ㄌ", "ㄦ")
-        fixValue("ㄒ", "ㄕ")
-        fixValue("ㄅ", "ㄢ")
-        fixValue("ㄋ", "ㄣ")
-        fixValue("ㄇ", "ㄥ")
-      }
-
-      // 這些按鍵在上文處理過了，就不要再回傳了。
-      if keysToHandleHere.doesHave(key) { return nil }
-
-      // 回傳結果是空字串的話，不要緊，因為上文已經代處理過分配過程了。
-      return strReturn
-    }
-
-    /// 自我變換單個注音資料值。
-    /// - Parameters:
-    ///   - strOf: 要取代的內容。
-    ///   - strWith: 要取代成的內容。
-    internal mutating func fixValue(_ strOf: Unicode.Scalar, _ strWith: Unicode.Scalar) {
-      guard Phonabet(strOf).isValid, Phonabet(strWith).isValid else { return }
-      let theOld = Phonabet(strOf)
-      switch theOld {
-      case consonant: consonant.clear()
-      case semivowel: semivowel.clear()
-      case vowel: vowel.clear()
-      case intonation: intonation.clear()
-      default: return
-      }
-      // 動態排列之跨槽補正（如倚天26之韻母／聲母互換）屬引擎內部修正，
-      // 不受槽序強制限制；原始按鍵之槽序仍由 enforceCSVTOrdering 把守。
-      let savedEnforceCSVTOrdering = enforceCSVTOrdering
-      enforceCSVTOrdering = false
-      defer { enforceCSVTOrdering = savedEnforceCSVTOrdering }
-      receiveKey(fromPhonabet: strWith)
-    }
-
   }
 }
 

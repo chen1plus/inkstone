@@ -11,44 +11,44 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct TekkonPerformanceTests {
-  /// 效能基準測試 - 動態佈局處理效能
-  @Test("[Tekkon] DynamicLayoutPerformance")
-  func testDynamicLayoutPerformance() async throws {
-    let testSequences = ["e", "r", "d", "y", "qu", "quu", "quur", "q", "qj", "qjo", "l", "lr"]
+  /// 效能基準測試 - 大千佈局處理效能
+  @Test("[Tekkon] DachenLayoutPerformance")
+  func testDachenLayoutPerformance() async throws {
+    // 大千（標準大千）之鍵序樣本：聲調、聲介韻調、完整音節。
+    let testSequences = ["3", "4", "7", " ", "5j/", "5j/ ", "xup6", "x", "xup", "xup6 ", "l", "l/"]
     let iterations = 50
 
-    for parser in Tekkon.MandarinParser.allCases.filter(\.isDynamic) {
-      let startTime = Date.now
+    let parser = Tekkon.MandarinParser.ofDachen
+    let startTime = Date.now
 
-      for _ in 0 ..< iterations {
-        var composer = Tekkon.Composer(arrange: parser)
-        for sequence in testSequences {
-          composer.clear()
-          _ = composer.receiveSequence(sequence)
-        }
+    for _ in 0 ..< iterations {
+      var composer = Tekkon.Composer(arrange: parser)
+      for sequence in testSequences {
+        composer.clear()
+        _ = composer.receiveSequence(sequence)
       }
-
-      let timeDelta = Date.now.timeIntervalSince1970 - startTime.timeIntervalSince1970
-      let avgTime = timeDelta / Double(iterations)
-      let timeDeltaStr = String(format: "%.4f", timeDelta)
-      let avgTimeStr = String(format: "%.6f", avgTime)
-
-      print(
-        " -> [Tekkon][(\(parser.nameTag))] \(iterations) iterations in \(timeDeltaStr)s (avg: \(avgTimeStr)s per iteration)"
-      )
-
-      // 效能期望：每次迭代應該在50ms以內完成（包含12個測試序列）
-      // 從 25ms 調整為 35ms，再調整為 50ms 以在不同平台環境中提供更好的可靠性
-      #if !os(macOS) && !os(iOS) && !os(watchOS) && !os(tvOS) && !os(visionOS)
-        let avgTimeExpected = 0.050
-      #else
-        let avgTimeExpected = 0.50
-      #endif
-      #expect(
-        avgTime < avgTimeExpected,
-        "Performance regression: \(parser.nameTag) took \(avgTimeStr)s per iteration"
-      )
     }
+
+    let timeDelta = Date.now.timeIntervalSince1970 - startTime.timeIntervalSince1970
+    let avgTime = timeDelta / Double(iterations)
+    let timeDeltaStr = String(format: "%.4f", timeDelta)
+    let avgTimeStr = String(format: "%.6f", avgTime)
+
+    print(
+      " -> [Tekkon][(\(parser))] \(iterations) iterations in \(timeDeltaStr)s (avg: \(avgTimeStr)s per iteration)"
+    )
+
+    // 效能期望：每次迭代應該在50ms以內完成（包含12個測試序列）
+    // 從 25ms 調整為 35ms，再調整為 50ms 以在不同平台環境中提供更好的可靠性
+    #if !os(macOS) && !os(iOS) && !os(watchOS) && !os(tvOS) && !os(visionOS)
+      let avgTimeExpected = 0.050
+    #else
+      let avgTimeExpected = 0.50
+    #endif
+    #expect(
+      avgTime < avgTimeExpected,
+      "Performance regression: \(parser) took \(avgTimeStr)s per iteration"
+    )
   }
 
   /// 記憶體效能測試 - 測試物件重用效能
@@ -58,7 +58,7 @@ struct TekkonPerformanceTests {
     let iterations = 50 // 增加迭代次數以產生更顯著的效能差異
 
     func runReuse(_ rounds: Int) {
-      var composer = Tekkon.Composer(arrange: .ofDachen26)
+      var composer = Tekkon.Composer(arrange: .ofDachen)
       for _ in 0 ..< rounds {
         for sequence in testSequences {
           composer.clear()
@@ -70,7 +70,7 @@ struct TekkonPerformanceTests {
     func runRecreate(_ rounds: Int) {
       for _ in 0 ..< rounds {
         for sequence in testSequences {
-          var composer = Tekkon.Composer(arrange: .ofDachen26)
+          var composer = Tekkon.Composer(arrange: .ofDachen)
           _ = composer.receiveSequence(sequence)
         }
       }
@@ -137,7 +137,7 @@ struct TekkonPerformanceTests {
   @Test("[Tekkon] PerformanceSummary")
   func testPerformanceSummary() async throws {
     print(" -> [Tekkon] Performance optimization summary:")
-    print("   - Dynamic layout handlers: Cleaned up unused variables")
+    print("   - Dachen layout: single supported keyboard layout")
     print("   - Test structure: Implemented batch processing with object reuse")
     print("   - Memory management: Single composer instance per test batch")
     print("   - String operations: Maintained existing performance characteristics")
