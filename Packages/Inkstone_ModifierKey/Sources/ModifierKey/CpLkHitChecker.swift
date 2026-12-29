@@ -13,7 +13,7 @@ import Shared
 ///
 /// 工程現實：
 /// - 這是目前唯一在 Electron / Discord 下始終成立的模型
-public final class CpLkHitChecker: HitCheckerProtocol {
+public final class CpLkHitChecker: ModifierKeyHitCheckerProtocol {
   // MARK: Lifecycle
 
   public init() {}

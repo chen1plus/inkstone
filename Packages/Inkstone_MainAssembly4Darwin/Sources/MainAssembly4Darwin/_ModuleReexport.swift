@@ -7,12 +7,11 @@
 @_exported import IMKUtils
 @_exported import LexiconAssembly
 @_exported import LibVanguard
-@_exported import ModifierKeyHitChecker
+@_exported import ModifierKey
 @_exported import NotifierUI
 @_exported import OtherIMEDataReader
 @_exported import PopupCompositionBuffer
 @_exported import SettingsUI
 @_exported import Shared_DarwinImpl
-@_exported import SwiftyCapsLockToggler
 @_exported import TooltipUI
 @_exported import UpdateSputnik

@@ -103,7 +103,7 @@ final class HarnessClientProxy: SessionClientProxy {
 final class HarnessSessionUI: SessionUIProtocol {
   var currentSessionID = UUID()
   let shiftKeyUpChecker: (any ShiftKeyUpCheckerProtocol)? = HarnessShiftKeyUpChecker()
-  let capsLockHitChecker: (any HitCheckerProtocol)? = HarnessNeverHitChecker()
+  let capsLockHitChecker: (any ModifierKeyHitCheckerProtocol)? = HarnessNeverHitChecker()
   let capsLockToggler: (any CapsLockTogglerProtocol)? = HarnessCapsLockToggler()
   let pcb: (any PCBProtocol)? = nil
   let tooltipUI: (any TooltipUIProtocol)? = nil
@@ -149,7 +149,7 @@ final class HarnessShiftKeyUpChecker: ShiftKeyUpCheckerProtocol {
 // MARK: - HarnessNeverHitChecker
 
 /// 熱鍵命中偵測之替身：一律不命中。
-final class HarnessNeverHitChecker: HitCheckerProtocol {
+final class HarnessNeverHitChecker: ModifierKeyHitCheckerProtocol {
   func check(_: some InputSignalProtocol) -> Bool { false }
 }
 

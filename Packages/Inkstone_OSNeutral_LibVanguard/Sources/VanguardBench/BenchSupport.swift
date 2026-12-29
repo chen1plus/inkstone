@@ -116,7 +116,7 @@ final class BenchShiftKeyUpChecker: ShiftKeyUpCheckerProtocol {
 
 // MARK: - BenchNeverHitChecker
 
-final class BenchNeverHitChecker: HitCheckerProtocol {
+final class BenchNeverHitChecker: ModifierKeyHitCheckerProtocol {
   func check(_: some InputSignalProtocol) -> Bool { false }
 }
 
@@ -132,7 +132,7 @@ final class BenchCapsLockToggler: CapsLockTogglerProtocol {
 final class BenchSessionUI: SessionUIProtocol {
   var currentSessionID = UUID()
   let shiftKeyUpChecker: (any ShiftKeyUpCheckerProtocol)? = BenchShiftKeyUpChecker()
-  let capsLockHitChecker: (any HitCheckerProtocol)? = BenchNeverHitChecker()
+  let capsLockHitChecker: (any ModifierKeyHitCheckerProtocol)? = BenchNeverHitChecker()
   let capsLockToggler: (any CapsLockTogglerProtocol)? = BenchCapsLockToggler()
   let pcb: (any PCBProtocol)? = nil
   let tooltipUI: (any TooltipUIProtocol)? = nil

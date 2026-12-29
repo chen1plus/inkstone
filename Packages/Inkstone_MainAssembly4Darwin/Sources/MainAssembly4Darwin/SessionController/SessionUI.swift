@@ -22,7 +22,7 @@ public final class SessionUI: SessionUIProtocol {
   )
 
   /// CapsLock 按键事件分析器的副本。
-  public let capsLockHitChecker: (any HitCheckerProtocol)? = CpLkHitChecker()
+  public let capsLockHitChecker: (any ModifierKeyHitCheckerProtocol)? = CpLkHitChecker()
 
   /// 用來控制 CapsLock 狀態的模組的副本。
   public let capsLockToggler: (any CapsLockTogglerProtocol)? = CapsLockToggler.shared

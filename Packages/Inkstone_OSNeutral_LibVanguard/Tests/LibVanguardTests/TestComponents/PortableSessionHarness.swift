@@ -140,7 +140,7 @@ final class MockClientProxy: NSObject, SessionClientProxy {
 final class MockSessionUI: SessionUIProtocol {
   var currentSessionID: UUID = .init()
   var shiftKeyUpChecker: (any ShiftKeyUpCheckerProtocol)?
-  var capsLockHitChecker: (any HitCheckerProtocol)?
+  var capsLockHitChecker: (any ModifierKeyHitCheckerProtocol)?
   var capsLockToggler: (any CapsLockTogglerProtocol)?
   var pcb: (any PCBProtocol)?
   var tooltipUI: (any TooltipUIProtocol)?
