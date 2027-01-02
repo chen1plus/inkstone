@@ -262,4 +262,112 @@ extension LibVanguardTestsRoot.InputHandlerTests.Session {
     testSession.applyAutoASCIIModeOnActivation()
     #expect(InputSession.isASCIIModeForEachClient[bundleID] == false)
   }
+
+  @Test("SS-AutoASCII-010 共用模式下清單外客體啟用時沿用共用英數狀態，不還原原值")
+  func test_AutoASCII_UnlistedClientKeepsSharedASCIIMode() throws {
+    let env = try #require(testEnv)
+    let ownerID = "com.inkstone.tests.autoascii.shared.owner.\(UUID().uuidString)"
+    let otherID = "com.inkstone.tests.autoascii.shared.other.\(UUID().uuidString)"
+    let savedGlobal = InputSession.isASCIIModeForAllClients
+    defer {
+      AutoASCIIModeSessionTracker.shared.discardOriginalShared()
+      InputSession.isASCIIModeForAllClients = savedGlobal
+      InputSession.isASCIIModeForEachClient[ownerID] = nil
+      InputSession.isASCIIModeForEachClient[otherID] = nil
+    }
+    AutoASCIIModeSessionTracker.shared.discardOriginalShared()
+    InputSession.isASCIIModeForAllClients = false
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = true
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [ownerID]
+
+    // 清單內客體（如 Ghostty）啟用：自動進入英數模式並記下共用原值 false。
+    testSession.clientBundleIdentifier = ownerID
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+
+    // 清單外客體（如密碼欄所在 App，或安全輸入還原後重新啟用的客體）啟用：
+    // 依共用狀態沿用英數模式，不得把共用旗標還原成中文。
+    testSession.clientBundleIdentifier = otherID
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(testSession.isASCIIMode)
+    #expect(InputSession.isASCIIModeForAllClients)
+
+    // 母開關關閉後才還原原值。
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(!testSession.isASCIIMode)
+    #expect(!InputSession.isASCIIModeForAllClients)
+  }
+
+  @Test("SS-AutoASCII-011 觸發改寫的客體移出清單後，共用原值於後續 activation 還原")
+  func test_AutoASCII_SharedOriginalRestoredAfterOwnerRemoved() throws {
+    let env = try #require(testEnv)
+    let ownerID = "com.inkstone.tests.autoascii.shared.removed.\(UUID().uuidString)"
+    let otherID = "com.inkstone.tests.autoascii.shared.other.\(UUID().uuidString)"
+    let savedGlobal = InputSession.isASCIIModeForAllClients
+    defer {
+      AutoASCIIModeSessionTracker.shared.discardOriginalShared()
+      InputSession.isASCIIModeForAllClients = savedGlobal
+      InputSession.isASCIIModeForEachClient[ownerID] = nil
+      InputSession.isASCIIModeForEachClient[otherID] = nil
+    }
+    AutoASCIIModeSessionTracker.shared.discardOriginalShared()
+    InputSession.isASCIIModeForAllClients = false
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = true
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = true
+    env.prefs.autoASCIIModeClients = [ownerID]
+
+    testSession.clientBundleIdentifier = ownerID
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(InputSession.isASCIIModeForAllClients)
+
+    // 只把該客體移出清單（母開關仍開）→ 共用原值還原。
+    env.prefs.autoASCIIModeClients = []
+    testSession.clientBundleIdentifier = otherID
+    testSession.applyAutoASCIIModeOnActivation()
+    #expect(!InputSession.isASCIIModeForAllClients)
+    #expect(!testSession.isASCIIMode)
+  }
+
+  @Test("SS-AutoASCII-012 停用 Shift 切換時，完整啟用不清除既有的英數模式")
+  func test_ASCIIModeSurvivesFullActivationWithShiftToggleDisabled() throws {
+    let env = try #require(testEnv)
+    let bundleID = "com.inkstone.tests.autoascii.shiftdisabled.\(UUID().uuidString)"
+    let savedGlobal = InputSession.isASCIIModeForAllClients
+    defer {
+      AutoASCIIModeSessionTracker.shared.discardOriginalShared()
+      testUI.shiftKeyUpChecker = nil
+      InputSession.isASCIIModeForAllClients = savedGlobal
+      InputSession.isASCIIModeForEachClient[bundleID] = nil
+      env.prefs.togglingAlphanumericalModeWithLShift = true
+      env.prefs.togglingAlphanumericalModeWithRShift = true
+    }
+    AutoASCIIModeSessionTracker.shared.discardOriginalShared()
+    testUI.shiftKeyUpChecker = MockShiftKeyUpChecker(useLShift: false, useRShift: false)
+    env.prefs.togglingAlphanumericalModeWithLShift = false
+    env.prefs.togglingAlphanumericalModeWithRShift = false
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = true
+    env.prefs.autoSwitchToASCIIModeForSpecifiedClients = false
+    InputSession.isASCIIModeForAllClients = true
+
+    // 模擬安全輸入還原所觸發的完整啟用（非快速路徑、且客體不在自動英文清單內）。
+    testClientProxy.mockBundleIdentifier = bundleID
+    InputSession.current = nil
+    testSession.isActivated = false
+    testSession.performServerActivation()
+
+    #expect(testSession.isASCIIMode, "停用 Shift 切換時，完整啟用不得把既有的英數模式清回中文。")
+    #expect(testSession.clientBundleIdentifier == bundleID)
+    #expect(InputSession.isASCIIModeForAllClients)
+
+    // per-client 模式同樣不得被清除。
+    env.prefs.shareAlphanumericalModeStatusAcrossClients = false
+    InputSession.isASCIIModeForEachClient[bundleID] = true
+    InputSession.current = nil
+    testSession.isActivated = false
+    testSession.performServerActivation()
+    #expect(testSession.isASCIIMode)
+    #expect(InputSession.isASCIIModeForEachClient[bundleID] == true)
+  }
 }

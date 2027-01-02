@@ -213,6 +213,26 @@ final class MockPCB: PCBProtocol {
   func sync(accent _: HSBA?, locale _: String) {}
 }
 
+// MARK: - MockShiftKeyUpChecker
+
+/// `ShiftKeyUpCheckerProtocol` 替身：可設定左右 Shift 開關，供驗證停用 Shift 切換時的啟用行為。
+/// 一律不判定為點按（切換本身不經事件）。
+final class MockShiftKeyUpChecker: ShiftKeyUpCheckerProtocol {
+  // MARK: Lifecycle
+
+  init(useLShift: Bool = false, useRShift: Bool = false) {
+    self.toggleWithLShift = useLShift
+    self.toggleWithRShift = useRShift
+  }
+
+  // MARK: Internal
+
+  var toggleWithLShift: Bool
+  var toggleWithRShift: Bool
+
+  func check(_: some InputSignalProtocol) -> Bool { false }
+}
+
 // MARK: - MockCapsLockToggler
 
 /// `CapsLockTogglerProtocol` 替身。

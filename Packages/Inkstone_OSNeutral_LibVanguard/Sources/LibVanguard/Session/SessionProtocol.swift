@@ -152,8 +152,8 @@ extension SessionProtocol {
         ? Self.isASCIIModeForAllClients : isASCIIModeForThisClient
     }
     set {
-      // 凡經由 setter 改變英數模式（Shift、選單等明確操作，或 legacy activation 重設），
-      // 該狀態即不再由「指定 App 自動英文」追蹤器擁有：清除對應原值紀錄，避免事後還原蓋掉手動選擇。
+      // 凡經由 setter 改變英數模式（Shift、選單等明確操作），該狀態即不再由「指定 App 自動英文」
+      // 追蹤器擁有：清除對應原值紀錄，避免事後還原蓋掉手動選擇。
       // （自動功能本身直接寫底層儲存、不走本 setter，故不會誤清自己剛記下的紀錄。）
       if prefs.shareAlphanumericalModeStatusAcrossClients {
         Self.isASCIIModeForAllClients = newValue
@@ -242,6 +242,11 @@ extension SessionProtocol {
   /// 移出清單後，下一次完整 activation 會還原原值。原本就已是英數模式（非本功能開啟）者不會
   /// 被本功能更動，還原時也不會碰到。
   ///
+  /// 共用模式的特例：共用旗標係跨客體共用者，清單外 App 的啟用依設計就是沿用該共用狀態
+  /// （見 `kAutoSwitchToASCIIModeForSpecifiedClients` 的說明），不得因為清單外 App 被啟用
+  /// 就把共用原值還原回 `false`。故共用原值只在母開關關閉、或當初觸發改寫的客體已移出清單時
+  /// 才會還原。
+  ///
   /// 此處直接寫入底層英數模式記錄而不經 `isASCIIMode` setter：activation 完整路徑尾聲本就會
   /// 清空組字器並呼叫一次 `setKeyLayout()`，若經 setter 會多觸發一次非同步 `overrideKeyboard()`
   /// 與一次多餘的 state 重設。
@@ -255,7 +260,9 @@ extension SessionProtocol {
     ) {
       guard !isASCIIMode else { return }
       if prefs.shareAlphanumericalModeStatusAcrossClients {
-        tracker.recordOriginalSharedIfNeeded(Self.isASCIIModeForAllClients)
+        tracker.recordOriginalSharedIfNeeded(
+          Self.isASCIIModeForAllClients, owner: clientBundleIdentifier
+        )
         Self.isASCIIModeForAllClients = true
       } else {
         tracker.recordOriginalPerClientIfNeeded(
@@ -270,7 +277,10 @@ extension SessionProtocol {
     if let savedPerClient = tracker.consumeOriginalPerClient(for: clientBundleIdentifier) {
       Self.isASCIIModeForEachClient[clientBundleIdentifier] = savedPerClient
     }
-    if let savedShared = tracker.consumeOriginalShared() {
+    if let savedShared = tracker.consumeOriginalSharedIfRestorable(
+      enabled: prefs.autoSwitchToASCIIModeForSpecifiedClients,
+      clientList: prefs.autoASCIIModeClients
+    ) {
       Self.isASCIIModeForAllClients = savedShared
     }
   }
@@ -424,11 +434,10 @@ extension SessionProtocol {
         this.prefs
           .togglingAlphanumericalModeWithRShift
     }
-    if this.isASCIIMode, !host.isKeyboardJIS() {
-      if let shiftKeyDetector, !shiftKeyDetector.enabled {
-        this.isASCIIMode = false
-      }
-    }
+    // 不再於「Shift 切換未啟用」時於每次完整啟用清空 `isASCIIMode`：英數模式現在除了 Shift
+    // 之外，還可由「指定 App 自動英文」、共用英數狀態，以及輸入源切換（安全輸入結束後由
+    // `SecureInputRestorationWatcher` 切回墨硯）沿用。舊制會令這些情境在重新啟用時被誤清回
+    // 中文模式，並經 setter 一併丟掉自動英文的回復紀錄。
     this.applyAutoASCIIModeOnActivation()
 
     this.state = .ofEmpty()
