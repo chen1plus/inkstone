@@ -230,13 +230,14 @@ extension AppDelegate {
   /// 因此自盡閥值改以「匿名私有記憶體」（`task_vm_info.internal`）為
   /// 主要指標——該值只含 heap / stack / SQLite private cache 等真正
   /// 由本程序獨佔的記憶體，不會被 graphics / neural engine RAM 欺騙。
+  ///
+  /// 閥值刻意壓低：穩態佔用量僅數十 MiB（工廠詞庫為檔案映射，不計入
+  /// `internal`），舊值 1.5 GB 是 `phys_footprint` 時代為容納 GPU 灌水
+  /// 而調高的，改用 `internal` 後已無假高值需容納。不再於取樣前施行
+  /// malloc zone pressure relief：實測 `free()` 即已還頁，對 `internal`
+  /// 無影響；縱有殘留空閒頁面，仍遠不足以觸及閥值。
   @discardableResult
   public func checkMemoryUsage() -> Double {
-    // 先釋放 malloc zone 中未使用的頁面，讓後續讀到的值更貼近
-    // 真正佔用的物理記憶體。這對自盡機制至關重要，否則 allocator
-    // 可能保留大量空閒區而造成假高值。
-    NSApplication.purgeMallocZones()
-
     func sample() -> Double {
       guard let bytes = NSApplication.memoryFootprintAnonymous else { return 0 }
       return (Double(bytes) / 1_024 / 1_024).rounded(toPlaces: 1)
@@ -245,11 +246,11 @@ extension AppDelegate {
     let currentMemorySize = sample()
     // 若第一次看起來超標，延遲短暫再測一次，避免因瞬間峰值就發起
     // 自殺。第二次的數值將決定是否發動。
-    if currentMemorySize >= 1_536 {
+    if currentMemorySize >= 128 {
       asyncOnMain(after: 0.25) { [weak self] in
         guard let self = self else { return }
         let secondSample = sample()
-        if secondSample >= 1_536 {
+        if secondSample >= 128 {
           self.memoryExceededNotification(size: secondSample)
         }
       }
